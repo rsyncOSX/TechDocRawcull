@@ -28,7 +28,7 @@ The source delta covers nine paths:
 
 The selector named 28 candidate pages and no unmapped paths. Each candidate was checked against the delta above. Every source link pinned to 328b570b moved to 6f2fc03e, after checking that all 219 linked paths exist in that commit. Deliberately historical links to older commits are unchanged. Apart from the nine paths, the linked files are identical in both commits.
 
-The site has 38 technical pages and four site pages.
+The site has 39 technical pages and four site pages. The new page is [Code Complexity]({{< relref "/docs/code-complexity.md" >}}), an assessment of where the source is large, dense or hard to follow.
 
 ## Findings that affect readers
 
@@ -70,6 +70,8 @@ These are limits in the application source at commit 6f2fc03e, build 472. None o
 
 The review ran scripts over all pages. They checked that every immutable GitHub source link resolves in the local repositories, that every linked file is identical to the current revision except for deliberately historical links, that code-formatted Swift names exist in current source, and that excerpts labelled as source match it. Line anchors in the Full Review guide were compared with the linked lines. Internal links and heading anchors were checked against the content files.
 
+The code complexity figures were not checked by a second method. They come from a script that matches braces and declarations, so treat them as approximate.
+
 For 3.5.1 the review read the full source diff, checked that every linked path exists at 6f2fc03e, and confirmed that the lockfile is unchanged. The app tests were not run for this review, and the site was not built with Hugo. The 3.5.0 record stands: after the DOC-01 fix the app's test plan was run on the tree committed as 328b570b and 753 tests passed, without Thread Sanitizer and without the opt-in tests that need real models. The package test suites were not run. The app UI, installed models, TestFlight upload and benchmarks were not run. Historical links remain in the performance guide, the model recipe and one viewer design note, because those documents were removed from the app repository. Competitor research keeps its date, 5 November 2026.
 
 ## Page dispositions
@@ -89,6 +91,7 @@ For 3.5.1 the review read the full source diff, checked that every linked path e
 | [cache-accounting.md]({{< relref "/docs/cache-accounting.md" >}}) | Checked against the 3.5.1 delta; only source links and the review marker moved. |
 | [cache.md]({{< relref "/docs/cache.md" >}}) | Checked against the 3.5.1 delta; only source links and the review marker moved. |
 | [closeups.md]({{< relref "/docs/closeups.md" >}}) | Checked against the 3.5.1 delta; only source links and the review marker moved. |
+| [code-complexity.md]({{< relref "/docs/code-complexity.md" >}}) | New page. Assessed type size, function length, nesting and line density at build 472, using the graphify knowledge graph and a heuristic source scan. Test targets were excluded, and the metrics are approximate. |
 | [concurrency.md]({{< relref "/docs/concurrency.md" >}}) | Checked against the 3.5.1 delta; only source links and the review marker moved. |
 | [detailsfocusmask.md]({{< relref "/docs/detailsfocusmask.md" >}}) | Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread. |
 | [detailsharpnessscoring.md]({{< relref "/docs/detailsharpnessscoring.md" >}}) | Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread. |

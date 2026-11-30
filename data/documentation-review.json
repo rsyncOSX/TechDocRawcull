@@ -830,6 +830,24 @@
       "sha256": "42ab804253926cd32fbb0dca3e20ec04dbde5194af0503da51b9f55515403aa2"
     },
     {
+      "path": "content/en/docs/code-complexity.md",
+      "review_scope": "New page. Assessed type size, function length, nesting and line density at build 472.",
+      "watch_paths": [
+        "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
+        "RawCull/Intelligence/CombinedReview/*",
+        "RawCull/Main/MCPAnalysisController*",
+        "RawCull/Model/ViewModels/CatalogController*",
+        "RawCull/Model/ViewModels/BurstWorkflowController*",
+        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisJobStore*",
+        "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
+        "RawCull/Views/ComparisonGridView/CandidateInspectorView.swift",
+        "RawCull/Views/ThumbnailComponents/ThumbnailKeyNavigationModifier.swift",
+        "RawCull/Main/RawCullMainView.swift"
+      ],
+      "watch_packages": [],
+      "sha256": "4f05c647732401948e6bbb7601178c2349a1b167f681b2174ec773031fd7f7a0"
+    },
+    {
       "path": "content/en/docs/concurrency.md",
       "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
       "watch_paths": [
@@ -1593,7 +1611,7 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "edf26c39fe1e7e4918de6b8c26aefa5a91bf07961e9351d33c95bfb3e838756a"
+      "sha256": "4548d89541ad78042caf4e35c98ed903f87697a944262374504eab1cdc1fa5b5"
     },
     {
       "path": "content/en/docs/viewer-architecture.md",
