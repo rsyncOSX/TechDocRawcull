@@ -10,11 +10,11 @@ categories = ["technical details"]
 mermaid = true
 weight = 60
 
-reviewed_commit = "328b570bf14d44bcf33efc58dc23da94bfadf439"
-reviewed_version = "3.5.0"
-reviewed_build = 469
-reviewed_on = "2026-11-25"
-review_scope = "Updated the Review entry for the preselected Focus check."
+reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
+reviewed_version = "3.5.1"
+reviewed_build = 472
+reviewed_on = "2026-11-30"
+review_scope = "Checked against the 3.5.1 delta; only source links moved."
 +++
 
 # Artificial intelligence in RawCull
@@ -39,4 +39,4 @@ PhotoAIKit owns provider contracts, model validation, inference backends and reu
 - [Model preparation]({{< relref "rawcullai.md" >}}) records the pinned build recipe for the three model packs.
 - [Package snapshot]({{< relref "/docs/packages/_index.md" >}}) identifies the revisions used by the application.
 
-The earlier AI Analysis tabs appeared in development builds. Their source-level replacement and rationale are recorded in the [AI feature decision](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/Docs/ai-features-decision.md).
+The earlier AI Analysis tabs appeared in development builds. Their source-level replacement and rationale are recorded in the [AI feature decision](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/Docs/ai-features-decision.md).

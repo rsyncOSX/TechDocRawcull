@@ -1,25 +1,25 @@
 +++
 author = "Thomas Evensen"
-title = "RawCull 3.5.0: Features, Competition and Plan"
+title = "RawCull 3.5.1: Features, Competition and Plan"
 linkTitle = "Features and Competition"
 date = "2026-09-01"
-lastmod = "2026-11-25"
-description = "RawCull 3.5.0 features, a cross-platform photo-culling comparison, and a prioritized plan."
+lastmod = "2026-11-30"
+description = "RawCull 3.5.1 features, a cross-platform photo-culling comparison, and a prioritized plan."
 tags = ["roadmap", "features", "culling", "ai", "competition", "xmp", "faces", "mcp"]
 categories = ["technical details"]
 weight = 10
 
-reviewed_commit = "328b570bf14d44bcf33efc58dc23da94bfadf439"
-reviewed_version = "3.5.0"
-reviewed_build = 469
-reviewed_on = "2026-11-25"
-review_scope = "Recorded the 3.5.0 delta, removed the manual-winner claim and kept the ranked plan. Competitor evidence remains dated 5 November."
+reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
+reviewed_version = "3.5.1"
+reviewed_build = 472
+reviewed_on = "2026-11-30"
+review_scope = "Recorded the 3.5.1 delta and the release tags, and kept the ranked plan. Competitor evidence remains dated 5 November."
 +++
 
-# RawCull 3.5.0: Features, Competition and Plan
+# RawCull 3.5.1: Features, Competition and Plan
 
 RawCull's strongest position is **local, evidence-based selection for RAW
-photographers who want to understand and control the decision**. Version 3.5.0
+photographers who want to understand and control the decision**. Version 3.5.1
 combines fast preview review, camera autofocus evidence, burst ranking, face and
 animal close-ups, semantic search, a single AI **Review** with three presets, and
 an MCP server for desktop AI clients. The next gains should come from getting
@@ -30,8 +30,8 @@ on, not from adding more models.
 
 | Item | Value |
 | --- | --- |
-| Application source | [`328b570b`](https://github.com/rsyncOSX/RawCull/commit/328b570bf14d44bcf33efc58dc23da94bfadf439) on `main`, **3.5.0 build 469**, checked 25 November 2026 |
-| Release status | No `v3.5.0` tag exists yet. The local `v3.4.9` tag points to [3c8e7aba](https://github.com/rsyncOSX/RawCull/commit/3c8e7aba0c72e00b05f2f6c88a1868565075e6b3). App Store availability was outside this source review. |
+| Application source | [`6f2fc03e`](https://github.com/rsyncOSX/RawCull/commit/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7) on `main`, **3.5.1 build 472**, checked 30 November 2026 |
+| Release status | `v3.5.1` points to the reviewed commit. `v3.5.0` points to [c2e04a2a](https://github.com/rsyncOSX/RawCull/commit/c2e04a2a07c917a9132f67787421a279efc33f77). Releases go through the App Store only. App Store availability was outside this source review. |
 | Platform | Apple silicon, macOS 27 |
 | Competitor evidence | Vendor documentation checked **5 November 2026**, not requalified for this revision |
 
@@ -41,7 +41,7 @@ product judgments based on those capabilities and RawCull's implementation. No
 hands-on comparative benchmark was performed. Availability can vary by plan,
 platform and release. Check prices and minimum OS versions before purchase.
 
-## What RawCull 3.5.0 provides
+## What RawCull 3.5.1 provides
 
 | Area | Implemented capability | Boundary that matters |
 | --- | --- | --- |
@@ -53,7 +53,7 @@ platform and release. Check prices and minimum OS versions before purchase.
 | Faces and animals | Automatic strip with human face crops and a local preview detail value, plus animal head and eye crops from Vision landmarks; **People Ranking** reorders a group by face evidence | No eye-open/closed assessment. Apple documents cat and dog support; birds and other wildlife are unvalidated |
 | Similarity and search | Optional DataComp CLIP similarity and natural-language search; Vision similarity fallback | Text search requires CLIP; the Vision fallback is not semantic search |
 | Review (single AI entry point) | **Focus check** (SAM 3 masks, subject focus measurement, CLIP; no Qwen), **Describe** (one Qwen assessment) and **Full** (all stages, per-object crops, written report) for 1–8 selected or tagged images. Results offer Tag and Rate for eligible catalog files, plus Mark Reviewed for an unambiguous burst | Bounded shortlist review, not whole-catalog culling. Qwen output is advisory. Describe and Full need 16 GB of unified memory, 32 GB recommended |
-| Burst AI assessment | Local Qwen assessment of the recommended and alternate frame of every burst, with progress and cancel; results in the AI Assessments window, AI scores on both filmstrips, and a way back to the burst you came from | Up to two distinct ranked frames per eligible burst. Results last for the app session |
+| Burst AI assessment | Local Qwen assessment of the recommended and alternate frame of every burst, or only of the close calls (low- and medium-confidence bursts, lowest first), with progress and cancel; results in the AI Assessments window, AI scores on both filmstrips, and a way back to the burst you came from | Up to two distinct ranked frames per eligible burst. Results last for the app session |
 | MCP server | Bundled local helper: catalog queries while RawCull is closed, approved catalog setup, burst analysis, ranked recommendations and optional Qwen photo assessments from a desktop AI client | Authorization can be one-time or remembered. The AI client may send returned results to its own model provider |
 | Decisions and handoff | Batch tag/reject/rating, saved decisions, JPEG export and rsync copying of tagged or minimum-rated RAW files with live progress | Ratings are RawCull JSON, **not XMP**. Embedded-JPEG export is ARW/NEF/DNG-specific |
 | Exposure inspection | Temporary EV/tone inspection, histogram and clipping overlays in zoom | Display-referred; not a sensor-domain RAW histogram, persistent edit or export adjustment |
@@ -69,10 +69,18 @@ Detailed behavior: [RAW Formats and Exposure Inspection]({{< relref "/docs/raw-i
 [RawCull MCP]({{< relref "/docs/mcp.md" >}}) and
 [AI Models in RawCull]({{< relref "/docs/ai/aiinrawcull.md" >}}). Source
 boundaries:
-[model choices](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/Contracts/RawCullAIModels.swift),
-[decision persistence](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/JSON/WriteSavedFilesJSON.swift),
-[Review](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift)
-and [build settings](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull.xcodeproj/project.pbxproj).
+[model choices](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Contracts/RawCullAIModels.swift),
+[decision persistence](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/JSON/WriteSavedFilesJSON.swift),
+[Review](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift)
+and [build settings](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull.xcodeproj/project.pbxproj).
+
+### What changed in 3.5.1
+
+| Change | Effect |
+| --- | --- |
+| **Assess Closest Calls** next to **Assess All Bursts** | The Qwen time goes to the bursts where the ranking was unsure, hardest first. A first, small step toward item 6 below |
+| AI Assessment filmstrip keeps the left pane's frame before the right pane's | The strip and the panes read in the same order |
+| Review opens with the magnifier off | A zoom left on in an earlier session no longer returns |
 
 ### What changed in 3.5.0
 
@@ -123,12 +131,12 @@ that desktop capability exists in a vendor's mobile app.
 | digiKam | macOS, Windows, Linux | Open-source DAM, optional local AI, face recognition, duplicates and quality labels | Free local AI is a credible alternative; a focused, efficient review must earn adoption [D] |
 | darktable | macOS, Windows, Linux | Open-source RAW editor with side-by-side culling and synchronized inspection | Manual culling plus editing is available without buying a specialist culler [T] |
 
-### Where RawCull 3.5.0 stands
+### Where RawCull 3.5.1 stands
 
 A condensed view of the capabilities that decide adoption. "Common" means
 several of the products above document it.
 
-| Capability | RawCull 3.5.0 | Competitors | Assessment |
+| Capability | RawCull 3.5.1 | Competitors | Assessment |
 | --- | --- | --- | --- |
 | Decisions reach the editor (XMP or catalog) | No | Common | **Largest gap** |
 | Closed-eye / eye-sharpness assessment | No (face crops only) | Aftershoot, Narrative, Lightroom, Capture One | Gap for portrait and event work |
@@ -139,7 +147,7 @@ several of the products above document it.
 | Local, offline analysis | Yes | Aftershoot, Excire, digiKam; not Imagen or DeepCull scoring | Shared strength |
 | Natural-language search | Yes (CLIP) | Excire, digiKam | Shared strength |
 | AI-agent access (MCP) | Yes | None documented | Unique, niche audience |
-| Whole-shoot first pass / target yield | Partial (burst AI assessment of two frames) | Aftershoot, Imagen, FilterPixel | Gap |
+| Whole-shoot first pass / target yield | Partial (burst AI assessment of two frames, for every burst or only the close calls) | Aftershoot, Imagen, FilterPixel | Gap |
 | Ingest, renaming, metadata templates | No (rsync copy only) | Photo Mechanic | Gap, lower priority |
 | Windows / Linux | No | Most | Structural; XMP helps mixed-OS users sooner |
 
@@ -279,7 +287,7 @@ cancellation and recovery. A Windows or Linux port would be far larger than any
 item here because the app depends on Apple frameworks; XMP serves mixed-OS
 workflows much sooner.
 
-## Prioritized plan after 3.5.0
+## Prioritized plan after 3.5.1
 
 These are recommendations, not release commitments. Order reflects adoption
 value first, then the risk carried over from the 3.4.9 refactoring. Effort is

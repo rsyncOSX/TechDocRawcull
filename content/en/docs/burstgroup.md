@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Burst Groups"
 date = "2026-07-15"
-lastmod = "2026-11-25"
+lastmod = "2026-11-30"
 weight = 45
 tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "328b570bf14d44bcf33efc58dc23da94bfadf439"
-reviewed_version = "3.5.0"
-reviewed_build = 469
-reviewed_on = "2026-11-25"
-review_scope = "Corrected target order, review-state rule, queue rules, R and P keys and the removed manual-pick action. Added frame marks, reassess confirmation and persistence limits."
+reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
+reviewed_version = "3.5.1"
+reviewed_build = 472
+reviewed_on = "2026-11-30"
+review_scope = "Added the 3.5.1 closest-calls run, the two-button confirmation and the AI Assessment filmstrip order."
 +++
 
 # Burst Groups
@@ -34,19 +34,19 @@ typed `SimilarityArtifact` values rather than assuming one representation.
 
 | Area                                         | Main files                                                                                                                            |
 | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| Application commands and result publication  | [RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift)                                                                       |
-| Worker orchestration and cache compatibility | [RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift) and coordinator extensions                                        |
-| Similarity feature and shared state          | [RawCull/Intelligence/Similarity/RawCullSimilarityFeature.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/Similarity/RawCullSimilarityFeature.swift), [SimilarityScoringModel.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/Similarity/SimilarityScoringModel.swift)                                      |
-| Backend composition and adapters             | [RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift), [RawCull/Intelligence/Similarity/RawCullVisionSimilarityService.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/Similarity/RawCullVisionSimilarityService.swift) |
-| Per-file durable artifacts                   | [RawCull/Intelligence/Persistence/PerFileAnalysisArtifactStore.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/Persistence/PerFileAnalysisArtifactStore.swift)                                                                 |
+| Application commands and result publication  | [RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift)                                                                       |
+| Worker orchestration and cache compatibility | [RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift) and coordinator extensions                                        |
+| Similarity feature and shared state          | [RawCull/Intelligence/Similarity/RawCullSimilarityFeature.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Similarity/RawCullSimilarityFeature.swift), [SimilarityScoringModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Similarity/SimilarityScoringModel.swift)                                      |
+| Backend composition and adapters             | [RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift), [RawCull/Intelligence/Similarity/RawCullVisionSimilarityService.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Similarity/RawCullVisionSimilarityService.swift) |
+| Per-file durable artifacts                   | [RawCull/Intelligence/Persistence/PerFileAnalysisArtifactStore.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Persistence/PerFileAnalysisArtifactStore.swift)                                                                 |
 | Pure grouping and ranking                    | RawCullCore [Sources/RawCullCore/BurstGroupingEngine.swift](https://github.com/rsyncOSX/RawCullCore/blob/d25a51e65ad32a82bf82f86fa0ec07d6e14498e9/Sources/RawCullCore/BurstGroupingEngine.swift), [BurstRankingEngine.swift](https://github.com/rsyncOSX/RawCullCore/blob/d25a51e65ad32a82bf82f86fa0ec07d6e14498e9/Sources/RawCullCore/BurstRankingEngine.swift)                                               |
-| Shared models                                | RawCullCore [Sources/RawCullCore/BurstAnalysisModels.swift](https://github.com/rsyncOSX/RawCullCore/blob/d25a51e65ad32a82bf82f86fa0ec07d6e14498e9/Sources/RawCullCore/BurstAnalysisModels.swift); app [BurstAnalysisModels.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/BurstAnalysis/BurstAnalysisModels.swift), [BurstReviewQueueModels.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/BurstAnalysis/BurstReviewQueueModels.swift)          |
-| Cache and repository boundary                | [RawCull/Intelligence/Persistence/BurstAnalysisCache.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/Persistence/BurstAnalysisCache.swift), [RawCull/Intelligence/BurstAnalysis/BurstAnalysisCacheRepository.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/BurstAnalysis/BurstAnalysisCacheRepository.swift)  |
-| Ratings and manual overrides                 | [CullingModel.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/ViewModels/CullingModel.swift), [SavedFiles.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/JSON/SavedFiles.swift)                                                                                              |
-| Burst home and review list                   | [BurstGroupsHomeView.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift), [SimilarityGridSelectionView.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Views/SimilarityGridView/SimilarityGridSelectionView.swift), [CullingGridView.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Views/CullingGrid/CullingGridView.swift)                                             |
-| Single-burst workspace and comparison        | [BurstCullingWorkspaceView.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift), [ComparisonGridView.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Views/ComparisonGridView/ComparisonGridView.swift)                                                                         |
-| Batch badge selection and rating              | [CullingGridSelectionCoordinator.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Views/CullingGrid/CullingGridSelectionCoordinator.swift), [CullingGridView.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Views/CullingGrid/CullingGridView.swift)                                                                      |
-| Review subject outlines | [ReviewSubjectMasks](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift) · [SubjectMaskOutlineRenderer](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/SubjectMasks/SubjectMaskOutlineRenderer.swift) |
+| Shared models                                | RawCullCore [Sources/RawCullCore/BurstAnalysisModels.swift](https://github.com/rsyncOSX/RawCullCore/blob/d25a51e65ad32a82bf82f86fa0ec07d6e14498e9/Sources/RawCullCore/BurstAnalysisModels.swift); app [BurstAnalysisModels.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/BurstAnalysis/BurstAnalysisModels.swift), [BurstReviewQueueModels.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/BurstAnalysis/BurstReviewQueueModels.swift)          |
+| Cache and repository boundary                | [RawCull/Intelligence/Persistence/BurstAnalysisCache.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Persistence/BurstAnalysisCache.swift), [RawCull/Intelligence/BurstAnalysis/BurstAnalysisCacheRepository.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/BurstAnalysis/BurstAnalysisCacheRepository.swift)  |
+| Ratings and manual overrides                 | [CullingModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/CullingModel.swift), [SavedFiles.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/JSON/SavedFiles.swift)                                                                                              |
+| Burst home and review list                   | [BurstGroupsHomeView.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift), [SimilarityGridSelectionView.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/SimilarityGridView/SimilarityGridSelectionView.swift), [CullingGridView.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/CullingGrid/CullingGridView.swift)                                             |
+| Single-burst workspace and comparison        | [BurstCullingWorkspaceView.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift), [ComparisonGridView.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/ComparisonGridView.swift)                                                                         |
+| Batch badge selection and rating              | [CullingGridSelectionCoordinator.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/CullingGrid/CullingGridSelectionCoordinator.swift), [CullingGridView.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/CullingGrid/CullingGridView.swift)                                                                      |
+| Review subject outlines | [ReviewSubjectMasks](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift) · [SubjectMaskOutlineRenderer](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/SubjectMasks/SubjectMaskOutlineRenderer.swift) |
 | Tests                                        | [RawCullCore/Tests/RawCullCoreTests/BurstGroupingEngineTests.swift](https://github.com/rsyncOSX/RawCullCore/blob/d25a51e65ad32a82bf82f86fa0ec07d6e14498e9/Tests/RawCullCoreTests/BurstGroupingEngineTests.swift), [BurstRankingEngineTests.swift](https://github.com/rsyncOSX/RawCullCore/blob/d25a51e65ad32a82bf82f86fa0ec07d6e14498e9/Tests/RawCullCoreTests/BurstRankingEngineTests.swift), app burst/culling tests         |
 
 ## End-to-End Flow
@@ -109,7 +109,7 @@ embedding.
   Successful CLIP artifacts survive; remaining failures are recorded and
   excluded from grouping. Vision is the startup/service-selection fallback,
   not an automatic whole-batch replacement for a partially failed CLIP pass.
-  The concrete CLIP service lives in [RawCullVisionSimilarityService.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/Similarity/RawCullVisionSimilarityService.swift).
+  The concrete CLIP service lives in [RawCullVisionSimilarityService.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Similarity/RawCullVisionSimilarityService.swift).
 
 | Setting                     |                                       Current value |
 | --------------------------- | --------------------------------------------------: |
@@ -266,17 +266,26 @@ Focus check and Full can produce a subject outline. Press **S** on a reviewed fr
 
 ## Assess the ranked pair in each burst
 
-Once the burst lists are ready, open the **AI assessment** card and choose **Assess All Bursts**. RawCull needs an open catalog, at least 16 GB of unified memory, an available Qwen model, and a free AI lease. The button stays disabled during catalog preparation or competing AI work.
+Once the burst lists are ready, open the **AI assessment** card. Since 3.5.1 it offers two runs:
 
-The plan snapshots the active catalog and burst-analysis generation. It skips Single Images, groups without matching analysis membership and groups with missing files. For each eligible group, it takes the recommendation and distinct alternate when available. The worker reads previews up to 2048 pixels and asks Qwen about composition, exposure and subject visibility. It counts unreadable photos and failed assessments separately from successful findings. If Qwen is not ready yet, the batch refreshes the models itself before the first photo and keeps its AI lease while it does. A model change or refresh started elsewhere stops the run.
+| Button | Bursts assessed | Order |
+| --- | --- | --- |
+| **Assess Closest Calls (N)** | Low- and medium-confidence bursts whose recommendation and alternate are two different frames | Low confidence first, then medium; group order within each level |
+| **Assess All Bursts** | Every ranked burst with two or more frames | Group order |
 
-**Cancel** stops further work after the current photo. Between bursts the worker checks that the catalog and analysis generation still match. A completed burst with at least one successful assessment gets an entry in **AI Assessments**. While the batch runs, the main toolbar and the catalog maintenance actions are disabled.
+A close call is a burst where the ranking was unsure between two distinct top frames. High-confidence bursts are never close calls. `N` counts the close calls in the active scope. It is an upper bound, because a burst whose files have left the catalog is dropped only when the plan is made. With no close calls, the button is disabled and its help reads *Every burst has a clear pick.* Until results exist, **Assess Closest Calls** is the prominent button.
 
-When results exist, **View Results** becomes the primary button and the assess button changes to **Reassess**. Reassess asks for confirmation, because starting a run clears the previous session entries first. Entries last for the app session. The burst ranking and ratings change only through explicit culling actions. MCP follow-ups have a separate shared store and retention policy.
+Both runs need an open catalog, at least 16 GB of unified memory, an available Qwen model, and a free AI lease. The buttons stay disabled during catalog preparation or competing AI work.
+
+The plan snapshots the active catalog and burst-analysis generation. It skips Single Images, groups without matching analysis membership and groups with missing files. A closest-calls plan also skips every burst that is not a close call and puts the low-confidence ones first. For each eligible group, it takes the recommendation and distinct alternate when available. The worker reads previews up to 2048 pixels and asks Qwen about composition, exposure and subject visibility. It counts unreadable photos and failed assessments separately from successful findings. If Qwen is not ready yet, the batch refreshes the models itself before the first photo and keeps its AI lease while it does. A model change or refresh started elsewhere stops the run.
+
+The progress line counts bursts, or close calls for a closest-calls run (*Assessing close call 3 of 12*). An empty closest-calls plan fails with *No close calls to assess: every burst has a clear pick.* **Cancel** stops further work after the current photo. Between bursts the worker checks that the catalog and analysis generation still match. A completed burst with at least one successful assessment gets an entry in **AI Assessments**. While the batch runs, the main toolbar and the catalog maintenance actions are disabled.
+
+When results exist, **View Results** becomes the primary button and both assess buttons turn secondary. They keep their names; 3.5.1 removed the separate **Reassess** label. Either button now asks for confirmation, because starting a run clears the previous session entries first. The message says whether the close calls or every burst will be assessed. Entries last for the app session. The burst ranking and ratings change only through explicit culling actions. MCP follow-ups have a separate shared store and retention policy.
 
 **View AI Assessment** also appears for a burst whose saved entry matches its current files. Matching compares relative path, size and modification date for *every* frame, so a regrouped burst or an edited file no longer matches. Opened from the burst viewer, the assessment shows **Back to burst** and, separately, **Burst list**. Opened from the burst list, only **Burst list** is offered.
 
-[BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [BurstBatchAssessmentCard](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Views/SimilarityGridView/BurstBatchAssessmentCard.swift) · [BurstGroupsHomeView](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift) · [AIAssessmentCatalog](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Views/AIAssessments/AIAssessmentCatalog.swift) · [BurstBatchAssessmentTests](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCullTests/BurstBatchAssessmentTests.swift)
+[BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [BurstBatchAssessmentCard](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/SimilarityGridView/BurstBatchAssessmentCard.swift) · [BurstGroupsHomeView](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift) · [AIAssessmentCatalog](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/AIAssessments/AIAssessmentCatalog.swift) · [BurstBatchAssessmentTests](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/BurstBatchAssessmentTests.swift)
 
 ### Three opinions on the best frame
 
@@ -298,9 +307,9 @@ static func leader<ID>(_ values: [(id: ID, value: Double)]) -> ID? {
 }
 ```
 
-The burst workspace and the AI Assessment window fill in the same `BurstFrameMarks` values, so each filmstrip shows what the other concluded. An assessed frame has an `AI 4.3` chip. `BurstFramePicksBar` appears above the filmstrip only when the AI has a clear leader *and* the methods name different files. Clicking a pick selects that frame. It changes no rating.
+The burst workspace and the AI Assessment window fill in the same `BurstFrameMarks` values, so each filmstrip shows what the other concluded. In the AI Assessment window the filmstrip keeps the frame shown in the left pane before the one in the right pane. Only those two frames swap places; the rest keep their order. The rank toggle still sorts the strip by rank. An assessed frame has an `AI 4.3` chip. `BurstFramePicksBar` appears above the filmstrip only when the AI has a clear leader *and* the methods name different files. Clicking a pick selects that frame. It changes no rating.
 
-Read the AI score with care. It is the mean of at most three rubric scores from one 2048-pixel preview. Only the ranked pair is normally assessed, so **AI top** usually compares two frames, while **Sharpest** compares the whole burst. [BurstFrameMarks](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Views/ComparisonGridView/BurstFrameMarks.swift) · [BurstFramePicksBar](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Views/ComparisonGridView/BurstFramePicksBar.swift) · [BurstFrameMarksTests](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCullTests/BurstFrameMarksTests.swift)
+Read the AI score with care. It is the mean of at most three rubric scores from one 2048-pixel preview. Only the ranked pair is normally assessed, so **AI top** usually compares two frames, while **Sharpest** compares the whole burst. [BurstFrameMarks](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstFrameMarks.swift) · [BurstFramePicksBar](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstFramePicksBar.swift) · [BurstFrameMarksTests](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/BurstFrameMarksTests.swift)
 
 ## Review States
 
@@ -436,12 +445,12 @@ treated as a current cache hit.
 
 ## Grid projection and keyboard ownership
 
-[CullingGridProjection.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/ViewModels/CullingGridProjection.swift) memoizes visible files, burst ordering, selection
+[CullingGridProjection.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/CullingGridProjection.swift) memoizes visible files, burst ordering, selection
 IDs and badge data. Its key combines content/similarity/saliency mutation
 revisions, source URL, rating and review filters, grouped mode and score
 availability. Cache hits avoid rebuilding membership sets during view updates.
 The cache itself is observation-ignored; mutation sites must advance the
-corresponding revision. [RawCullTests/CullingGridProjectionTests.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCullTests/CullingGridProjectionTests.swift) checks
+corresponding revision. [RawCullTests/CullingGridProjectionTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/CullingGridProjectionTests.swift) checks
 reuse and invalidation.
 
 `ReviewKeyboardScope` restricts local event monitors to the anchored key window,
@@ -450,13 +459,13 @@ Option combinations are left to their owners. In grouped grid mode,
 `ThumbnailKeyboardRouting` consumes Return, Escape, B, 2 and U as burst commands
 before ordinary rating dispatch, including reserved commands that cannot act.
 This prevents an unavailable burst command from becoming a rating edit. See
-[RawCullTests/ReviewKeyboardScopeTests.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCullTests/ReviewKeyboardScopeTests.swift) and
-[RawCullTests/ThumbnailKeyboardRoutingTests.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCullTests/ThumbnailKeyboardRoutingTests.swift).
+[RawCullTests/ReviewKeyboardScopeTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/ReviewKeyboardScopeTests.swift) and
+[RawCullTests/ThumbnailKeyboardRoutingTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/ThumbnailKeyboardRoutingTests.swift).
 
 ## Single Images is a synthetic review workspace
 
 Singletons remain real one-file groups in the analysis result. In the Single
-Images grid projection, [CullingGridProjection.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/ViewModels/CullingGridProjection.swift)
+Images grid projection, [CullingGridProjection.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/CullingGridProjection.swift)
 flattens visible singleton files into one presentation group with ID **−1**.
 `compareBurstGroup` uses that ID when opening this queue. The workspace obtains
 `singleImageReviewFiles` from singleton membership in active catalog order,
@@ -471,9 +480,9 @@ singleton groups with per-group persistence suppressed, then saves once.
 Persistence therefore uses real group signatures; −1 is not a stored domain
 group and must not become input to the ranking engine.
 
-Read [BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift),
-[BurstCullingWorkspaceView.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift)
-and [CullingGridCoordinatorTests.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCullTests/CullingGridCoordinatorTests.swift) together. The
+Read [BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift),
+[BurstCullingWorkspaceView.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift)
+and [CullingGridCoordinatorTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/CullingGridCoordinatorTests.swift) together. The
 tests cover the combined singleton workspace and review-state behavior.
 
 ## Workspace components and work ownership
@@ -488,7 +497,7 @@ These presentation extractions do not change RawCullCore's ranking formula.
 
 ## Review session and membership-based persistence
 
-[BurstReviewSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/ViewModels/BurstReviewSessionModel.swift) owns results,
+[BurstReviewSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/BurstReviewSessionModel.swift) owns results,
 explicit states, queue filter, comparison group and undo entry. `BurstWorkflowController`
 keeps its facade and coordinates ratings, navigation, persistence and admission.
 Reset clears the same session object rather than replacing it.
@@ -500,12 +509,12 @@ state. Manual overrides retain precedence when decisions are applied, without
 redundant persistence. Rating undo consumes its entry without reverting the
 established workflow state. `contentRevision` is in the grid-projection cache key.
 
-[BurstReviewStateMapping.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/BurstAnalysis/BurstReviewStateMapping.swift)
+[BurstReviewStateMapping.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/BurstAnalysis/BurstReviewStateMapping.swift)
 shares snapshot/restore rules across the coordinator and live review. Membership
 signatures map decisions onto current group IDs; `.none` and invalid signatures
 are omitted. Missing file references are filtered. The persisted schema is
-unchanged. Read [CullingGridCoordinatorTests.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCullTests/CullingGridCoordinatorTests.swift) and
-[BurstAnalysisCoordinatorTests.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCullTests/BurstAnalysisCoordinatorTests.swift) for the contracts.
+unchanged. Read [CullingGridCoordinatorTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/CullingGridCoordinatorTests.swift) and
+[BurstAnalysisCoordinatorTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/BurstAnalysisCoordinatorTests.swift) for the contracts.
 
 ## Missing AF evidence in older burst caches
 
@@ -514,8 +523,8 @@ model. It analyzes only files with valid AF points and missing AF-center scores,
 retains access, and checks cancellation/scoring identity before publication.
 It does not start while ordinary scoring is active. Existing blended scores
 and recommended winners are not replaced. Read
-[SharpnessScoringModel.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift)
-and [SharpnessScoringTests.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCullTests/SharpnessScoringTests.swift).
+[SharpnessScoringModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift)
+and [SharpnessScoringTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/SharpnessScoringTests.swift).
 
 ## Manual Close-ups in the current workspace
 
@@ -557,4 +566,4 @@ while the candidate order matches the current group and its source frames.
 **Restore Best Frame Order** clears that order. A successful check also marks the
 frame with most face detail. If the faces differ too much in size, no order is
 applied and the filmstrip says that face detail is unavailable. Persisted burst
-recommendations and ratings remain independent. [BurstCullingWorkspaceView.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift)
+recommendations and ratings remain independent. [BurstCullingWorkspaceView.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift)

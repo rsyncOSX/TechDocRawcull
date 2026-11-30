@@ -9,17 +9,17 @@ tags = ["image-analysis", "sharpness", "focus-mask", "vision", "swift-package", 
 categories = ["technical details"]
 mermaid = true
 weight = 20
-reviewed_commit = "328b570bf14d44bcf33efc58dc23da94bfadf439"
-reviewed_version = "3.5.0"
-reviewed_build = 469
-reviewed_on = "2026-11-25"
-review_scope = "Audited 1.4.1: capture fallbacks, fixed threshold, descriptor 2/7, Vision queue and calibration scale."
+reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
+reviewed_version = "3.5.1"
+reviewed_build = 472
+reviewed_on = "2026-11-30"
+review_scope = "Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread."
 +++
 
 # How PhotoAnalysisKit Is Constructed
 
 > **Revision audited:** PhotoAnalysisKit `1.4.1` at
-> `2f41e8b756f006e0218f86b103801ebb47cf8983`, the version RawCull 3.5.0 resolves.
+> `2f41e8b756f006e0218f86b103801ebb47cf8983`, the version RawCull 3.5.1 resolves.
 
 PhotoAnalysisKit is the reusable measurement layer extracted from RawCull. It
 turns a decoded `CGImage` plus neutral capture metadata into sharpness,
@@ -546,7 +546,7 @@ that concern belongs in RawCull's adapter or policy layer.
 | Metal source and compiled resource   | `Sources/PhotoAnalysisKit/Resources/`                                             |
 | Extraction decisions                 | `Documentation/ExtractionMap.md`                                                  |
 | Public behavior tests                | `Tests/PhotoAnalysisKitTests/`                                                    |
-| RawCull decode and result adapter    | [RawCull/Model/ViewModels/FocusandSharpness/RawCullPhotoAnalysisAdapter.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/ViewModels/FocusandSharpness/RawCullPhotoAnalysisAdapter.swift)    |
+| RawCull decode and result adapter    | [RawCull/Model/ViewModels/FocusandSharpness/RawCullPhotoAnalysisAdapter.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/FocusandSharpness/RawCullPhotoAnalysisAdapter.swift)    |
 
 Next, see how package-neutral measurements become culling-domain decisions in
 [How RawCullCore Is Constructed](../rawcullcore/).

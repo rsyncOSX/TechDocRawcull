@@ -3,13 +3,13 @@ title: Performance Measurement
 linkTitle: Performance
 description: RAW ZoomView preview measurements, historical catalog findings, benchmark semantics, and validation limits.
 weight: 85
-lastmod: 2026-11-25
+lastmod: 2026-11-30
 
-reviewed_commit: "328b570bf14d44bcf33efc58dc23da94bfadf439"
-reviewed_version: "3.5.0"
-reviewed_build: 469
-reviewed_on: "2026-11-25"
-review_scope: "Stated what 3.5.0 leaves unmeasured. Recorded measurements are unchanged."
+reviewed_commit: "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
+reviewed_version: "3.5.1"
+reviewed_build: 472
+reviewed_on: "2026-11-30"
+review_scope: "Stated what 3.5.0 and 3.5.1 leave unmeasured. Recorded measurements are unchanged."
 ---
 
 # Performance Measurement
@@ -360,6 +360,8 @@ latency, memory or frame-time measurement accompanies them. The magnifier loads 
 full-size embedded preview only while it is on. The focus-mask layer runs a saliency
 pass and a mask render on the retained overview when it is shown. Treat both as
 unmeasured work on demand.
+
+Builds 470 to 472 (3.5.1) add the closest-calls burst run and change no measured path. A closest-calls run assesses fewer bursts than **Assess All Bursts**, but its time and memory were not measured.
 
 One known repetition is confirmed in source and unmeasured: the burst workspace
 builds a dictionary over the whole active catalog each time it resolves its files,

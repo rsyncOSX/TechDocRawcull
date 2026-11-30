@@ -2,13 +2,13 @@
 title: RawCull Tech Documentation
 linkTitle: Documentation
 menu: { main: { weight: 20 } }
-lastmod: 2026-11-25
+lastmod: 2026-11-30
 
-reviewed_commit: "328b570bf14d44bcf33efc58dc23da94bfadf439"
-reviewed_version: "3.5.0"
-reviewed_build: 469
-reviewed_on: "2026-11-25"
-review_scope: "Moved the baseline to 3.5.0 build 469, added the 3.5.0 change table and a reading route to the open findings."
+reviewed_commit: "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
+reviewed_version: "3.5.1"
+reviewed_build: 472
+reviewed_on: "2026-11-30"
+review_scope: "Moved the baseline to 3.5.1 build 472 and added the 3.5.1 change table."
 ---
 
 ## RawCull Developer Notes
@@ -19,7 +19,7 @@ behavior lives, how data moves through the app, and which invariants must
 survive a change.
 
 Source paths in these pages are relative to the named repository. App paths such
-as [RawCull/Model/ViewModels/RawCullViewModel.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/ViewModels/RawCullViewModel.swift) belong to the RawCull
+as [RawCull/Model/ViewModels/RawCullViewModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/RawCullViewModel.swift) belong to the RawCull
 repository. Package paths belong to the separately versioned Swift packages
 referenced by `RawCull.xcodeproj`; this documentation repository does not
 contain or compile source snapshots.
@@ -54,9 +54,9 @@ user-selected folders, export, or copying.
 
 | Area                       | Primary source                                                            | Responsibility                                                                                                                |
 | -------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| App composition            | [RawCull/Main/RawCullApp.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Main/RawCullApp.swift)                                           | Uses `RawCullApplicationState.live()` to assemble stable models/features, inject environment state, and define windows and commands |
-| Main presentation          | [RawCull/Main/RawCullMainView.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Main/RawCullMainView.swift)                                      | Switches between loupe, grid, similarity, rated, comparison, and Review modes and owns top-level sheets and overlays                  |
-| App orchestration          | [RawCull/Model/ViewModels/RawCullViewModel.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/ViewModels/RawCullViewModel.swift) | Assembles catalog, culling, burst, presentation and AI owners for environment injection                         |
+| App composition            | [RawCull/Main/RawCullApp.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Main/RawCullApp.swift)                                           | Uses `RawCullApplicationState.live()` to assemble stable models/features, inject environment state, and define windows and commands |
+| Main presentation          | [RawCull/Main/RawCullMainView.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Main/RawCullMainView.swift)                                      | Switches between loupe, grid, similarity, rated, comparison, and Review modes and owns top-level sheets and overlays                  |
+| App orchestration          | [RawCull/Model/ViewModels/RawCullViewModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/RawCullViewModel.swift) | Assembles catalog, culling, burst, presentation and AI owners for environment injection                         |
 | Background ownership       | `RawCull/Actors/`                                                         | Serializes scans, thumbnail requests, caches, persistence, extraction, and contention gates                                   |
 | App services and adapters  | `RawCull/Model/`                                                          | Connects the UI model to RAW parsing, sharpness analysis, AI providers, persistence, diagnostics, and rsync                   |
 | Reusable domain logic      | `RawCullCore` package                                                     | Value models and pure algorithms such as burst grouping and ranking                                                           |
@@ -97,9 +97,9 @@ The boundaries are based on ownership:
 - Security-scoped access remains alive at the app or operation boundary for as
   long as user-selected files are used.
 
-## Workspace owners in 3.5.0
+## Workspace owners in 3.5.1
 
-[RawCullViewModel.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/ViewModels/RawCullViewModel.swift) wires the long-lived workspace objects together.
+[RawCullViewModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/RawCullViewModel.swift) wires the long-lived workspace objects together.
 `workspaceEnvironment(_:)` supplies those objects to SwiftUI. Views read the
 state and operations they use through the environment or explicit inputs.
 
@@ -145,9 +145,9 @@ because it shows both ownership and the complete lifetime of the operation.
 
 ## Reviewed source baseline
 
-Reviewed on **25 November 2026** against **RawCull 3.5.0 build 469**,
-commit [328b570b](https://github.com/rsyncOSX/RawCull/commit/328b570bf14d44bcf33efc58dc23da94bfadf439). The commit
-is present on both `version-3.5.0` and `main`. The Xcode workspace resolves
+Reviewed on **30 November 2026** against **RawCull 3.5.1 build 472**,
+commit [6f2fc03e](https://github.com/rsyncOSX/RawCull/commit/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7), tagged `v3.5.1`. The commit
+is present on both `version-3.5.1` and `main`. The Xcode workspace resolves
 24 remote pins. See the [package snapshot]({{< relref "/docs/packages/_index.md" >}}) and
 [review record]({{< relref "/docs/update.md" >}}). Historical measurements retain
 their original source revisions.
@@ -159,6 +159,14 @@ for generic RAW admission, temporary EV rendering, histogram and clipping.
 The [developer guide]({{< relref "apidocs/rawcullapidoc.md" >}})
 provides the application tour; its detailed method reference is separate.
 
+## What is new in 3.5.1
+
+| Area | Change | Guide |
+| --- | --- | --- |
+| Burst assessment | **Assess Closest Calls** assesses only low- and medium-confidence bursts with two distinct top frames, low confidence first. **Assess All Bursts** keeps the earlier behavior | [Burst Groups]({{< relref "burstgroup.md" >}}#assess-the-ranked-pair-in-each-burst) |
+| AI Assessment window | The filmstrip keeps the left pane's frame before the right pane's | [Burst Groups]({{< relref "burstgroup.md" >}}#three-opinions-on-the-best-frame) |
+| Review photo | The magnifier is no longer saved, so Review opens with it off | [AI Models]({{< relref "ai/aiinrawcull.md" >}}#read-a-result) |
+
 ## What is new in 3.5.0
 
 | Area | Change | Guide |
@@ -166,14 +174,14 @@ provides the application tour; its detailed method reference is separate.
 | Review controls | Focus check is preselected, and choosing a type is separate from running it | [AI Models]({{< relref "ai/aiinrawcull.md" >}}) |
 | Review photo | Focus point, focus mask and magnifier layers | [AI Models]({{< relref "ai/aiinrawcull.md" >}}#read-a-result), [Viewer Architecture]({{< relref "viewer-architecture.md" >}}) |
 | Burst frames | AI top, Sharpest and Best Frame marks, with a bar when they differ | [Burst Groups]({{< relref "burstgroup.md" >}}#three-opinions-on-the-best-frame) |
-| Burst assessment | Reassess asks first, and the toolbar and maintenance actions are disabled during a run | [Burst Groups]({{< relref "burstgroup.md" >}}) |
+| Burst assessment | Starting a new run over existing results asks first, and the toolbar and maintenance actions are disabled during a run | [Burst Groups]({{< relref "burstgroup.md" >}}) |
 | Developer tools | `make test-full` syncs version and build into the README | [Developer guide]({{< relref "apidocs/rawcullapidoc.md" >}}) |
 
 ## State ownership and historical catalog performance
 
-`BurstWorkflowController` retains [BurstReviewSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/ViewModels/BurstReviewSessionModel.swift)
+`BurstWorkflowController` retains [BurstReviewSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/BurstReviewSessionModel.swift)
 for review decisions, independently of viewport/image sessions.
-`SimilarityScoringModel` retains [RawCullSemanticSearchModel.swift](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchModel.swift)
+`SimilarityScoringModel` retains [RawCullSemanticSearchModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchModel.swift)
 for semantic evidence, provider configuration and queries, while keeping its
 existing forwarding API. Combined Review still has one mutable feature/run
 owner, with orchestration, work support and comparison in separate extensions.
@@ -184,7 +192,7 @@ each file's grid gate before the save. See
 October 25 catalog reference, coalesced progress, cache-state limits and deferred
 validation. The phase 3–6 encoder, grid and source-load candidates were deferred; reduced
 sampled main-thread work does not establish faster loading or smoother frames.
-The build 469 smoke manifest expects 384 unique test identifiers. [Test targets](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/Makefile)
+The build 472 smoke manifest expects 384 unique test identifiers, as in build 469. [Test targets](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/Makefile)
 
 ## RAW previews in ZoomView
 

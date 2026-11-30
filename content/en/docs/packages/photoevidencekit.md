@@ -9,17 +9,17 @@ tags = ["close-ups", "image-inspection", "swift-package", "architecture"]
 categories = ["technical details"]
 mermaid = true
 weight = 50
-reviewed_commit = "328b570bf14d44bcf33efc58dc23da94bfadf439"
-reviewed_version = "3.5.0"
-reviewed_build = 469
-reviewed_on = "2026-11-25"
-review_scope = "Audited 1.1.5: device-pixel scale and owned detected-face crops."
+reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
+reviewed_version = "3.5.1"
+reviewed_build = 472
+reviewed_on = "2026-11-30"
+review_scope = "Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread."
 +++
 
 # How PhotoEvidenceKit Is Constructed
 
 > **Revision audited:** PhotoEvidenceKit `1.1.5` at
-> `e49d34adcfa2e2c43a4240c2e962dbe9defa4cad`, the version RawCull 3.5.0 resolves.
+> `e49d34adcfa2e2c43a4240c2e962dbe9defa4cad`, the version RawCull 3.5.1 resolves.
 
 [PhotoEvidenceKit on GitHub](https://github.com/rsyncOSX/PhotoEvidenceKit) is a reusable manual image-inspection package. It lets a
 photographer compare selected regions, retain a reference while navigating, and

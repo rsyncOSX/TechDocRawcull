@@ -3,22 +3,22 @@ author = "Thomas Evensen"
 title = "New Features"
 linkTitle = "New Features"
 date = "2026-11-05"
-lastmod = "2026-11-25"
-description = "RawCull 3.5.0 features, competition and the prioritized plan."
+lastmod = "2026-11-30"
+description = "RawCull 3.5.1 features, competition and the prioritized plan."
 tags = ["roadmap", "planning", "culling"]
 categories = ["technical details"]
 weight = 55
 
-reviewed_commit = "328b570bf14d44bcf33efc58dc23da94bfadf439"
-reviewed_version = "3.5.0"
-reviewed_build = 469
-reviewed_on = "2026-11-25"
-review_scope = "Updated the destination for 3.5.0."
+reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
+reviewed_version = "3.5.1"
+reviewed_build = 472
+reviewed_on = "2026-11-30"
+review_scope = "Updated the destination for 3.5.1."
 +++
 
 # New Features
 
-This section tracks what RawCull 3.5.0 build 469 provides and what should come
+This section tracks what RawCull 3.5.1 build 472 provides and what should come
 next. Implementation status in the source does not establish store-release
 availability.
 

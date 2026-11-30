@@ -9,11 +9,11 @@ tags = ["swift-package", "modules", "learning", "architecture"]
 categories = ["technical details"]
 mermaid = true
 weight = 1
-reviewed_commit = "328b570bf14d44bcf33efc58dc23da94bfadf439"
-reviewed_version = "3.5.0"
-reviewed_build = 469
-reviewed_on = "2026-11-25"
-review_scope = "Moved the worked example to the resolved 1.1.5 manifest."
+reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
+reviewed_version = "3.5.1"
+reviewed_build = 472
+reviewed_on = "2026-11-30"
+review_scope = "Checked against the 3.5.1 delta; only source links and the review marker moved."
 +++
 
 # One Package, Three Imports: Understanding Swift Modules

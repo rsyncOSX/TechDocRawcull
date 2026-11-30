@@ -7,11 +7,11 @@ weight = 21
 tags = ["cache", "concurrency", "evictions", "swift"]
 categories = ["technical details"]
 
-reviewed_commit = "328b570bf14d44bcf33efc58dc23da94bfadf439"
-reviewed_version = "3.5.0"
-reviewed_build = 469
-reviewed_on = "2026-11-25"
-review_scope = "Reread the walkthrough against unchanged source. Only source links moved."
+reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
+reviewed_version = "3.5.1"
+reviewed_build = 472
+reviewed_on = "2026-11-30"
+review_scope = "Checked against the 3.5.1 delta; only source links and the review marker moved."
 +++
 
 # Synchronizing Cache Storage and Accounting
@@ -52,7 +52,7 @@ update its own accounting. Test fixtures consequently disabled eviction tracking
 ## One Wrapper Owns Storage, Metadata, and Callbacks
 
 The new
-[`TrackedThumbnailCache.swift`](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Model/Cache/TrackedThumbnailCache.swift)
+[`TrackedThumbnailCache.swift`](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/Cache/TrackedThumbnailCache.swift)
 combines these responsibilities:
 
 ```swift
@@ -146,7 +146,7 @@ They are not a combined snapshot while other tasks are mutating the cache.
 
 ## Integration with SharedMemoryCache
 
-[`SharedMemoryCache.swift`](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCull/Actors/SharedMemoryCache.swift)
+[`SharedMemoryCache.swift`](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Actors/SharedMemoryCache.swift)
 remains an actor for configuration and memory-pressure handling. Its two
 synchronous cache endpoints become:
 
@@ -167,7 +167,7 @@ track their own evictions exactly like the production owner.
 
 ## Tests That Protect the Contract
 
-[`CacheAccountingConcurrencyTests.swift`](https://github.com/rsyncOSX/RawCull/blob/328b570bf14d44bcf33efc58dc23da94bfadf439/RawCullTests/CacheAccountingConcurrencyTests.swift)
+[`CacheAccountingConcurrencyTests.swift`](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/CacheAccountingConcurrencyTests.swift)
 contains three Swift Testing tests, each parameterized for preview and grid:
 
 | Test | Workload | Checked result |
