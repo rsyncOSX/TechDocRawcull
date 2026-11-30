@@ -18,7 +18,7 @@ review_scope = "Whole app, RawCullMCP tool and scripts, test targets excluded. M
 
 # Code Complexity Assessment
 
-Most of RawCull's code is AI-generated. This page records how complex that code is, where the complexity sits, and which parts an average Swift and SwiftUI developer will find hard to follow.
+This page records how complex that code is, where the complexity sits, and which parts an average Swift and SwiftUI developer will find hard to follow.
 
 **Overall rating: moderate, about 6 out of 10** (10 is hardest to follow). Most of the code is well structured. The complexity is concentrated in a handful of places, and most of it comes from the problem itself (AI pipelines, concurrency, burst analysis) rather than from careless code.
 
