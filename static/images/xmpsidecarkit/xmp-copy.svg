@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 800" width="960" height="800" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>Copying RAW files together with their XMP sidecars</title>
+  <defs>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#000" flood-opacity="0.18"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a64d6"/>
+    </marker>
+  </defs>
+  <rect width="960" height="800" fill="#ffffff"/>
+
+  <circle cx="34" cy="30" r="13" fill="#0a64d6"/><text x="34" y="35" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">1</text>
+  <text x="56" y="35" font-size="15" font-weight="600" fill="#1d1d1f">The Copy sheet gets one new section; everything else is today's sheet</text>
+
+  <!-- Copy sheet -->
+  <g filter="url(#shadow)">
+    <rect x="24" y="54" width="560" height="430" rx="12" fill="#ffffff" stroke="#c7c7cc"/>
+  </g>
+  <rect x="24" y="54" width="560" height="34" rx="12" fill="#ececee"/>
+  <rect x="24" y="76" width="560" height="12" fill="#ececee"/>
+  <rect x="38" y="60" width="62" height="22" rx="6" fill="#ffffff" stroke="#c7c7cc"/>
+  <text x="69" y="76" font-size="12.5" text-anchor="middle" fill="#1d1d1f">Close</text>
+  <rect x="510" y="60" width="62" height="22" rx="6" fill="#0a64d6"/>
+  <text x="541" y="76" font-size="12.5" text-anchor="middle" fill="#ffffff">Copy</text>
+
+  <text x="42" y="114" font-size="13" font-weight="600" fill="#6e6e73">Copy Options</text>
+  <rect x="42" y="124" width="250" height="24" rx="6" fill="#ececee"/>
+  <rect x="44" y="126" width="112" height="20" rx="5" fill="#ffffff"/>
+  <text x="100" y="141" font-size="12.5" text-anchor="middle" fill="#1d1d1f">Tagged files</text>
+  <text x="224" y="141" font-size="12.5" text-anchor="middle" fill="#1d1d1f">By minimum rating</text>
+  <rect x="42" y="160" width="14" height="14" rx="3" fill="#ffffff" stroke="#9a9aa0"/>
+  <text x="64" y="172" font-size="12.5" fill="#1d1d1f">Dry run</text>
+
+  <!-- New section -->
+  <rect x="36" y="190" width="536" height="140" rx="8" fill="#e8f1fd" stroke="#0a64d6"/>
+  <text x="50" y="212" font-size="13" font-weight="600" fill="#0a3d80">XMP Sidecars</text>
+  <rect x="146" y="200" width="34" height="16" rx="8" fill="#0a64d6"/><text x="163" y="212" font-size="10" fill="#fff" text-anchor="middle">new</text>
+  <rect x="50" y="224" width="14" height="14" rx="3" fill="#0a64d6"/><text x="52" y="236" font-size="11" fill="#fff">✓</text>
+  <text x="72" y="236" font-size="12.5" fill="#1d1d1f">Copy XMP sidecars with the RAW files</text>
+  <rect x="50" y="248" width="14" height="14" rx="3" fill="#0a64d6"/><text x="52" y="260" font-size="11" fill="#fff">✓</text>
+  <text x="72" y="260" font-size="12.5" fill="#1d1d1f">Write changed ratings to sidecars before copying</text>
+  <text x="72" y="284" font-size="11.5" fill="#1d1d1f">1 sidecar will be written first: _DSC4636.xmp (rated since the last export)</text>
+  <text x="72" y="302" font-size="11.5" fill="#6e6e73">If a sidecar conflicts or is newer than RawCull, Copy stops and opens</text>
+  <text x="72" y="318" font-size="11.5" fill="#6e6e73">Export Ratings to XMP so you can decide first.</text>
+
+  <line x1="36" y1="346" x2="572" y2="346" stroke="#e5e5ea"/>
+  <text x="42" y="372" font-size="12" fill="#6e6e73">Source</text>
+  <text x="120" y="372" font-size="12.5" fill="#1d1d1f">/Users/…/Pictures_raw/2026/owls_nov</text>
+  <text x="42" y="402" font-size="12" fill="#6e6e73">Destination</text>
+  <text x="120" y="402" font-size="12.5" fill="#1d1d1f">/Volumes/Work/owls_nov</text>
+  <rect x="440" y="388" width="130" height="22" rx="6" fill="#ffffff" stroke="#c7c7cc"/>
+  <text x="505" y="403" font-size="12" text-anchor="middle" fill="#1d1d1f">Select destination</text>
+  <line x1="36" y1="424" x2="572" y2="424" stroke="#e5e5ea"/>
+  <text x="42" y="452" font-size="12.5" fill="#1d1d1f">Result: 5 RAW files · 5 sidecars · 241 MB</text>
+  <text x="42" y="472" font-size="11.5" fill="#6e6e73">Dry run lists the sidecars too, so the pairing can be checked before copying.</text>
+
+  <!-- Order of work -->
+  <rect x="608" y="54" width="328" height="430" rx="10" fill="#f5f5f7" stroke="#d0d0d5"/>
+  <text x="624" y="80" font-size="14" font-weight="600" fill="#1d1d1f">What happens on Copy</text>
+  <g font-size="12.5" fill="#1d1d1f">
+    <circle cx="634" cy="106" r="10" fill="#0a64d6"/><text x="634" y="110" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">a</text>
+    <text x="652" y="110" font-weight="600">Write sidecars (if ticked)</text>
+    <text x="652" y="128" fill="#6e6e73">Same export plan as the menu</text>
+    <text x="652" y="144" fill="#6e6e73">command; only create and update</text>
+    <text x="652" y="160" fill="#6e6e73">entries run without asking.</text>
+
+    <circle cx="634" cy="190" r="10" fill="#0a64d6"/><text x="634" y="194" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">b</text>
+    <text x="652" y="194" font-weight="600">Build the file list</text>
+    <text x="652" y="212" fill="#6e6e73">Today's list of RAW names, plus the</text>
+    <text x="652" y="228" fill="#6e6e73">names of sidecars that exist for</text>
+    <text x="652" y="244" fill="#6e6e73">them (existingSidecarNames).</text>
+
+    <circle cx="634" cy="274" r="10" fill="#0a64d6"/><text x="634" y="278" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">c</text>
+    <text x="652" y="278" font-weight="600">Run rsync as today</text>
+    <text x="652" y="296" font-family="Menlo, monospace" font-size="11" fill="#1d1d1f">--from0 --files-from=list</text>
+    <text x="652" y="312" font-family="Menlo, monospace" font-size="11" fill="#1d1d1f">--itemize-changes --update</text>
+    <text x="652" y="330" fill="#6e6e73">One rsync run copies both files.</text>
+
+    <circle cx="634" cy="360" r="10" fill="#b25e00"/><text x="634" y="364" font-size="11" fill="#fff" text-anchor="middle" font-weight="700">!</text>
+    <text x="652" y="364" font-weight="600">--update keeps newer files</text>
+    <text x="652" y="382" fill="#6e6e73">A sidecar already edited at the</text>
+    <text x="652" y="398" fill="#6e6e73">destination is not overwritten.</text>
+    <text x="652" y="414" fill="#6e6e73">The result lists it as skipped.</text>
+
+    <text x="624" y="452" fill="#6e6e73" font-size="11.5">No sidecar? The RAW file is copied alone;</text>
+    <text x="624" y="468" fill="#6e6e73" font-size="11.5">missing names never reach rsync.</text>
+  </g>
+
+  <!-- Step 2 -->
+  <circle cx="34" cy="520" r="13" fill="#0a64d6"/><text x="34" y="525" font-size="14" font-weight="700" fill="#fff" text-anchor="middle">2</text>
+  <text x="56" y="525" font-size="15" font-weight="600" fill="#1d1d1f">“Tagged files” (2 stars or more): each RAW file travels with its sidecar</text>
+
+  <!-- Source folder -->
+  <rect x="24" y="542" width="300" height="240" rx="10" fill="#fbfbfd" stroke="#d0d0d5"/>
+  <text x="38" y="564" font-size="12.5" font-weight="600" fill="#1d1d1f">📁 Source · owls_nov</text>
+  <g font-size="12" fill="#1d1d1f">
+    <rect x="34" y="572" width="280" height="36" rx="5" fill="#e7f5ea"/>
+    <text x="42" y="587">_DSC4627.ARW <tspan fill="#d18b00">★★★</tspan></text><text x="42" y="602" fill="#1e7e34">_DSC4627.xmp</text>
+    <rect x="34" y="612" width="280" height="36" rx="5" fill="#e7f5ea"/>
+    <text x="42" y="627">_DSC4631.ARW <tspan fill="#d18b00">★★★★★</tspan></text><text x="42" y="642" fill="#1e7e34">_DSC4631.xmp <tspan fill="#6e6e73" font-size="11">rating imported from Lightroom</tspan></text>
+    <rect x="34" y="652" width="280" height="36" rx="5" fill="#e7f5ea"/>
+    <text x="42" y="667">_DSC4636.ARW <tspan fill="#d18b00">★★★</tspan></text><text x="42" y="682" fill="#1e7e34">_DSC4636.xmp <tspan fill="#6e6e73" font-size="11">created in step a</tspan></text>
+    <text x="42" y="706" fill="#6e6e73">+ _DSC4632, _DSC4633 with sidecars</text>
+    <line x1="34" y1="716" x2="314" y2="716" stroke="#e5e5ea"/>
+    <text x="42" y="734" fill="#9a9aa0">_DSC4628.ARW Keeper + .xmp</text>
+    <text x="42" y="752" fill="#9a9aa0">_DSC4629.ARW Reject + .xmp</text>
+    <text x="42" y="770" fill="#9a9aa0">_DSC4630.ARW unrated</text>
+    <text x="232" y="752" fill="#9a9aa0" font-size="11">not tagged,</text>
+    <text x="232" y="768" fill="#9a9aa0" font-size="11">not copied</text>
+  </g>
+
+  <line x1="328" y1="640" x2="362" y2="640" stroke="#0a64d6" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- files-from list -->
+  <rect x="366" y="542" width="228" height="240" rx="10" fill="#1d1d1f"/>
+  <text x="380" y="564" font-size="12" font-weight="600" fill="#ffffff">--files-from list</text>
+  <g font-family="Menlo, monospace" font-size="11.5" fill="#e5e5ea">
+    <text x="380" y="590">_DSC4627.ARW</text>
+    <text x="380" y="606" fill="#7ee08f">_DSC4627.xmp</text>
+    <text x="380" y="622">_DSC4631.ARW</text>
+    <text x="380" y="638" fill="#7ee08f">_DSC4631.xmp</text>
+    <text x="380" y="654">_DSC4632.ARW</text>
+    <text x="380" y="670" fill="#7ee08f">_DSC4632.xmp</text>
+    <text x="380" y="686">_DSC4633.ARW</text>
+    <text x="380" y="702" fill="#7ee08f">_DSC4633.xmp</text>
+    <text x="380" y="718">_DSC4636.ARW</text>
+    <text x="380" y="734" fill="#7ee08f">_DSC4636.xmp</text>
+  </g>
+  <text x="380" y="764" font-size="11" fill="#9a9aa0">green = added by XMPSidecarKit</text>
+
+  <line x1="598" y1="640" x2="632" y2="640" stroke="#0a64d6" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- Destination -->
+  <rect x="636" y="542" width="300" height="240" rx="10" fill="#fbfbfd" stroke="#d0d0d5"/>
+  <text x="650" y="564" font-size="12.5" font-weight="600" fill="#1d1d1f">📁 Destination · /Volumes/Work/owls_nov</text>
+  <g font-size="12" fill="#1d1d1f">
+    <text x="650" y="592">_DSC4627.ARW   <tspan fill="#1e7e34">_DSC4627.xmp</tspan></text>
+    <text x="650" y="614">_DSC4631.ARW   <tspan fill="#1e7e34">_DSC4631.xmp</tspan></text>
+    <text x="650" y="636">_DSC4632.ARW   <tspan fill="#1e7e34">_DSC4632.xmp</tspan></text>
+    <text x="650" y="658">_DSC4633.ARW   <tspan fill="#1e7e34">_DSC4633.xmp</tspan></text>
+    <text x="650" y="680">_DSC4636.ARW   <tspan fill="#1e7e34">_DSC4636.xmp</tspan></text>
+    <line x1="646" y1="696" x2="926" y2="696" stroke="#e5e5ea"/>
+    <text x="650" y="718" fill="#6e6e73">Import this folder into Lightroom or</text>
+    <text x="650" y="736" fill="#6e6e73">Capture One: the stars and rejects come</text>
+    <text x="650" y="754" fill="#6e6e73">with the photos. The catalog JSON stays</text>
+    <text x="650" y="772" fill="#6e6e73">with RawCull and is not copied.</text>
+  </g>
+</svg>

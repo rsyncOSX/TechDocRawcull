@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>What RawCull writes into an XMP sidecar</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#0a64d6"/>
+    </marker>
+  </defs>
+  <rect width="960" height="600" fill="#ffffff"/>
+
+  <!-- Left: RawCull rating store -->
+  <text x="24" y="34" font-size="17" font-weight="600" fill="#1d1d1f">RawCull rating store</text>
+  <text x="24" y="54" font-size="12" fill="#6e6e73">Catalog JSON, unchanged by XMP support</text>
+  <rect x="24" y="68" width="330" height="268" rx="10" fill="#f5f5f7" stroke="#d0d0d5"/>
+  <g font-size="13" fill="#1d1d1f">
+    <text x="40" y="94" font-weight="600" fill="#6e6e73" font-size="11">FILE</text>
+    <text x="190" y="94" font-weight="600" fill="#6e6e73" font-size="11">RAWCULL</text>
+    <text x="276" y="94" font-weight="600" fill="#6e6e73" font-size="11">VALUE</text>
+    <line x1="36" y1="102" x2="342" y2="102" stroke="#d0d0d5"/>
+    <text x="40" y="126">_DSC4627.ARW</text><text x="190" y="126" fill="#d18b00">★★★</text><text x="276" y="126" font-family="Menlo, monospace" font-size="12">3</text>
+    <text x="40" y="160">_DSC4628.ARW</text><text x="190" y="160">Keeper</text><text x="276" y="160" font-family="Menlo, monospace" font-size="12">0</text>
+    <text x="40" y="194">_DSC4629.ARW</text><text x="190" y="194" fill="#c62828">Rejected</text><text x="276" y="194" font-family="Menlo, monospace" font-size="12">-1</text>
+    <text x="40" y="228">_DSC4630.ARW</text><text x="190" y="228" fill="#6e6e73">Unrated</text><text x="276" y="228" font-family="Menlo, monospace" font-size="12" fill="#6e6e73">nil</text>
+  </g>
+  <line x1="36" y1="250" x2="342" y2="250" stroke="#d0d0d5"/>
+  <text x="40" y="274" font-size="12" font-weight="600" fill="#6e6e73">Never written to XMP</text>
+  <text x="40" y="294" font-size="12" fill="#6e6e73">Sharpness and AF evidence, burst winners,</text>
+  <text x="40" y="312" font-size="12" fill="#6e6e73">AI findings, tag dates, caches</text>
+
+  <!-- Mapping table -->
+  <text x="24" y="376" font-size="15" font-weight="600" fill="#1d1d1f">Mapping (done by RawCull, not the package)</text>
+  <rect x="24" y="388" width="330" height="186" rx="10" fill="#ffffff" stroke="#d0d0d5"/>
+  <g font-size="13" fill="#1d1d1f">
+    <text x="40" y="414" font-size="11" font-weight="600" fill="#6e6e73">RAWCULL</text>
+    <text x="200" y="414" font-size="11" font-weight="600" fill="#6e6e73">xmp:Rating</text>
+    <line x1="36" y1="422" x2="342" y2="422" stroke="#d0d0d5"/>
+    <text x="40" y="446">2 … 5 stars</text><text x="200" y="446" font-family="Menlo, monospace" font-size="12">2 … 5</text>
+    <text x="40" y="474">Keeper</text><text x="200" y="474" font-family="Menlo, monospace" font-size="12">1</text>
+    <text x="226" y="474" font-size="11" fill="#b25e00">proposed</text>
+    <text x="40" y="502" fill="#c62828">Rejected</text><text x="200" y="502" font-family="Menlo, monospace" font-size="12">-1</text>
+    <text x="40" y="530" fill="#6e6e73">Unrated</text><text x="200" y="530" fill="#6e6e73">no sidecar written</text>
+    <text x="40" y="558" font-size="11" fill="#6e6e73">Import maps back the same way; 0 or missing = unrated</text>
+  </g>
+
+  <!-- Arrows -->
+  <path d="M356,122 C400,122 400,208 440,208" fill="none" stroke="#0a64d6" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M356,156 C410,156 400,416 440,416" fill="none" stroke="#0a64d6" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M356,190 C400,190 400,484 440,484" fill="none" stroke="#c62828" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M356,224 C390,224 400,552 440,552" fill="none" stroke="#9a9aa0" stroke-width="2" stroke-dasharray="5 4"/>
+
+  <!-- Right: existing sidecar updated -->
+  <text x="444" y="34" font-size="17" font-weight="600" fill="#1d1d1f">Sidecars beside the RAW files</text>
+  <text x="444" y="54" font-size="12" fill="#6e6e73">Only xmp:Rating is added or changed; everything else is kept byte for byte</text>
+  <rect x="444" y="68" width="492" height="244" rx="10" fill="#fbfbfd" stroke="#d0d0d5"/>
+  <rect x="444" y="68" width="492" height="30" rx="10" fill="#ececee"/>
+  <rect x="444" y="88" width="492" height="10" fill="#ececee"/>
+  <text x="458" y="88" font-size="13" font-weight="600" fill="#1d1d1f">_DSC4627.xmp</text>
+  <text x="922" y="88" font-size="11" fill="#6e6e73" text-anchor="end">existing sidecar, written by Lightroom → updated</text>
+  <g font-family="Menlo, monospace" font-size="11.5" fill="#9a9aa0">
+    <text x="458" y="120">&lt;x:xmpmeta xmlns:x="adobe:ns:meta/"&gt;</text>
+    <text x="470" y="138">&lt;rdf:RDF …&gt;</text>
+    <text x="482" y="156">&lt;rdf:Description rdf:about=""</text>
+    <text x="500" y="174">xmlns:xmp="http://ns.adobe.com/xap/1.0/"</text>
+    <text x="500" y="192">xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"</text>
+    <rect x="494" y="198" width="160" height="20" rx="4" fill="#e8f1fd" stroke="#0a64d6"/>
+    <text x="500" y="212" fill="#0a64d6" font-weight="700">xmp:Rating="3"</text>
+    <text x="500" y="230">crs:Exposure2012="+0.35"</text>
+    <text x="500" y="248">crs:WhiteBalance="As Shot" …&gt;</text>
+    <text x="494" y="266">&lt;dc:subject&gt;…owl…&lt;/dc:subject&gt;</text>
+    <text x="482" y="284">&lt;/rdf:Description&gt; &lt;/rdf:RDF&gt;</text>
+    <text x="458" y="302">&lt;/x:xmpmeta&gt;</text>
+  </g>
+  <text x="664" y="212" font-size="11" fill="#0a64d6">← the only change RawCull makes</text>
+  <text x="922" y="270" font-size="11" fill="#6e6e73" text-anchor="end">editor settings and keywords</text>
+  <text x="922" y="284" font-size="11" fill="#6e6e73" text-anchor="end">are kept as they are</text>
+
+  <!-- New minimal sidecar -->
+  <rect x="444" y="330" width="492" height="118" rx="10" fill="#fbfbfd" stroke="#d0d0d5"/>
+  <rect x="444" y="330" width="492" height="30" rx="10" fill="#ececee"/>
+  <rect x="444" y="350" width="492" height="10" fill="#ececee"/>
+  <text x="458" y="350" font-size="13" font-weight="600" fill="#1d1d1f">_DSC4628.xmp</text>
+  <text x="922" y="350" font-size="11" fill="#6e6e73" text-anchor="end">no sidecar yet → new minimal sidecar created</text>
+  <g font-family="Menlo, monospace" font-size="11.5" fill="#9a9aa0">
+    <text x="458" y="382">&lt;?xpacket begin="…"?&gt;&lt;x:xmpmeta …&gt;&lt;rdf:RDF …&gt;</text>
+    <text x="470" y="400">&lt;rdf:Description rdf:about="" xmlns:xmp="…"</text>
+    <rect x="482" y="406" width="160" height="20" rx="4" fill="#e8f1fd" stroke="#0a64d6"/>
+    <text x="488" y="420" fill="#0a64d6" font-weight="700">xmp:Rating="1"</text>
+    <text x="648" y="420">/&gt;</text>
+    <text x="458" y="440">&lt;/rdf:RDF&gt;&lt;/x:xmpmeta&gt;&lt;?xpacket end="w"?&gt;</text>
+  </g>
+
+  <!-- Reject -->
+  <rect x="444" y="464" width="492" height="56" rx="10" fill="#fbfbfd" stroke="#d0d0d5"/>
+  <text x="458" y="488" font-size="13" font-weight="600" fill="#1d1d1f">_DSC4629.xmp</text>
+  <rect x="566" y="474" width="168" height="20" rx="4" fill="#fdecec" stroke="#c62828"/>
+  <text x="572" y="488" font-family="Menlo, monospace" font-size="11.5" fill="#c62828" font-weight="700">xmp:Rating="-1"</text>
+  <text x="458" y="510" font-size="11" fill="#6e6e73">Reject, as Lightroom writes it. Capture One handling to be qualified.</text>
+
+  <!-- Unrated -->
+  <rect x="444" y="530" width="492" height="44" rx="10" fill="#ffffff" stroke="#c7c7cc" stroke-dasharray="5 4"/>
+  <text x="458" y="557" font-size="13" fill="#6e6e73">_DSC4630 — unrated: no sidecar is created, an existing one is left alone</text>
+</svg>
