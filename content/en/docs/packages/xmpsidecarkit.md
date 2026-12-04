@@ -20,10 +20,11 @@ review_scope = "New design. App call sites checked against the version-3.5.2 bra
 
 > **Status: proposal.** This page designs rank 1 of the
 > [prioritized plan]({{< relref "/docs/newfeatures.md" >}}#prioritized-plan),
-> *XMP sidecar export and import of decisions*. The package is scaffolded
-> (rating values, naming, state store and plan types); planning, merge and apply
-> are not implemented, and RawCull has no XMP code yet. The screens in section 2
-> are mockups. Editor behavior described here must be qualified before release.
+> *XMP sidecar export and import of decisions*. The package's core (steps 1–3
+> of the [implementation order](#10-implementation-order)) is implemented and
+> tested with synthetic fixtures. RawCull has no XMP code yet; it is integrated
+> only once the package is complete. The screens in section 2 are mockups.
+> Editor behavior described here must be qualified before release.
 
 ## 1. Goal and approach
 
@@ -205,18 +206,22 @@ public enum ConflictResolution: Sendable { case keepApp, keepSidecar, skip }
 
 public actor XMPExchangeEngine {
     public init(naming: SidecarNaming, formats: SidecarFormatPolicy = .proprietaryRAW,
-                store: any XMPExchangeStateStore)
+                store: any XMPExchangeStateStore,
+                now: @escaping @Sendable () -> Date = { Date() },   // xmp:MetadataDate
+                timeZone: TimeZone = .current)
 
-    public func planExport(folder: URL, items: [XMPExchangeItem]) async -> XMPExchangePlan
-    public func planImport(folder: URL, items: [XMPExchangeItem]) async -> XMPExchangePlan
+    /// Read sidecars and state; write nothing. Throw only if the state cannot be loaded.
+    public func planExport(folder: URL, items: [XMPExchangeItem]) async throws -> XMPExchangePlan
+    public func planImport(folder: URL, items: [XMPExchangeItem]) async throws -> XMPExchangePlan
 
     /// Export: writes sidecars and records state per successful file.
     /// Import: returns values for the host to apply; does not record yet.
+    /// Per-file failures are results; throws only if the state cannot be saved.
     public func apply(_ plan: XMPExchangePlan,
-                      resolutions: [String: ConflictResolution]) async -> [XMPApplyResult]
+                      resolutions: [String: ConflictResolution] = [:]) async throws -> [XMPApplyResult]
 
-    /// Import only: record state after the host has stored the ratings.
-    public func recordImported(_ results: [XMPApplyResult]) async
+    /// Record `importValue` results after the host has stored the ratings.
+    public func recordImported(_ results: [XMPApplyResult], in plan: XMPExchangePlan) async throws
 
     /// For the rsync handoff: names of sidecars that exist for these files.
     public nonisolated func existingSidecarNames(for fileNames: [String], in folder: URL) -> [String]
@@ -358,6 +363,20 @@ sidecar or skip per file (or for all conflicts at once) in the preview. An edito
 can clear a rating (sidecar rating 0 after an exchanged 3). On import that comes
 back as `importRating(nil)`, which the host applies as "unrated".
 
+How `apply` (step 3) carries out each resolution:
+
+| Resolution | Export plan | Import plan |
+| --- | --- | --- |
+| none given, or skip | skipped | skipped |
+| keep sidecar | `importValue`: the host stores the sidecar's rating, then calls `recordImported` | same |
+| keep app | the app's rating is written; an unrated app value is written as `0`, because it is an explicit choice | skipped: import never writes sidecars, so the conflict stays until an export |
+
+Before a sidecar is written or a value imported, its bytes are compared with
+the plan's digest. A file that changed since planning fails with `staleSidecar`
+and is left as it is; the photographer plans again. State is saved once per
+`apply`, only for files that were written or agree; a failed save leaves
+written sidecars that the next plan finds in step and records.
+
 The state is keyed by the folder path. If a catalog folder is moved, or an
 external drive mounts under another name, the history is not found and every
 file is treated as a first exchange; differing ratings then show as conflicts.
@@ -457,10 +476,10 @@ is a test aid, not a dependency.
 
 1. Package skeleton, `XMPRating`, naming (done in the scaffold). Format policy,
    pair detection, ImageIO read, text patch with verification and
-   `xmp:MetadataDate`, with fixture tests.
+   `xmp:MetadataDate`, with fixture tests. **Done.**
 2. State store and planning (export and import), with the change-detection
-   tests.
-3. Atomic apply, stale detection and results.
+   tests. **Done.**
+3. Atomic apply, stale detection and results. **Done.**
 4. RawCull adapter, menu commands and a plain preview sheet; Copy sheet section,
    write-before-copy and rsync sidecar list; banner on catalog open.
 5. `XMPSidecarUI` if the plain sheet proves too much app code.
