@@ -331,8 +331,27 @@ for unrelated reasons.
 | same | changed, rating same | `unchanged` (record new hash) | `unchanged` (record new hash) |
 | changed | changed, ratings equal | `unchanged` (record) | `unchanged` (record) |
 | changed | changed, ratings differ | `conflict` | `conflict` |
-| no record, sidecar has no rating | – | `create` or `updateSidecar` | `skipped(.noSidecarRating)` |
+| changed to unrated in RawCull | same | `skipped(.noAppDecision)` | `skipped(.appNewer)` |
+| no record, sidecar has no rating | – | `updateSidecar` | `skipped(.noSidecarRating)` |
+| no record, rating only in the sidecar | – | `skipped(.noAppDecision)` | `importRating` |
+| no record, ratings equal | – | `unchanged` | `unchanged` |
 | no record, both have ratings that differ | – | `conflict` | `conflict` |
+| no sidecar file (never written, or deleted) | – | `createSidecar` (or `skipped(.noAppDecision)`) | `skipped(.noSidecarRating)` |
+
+Rules that apply to every row, settled while implementing planning (step 2):
+
+- **0 means unrated.** A sidecar rating of `0` and a missing rating are the same
+  value in every comparison.
+- **A deleted sidecar never clears a rating.** If the sidecar is gone, import
+  skips the file and export writes a new one.
+- **Clearing a rating in RawCull does not reach the sidecar.** An unrated photo
+  gets no sidecar write, so the editor keeps its last exported rating.
+- **Sidecars the package must not change are skipped in both directions:** an
+  unsupported rating value (`unsupportedRating`) or form (`unsupportedXMPForm`).
+  A malformed or unreadable sidecar is reported as failed with the reason.
+- **The Windows rating notice** appears only on entries where RawCull would
+  write the sidecar (create, update or conflict).
+- **Planning writes nothing**, neither sidecars nor exchange state.
 
 A conflict is never resolved by "newest wins". The user picks keep app, keep
 sidecar or skip per file (or for all conflicts at once) in the preview. An editor
