@@ -64,8 +64,11 @@ and counts are illustrative. Select a mockup to open it at full size.
 RawCull writes **one value per photo**: the photographer's decision as
 `xmp:Rating`. Stars stay stars, a reject becomes `-1`, and a keeper becomes one
 star (proposed, see [section 7](#7-rawcull-rating-mapping)). Unrated photos get
-no sidecar. In an existing sidecar, written by Lightroom for example, only that
-one property changes; develop settings, keywords and labels stay as they are.
+no sidecar. In an existing sidecar, written by Lightroom for example, only the
+rating changes, together with `xmp:MetadataDate`, which records when metadata
+last changed. Develop settings, keywords and labels stay as they are. Sidecars
+are written for proprietary RAW files only; DNG and JPEG files carry their XMP
+inside the file, so they are skipped (see [section 5](#5-reading-and-merging-xmp)).
 Analysis data such as sharpness scores, AF evidence, burst winners and AI
 findings stays in RawCull.
 
@@ -127,7 +130,7 @@ macOS 26, no external dependencies, MIT licence, exact-version pin in RawCull.
 
 | Product | Responsibility | Imports |
 | --- | --- | --- |
-| `XMPSidecarKit` | Sidecar naming, XMP read and merge, exchange planning, conflict detection, atomic writes, exchange-state store | Foundation, CryptoKit |
+| `XMPSidecarKit` | Sidecar naming and format rules, XMP read and merge, exchange planning, conflict detection, atomic writes, exchange-state store | Foundation, ImageIO (reading and verification), CryptoKit |
 | `XMPSidecarUI` (optional) | SwiftUI list of plan entries with per-file status, conflict choice and result rows | SwiftUI, `XMPSidecarKit` |
 
 `XMPSidecarUI` exists only to keep the RawCull sheet thin. It shows what the
@@ -151,6 +154,21 @@ public struct XMPRating: Hashable, Sendable, Codable {
 public enum SidecarNaming: Sendable, Codable {
     case replaceExtension           // _DSC1234.xmp  (Lightroom Classic, Capture One)
     case appendExtension            // _DSC1234.ARW.xmp  (darktable)
+}
+
+/// Which originals get a sidecar. Formats whose editors read embedded XMP
+/// (DNG, JPEG, TIFF, HEIC) are skipped rather than given a sidecar no one reads.
+public struct SidecarFormatPolicy: Sendable {
+    public static let proprietaryRAW: SidecarFormatPolicy   // ARW, NEF, CR2, CR3, RAF, ORF, RW2, PEF, ...
+    public func usesSidecar(fileName: String) -> Bool
+}
+
+public enum XMPSkipReason: Hashable, Sendable {
+    case noAppDecision, noSidecarRating, sidecarNewer, appNewer
+    case unsupportedRating(String)  // e.g. "2.5" or "7": valid or invalid XMP, but not a RawCull value
+    case embeddedXMPFormat          // DNG, JPEG, ...: the editor reads XMP inside the file
+    case sidecarSharedWith(String)  // _DSC1.JPG skipped: _DSC1.xmp belongs to _DSC1.ARW
+    case unsupportedXMPForm         // rating stored in a form the text patch does not handle
 }
 
 /// One file the host wants to exchange, with its current app-side rating
@@ -186,7 +204,8 @@ public struct XMPExchangePlan: Sendable {
 public enum ConflictResolution: Sendable { case keepApp, keepSidecar, skip }
 
 public actor XMPExchangeEngine {
-    public init(naming: SidecarNaming, store: any XMPExchangeStateStore)
+    public init(naming: SidecarNaming, formats: SidecarFormatPolicy = .proprietaryRAW,
+                store: any XMPExchangeStateStore)
 
     public func planExport(folder: URL, items: [XMPExchangeItem]) async -> XMPExchangePlan
     public func planImport(folder: URL, items: [XMPExchangeItem]) async -> XMPExchangePlan
@@ -215,22 +234,74 @@ The two-step import (`apply`, then `recordImported`) matters because
 
 ## 5. Reading and merging XMP
 
-**Preserve everything that is not ours.** Lightroom and Capture One sidecars
-carry develop settings (`crs:`), keywords, labels and history. The engine changes
-exactly one property, `xmp:Rating`, and leaves every other node, namespace,
-attribute and the `<?xpacket?>` wrapper intact.
+**Find the rating by namespace, not by prefix.** The rating is the `Rating`
+property in the XMP basic namespace `http://ns.adobe.com/xap/1.0/`. The `xmp:`
+prefix is only a convention: older Adobe files bind the same namespace to
+`xap:`, and any tool may choose another prefix. Matching on the text
+`xmp:Rating` would miss those ratings and could add a second one. This is how
+the Adobe XMP Toolkit identifies properties too (see [section 11](#11-comparison-with-the-adobe-xmp-toolkit-sdk)).
 
-- Parse with Foundation `XMLDocument` (macOS) and edit the DOM in place.
-  `CGImageMetadata` from ImageIO is simpler but re-serializes the whole packet;
-  use it only if round-trip tests show no loss.
-- Accept both forms editors write: `xmp:Rating="3"` as an attribute on
-  `rdf:Description`, and `<xmp:Rating>3</xmp:Rating>` as an element. Write back
-  in the form that was found. For new sidecars use the attribute form.
-- If several `rdf:Description` blocks exist, update the one that already holds
-  `xmp:Rating`; otherwise the first one, adding the `xmp` namespace if missing.
-- Ratings outside -1...5, or non-numeric, are read as `skipped(.invalidRating)`
-  and never overwritten silently.
+**Read with ImageIO.** `CGImageMetadataCreateFromXMPData` parses the sidecar into
+a namespace-aware model, handles the attribute and element forms and the
+`<?xpacket?>` wrapper, and returns the rating by namespace and name. Planning
+uses only this read.
+
+**Write with a minimal text patch.** Lightroom and Capture One sidecars carry
+develop settings (`crs:`), keywords, labels and history. Re-serializing the
+whole document, whether with ImageIO, `XMLDocument` or the Adobe toolkit, can
+change whitespace, quoting, namespace order and escaping. To keep every byte
+outside the change:
+
+- Locate the rating's value text in the original bytes (the attribute value, or
+  the element's text) under the prefix the file binds to the XMP namespace, and
+  replace only that value. Do the same for `xmp:MetadataDate`.
+- If the file has no rating yet, insert one attribute on the `rdf:Description`
+  that already declares the XMP namespace; if none does, add the namespace
+  declaration and the attribute to the first `rdf:Description`.
+- If the rating occurs more than once, or in a form the patch does not handle
+  (for example `rdf:parseType="Resource"`), skip the file with
+  `unsupportedXMPForm`. Do not fall back to re-serializing.
+- **Verify before swapping in:** parse the patched bytes with ImageIO and check
+  that the rating is the new value and every other property is unchanged.
+  Otherwise the write fails and the original stays untouched.
+
+**Update `xmp:MetadataDate` with the rating.** The XMP specification uses it to
+record when metadata last changed, and Adobe applications maintain it. When
+RawCull changes a rating it sets `xmp:MetadataDate` to the current time (ISO
+8601 with time zone). It does not touch `xmp:ModifyDate`, which describes the
+image. Whether Lightroom uses this date to detect external changes is part of
+editor qualification.
+
+**Other values in the file:**
+
+- `xmp:Rating` is a real number in the XMP specification. RawCull reads whole
+  numbers from -1 to 5 (`"3"` or `"3.0"`); anything else, such as `"2.5"`, is
+  `unsupportedRating` and is never overwritten silently.
+- Some Windows tools also write `MicrosoftPhoto:Rating` on a 0–99 scale. If it is
+  present, the preview flags it, because after a RawCull change the two ratings
+  disagree. The first version does not rewrite it.
 - A sidecar that does not parse is reported as an error and left untouched.
+
+**New sidecars** contain only the `x:xmpmeta` and `rdf:RDF` elements, one
+`rdf:Description` with `xmp:Rating` and `xmp:MetadataDate`, and an `x:xmptk`
+attribute naming XMPSidecarKit. They have no `<?xpacket?>` wrapper and no
+padding, like Camera Raw sidecars (to confirm in qualification). An existing
+wrapper is always kept.
+
+**Which files get a sidecar.** Lightroom Classic and Camera Raw read XMP embedded
+in DNG, JPEG, TIFF and HEIC files and, as far as this design knows, ignore a
+`.xmp` beside them. The first version therefore writes sidecars for proprietary
+RAW formats only and skips the others with `embeddedXMPFormat`. Writing into DNG
+files stays out of scope. Editor qualification confirms the rule per editor.
+
+**RAW+JPEG pairs.** With `replaceExtension`, `_DSC1.ARW` and `_DSC1.JPG` share
+`_DSC1.xmp`. The sidecar belongs to the RAW file; the JPEG is skipped with
+`sidecarSharedWith("_DSC1.ARW")`. Planning checks every sidecar name for more
+than one original before anything is written.
+
+**Name matching.** An existing sidecar is found regardless of case
+(`_DSC1.XMP`), so case-sensitive volumes behave like the default ones. A new
+sidecar uses a lower-case `.xmp`.
 
 **Writes are atomic and checked.** Before writing, re-read and hash the sidecar.
 If it differs from what the plan saw, the entry fails with `staleSidecar` and the
@@ -239,7 +310,10 @@ it in with `FileManager.replaceItemAt`. A failed write stays in the result list
 as retryable and is never recorded as exchanged.
 
 No sidecar is created for a file without an app decision, and the engine never
-writes into RAW files.
+writes into RAW, DNG or JPEG files. This matches the Adobe toolkit's safe save
+(`kXMPFiles_UpdateSafely`: write a temporary file, then swap). The stale check
+goes further: Adobe has no equivalent of failing when the file changed after
+it was read.
 
 ## 6. Change detection without timestamps
 
@@ -264,6 +338,11 @@ A conflict is never resolved by "newest wins". The user picks keep app, keep
 sidecar or skip per file (or for all conflicts at once) in the preview. An editor
 can clear a rating (sidecar rating 0 after an exchanged 3). On import that comes
 back as `importRating(nil)`, which the host applies as "unrated".
+
+The state is keyed by the folder path. If a catalog folder is moved, or an
+external drive mounts under another name, the history is not found and every
+file is treated as a first exchange; differing ratings then show as conflicts.
+Keying by a folder identity that survives a move is an open question.
 
 ## 7. RawCull rating mapping
 
@@ -325,8 +404,13 @@ stored are exported. The MCP helper does not read or write XMP in this version.
 
 - Fixture sidecars from Lightroom Classic, Capture One and darktable, including
   develop settings, keywords and both rating forms. After a merge, every byte
-  outside `xmp:Rating` must be the same, or the XML must compare equal
-  node by node.
+  outside the `xmp:Rating` and `xmp:MetadataDate` values must be the same.
+- The XMP namespace bound to another prefix (`xap:`), a sidecar without an XMP
+  namespace declaration, a rating in `rdf:parseType="Resource"` form, a
+  duplicated rating, decimal ratings (`"3.0"`, `"2.5"`), `MicrosoftPhoto:Rating`,
+  UTF-8 with a byte-order mark, and an upper-case `.XMP` name.
+- RAW+JPEG pairs sharing one sidecar name, and DNG and JPEG originals.
+- A patch that would fail ImageIO verification leaves the original untouched.
 - Every row of the change-detection table, including the first exchange with no
   record.
 - Malformed XML, invalid ratings, read-only folders, a sidecar changed between
@@ -342,11 +426,19 @@ stored are exported. The MCP helper does not read or write XMP in this version.
 | darktable | `appendExtension` naming; stars and reject appear | Change rating, import |
 
 Record for each editor whether it re-reads a changed sidecar on its own. A
-written sidecar does not mean an open catalog has picked it up.
+written sidecar does not mean an open catalog has picked it up. Also confirm
+per editor: whether it ignores sidecars for DNG and JPEG, whether it uses
+`xmp:MetadataDate`, and that a new sidecar without a packet wrapper is read.
+
+As an independent check during testing, the sidecars RawCull writes can also be
+parsed with a second tool such as ExifTool or the Adobe toolkit's samples. This
+is a test aid, not a dependency.
 
 ## 10. Implementation order
 
-1. Package skeleton, `XMPRating`, naming, read and merge with fixture tests.
+1. Package skeleton, `XMPRating`, naming (done in the scaffold). Format policy,
+   pair detection, ImageIO read, text patch with verification and
+   `xmp:MetadataDate`, with fixture tests.
 2. State store and planning (export and import), with the change-detection
    tests.
 3. Atomic apply, stale detection and results.
@@ -355,7 +447,45 @@ written sidecar does not mean an open catalog has picked it up.
 5. `XMPSidecarUI` if the plain sheet proves too much app code.
 6. Editor qualification and the user documentation for each editor's read step.
 
-## 11. Open questions
+## 11. Comparison with the Adobe XMP Toolkit SDK
+
+The [Adobe XMP Toolkit SDK](https://github.com/adobe/XMP-Toolkit-SDK) is the
+reference implementation of XMP: XMPCore (the data model, parsing and
+serialization) and XMPFiles (finding and updating XMP in files), in C++, BSD
+licensed. XMPSidecarKit is not a replacement for it. It covers the one property
+RawCull exchanges, plus the workflow around it, which the toolkit does not
+have. The overlapping functions were compared to make sure they behave the same
+way where it matters.
+
+| Function | Adobe XMP Toolkit | XMPSidecarKit | Result |
+| --- | --- | --- | --- |
+| Parse | `TXMPMeta::ParseFromBuffer` into a full data model | ImageIO `CGImageMetadataCreateFromXMPData` | Same idea, platform parser; no C++ dependency |
+| Identify a property | Namespace URI plus name (`GetProperty`, `SetProperty`) | Namespace URI plus name | Adopted from Adobe (section 5) |
+| Rating value | `GetProperty_Float`; the spec defines a real number | Whole numbers -1…5, other values reported | Narrower on purpose; nothing is overwritten silently |
+| Serialize | `SerializeToBuffer` rewrites the whole model; options for wrapper, padding and format | Text patch of the changed values, verified by re-parsing | Keeps editor files byte-identical outside the change |
+| Metadata date | Maintained by Adobe applications | Set with every rating change | Adopted |
+| Packet wrapper and padding | Optional wrapper (`kXMP_OmitPacketWrapper`), padding for in-place updates | Existing wrapper kept; new sidecars without wrapper or padding | Sidecars are rewritten whole, so padding has no use |
+| Safe save | `CloseFile(kXMPFiles_UpdateSafely)`: temporary file, then swap | Temporary file and `replaceItemAt` | Same |
+| Concurrent change | Not handled | Hash check before write (`staleSidecar`) | Beyond the toolkit |
+| Sidecar location | `GetAssociatedResources` for formats with sidecar handlers; RAW not documented | Naming, format policy, pair detection | Needed; not offered for RAW |
+| Exchange state, plans, conflicts | None | State store, plans, resolutions | RawCull-specific |
+
+**Not taken from the toolkit:** arrays, structures, qualifiers, language
+alternatives, aliases, the namespace registry, merge helpers (`ApplyTemplate`,
+`AppendProperties`), embedding XMP in files, and the plug-in architecture.
+
+**Why not depend on it:** it is a C++ library that needs a process-wide
+`Initialize` and `Terminate`, reports errors as C++ exceptions that Swift cannot
+catch, would need an Objective-C++ wrapper and its own build, and still leaves
+every RawCull-specific part to be written. ImageIO gives the namespace-aware
+reading XMPSidecarKit needs without any of that.
+
+This comparison is based on the toolkit's README and public headers
+(`TXMPMeta.hpp`, `TXMPFiles.hpp`, `XMP_Const.h`). The editor behaviours it relies
+on (sidecars ignored for DNG and JPEG, `xmp:MetadataDate`, sidecars without a
+packet wrapper) are listed for confirmation in section 9.
+
+## 12. Open questions
 
 - Keeper as one star (recommended) or a label, see section 7.
 - Default naming policy: `replaceExtension` with a setting for darktable users,
@@ -366,3 +496,9 @@ written sidecar does not mean an open catalog has picked it up.
 - Should **Write changed ratings before copying** be on by default?
 - Capture One's handling of `xmp:Rating="-1"` needs checking before reject is
   promised there.
+- Should the preview offer to update `MicrosoftPhoto:Rating` as well, or only
+  flag it?
+- A folder identity for the exchange state that survives moving the catalog or
+  remounting a drive (section 6).
+- Writing ratings into DNG files, if editors are confirmed to ignore sidecars
+  for them.

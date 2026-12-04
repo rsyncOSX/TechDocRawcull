@@ -49,7 +49,7 @@
 
   <!-- Right: existing sidecar updated -->
   <text x="444" y="34" font-size="17" font-weight="600" fill="#1d1d1f">Sidecars beside the RAW files</text>
-  <text x="444" y="54" font-size="12" fill="#6e6e73">Only xmp:Rating is added or changed; everything else is kept byte for byte</text>
+  <text x="444" y="54" font-size="12" fill="#6e6e73">Only xmp:Rating and xmp:MetadataDate change; everything else is kept byte for byte</text>
   <rect x="444" y="68" width="492" height="244" rx="10" fill="#fbfbfd" stroke="#d0d0d5"/>
   <rect x="444" y="68" width="492" height="30" rx="10" fill="#ececee"/>
   <rect x="444" y="88" width="492" height="10" fill="#ececee"/>
@@ -63,13 +63,15 @@
     <text x="500" y="192">xmlns:crs="http://ns.adobe.com/camera-raw-settings/1.0/"</text>
     <rect x="494" y="198" width="160" height="20" rx="4" fill="#e8f1fd" stroke="#0a64d6"/>
     <text x="500" y="212" fill="#0a64d6" font-weight="700">xmp:Rating="3"</text>
-    <text x="500" y="230">crs:Exposure2012="+0.35"</text>
-    <text x="500" y="248">crs:WhiteBalance="As Shot" …&gt;</text>
+    <rect x="494" y="220" width="330" height="18" rx="4" fill="#f2f7fe" stroke="#8fb5ec"/>
+    <text x="500" y="233" fill="#0a64d6">xmp:MetadataDate="2026-12-04T10:12:03+01:00"</text>
+    <text x="500" y="250">crs:Exposure2012="+0.35" …&gt;</text>
     <text x="494" y="266">&lt;dc:subject&gt;…owl…&lt;/dc:subject&gt;</text>
     <text x="482" y="284">&lt;/rdf:Description&gt; &lt;/rdf:RDF&gt;</text>
     <text x="458" y="302">&lt;/x:xmpmeta&gt;</text>
   </g>
-  <text x="664" y="212" font-size="11" fill="#0a64d6">← the only change RawCull makes</text>
+  <text x="664" y="212" font-size="11" fill="#0a64d6">← the rating RawCull writes</text>
+  <text x="832" y="233" font-size="11" fill="#0a64d6">← updated with it</text>
   <text x="922" y="270" font-size="11" fill="#6e6e73" text-anchor="end">editor settings and keywords</text>
   <text x="922" y="284" font-size="11" fill="#6e6e73" text-anchor="end">are kept as they are</text>
 
@@ -78,14 +80,14 @@
   <rect x="444" y="330" width="492" height="30" rx="10" fill="#ececee"/>
   <rect x="444" y="350" width="492" height="10" fill="#ececee"/>
   <text x="458" y="350" font-size="13" font-weight="600" fill="#1d1d1f">_DSC4628.xmp</text>
-  <text x="922" y="350" font-size="11" fill="#6e6e73" text-anchor="end">no sidecar yet → new minimal sidecar created</text>
+  <text x="922" y="350" font-size="11" fill="#6e6e73" text-anchor="end">no sidecar yet → minimal sidecar created</text>
   <g font-family="Menlo, monospace" font-size="11.5" fill="#9a9aa0">
-    <text x="458" y="382">&lt;?xpacket begin="…"?&gt;&lt;x:xmpmeta …&gt;&lt;rdf:RDF …&gt;</text>
+    <text x="458" y="382">&lt;x:xmpmeta x:xmptk="XMPSidecarKit 1.0"&gt;&lt;rdf:RDF …&gt;</text>
     <text x="470" y="400">&lt;rdf:Description rdf:about="" xmlns:xmp="…"</text>
-    <rect x="482" y="406" width="160" height="20" rx="4" fill="#e8f1fd" stroke="#0a64d6"/>
+    <rect x="482" y="406" width="118" height="20" rx="4" fill="#e8f1fd" stroke="#0a64d6"/>
     <text x="488" y="420" fill="#0a64d6" font-weight="700">xmp:Rating="1"</text>
-    <text x="648" y="420">/&gt;</text>
-    <text x="458" y="440">&lt;/rdf:RDF&gt;&lt;/x:xmpmeta&gt;&lt;?xpacket end="w"?&gt;</text>
+    <text x="608" y="420">xmp:MetadataDate="…"/&gt;</text>
+    <text x="458" y="440">&lt;/rdf:RDF&gt;&lt;/x:xmpmeta&gt;   (no packet wrapper)</text>
   </g>
 
   <!-- Reject -->
@@ -97,5 +99,5 @@
 
   <!-- Unrated -->
   <rect x="444" y="530" width="492" height="44" rx="10" fill="#ffffff" stroke="#c7c7cc" stroke-dasharray="5 4"/>
-  <text x="458" y="557" font-size="13" fill="#6e6e73">_DSC4630 — unrated: no sidecar is created, an existing one is left alone</text>
+  <text x="458" y="557" font-size="13" fill="#6e6e73">_DSC4630 unrated, and DNG/JPEG files: no sidecar is created</text>
 </svg>
