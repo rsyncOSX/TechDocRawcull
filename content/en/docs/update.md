@@ -100,8 +100,7 @@ For 3.5.1 the review read the full source diff, checked that every linked path e
 | [heavy.md]({{< relref "/docs/heavy.md" >}}) | Checked against the 3.5.1 delta; only source links and the review marker moved. |
 | [mcp.md]({{< relref "/docs/mcp.md" >}}) | Checked tool flow against unchanged helper sources, moved the source map to build 472 and named both in-app burst runs. |
 | [memorypressure.md]({{< relref "/docs/memorypressure.md" >}}) | Checked against the 3.5.1 delta; only source links and the review marker moved. |
-| [newfeatures/_index.md]({{< relref "/docs/newfeatures/_index.md" >}}) | Updated the destination for 3.5.1. |
-| [newfeatures/newfeatures.md]({{< relref "/docs/newfeatures/newfeatures.md" >}}) | Recorded the 3.5.1 delta and the release tags, and kept the ranked plan. Competitor evidence remains dated 5 November. |
+| [newfeatures.md]({{< relref "/docs/newfeatures.md" >}}) | Recorded the 3.5.1 delta and the release tags, and kept the ranked plan. Competitor evidence remains dated 5 November. |
 | [packages/_index.md]({{< relref "/docs/packages/_index.md" >}}) | Confirmed all 24 pins are unchanged at build 472. |
 | [packages/package-modules.md]({{< relref "/docs/packages/package-modules.md" >}}) | Checked against the 3.5.1 delta; only source links and the review marker moved. |
 | [packages/photoaikit.md]({{< relref "/docs/packages/photoaikit.md" >}}) | Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread. |
