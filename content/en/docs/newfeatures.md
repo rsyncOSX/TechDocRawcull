@@ -295,6 +295,9 @@ No AI recommendation becomes a rating because export was opened. A failed write
 stays retryable and is never reported as handed off. A written sidecar does not
 mean an open editor catalog has re-read it; document each editor's read step.
 
+The proposed package and app changes are in
+[XMPSidecarKit Design]({{< relref "/docs/packages/xmpsidecarkit.md" >}}).
+
 ### Scope for item 3: unified burst evidence
 
 1. Project existing AF and detail measurements onto the selected Close Up frames
