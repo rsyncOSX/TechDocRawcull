@@ -3,18 +3,18 @@ author = "Thomas Evensen"
 title = "RawCull Features and Competition"
 linkTitle = "Features and Competition"
 date = "2026-09-01"
-lastmod = "2026-12-04"
-description = "What RawCull 3.5.1 does today, how it compares with other culling applications, and what to build next."
+lastmod = "2026-12-05"
+description = "What RawCull 3.5.2 does today, how it compares with other culling applications, and what to build next."
 tags = ["roadmap", "features", "culling", "ai", "competition", "xmp", "faces", "mcp"]
 categories = ["technical details"]
 weight = 55
 aliases = ["/docs/newfeatures/newfeatures/"]
 
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-12-04"
-review_scope = "Moved to the docs level, removed the version history and kept the current capabilities, the competitor comparison and the ranked plan. Competitor evidence remains dated 5 November."
+reviewed_commit = "ee94765614770da0bac0ffa571bef1837f3a5d57"
+reviewed_version = "3.5.2"
+reviewed_build = 473
+reviewed_on = "2026-12-05"
+review_scope = "XMP rating exchange (plan item 1) marked complete on the version-3.5.2 branch, the comparison and the plan re-ranked around it. Competitor evidence remains dated 5 November."
 +++
 
 # RawCull Features and Competition
@@ -23,15 +23,16 @@ RawCull's strongest position is **local, evidence-based selection for RAW
 photographers who want to understand and control the decision**. It combines
 fast preview review, camera autofocus evidence, burst ranking, face and animal
 close-ups, semantic search, a single AI **Review** with three presets, and an
-MCP server for desktop AI clients. The next gains should come from getting
-decisions into an editor and from making the existing evidence easier to act
-on, not from adding more models.
+MCP server for desktop AI clients. Ratings and rejects now reach editors through
+XMP sidecars. The next gains should come from making the existing evidence
+easier to act on and from closing the eye-state gap, not from adding more
+models.
 
 ## Baseline and evidence
 
 | Item | Value |
 | --- | --- |
-| Application source | [`6f2fc03e`](https://github.com/rsyncOSX/RawCull/commit/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7) on `main`, **3.5.1 build 472** (tag `v3.5.1`) |
+| Application source | [`ee947656`](https://github.com/rsyncOSX/RawCull/commit/ee94765614770da0bac0ffa571bef1837f3a5d57) on `version-3.5.2`, **3.5.2 build 473** (not yet tagged; the last release is `v3.5.1`) |
 | Distribution | App Store only. App Store availability was outside this source review |
 | Platform | Apple silicon, macOS 27 |
 | Competitor evidence | Vendor documentation checked **5 November 2026** |
@@ -56,7 +57,8 @@ platform and release. Check prices and minimum OS versions before purchase.
 | Review (single AI entry point) | **Focus check** (SAM 3 masks, subject focus measurement, CLIP; no Qwen), **Describe** (one Qwen assessment) and **Full** (all stages, per-object crops, written report) for 1–8 selected or tagged images. Focus point, focus mask and magnifier on the Review photo. Results offer Tag and Rate for eligible catalog files, plus Mark Reviewed for an unambiguous burst | Bounded shortlist review, not whole-catalog culling. Qwen output is advisory. Describe and Full need 16 GB of unified memory, 32 GB recommended |
 | Burst AI assessment | Local Qwen assessment of the recommended and alternate frame of every burst (**Assess All Bursts**) or only of the close calls (**Assess Closest Calls**, low- and medium-confidence bursts, lowest first), with progress and cancel. AI top, Sharpest and Best Frame marks appear in both filmstrips | Up to two distinct ranked frames per eligible burst. Results last for the app session. Disagreement is shown, never merged or rated automatically |
 | MCP server | Bundled local helper: catalog queries while RawCull is closed, approved catalog setup, burst analysis, ranked recommendations and optional Qwen photo assessments from a desktop AI client | Authorization can be one-time or remembered. The AI client may send returned results to its own model provider |
-| Decisions and handoff | Batch tag/reject/rating, saved decisions, JPEG export and rsync copying of tagged or minimum-rated RAW files with live progress | Ratings are RawCull JSON, **not XMP**. Embedded-JPEG export is ARW/NEF/DNG-specific |
+| Decisions and handoff | Batch tag/reject/rating, saved decisions, JPEG export and rsync copying of tagged or minimum-rated RAW files with live progress | Embedded-JPEG export is ARW/NEF/DNG-specific |
+| XMP exchange | **Export Ratings to XMP…** (⇧⌘E) and **Import Ratings from XMP…** (⇧⌘I) with a per-file preview, conflict choice and result list; an import check when a catalog opens; sidecars copied with the RAW files and changed ratings written before copying. Built on [XMPSidecarKit]({{< relref "/docs/packages/xmpsidecarkit.md" >}}) 1.0.0 | Star ratings and reject only: no pick flags, colour labels, keywords or AI findings. Unrelated XMP is kept by minimal text patches. A written sidecar must still be read by the editor. Round trip qualified with DxO PhotoLab 9; Lightroom Classic and Capture One use fixtures so far |
 | Exposure inspection | Temporary EV/tone inspection, histogram and clipping overlays in zoom | Display-referred; not a sensor-domain RAW histogram, persistent edit or export adjustment |
 | Model management | Optional download, validation, licence presentation and resource controls for CLIP, SAM 3 and Qwen3-VL-2B | Local analysis still costs setup time, storage and memory |
 
@@ -83,11 +85,11 @@ document it.
 
 | Capability | RawCull | Competitors | Assessment |
 | --- | --- | --- | --- |
-| Decisions reach the editor (XMP or catalog) | No | Common | **Largest gap** |
-| Closed-eye / eye-sharpness assessment | No (face crops only) | Aftershoot, Narrative, Lightroom, Capture One | Gap for portrait and event work |
+| Decisions reach the editor (XMP or catalog) | Yes (ratings and reject via XMP sidecars, both directions, with conflict detection) | Common | Parity once Lightroom Classic and Capture One are qualified; no pick flags or colour labels |
+| Closed-eye / eye-sharpness assessment | No (face crops only) | Aftershoot, Narrative, Lightroom, Capture One | **Largest remaining gap** for portrait and event work |
 | Whole-shoot first pass / target yield | Partial (burst AI assessment of two frames, for every burst or only the close calls) | Aftershoot, Imagen, FilterPixel | Gap |
 | Ingest, renaming, metadata templates | No (rsync copy only) | Photo Mechanic | Gap, lower priority |
-| Windows / Linux | No | Most | Structural; XMP helps mixed-OS users sooner |
+| Windows / Linux | No | Most | Structural; XMP sidecars now let mixed-OS users carry ratings to an editor elsewhere |
 | Burst grouping and best-frame ranking | Yes, with confidence and cautions | Common | Parity |
 | Subject-mask focus measurement | Yes (Focus check) | Subject sharpness criteria in Lightroom, Narrative | Parity on intent, stronger on inspectability |
 | Local, offline analysis | Yes | Aftershoot, Excire, digiKam; not Imagen or DeepCull scoring | Shared strength |
@@ -98,9 +100,10 @@ document it.
 
 In short: RawCull leads on **inspectable evidence** (AF points, masks, regions,
 explained AI findings) and on **local AI-agent access**. It matches the field on
-burst ranking, local analysis and semantic search. It trails on **editor
-handoff**, **eye-state assessment** and **whole-shoot automation**, which are
-the features most photographers expect from a dedicated culler.
+burst ranking, local analysis and semantic search, and with XMP sidecars it now
+hands ratings to the editor and takes them back. It trails on **eye-state
+assessment** and **whole-shoot automation**, which photographers expect from a
+dedicated culler.
 
 ## Competitive landscape
 
@@ -129,7 +132,8 @@ that desktop capability exists in a vendor's mobile app.
 describes blur and closed-eye checks, duplicate grouping, key faces,
 configurable ratings and Cull to Target. RawCull's opportunity is a more
 inspectable technical comparison for difficult bursts, not another automatic
-score. Its larger gap is the complete journey from first pass to editor.
+score. With XMP handoff in place, its remaining gap is the automated first pass
+(target yield, closed-eye checks).
 [Aftershoot guide](https://support.aftershoot.com/en/articles/5223473-get-started-with-aftershoot-culling),
 [offline/platform FAQ](https://aftershoot.com/culling-faq/) [A].
 
@@ -209,14 +213,16 @@ the specialist products.
 
 ## Where RawCull can gain ground
 
-### 1. Get decisions into the editor
+### Done: decisions reach the editor
 
-XMP interoperability is the largest adoption blocker. Copying selected RAWs is
-useful, but decisions must survive in Lightroom Classic, Capture One and other
-editors without being rebuilt by hand. Every other improvement is worth less
-while the photographer has to redo the cull in the editor.
+XMP interoperability was the largest adoption blocker, and the first version is
+in place on the 3.5.2 branch. Ratings and rejects are exported to sidecars
+beside the originals and imported back, with a preview of every file, explicit
+conflict choices and no loss of unrelated XMP. What remains is qualification,
+not design: real round trips in Lightroom Classic and Capture One, and the open
+cases in the RawCullXMP test plan. See [the scope](#shipped-xmp-exchange).
 
-### 2. Explain difficult wildlife and sports burst decisions
+### 1. Explain difficult wildlife and sports burst decisions
 
 RawCull has camera AF evidence, subject masks, normalized detail scoring,
 Close Up, frame marks and Review. The missing piece is bringing them together
@@ -229,7 +235,16 @@ distinguish a missing eye assessment from an actual eye result. Keep the
 photographer's preferred gesture even when another frame scores higher.
 Narrative ranks wildlife sharpness and FilterPixel markets wildlife and sports
 criteria, so the claim to make is **a faster, verifiable decision on difficult
-bursts**, backed by photographer trials.
+bursts**, backed by photographer trials. Now that the chosen frame's rating
+reaches the editor, a faster decision here saves time all the way through.
+
+### 2. Add eye-state assessment for portraits and groups
+
+Face crops exist; eye state does not. Narrative, Aftershoot, Adobe and Capture
+One make closed-eye detection a baseline requirement for weddings and events.
+Add a calibrated open/closed/unknown result per face, handle glasses, small
+faces, profiles, occlusion and low light, and show each face in a group rather
+than one average. Qwen observations are not a blink detector.
 
 ### 3. Make the first pass simple; keep deep analysis for shortlists
 
@@ -238,25 +253,18 @@ Use the existing burst ranking and burst AI assessment to fill conservative
 overrides. Keep uncertain cases visible. Review's 1–8-image limit should stay an
 escalation path; running a VLM on every photograph needs its own throughput and
 quality justification. Target yield can follow once the queues are trusted, and
-must not silently drop unique moments.
+must not silently drop unique moments. Queue results stay suggestions until the
+photographer rates; only those ratings are exported to XMP.
 
-### 4. Add eye-state assessment for portraits and groups
-
-Face crops exist; eye state does not. Narrative, Aftershoot, Adobe and Capture
-One make closed-eye detection a baseline requirement for weddings and events.
-Add a calibrated open/closed/unknown result per face, handle glasses, small
-faces, profiles, occlusion and low light, and show each face in a group rather
-than one average. Qwen observations are not a blink detector.
-
-### 5. Earn trust through supported cameras and predictable performance
+### 4. Earn trust through supported cameras and predictable performance
 
 Publish a tested camera and format table that separates browsing, embedded
 preview, RAW development, AF metadata and JPEG extraction. A long extension list
 is less useful than knowing a specific camera workflow works. Keep browsing
 responsive while models load or run, and show model size, setup progress,
 cancellation and recovery. A Windows or Linux port would be far larger than any
-item here because the app depends on Apple frameworks; XMP serves mixed-OS
-workflows much sooner.
+item here because the app depends on Apple frameworks; XMP sidecars already
+serve mixed-OS workflows.
 
 ## Prioritized plan
 
@@ -266,39 +274,42 @@ qualification, not only implementation.
 
 | Rank | Work | Why | Effort | Done when |
 | --- | --- | --- | --- | --- |
-| **1** | **XMP sidecar export and import of decisions** | Largest adoption gap | Large | Lightroom Classic and Capture One round-trip; no loss of unrelated XMP; conflicts and failed writes visible per file |
-| **2** | **Qualify the current build: fix the open source findings, CI, lint baseline, Vision hang regression test, photographic check of the Review presets** | Product claims need a tested base before wider promotion | Medium | CI runs lint and smoke tests on pull requests; Focus check, Describe and Full checked on 20 real photos and every finding decided |
-| **3** | **Evidence on Close Up cards and an explained burst recommendation** | Turns existing measurements into the burst-decision differentiator | Medium | Each card shows AF and detail values with source, region and availability; incompatible values are withheld with a reason; the recommended frame explains itself |
-| **4** | **Eye open/closed/unknown per detected face** | Closes the main portrait gap on top of the existing face strip and People Ranking | Medium–large | Per-face results across glasses, profiles, small faces and low light, with a measured false-closed rate |
-| **5** | **Camera qualification table and performance baseline** | Makes product claims dependable | Ongoing, start small | Published per-camera matrix; cold/warm latency and peak memory for 500, 2,000 and 10,000 images |
-| 6 | Conservative Keep / Review / Likely Reject queues | Makes analysis usable at shoot scale; builds on burst AI assessment and Assess Closest Calls | Medium–large | Lower total review time; every Likely Reject audited in a labelled sample; manual decisions never overwritten |
+| ✅ | **XMP sidecar export and import of decisions** | Was the largest adoption gap | Large | Implemented on `version-3.5.2` with XMPSidecarKit 1.0.0; DxO PhotoLab 9 round trip passes. Lightroom Classic and Capture One move to rank 1 |
+| **1** | **Qualify and release 3.5.2: real Lightroom Classic and Capture One round trips, the open RawCullXMP cases, the open source findings, CI, lint baseline, Vision hang regression test, photographic check of the Review presets** | XMP is only an adoption win once it is released and verified in the editors people use | Medium | Both editors read and write ratings with RawCull, with real fixtures replacing the reconstructed ones; CI runs lint and smoke tests on pull requests; Focus check, Describe and Full checked on 20 real photos |
+| **2** | **Evidence on Close Up cards and an explained burst recommendation** | Turns existing measurements into the burst-decision differentiator | Medium | Each card shows AF and detail values with source, region and availability; incompatible values are withheld with a reason; the recommended frame explains itself |
+| **3** | **Eye open/closed/unknown per detected face** | Now the largest remaining gap; builds on the face strip and People Ranking | Medium–large | Per-face results across glasses, profiles, small faces and low light, with a measured false-closed rate |
+| **4** | **Camera qualification table and performance baseline** | Makes product claims dependable | Ongoing, start small | Published per-camera matrix; cold/warm latency and peak memory for 500, 2,000 and 10,000 images |
+| 5 | Conservative Keep / Review / Likely Reject queues | Makes analysis usable at shoot scale; builds on burst AI assessment and Assess Closest Calls | Medium–large | Lower total review time; every Likely Reject audited in a labelled sample; manual decisions never overwritten |
+| 6 | XMP follow-ups: pick flags and colour labels where editors agree, import of the `rdf:parseType="Resource"` rating form, state-file pruning for moved folders | Narrows the remaining handoff differences without new risk to ratings | Small–medium | Each addition has real editor fixtures and a round trip |
 | 7 | Wildlife animal-eye validation (birds, deer) and subject proposals in Close Up | Current animal support is documented for cats and dogs only | Medium | Measured detection rate on real bird and wildlife bursts; manual fallback stays authoritative |
 | 8 | Review presets over MCP; shared MCP IPC module | Extends the unique integration once the in-app presets are qualified | Small–medium | MCP clients can request Focus check; one shared module replaces duplicated helper sources |
 
-**Recommended scope for the next version:** items 1–3, with 4 if time allows.
-Items 5–8 can run alongside. The confirmed defects behind item 2 are listed under
+**Recommended scope for the next version:** release 3.5.2 with item 1, then
+items 2 and 3 for the version after. Items 4–8 can run alongside. The confirmed
+defects behind item 1 are listed under
 [open source findings]({{< relref "/docs/update.md" >}}#open-source-findings)
 and in [Open Tasks]({{< relref "/docs/open-tasks.md" >}}).
 
-### Scope for item 1: XMP exchange
+### Shipped: XMP exchange
 
-| First version | Deferred |
+| In 3.5.2 | Still deferred |
 | --- | --- |
-| Export chosen ratings and reject state to XMP sidecars beside the originals, with a preview of every file and value | Writing metadata into RAW files |
-| Read existing sidecars on catalog open or on request, with an import preview | Background two-way sync and folder watching |
-| Preserve unrelated XMP, including editor adjustments | RAW development settings exchange |
-| Detect changes since the last exchange and show conflicts; never resolve by newest timestamp | Universal pick flags or colour labels |
-| Copy RAW plus sidecar together in the rsync handoff | Burst winners, AI findings and caches in XMP |
-| Qualified Lightroom Classic and Capture One procedures | Editing editor databases directly |
+| Export ratings and reject state to XMP sidecars beside the originals, with a preview of every file and value | Writing metadata into RAW files |
+| Read existing sidecars when a catalog opens (banner) or on request, with an import preview | Background two-way sync and folder watching |
+| Preserve unrelated XMP, including editor adjustments, through minimal text patches | RAW development settings exchange |
+| Detect changes since the last exchange and show conflicts; never resolve by newest timestamp | Pick flags and colour labels |
+| Copy RAW plus sidecar together in the rsync handoff, writing changed ratings first | Burst winners, AI findings and caches in XMP |
+| Editor procedures recorded in the RawCullXMP test plan; DxO PhotoLab 9 qualified | Editing editor databases directly |
 
 No AI recommendation becomes a rating because export was opened. A failed write
 stays retryable and is never reported as handed off. A written sidecar does not
-mean an open editor catalog has re-read it; document each editor's read step.
+mean an open editor catalog has re-read it; each editor's read step is
+documented. Editors differ on reject: DxO PhotoLab 9 shows `-1` as 0 stars.
 
-The package and the planned app changes are in
+The package and the app changes are in
 [XMPSidecarKit Architecture]({{< relref "/docs/packages/xmpsidecarkit.md" >}}).
 
-### Scope for item 3: unified burst evidence
+### Scope for item 2: unified burst evidence
 
 1. Project existing AF and detail measurements onto the selected Close Up frames
    with region, render and algorithm revision, and show missing, loading, failed
