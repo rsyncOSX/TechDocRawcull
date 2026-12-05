@@ -127,8 +127,9 @@ workflow. The runtime sequence is not a package import chain.
    segmentation run behind typed contracts.
 5. [PhotoEvidenceKit](photoevidencekit/) — manual regions, retained references,
    source-labeled crops, and optional recorded AF-point assistance.
-6. [XMPSidecarKit Design](xmpsidecarkit/) — a proposed package for exchanging
-   ratings and rejects with editors through XMP sidecars. Not built yet.
+6. [XMPSidecarKit](xmpsidecarkit/) — ratings and rejects exchanged with
+   editors through XMP sidecars, with change detection and minimal patches.
+   Version 1.0.0; not yet imported by RawCull.
 7. Return to the app pages to see RawCull compose those independent boundaries,
    persist results, and present policy.
 
