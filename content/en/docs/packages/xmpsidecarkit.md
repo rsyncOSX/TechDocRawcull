@@ -12,15 +12,15 @@ weight = 60
 reviewed_commit = "11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3"
 reviewed_version = "1.0.0"
 reviewed_on = "2026-12-05"
-review_scope = "XMPSidecarKit 1.0.0 sources and tests read in full. RawCull does not import the package yet; the integration section describes the planned adapter."
+review_scope = "XMPSidecarKit 1.0.0 sources and tests read in full. The integration section describes RawCull at 2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6, the first commit that pins the package."
 +++
 
 # How XMPSidecarKit Is Constructed
 
 > **Revision audited:** XMPSidecarKit `1.0.0` at
-> `11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3`. RawCull 3.5.x does **not** pin or
-> import it yet; it is exercised end to end by the local RawCullXMP test app.
-> Section 9 describes how RawCull is meant to adopt it.
+> `11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3`. RawCull pins it exactly from the
+> 3.5.2 branch on; it was qualified end to end first by the local RawCullXMP test
+> app. Section 9 describes how RawCull uses it.
 
 [XMPSidecarKit on GitHub](https://github.com/rsyncOSX/XMPSidecarKit) exchanges
 star ratings and reject state between a macOS photo app and editors such as
@@ -378,10 +378,12 @@ two sides are compared directly.
 
 ## 9. RawCull Integration
 
-RawCull 3.5.x does not depend on XMPSidecarKit yet. The package is qualified
-first through **RawCullXMP**, a local, unsandboxed test app that reduces RawCull's
-rating workflow to a grid and a loupe and adds export, import on reopen and copy
-with sidecars. The planned adoption keeps the app change small.
+RawCull pins XMPSidecarKit **1.0.0** exactly and links both products
+(`XMPSidecarKit`, `XMPSidecarUI`) into the app target, starting with the
+3.5.2 branch at [`2c8db3b`](https://github.com/rsyncOSX/RawCull/commit/2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6).
+The workflow was qualified first in **RawCullXMP**, a local, unsandboxed test
+app that reduces RawCull's rating workflow to a grid and a loupe; RawCull adopts
+its adapter and sheets nearly unchanged. The one real difference is the sandbox.
 
 ### Rating mapping
 
@@ -397,22 +399,100 @@ and 2 both give two stars). The app adapter translates:
 
 The keeper rule lives in the host, so another host can map differently.
 
-### App changes
+### Where the code lives
 
 | Change | Where |
 | --- | --- |
-| Exact version pin | `RawCull.xcodeproj` |
-| Adapter: rating mapping, `XMPExchangeItem`s from the catalog, applying import values and rebuilding the rating cache, engine with a state file in the app container | New `RawCull/Model/XMP/XMPExchangeAdapter.swift` |
-| **Export Ratings to XMP…** and **Import Ratings from XMP…** | File menu commands |
-| Preview, conflict choice and result sheet | New view hosting `XMPSidecarUI` or a small custom list |
-| Import check on catalog open, with a banner | Catalog loading |
-| Write changed ratings before copying, and copy sidecars with RAW files | Copy sheet options and the copy executor, using `existingSidecarNames(for:in:)` |
+| Exact version pin, both products on the app target | `RawCull.xcodeproj`, `Package.resolved` |
+| Rating mapping, `XMPExchangeItem`s, import states, copy-blocking entries | [Model/XMP/XMPExchangeAdapter.swift](https://github.com/rsyncOSX/RawCull/blob/2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6/RawCull/Model/XMP/XMPExchangeAdapter.swift) |
+| Engine, state file, catalog access, storing imports, import check, copy preflight | [Model/XMP/XMPExchangeController.swift](https://github.com/rsyncOSX/RawCull/blob/2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6/RawCull/Model/XMP/XMPExchangeController.swift) |
+| Preview, conflict choice, progress, result sheet and the import banner | [Views/XMP/XMPExchangeSheet.swift](https://github.com/rsyncOSX/RawCull/blob/2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6/RawCull/Views/XMP/XMPExchangeSheet.swift) |
+| **Export Ratings to XMP…** (⇧⌘E) and **Import Ratings from XMP…** (⇧⌘I) | File menu, [MenuCommands.swift](https://github.com/rsyncOSX/RawCull/blob/2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6/RawCull/Views/Tools/MenuCommands.swift) |
+| Import check once a catalog's ratings are loaded | `CatalogController.onCatalogRatingsReady`, set in `RawCullViewModel` |
+| Copy sidecars, write ratings before copying | [CopyFilesView.swift](https://github.com/rsyncOSX/RawCull/blob/2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6/RawCull/Views/CopyFiles/CopyFilesView.swift), [ExecuteCopyFiles.swift](https://github.com/rsyncOSX/RawCull/blob/2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6/RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift) |
+| Mapping tests and an export/import round trip | [RawCullTests/XMPExchangeAdapterTests.swift](https://github.com/rsyncOSX/RawCull/blob/2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6/RawCullTests/XMPExchangeAdapterTests.swift) |
 
-The adapter acquires the source folder's security-scoped access the same way the
-copy path does, holds it for plan and apply, and gives the engine plain URLs.
-Nothing changes in RawCull's saved-file JSON; the exchange state is a separate
-file. AI recommendations, burst winners and Review findings never become
-ratings because an exchange ran.
+`XMPExchangeController` is created by `RawCullViewModel` and injected into the
+environment with the other workspace slices. The engine uses
+`.replaceExtension` naming and the default `.proprietaryRAW` format policy.
+RawCull catalogs list only RAW files, so RAW+JPEG pairs do not arise there.
+
+### Sandbox and file access
+
+RawCull is sandboxed with `ENABLE_USER_SELECTED_FILES = readwrite`, so a catalog
+folder the user chose can be written as well as read. The package never
+resolves bookmarks; the controller does the security-scoped work:
+
+- Plan and apply ask `CatalogLifecycleCoordinator.retainSecurityScopedAccess(for:)`
+  for a grant. It returns the grant the open catalog already holds, or starts a
+  new one, and the controller keeps it alive until the engine call returns. A
+  refused grant fails with "reopen the catalog", as copying does.
+- The copy path already acquires the source through `CopyBookmarkStore`.
+  `ExecuteCopyFiles` now acquires it before writing the file list, because
+  listing sidecars reads the source folder.
+- The exchange state is
+  `~/Library/Containers/no.blogspot.RawCull/Data/Library/Application Support/RawCull/xmp-exchange.json`,
+  a separate file from the saved culling data. The package's lock file sits
+  beside it.
+
+### Storing imported ratings
+
+Imported values (and **Keep sidecar** choices on export) reach the culling
+store before the exchange state records them:
+
+```mermaid
+sequenceDiagram
+    participant Sheet as XMPExchangeSheet
+    participant C as XMPExchangeController
+    participant E as XMPExchangeEngine
+    participant M as CullingModel
+    Sheet->>C: apply(plan, resolutions)
+    C->>E: apply (catalog grant held)
+    E-->>C: results with importValue
+    C->>M: applyRatingStates(states, in: catalog)
+    C->>M: flushPersistence()
+    alt saved
+        C->>E: recordImported(results, in: plan)
+    else not saved
+        C-->>Sheet: ratingsNotSaved (nothing recorded)
+    end
+    Sheet->>C: checkSidecars(in: catalog)
+```
+
+If the culling store could not be read, nothing is applied to it
+(`ratingsNotWritable`). If it cannot be saved, the values are not recorded, so
+the next import offers them again instead of treating them as done. After
+storing, the rating cache and the filtered grid are rebuilt through
+`CullingController.refreshCullingDerivedState()`.
+
+### Import check on catalog open
+
+When a catalog has loaded and its ratings are in the rating cache (before
+thumbnail creation starts), `onCatalogRatingsReady` starts a background
+`planImport`. Nothing is applied. If sidecars hold ratings to import or in
+conflict, a banner above the window offers **Review Import…** or **Not Now**.
+A new check cancels the previous one, and the banner is shown only while its
+folder is the selected catalog. The check runs again after every apply.
+
+### Copy with sidecars
+
+The Copy sheet has an **XMP Sidecars** section with two options, both on by
+default and remembered (`copyXMPSidecars`, `writeXMPSidecarsBeforeCopy`):
+
+- **Copy XMP sidecars with the RAW files** appends
+  `existingSidecarNames(for:in:)` for the selected RAW files to the rsync
+  `--files-from` list, so one rsync run copies both.
+- **Write changed ratings to sidecars before copying** plans an export for the
+  selected files only. Creates and updates are applied without asking. A
+  conflict or a newer sidecar stops before anything is written, and the sheet
+  offers **Open Export Ratings to XMP…**, which opens Export once the Copy
+  sheet has closed. A dry run never writes sidecars.
+
+### What stays the same
+
+Nothing changes in RawCull's saved-file JSON. AI recommendations, burst winners
+and Review findings never become ratings because an exchange ran; only
+explicit ratings are exported, and only imported ratings are written back.
 
 ## 10. Tests And Qualification
 
