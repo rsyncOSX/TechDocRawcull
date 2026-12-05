@@ -12,7 +12,7 @@ weight = 60
 reviewed_commit = "11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3"
 reviewed_version = "1.0.0"
 reviewed_on = "2026-12-05"
-review_scope = "XMPSidecarKit 1.0.0 sources and tests read in full. The integration section describes RawCull at 2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6, the first commit that pins the package."
+review_scope = "XMPSidecarKit 1.0.0 sources and tests read in full. The integration section describes RawCull at 2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6, the first commit that pins the package, and the banner fix at ee94765614770da0bac0ffa571bef1837f3a5d57."
 +++
 
 # How XMPSidecarKit Is Constructed
@@ -405,8 +405,9 @@ The keeper rule lives in the host, so another host can map differently.
 | --- | --- |
 | Exact version pin, both products on the app target | `RawCull.xcodeproj`, `Package.resolved` |
 | Rating mapping, `XMPExchangeItem`s, import states, copy-blocking entries | [Model/XMP/XMPExchangeAdapter.swift](https://github.com/rsyncOSX/RawCull/blob/2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6/RawCull/Model/XMP/XMPExchangeAdapter.swift) |
-| Engine, state file, catalog access, storing imports, import check, copy preflight | [Model/XMP/XMPExchangeController.swift](https://github.com/rsyncOSX/RawCull/blob/2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6/RawCull/Model/XMP/XMPExchangeController.swift) |
-| Preview, conflict choice, progress, result sheet and the import banner | [Views/XMP/XMPExchangeSheet.swift](https://github.com/rsyncOSX/RawCull/blob/2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6/RawCull/Views/XMP/XMPExchangeSheet.swift) |
+| Engine, state file, catalog access, storing imports, import check, copy preflight | [Model/XMP/XMPExchangeController.swift](https://github.com/rsyncOSX/RawCull/blob/ee94765614770da0bac0ffa571bef1837f3a5d57/RawCull/Model/XMP/XMPExchangeController.swift) |
+| Preview, conflict choice, progress, result sheet and the import banner | [Views/XMP/XMPExchangeSheet.swift](https://github.com/rsyncOSX/RawCull/blob/ee94765614770da0bac0ffa571bef1837f3a5d57/RawCull/Views/XMP/XMPExchangeSheet.swift) |
+| Banner placement above the main content, the two sheets | [Main/RawCullMainView.swift](https://github.com/rsyncOSX/RawCull/blob/ee94765614770da0bac0ffa571bef1837f3a5d57/RawCull/Main/RawCullMainView.swift) |
 | **Export Ratings to XMP…** (⇧⌘E) and **Import Ratings from XMP…** (⇧⌘I) | File menu, [MenuCommands.swift](https://github.com/rsyncOSX/RawCull/blob/2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6/RawCull/Views/Tools/MenuCommands.swift) |
 | Import check once a catalog's ratings are loaded | `CatalogController.onCatalogRatingsReady`, set in `RawCullViewModel` |
 | Copy sidecars, write ratings before copying | [CopyFilesView.swift](https://github.com/rsyncOSX/RawCull/blob/2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6/RawCull/Views/CopyFiles/CopyFilesView.swift), [ExecuteCopyFiles.swift](https://github.com/rsyncOSX/RawCull/blob/2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6/RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift) |
@@ -470,7 +471,19 @@ storing, the rating cache and the filtered grid are rebuilt through
 When a catalog has loaded and its ratings are in the rating cache (before
 thumbnail creation starts), `onCatalogRatingsReady` starts a background
 `planImport`. Nothing is applied. If sidecars hold ratings to import or in
-conflict, a banner above the window offers **Review Import…** or **Not Now**.
+conflict, a banner offers **Review Import…** or **Not Now**. The message counts
+the photos (one photo reads "1 photo has a new rating in its XMP sidecar"), and
+the detail line splits them into ratings that can be imported and conflicts with
+changes made in RawCull.
+
+The banner is the first row of `RawCullMainView`'s body: a `VStack` holds the
+banner and a divider above the main content, so the sidebar, the grid and the
+photo start below it, and it has an opaque bar background. The first version
+put it in a top `safeAreaInset` on the split view, which drew it over the sidebar
+and the photo; [`ee94765`](https://github.com/rsyncOSX/RawCull/commit/ee94765614770da0bac0ffa571bef1837f3a5d57)
+moved it. **Not Now** hides it until the next check, and it is not shown while
+an AI assessment fills the window.
+
 A new check cancels the previous one, and the banner is shown only while its
 folder is the selected catalog. The check runs again after every apply.
 
