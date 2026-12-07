@@ -58,7 +58,7 @@ platform and release. Check prices and minimum OS versions before purchase.
 | Burst AI assessment | Local Qwen assessment of the recommended and alternate frame of every burst (**Assess All Bursts**) or only of the close calls (**Assess Closest Calls**, low- and medium-confidence bursts, lowest first), with progress and cancel. AI top, Sharpest and Best Frame marks appear in both filmstrips | Up to two distinct ranked frames per eligible burst. Results last for the app session. Disagreement is shown, never merged or rated automatically |
 | MCP server | Bundled local helper: catalog queries while RawCull is closed, approved catalog setup, burst analysis, ranked recommendations and optional Qwen photo assessments from a desktop AI client | Authorization can be one-time or remembered. The AI client may send returned results to its own model provider |
 | Decisions and handoff | Batch tag/reject/rating, saved decisions, JPEG export and rsync copying of tagged or minimum-rated RAW files with live progress | Embedded-JPEG export is ARW/NEF/DNG-specific |
-| XMP exchange | **Export Ratings to XMP…** (⇧⌘E) and **Import Ratings from XMP…** (⇧⌘I) with a per-file preview, conflict choice and result list; an import check when a catalog opens; sidecars copied with the RAW files and changed ratings written before copying. Built on [XMPSidecarKit]({{< relref "/docs/packages/xmpsidecarkit.md" >}}) 1.0.0 | Star ratings and reject only: no pick flags, colour labels, keywords or AI findings. Unrelated XMP is kept by minimal text patches. A written sidecar must still be read by the editor. Round trip qualified with DxO PhotoLab 9; Lightroom Classic and Capture One use fixtures so far |
+| XMP exchange | **Export Ratings to XMP…** (⇧⌘E) and **Import Ratings from XMP…** (⇧⌘I) with a per-file preview, conflict choice and result list; an import check when a catalog opens; sidecars copied with the RAW files and changed ratings written before copying. Built on [XMPSidecarKit]({{< relref "/docs/packages/xmpsidecarkit.md" >}}) 1.0.0 | Star ratings and reject only: no pick flags, colour labels, keywords or AI findings. Unrelated XMP is kept by minimal text patches. A written sidecar must still be read by the editor. Round trip qualified with DxO PhotoLab 9. Lightroom Classic is checked through a real Adobe Bridge sidecar (Camera Raw 19.0), since both write through Adobe XMP Core 7.0. Capture One uses a reconstructed fixture so far |
 | Exposure inspection | Temporary EV/tone inspection, histogram and clipping overlays in zoom | Display-referred; not a sensor-domain RAW histogram, persistent edit or export adjustment |
 | Model management | Optional download, validation, licence presentation and resource controls for CLIP, SAM 3 and Qwen3-VL-2B | Local analysis still costs setup time, storage and memory |
 
@@ -85,7 +85,7 @@ document it.
 
 | Capability | RawCull | Competitors | Assessment |
 | --- | --- | --- | --- |
-| Decisions reach the editor (XMP or catalog) | Yes (ratings and reject via XMP sidecars, both directions, with conflict detection) | Common | Parity once Lightroom Classic and Capture One are qualified; no pick flags or colour labels |
+| Decisions reach the editor (XMP or catalog) | Yes (ratings and reject via XMP sidecars, both directions, with conflict detection) | Common | Parity for DxO PhotoLab and Lightroom Classic (through Adobe Bridge); Capture One still to qualify; no pick flags or colour labels |
 | Closed-eye / eye-sharpness assessment | No (face crops only) | Aftershoot, Narrative, Lightroom, Capture One | **Largest remaining gap** for portrait and event work |
 | Whole-shoot first pass / target yield | Partial (burst AI assessment of two frames, for every burst or only the close calls) | Aftershoot, Imagen, FilterPixel | Gap |
 | Ingest, renaming, metadata templates | No (rsync copy only) | Photo Mechanic | Gap, lower priority |
@@ -218,9 +218,12 @@ the specialist products.
 XMP interoperability was the largest adoption blocker, and the first version is
 in place on the 3.5.2 branch. Ratings and rejects are exported to sidecars
 beside the originals and imported back, with a preview of every file, explicit
-conflict choices and no loss of unrelated XMP. What remains is qualification,
-not design: real round trips in Lightroom Classic and Capture One, and the open
-cases in the RawCullXMP test plan. See [the scope](#shipped-xmp-exchange).
+conflict choices and no loss of unrelated XMP. DxO PhotoLab 9 passes a real
+round trip, and Lightroom Classic is checked through a real Adobe Bridge
+sidecar, since both Adobe applications write through the same Adobe XMP Core
+7.0. What remains is qualification, not design: a real round trip in Capture
+One and the open cases in the RawCullXMP test plan. See
+[the scope](#shipped-xmp-exchange).
 
 ### 1. Explain difficult wildlife and sports burst decisions
 
@@ -274,8 +277,8 @@ qualification, not only implementation.
 
 | Rank | Work | Why | Effort | Done when |
 | --- | --- | --- | --- | --- |
-| ✅ | **XMP sidecar export and import of decisions** | Was the largest adoption gap | Large | Implemented on `version-3.5.2` with XMPSidecarKit 1.0.0; DxO PhotoLab 9 round trip passes. Lightroom Classic and Capture One move to rank 1 |
-| **1** | **Qualify and release 3.5.2: real Lightroom Classic and Capture One round trips, the open RawCullXMP cases, the open source findings, CI, lint baseline, Vision hang regression test, photographic check of the Review presets** | XMP is only an adoption win once it is released and verified in the editors people use | Medium | Both editors read and write ratings with RawCull, with real fixtures replacing the reconstructed ones; CI runs lint and smoke tests on pull requests; Focus check, Describe and Full checked on 20 real photos |
+| ✅ | **XMP sidecar export and import of decisions** | Was the largest adoption gap | Large | Implemented on `version-3.5.2` with XMPSidecarKit 1.0.0; DxO PhotoLab 9 round trip passes; Lightroom Classic checked through a real Adobe Bridge sidecar (same Adobe XMP Core 7.0). Capture One moves to rank 1 |
+| **1** | **Qualify and release 3.5.2: a real Capture One round trip, the open RawCullXMP cases, the open source findings, CI, lint baseline, Vision hang regression test, photographic check of the Review presets** | XMP is only an adoption win once it is released and verified in the editors people use | Medium | Capture One reads and writes ratings with RawCull, with a real fixture replacing the reconstructed one; CI runs lint and smoke tests on pull requests; Focus check, Describe and Full checked on 20 real photos |
 | **2** | **Evidence on Close Up cards and an explained burst recommendation** | Turns existing measurements into the burst-decision differentiator | Medium | Each card shows AF and detail values with source, region and availability; incompatible values are withheld with a reason; the recommended frame explains itself |
 | **3** | **Eye open/closed/unknown per detected face** | Now the largest remaining gap; builds on the face strip and People Ranking | Medium–large | Per-face results across glasses, profiles, small faces and low light, with a measured false-closed rate |
 | **4** | **Camera qualification table and performance baseline** | Makes product claims dependable | Ongoing, start small | Published per-camera matrix; cold/warm latency and peak memory for 500, 2,000 and 10,000 images |
