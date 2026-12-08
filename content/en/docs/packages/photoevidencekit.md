@@ -3,23 +3,23 @@ author = "Thomas Evensen"
 title = "How PhotoEvidenceKit Is Constructed"
 linkTitle = "PhotoEvidenceKit Architecture"
 date = "2026-11-08"
-lastmod = "2026-11-25"
-description = "PhotoEvidenceKit contracts, close-up geometry, bounded rendering, retained references, region persistence, AF assistance, and RawCull integration."
+lastmod = "2026-12-08"
+description = "PhotoEvidenceKit contracts, close-up geometry, bounded rendering, retained references, region persistence, AF assistance, host evidence, and RawCull integration."
 tags = ["close-ups", "image-inspection", "swift-package", "architecture"]
 categories = ["technical details"]
 mermaid = true
 weight = 50
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread."
+reviewed_commit = "95fe52d9d6a9e2f6b8e1650fe41804ff613e2880"
+reviewed_version = "3.5.2"
+reviewed_build = 474
+reviewed_on = "2026-12-08"
+review_scope = "PhotoEvidenceKit 1.1.6: added the host evidence slot and moved source links to the 1.1.6 commit."
 +++
 
 # How PhotoEvidenceKit Is Constructed
 
-> **Revision audited:** PhotoEvidenceKit `1.1.5` at
-> `e49d34adcfa2e2c43a4240c2e962dbe9defa4cad`, the version RawCull 3.5.1 resolves.
+> **Revision audited:** PhotoEvidenceKit `1.1.6` at
+> `32910ddeccf869dcb95282d7fdd43465ba8c0f49`, the version RawCull 3.5.2 resolves.
 
 [PhotoEvidenceKit on GitHub](https://github.com/rsyncOSX/PhotoEvidenceKit) is a reusable manual image-inspection package. It lets a
 photographer compare selected regions, retain a reference while navigating, and
@@ -29,9 +29,9 @@ RawBrowse and preserves the original MIT attribution.
 The package requires Swift tools 6.2, Swift 6 language mode, and macOS 26 or newer.
 It has no external package dependencies, bundled photo assets or model downloads.
 
-Repository references: [README](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/README.md),
-[package manifest](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Package.swift),
-and [MIT license](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/LICENSE).
+Repository references: [README](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/README.md),
+[package manifest](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Package.swift),
+and [MIT license](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/LICENSE).
 
 ## 1. Products And Dependency Direction
 
@@ -257,6 +257,26 @@ can rerender without resetting a manual region bound to the RAW source.
 comparison membership. The package has no knowledge of the app's ranking results,
 rsync transfers, rating persistence or selected winner.
 
+### Host evidence
+
+Since 1.1.6, `CloseUpPanel(evidence:)` takes an optional
+`[URL: CloseUpFrameEvidence]` keyed by frame ID. The default is empty and shows
+nothing, so hosts that do not pass it are unchanged.
+
+| Contract | Contents |
+| --- | --- |
+| `CloseUpFrameEvidence` | Optional badge and `BadgeTone` (recommended, secondary, manual, neutral), measurement lines, one provenance line with help text, and explanation sentences |
+| `CloseUpEvidenceLine` | Title, value, detail, `CloseUpEvidenceState` and help text. `displayText` joins value and detail when available, and shows the detail as the reason otherwise |
+| `CloseUpEvidenceState` | `available`, `missing`, `loading`, `failed`, `stale`, `withheld`, each non-available state with an SF Symbol and a fallback text |
+
+`CloseUpCard` shows the badge beside *Current*/*Reference* and a compact block
+under the file name: one line per value, the provenance line, and a **Why**
+block when there are explanation lines. The host computes every value, decides
+comparability and writes every string; the package only formats and displays.
+RawCull fills it from burst ranking results through
+`BurstCloseUpEvidencePresenter`; see
+[Manual Close-ups]({{< relref "../burstgroup.md#manual-close-ups-in-the-current-workspace" >}}).
+
 ### Detected crops
 
 RawCull's `BurstDetectedFacesView` supplies normalized rectangles as
@@ -284,7 +304,8 @@ swift run PhotoEvidenceDemo
 The synthetic demo exercises the exported APIs without importing a host app.
 Package tests cover regions/geometry, AF validation, pin/replace/unpin, independent
 and linked viewports, saved-record revision checks, persistence retry, render-source
-changes, coordinate transforms and cancelled/out-of-order providers.
+changes, coordinate transforms, cancelled/out-of-order providers and evidence-line
+formatting (`CloseUpEvidenceTests`).
 RawCull's `RawCullTests/BurstCloseUpTests.swift` additionally covers AF orientation,
 comparison selection, persisted regions and preview-versus-file source identity.
 
@@ -301,18 +322,20 @@ Paths below belong to the PhotoEvidenceKit repository at the reviewed revision:
 
 | Topic                                                                  | PhotoEvidenceKit source                                                                                                                                                                                         |
 | ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Products, platform and dependency graph                                | [Package.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Package.swift)                                                                                       |
-| Frame, region, request, viewport and storage contracts                 | [Sources/PhotoEvidenceContracts/CloseUpContracts.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Sources/PhotoEvidenceContracts/CloseUpContracts.swift)       |
-| Render identity and affine coordinate transform                        | [Sources/PhotoEvidenceContracts/CloseUpRenderSource.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Sources/PhotoEvidenceContracts/CloseUpRenderSource.swift) |
-| Validated AF targets and availability                                  | [Sources/PhotoEvidenceContracts/CloseUpAFPoint.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Sources/PhotoEvidenceContracts/CloseUpAFPoint.swift)           |
-| Fit/source-pixel bounds and coordinate mapping                         | [Sources/PhotoEvidenceEngine/CloseUpCropGeometry.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Sources/PhotoEvidenceEngine/CloseUpCropGeometry.swift)       |
-| Detected-face tiles | [Sources/PhotoEvidenceContracts/DetectedFaceCloseUp.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Sources/PhotoEvidenceContracts/DetectedFaceCloseUp.swift), [Sources/PhotoEvidenceEngine/DetectedFaceRasterizer.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Sources/PhotoEvidenceEngine/DetectedFaceRasterizer.swift) |
-| Owned bounded raster buffers                                           | [Sources/PhotoEvidenceEngine/CloseUpRasterizer.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Sources/PhotoEvidenceEngine/CloseUpRasterizer.swift)           |
-| Async provider, result and error contracts                             | [Sources/PhotoEvidenceEngine/CloseUpRendering.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Sources/PhotoEvidenceEngine/CloseUpRendering.swift)             |
-| Reference, regions, AF session preference, linked inspection and retry | [Sources/PhotoEvidenceUI/CloseUpModel.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Sources/PhotoEvidenceUI/CloseUpModel.swift)                             |
-| Generation checks, result validation and release                       | [Sources/PhotoEvidenceUI/CloseUpCardModel.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Sources/PhotoEvidenceUI/CloseUpCardModel.swift)                     |
-| Embedding API and controls                                             | [Sources/PhotoEvidenceUI/CloseUpPanel.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Sources/PhotoEvidenceUI/CloseUpPanel.swift)                             |
-| Synthetic public-contract tests                                        | [Tests/PhotoEvidenceKitTests/](https://github.com/rsyncOSX/PhotoEvidenceKit/tree/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Tests/PhotoEvidenceKitTests/)                                                         |
+| Products, platform and dependency graph                                | [Package.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Package.swift)                                                                                       |
+| Frame, region, request, viewport and storage contracts                 | [Sources/PhotoEvidenceContracts/CloseUpContracts.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceContracts/CloseUpContracts.swift)       |
+| Render identity and affine coordinate transform                        | [Sources/PhotoEvidenceContracts/CloseUpRenderSource.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceContracts/CloseUpRenderSource.swift) |
+| Validated AF targets and availability                                  | [Sources/PhotoEvidenceContracts/CloseUpAFPoint.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceContracts/CloseUpAFPoint.swift)           |
+| Fit/source-pixel bounds and coordinate mapping                         | [Sources/PhotoEvidenceEngine/CloseUpCropGeometry.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceEngine/CloseUpCropGeometry.swift)       |
+| Detected-face tiles | [Sources/PhotoEvidenceContracts/DetectedFaceCloseUp.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceContracts/DetectedFaceCloseUp.swift), [Sources/PhotoEvidenceEngine/DetectedFaceRasterizer.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceEngine/DetectedFaceRasterizer.swift) |
+| Owned bounded raster buffers                                           | [Sources/PhotoEvidenceEngine/CloseUpRasterizer.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceEngine/CloseUpRasterizer.swift)           |
+| Async provider, result and error contracts                             | [Sources/PhotoEvidenceEngine/CloseUpRendering.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceEngine/CloseUpRendering.swift)             |
+| Reference, regions, AF session preference, linked inspection and retry | [Sources/PhotoEvidenceUI/CloseUpModel.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceUI/CloseUpModel.swift)                             |
+| Generation checks, result validation and release                       | [Sources/PhotoEvidenceUI/CloseUpCardModel.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceUI/CloseUpCardModel.swift)                     |
+| Host evidence contracts | [Sources/PhotoEvidenceContracts/CloseUpFrameEvidence.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceContracts/CloseUpFrameEvidence.swift) |
+| Evidence badge and block | [Sources/PhotoEvidenceUI/CloseUpEvidenceBlock.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceUI/CloseUpEvidenceBlock.swift) |
+| Embedding API and controls                                             | [Sources/PhotoEvidenceUI/CloseUpPanel.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceUI/CloseUpPanel.swift)                             |
+| Synthetic public-contract tests                                        | [Tests/PhotoEvidenceKitTests/](https://github.com/rsyncOSX/PhotoEvidenceKit/tree/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Tests/PhotoEvidenceKitTests/)                                                         |
 
 Continue with [RawParserKit]({{< relref "rawparserkit.md" >}}) for decoding,
 [PhotoAnalysisKit]({{< relref "photoanalysiskit.md" >}}) for measurements,

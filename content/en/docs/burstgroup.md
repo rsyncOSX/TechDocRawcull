@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Burst Groups"
 date = "2026-07-15"
-lastmod = "2026-11-30"
+lastmod = "2026-12-08"
 weight = 45
 tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Added the 3.5.1 closest-calls run, the two-button confirmation and the AI Assessment filmstrip order."
+reviewed_commit = "95fe52d9d6a9e2f6b8e1650fe41804ff613e2880"
+reviewed_version = "3.5.2"
+reviewed_build = 474
+reviewed_on = "2026-12-08"
+review_scope = "Corrected the sharpness normalization to per burst and described the burst evidence on Close-up cards; other sections unchanged from 3.5.1."
 +++
 
 # Burst Groups
@@ -183,9 +183,14 @@ overall =
   + metadata        * 0.16
 ```
 
-Sharpness is normalized by `SharpnessScoringModel.maxScore`. When at least two
-group members have scores and their normalized spread is at least 0.03, global
-and burst-relative sharpness are blended:
+Sharpness is normalized by the burst's own sharpest score:
+`SharpnessScoringModel.rankBursts` passes each group's best score as `maxScore`,
+so a recommendation never depends on other scenes in the catalog and no
+sharpness value compares across bursts. The score itself is PhotoAnalysisKit's
+focus ratio, measured around the recorded AF point, else the winning salient
+region, else the inner frame. When at least two group members have scores and
+their normalized spread is at least 0.03, normalized and burst-relative
+(min–max) sharpness are blended:
 
 ```text
 rankingSharpness = normalizedSharpness * 0.65
@@ -549,14 +554,35 @@ preference and uses the upright AF point stored at scan time. A recorded locatio
 sharpness. Pinning, region editing and comparison membership do not write a
 rating, override a winner, rerank a burst or submit Combined Review automatically.
 
-The manual cards receive no ranking-evidence projection. A separate automatic
+Since 3.5.2 each manual card also shows the ranking evidence for its frame.
+`BurstCullingWorkspaceView.closeUpEvidence` collects the compared frames and the
+pinned reference, and `BurstCloseUpEvidencePresenter.cards` turns them into
+PhotoEvidenceKit's `CloseUpFrameEvidence`:
+
+| Step | Type | What it does |
+| --- | --- | --- |
+| Build | `BurstFrameEvidenceBuilder` | Reads the frame's `BurstCandidateScore`, the stored and current `SharpnessScoringSignature`, and `BurstAnalysisProgress`. Marks values loading (scoring or ranking running), stale (the signature fields that differ are named), or missing (not scored, no AF point, burst not analysed) |
+| Compare | `BurstEvidenceComparability` | Withholds sharpness, burst-relative sharpness, the Best Frame score and the rank when the selected frames span bursts, when a pinned reference is outside the burst (that card only), or when frames were scored under different signatures. A `changedFileIDs` rule exists, but no per-file scoring revision is recorded yet, so the workspace passes none |
+| Explain | `BurstRecommendationExplanation` | Lead over the runner-up, one result caution with the confidence, and the region limit on the recommended card; a one-line contrast on the second-best card; *Your pick* and *Ranked first* lines under a manual winner override |
+| Present | `BurstCloseUpEvidencePresenter` | Badge, four rows, provenance and Why; full reasons and the measured region go in help text |
+
+The wording follows the scorer: sharpness is measured around the AF point when
+one exists, else on the main subject, and never on the Close-up region.
+`focusPointComponent` only records that an AF point exists. `failed` is defined
+but unused, because the coordinator does not report per-burst failures. The
+evidence reads existing results only; it never changes ratings, rankings,
+caches or XMP. Tests: `BurstFrameEvidenceTests`,
+`BurstEvidenceComparabilityTests` and `BurstRecommendationExplanationTests`.
+
+A separate automatic
 strip shows face crops and preview detail for the compared frames where available, plus
 animal head and eye crops when Vision returns usable landmarks. Double-clicking
 a burst card thumbnail opens the workspace at that frame. Navigation follows
 the active frame for single-frame inspection and preserves explicit multi-frame
 membership. See
 [viewer ownership]({{< relref "viewer-architecture.md" >}}) and
-[remaining unified evidence work]({{< relref "/docs/newfeatures.md#scope-for-item-2-unified-burst-evidence" >}}).
+[remaining unified evidence work]({{< relref "/docs/newfeatures.md#scope-for-item-2-unified-burst-evidence" >}})
+(subject region proposals and a Close Up shortlist to Review).
 
 ## People Ranking in the comparison workspace
 

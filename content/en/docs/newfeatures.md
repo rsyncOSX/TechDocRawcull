@@ -3,18 +3,18 @@ author = "Thomas Evensen"
 title = "RawCull Features and Competition"
 linkTitle = "Features and Competition"
 date = "2026-09-01"
-lastmod = "2026-12-05"
+lastmod = "2026-12-08"
 description = "What RawCull 3.5.2 does today, how it compares with other culling applications, and what to build next."
 tags = ["roadmap", "features", "culling", "ai", "competition", "xmp", "faces", "mcp"]
 categories = ["technical details"]
 weight = 55
 aliases = ["/docs/newfeatures/newfeatures/"]
 
-reviewed_commit = "ee94765614770da0bac0ffa571bef1837f3a5d57"
+reviewed_commit = "95fe52d9d6a9e2f6b8e1650fe41804ff613e2880"
 reviewed_version = "3.5.2"
-reviewed_build = 473
-reviewed_on = "2026-12-05"
-review_scope = "XMP rating exchange (plan item 1) marked complete on the version-3.5.2 branch, the comparison and the plan re-ranked around it. Competitor evidence remains dated 5 November."
+reviewed_build = 474
+reviewed_on = "2026-12-08"
+review_scope = "Rank 2 steps 1–2 (evidence on Close Up cards and an explained burst recommendation) marked done on the version-3.5.2 branch; steps 3–4 remain. Competitor evidence remains dated 5 November."
 +++
 
 # RawCull Features and Competition
@@ -51,7 +51,7 @@ platform and release. Check prices and minimum OS versions before purchase.
 | Broader format admission | Canon CR2/CR3/CRW, Fujifilm RAF, Olympus ORF, Panasonic RW2, Pentax PEF and other registered RAW extensions | Camera, compression and OS support still need qualification; generic admission adds no vendor AF parsing |
 | Focus inspection | Sony and Nikon AF points rotated into the upright frame, focus masks, full-frame, salient-subject and AF-region sharpness | A recorded AF location is not proof that the intended subject is sharp; scores depend on the analyzed render |
 | Burst review | Similarity grouping, ranked candidates with confidence and cautions, comparison, review/defer state, and a bar that names the measured, ranked and AI best frames when they differ | Grouping and ranking assist the photographer; they do not establish a universally best photograph |
-| Close Up | Manual crop comparison across frames with pinned references, saved regions, linked pan/zoom, JPG or developed-RAW source and **Use AF point** | Linked pan/zoom copies inspection state; it does not track the same subject across frames |
+| Close Up | Manual crop comparison across frames with pinned references, saved regions, linked pan/zoom, JPG or developed-RAW source and **Use AF point**. In a burst, each card shows the burst evidence (sharpness, burst rank, Best Frame score, AF point, score source) and the recommended frame explains itself; values that do not compare are withheld with a reason | Linked pan/zoom copies inspection state; it does not track the same subject across frames. Sharpness is measured around the AF point or on the main subject, never on the card's manual region |
 | Faces and animals | Automatic strip with human face crops and a local preview detail value, plus animal head and eye crops from Vision landmarks; **People Ranking** reorders a group by face evidence | No eye-open/closed assessment. Apple documents cat and dog support; birds and other wildlife are unvalidated |
 | Similarity and search | Optional DataComp CLIP similarity and natural-language search; Vision similarity fallback | Text search requires CLIP; the Vision fallback is not semantic search |
 | Review (single AI entry point) | **Focus check** (SAM 3 masks, subject focus measurement, CLIP; no Qwen), **Describe** (one Qwen assessment) and **Full** (all stages, per-object crops, written report) for 1–8 selected or tagged images. Focus point, focus mask and magnifier on the Review photo. Results offer Tag and Rate for eligible catalog files, plus Mark Reviewed for an unambiguous burst | Bounded shortlist review, not whole-catalog culling. Qwen output is advisory. Describe and Full need 16 GB of unified memory, 32 GB recommended |
@@ -279,7 +279,7 @@ qualification, not only implementation.
 | --- | --- | --- | --- | --- |
 | ✅ | **XMP sidecar export and import of decisions** | Was the largest adoption gap | Large | Implemented on `version-3.5.2` with XMPSidecarKit 1.0.0; DxO PhotoLab 9 round trip passes; Lightroom Classic checked through a real Adobe Bridge sidecar (same Adobe XMP Core 7.0). Capture One moves to rank 1 |
 | **1** | **Qualify and release 3.5.2: a real Capture One round trip, the open RawCullXMP cases, the open source findings, CI, lint baseline, Vision hang regression test, photographic check of the Review presets** | XMP is only an adoption win once it is released and verified in the editors people use | Medium | Capture One reads and writes ratings with RawCull, with a real fixture replacing the reconstructed one; CI runs lint and smoke tests on pull requests; Focus check, Describe and Full checked on 20 real photos |
-| **2** | **Evidence on Close Up cards and an explained burst recommendation** | Turns existing measurements into the burst-decision differentiator | Medium | Each card shows AF and detail values with source, region and availability; incompatible values are withheld with a reason; the recommended frame explains itself |
+| **2** | **Evidence on Close Up cards and an explained burst recommendation** — steps 1–2 done on `version-3.5.2` | Turns existing measurements into the burst-decision differentiator | Medium | ✅ Each card shows AF and detail values with source, region and availability; incompatible values are withheld with a reason; the recommended frame explains itself. Open: subject region proposals, Close Up shortlist to Review, and the bird-burst check on TestFlight |
 | **3** | **Eye open/closed/unknown per detected face** | Now the largest remaining gap; builds on the face strip and People Ranking | Medium–large | Per-face results across glasses, profiles, small faces and low light, with a measured false-closed rate |
 | **4** | **Camera qualification table and performance baseline** | Makes product claims dependable | Ongoing, start small | Published per-camera matrix; cold/warm latency and peak memory for 500, 2,000 and 10,000 images |
 | 5 | Conservative Keep / Review / Likely Reject queues | Makes analysis usable at shoot scale; builds on burst AI assessment and Assess Closest Calls | Medium–large | Lower total review time; every Likely Reject audited in a labelled sample; manual decisions never overwritten |
@@ -287,8 +287,8 @@ qualification, not only implementation.
 | 7 | Wildlife animal-eye validation (birds, deer) and subject proposals in Close Up | Current animal support is documented for cats and dogs only | Medium | Measured detection rate on real bird and wildlife bursts; manual fallback stays authoritative |
 | 8 | Review presets over MCP; shared MCP IPC module | Extends the unique integration once the in-app presets are qualified | Small–medium | MCP clients can request Focus check; one shared module replaces duplicated helper sources |
 
-**Recommended scope for the next version:** release 3.5.2 with item 1, then
-items 2 and 3 for the version after. Items 4–8 can run alongside. The confirmed
+**Recommended scope for the next version:** release 3.5.2 with item 1 and
+steps 1–2 of item 2, then the rest of item 2 and item 3 for the version after. Items 4–8 can run alongside. The confirmed
 defects behind item 1 are listed under
 [open source findings]({{< relref "/docs/update.md" >}}#open-source-findings)
 and in [Open Tasks]({{< relref "/docs/open-tasks.md" >}}).
@@ -314,11 +314,18 @@ The package and the app changes are in
 
 ### Scope for item 2: unified burst evidence
 
-1. Project existing AF and detail measurements onto the selected Close Up frames
+1. ✅ Project existing AF and detail measurements onto the selected Close Up frames
    with region, render and algorithm revision, and show missing, loading, failed
-   and stale states.
-2. Define when two values are comparable (metric version, preprocessing, source
-   class, region). Withhold incomparable values from ranking and say why.
+   and stale states. Done on `version-3.5.2`: `BurstFrameEvidence` and the
+   PhotoEvidenceKit 1.1.6 evidence slot. `failed` is defined but unused until the
+   coordinator reports per-burst failures.
+2. ✅ Define when two values are comparable (metric version, preprocessing, source
+   class, region). Withhold incomparable values from ranking and say why. Done:
+   `BurstEvidenceComparability` withholds across bursts, for a reference outside
+   the burst and across scoring signatures; `BurstRecommendationExplanation`
+   writes the Why. Sharpness is normalized per burst, so no value compares across
+   bursts. The file-changed-after-scoring rule needs a per-file scoring revision
+   before it can fire. See [Close Up]({{< relref "/docs/closeups.md#read-the-burst-evidence-on-each-card" >}}).
 3. Offer a subject-derived region from existing segmentation that the
    photographer can confirm or correct. A correction invalidates dependent
    evidence.

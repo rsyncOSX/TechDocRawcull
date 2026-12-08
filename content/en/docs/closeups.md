@@ -3,12 +3,12 @@ title = "Close Up"
 linkTitle = "Close Up"
 description = "Compare detail across frames using manual regions, pinned references, recorded autofocus points and detected crops."
 weight = 42
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Checked against the 3.5.1 delta; only source links and the review marker moved."
-lastmod = "2026-11-25"
+reviewed_commit = "95fe52d9d6a9e2f6b8e1650fe41804ff613e2880"
+reviewed_version = "3.5.2"
+reviewed_build = 474
+reviewed_on = "2026-12-08"
+review_scope = "Added the burst evidence on each card (badge, measurement rows, provenance, Why) from the 3.5.2 branch; the rest is unchanged from 3.5.1."
+lastmod = "2026-12-08"
 +++
 
 Close Up is the inspection panel in the burst and Single Images workspace.
@@ -41,6 +41,72 @@ A new group starts a new inspection session. Manual regions are saved for
 their source revisions, so revisiting a frame can restore its region.
 **Reset region** resets that frame's chosen area. **Reset view** and
 **Reset views** reset inspection pan and zoom.
+
+## Read the burst evidence on each card
+
+In a burst, each card shows the measurements behind the burst
+recommendation under the file name. Single Images shows none, because there
+is no burst to compare against. Nothing on the card changes a rating or the
+ranking.
+
+- **Badge** beside *Current*: **★ Recommended** with the burst confidence,
+  **Second best**, **Your pick** after a manual winner override (the frame the
+  ranking put first then reads **Ranked first**), or **Other burst** for a
+  pinned reference from another burst.
+- **Sharpness**: the frame's focus ratio as a percentage of the sharpest frame
+  in this burst. *AF area* means it was measured around the recorded AF point;
+  *subject area* means there was no AF point, so the main subject was measured,
+  or the frame centre if no subject was found.
+- **Burst-relative**: where the frame sits between the softest (0 %) and
+  sharpest (100 %) scored frames, with its sharpness rank, for example
+  `#1 of 3`. When fewer than two frames are scored, or the scores are too
+  close to spread, the row says so instead.
+- **Best Frame score**: the ranking score, its place in the Best Frame order
+  and the lead over the runner-up (`#1 · +9 pts`) or the gap to the leader
+  (`#2 · −9 pts`).
+- **AF point**: *Recorded · scored around it* or *Not recorded*. A recorded
+  point says where the camera focused. Whether it sits on the subject is not
+  checked.
+- **Provenance**: the source, size and algorithm version the scores came from,
+  for example *Scored on Embedded preview · 1024 px · sharpness v8*. When the
+  card shows a different render than the one scored, it says so: *Scored on
+  embedded preview; shown as developed RAW*.
+
+Hover over a row for the measured region, the source and the full reason
+behind a missing value. None of the values is measured on the card's manual
+region. A sharp crop and a high score can disagree, so check the crop itself.
+
+### Why
+
+The recommended and second-best cards add a short **Why**:
+
+- the lead, for example *Sharpest frame; Best Frame score 9 points ahead of
+  DSC07119.ARW*, or the frame that measures sharper when the leader is not the
+  sharpest;
+- one caution with the burst confidence, for example *Review recommended: top
+  two are close*;
+- the limit: *Sharpness is measured around the AF point, not on this Close-up
+  region*.
+
+The second-best card gives a one-line contrast instead of a lead. After a
+manual winner override, your pick says which frame the ranking put first and
+by how much. Other cards have no Why.
+
+### When values are not shown
+
+| Row shows | Meaning |
+| --- | --- |
+| *Measuring…* | Sharpness scoring or burst ranking is running |
+| *Out of date* | The scores were made with different scoring settings (source, size, algorithm or input pipeline) than the current ones. Rescore to refresh them |
+| *Not scored* | This frame has no sharpness score. Its Best Frame score is still shown, ranked on the other evidence |
+| *Burst not analysed* | The frame is not in an analysed burst |
+| *Not comparable* | The value cannot be compared with the other cards shown. The card states the reason under **Why** |
+
+Values are withheld as *Not comparable* when the selected frames come from
+different bursts, when a pinned reference comes from another burst (only the
+reference's values are withheld), or when the frames were scored with
+different settings. Every sharpness value is relative to its own burst's
+sharpest frame, so none of them compares across bursts.
 
 ## Choose a scale and pixel source
 
