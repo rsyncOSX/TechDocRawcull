@@ -2,16 +2,16 @@
 author = "Thomas Evensen"
 title = "RawCull Internal Swift API"
 date = "2026-10-22"
-lastmod = "2026-11-30"
+lastmod = "2026-12-09"
 description = "Application-internal catalog, culling, preview, scoring, similarity, AI, persistence and copy method contracts."
 weight = 25
 mermaid = true
 
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Added the 3.5.1 burst assessment scope to makePlan and the closest-call helpers."
+reviewed_commit = "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_version = "3.5.3"
+reviewed_build = 477
+reviewed_on = "2026-12-09"
+review_scope = "Replaced advanceToNextBurstGroup with the 3.5.3 open-burst helpers and added the catalog lookups, display-ready images and zoom flag."
 +++
 
 # RawCull Internal Swift API
@@ -190,7 +190,10 @@ Source: [BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/Raw
 | `compareBurstGroup(_:startingAt:)` | Group files, optional member ID | Opens group comparison, at the given frame when it belongs to the group. |
 | `undoLastBurstAction()` | None | Restores the most recently captured burst action. |
 | `markBurstGroupReviewed(groupID:)` / `deferBurstGroup(groupID:)` | Group ID | Updates review-queue state. |
-| `advanceToNextBurstGroup(after:) -> Bool` | Current group ID | Attempts navigation; false means no next activation was made. |
+| `adjacentOpenBurstGroupID(from:by:) -> Int?` | Current group ID, direction (negative or positive) | The nearest burst in the active scope with two or more frames that is not reviewed, decision-applied, manually overridden or deferred. Nil when there is none or `by` is 0. |
+| `openAdjacentOpenBurstGroup(from:by:) -> Bool` | Current group ID, direction | Activates that burst; false means no activation was made. The review state is not changed. Replaces `advanceToNextBurstGroup(after:)`, removed in 3.5.3, which deferred an unrated burst. |
+| `openBurstGroupIDs: [Int]` | Active scope | Open bursts in order; Burst review shows the position among them. |
+| `isBurstClosedForReview(files:) -> Bool` | Files | True only when the files are exactly one burst in the active scope and that burst is closed. AI Assessment browsing uses it to skip assessments. |
 
 ```swift
 burstWorkflow.compareBurstGroup(groupFiles)
@@ -214,7 +217,7 @@ The Review workspace passes this selection into `CombinedReviewFeature`. The sep
 
 `AIAssessmentNavigation.openFromBurstList(_:)` and `openFromBurstViewer(_:)` open the same entry and differ only in where **Back** returns. `entry(matching:catalog:)` requires every frame to match by path, size and modification date.
 
-For result actions, `ReviewDecisionActions.act(on:_:)` resolves a saved file and checks its fingerprint before executing the closure. Tagging sets two stars. A rating of three or more disables the tag toggle. `burstGroupID(for:)` returns a group only for unambiguous membership, which controls whether **Mark Reviewed** is available. [ReviewDecisionActions](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ReviewDecisionActions.swift)
+For result actions, `ReviewDecisionActions.act(on:_:)` resolves a saved file and checks its fingerprint before executing the closure. Since 3.5.3 `liveFile(for:)` resolves through `CatalogWorkspace.file(atStandardizedURL:)` and `hasDuplicateFilename(_:)` through `CatalogWorkspace.hasDuplicateFileName(_:)`, so neither scans the catalog. Tagging sets two stars. A rating of three or more disables the tag toggle. `burstGroupID(for:)` returns a group only for unambiguous membership, which controls whether **Mark Reviewed** is available. [ReviewDecisionActions](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ReviewDecisionActions.swift)
 
 ### 8. Review run API
 
@@ -357,11 +360,16 @@ For further test setup, read [TestIsolationHelpers.swift](https://github.com/rsy
 | `SubjectOutlinePresentationModel` | `load(operation:)`, `reset()` | Obsolete async completion cannot replace current outline |
 | `WriteSavedFilesJSON` | `diskUsage() async -> Int` | Current primary plus backup byte sizes via writer actor |
 | `BurstWorkflowController` | `burstGroupReviewState(groupID:)` | For ID −1, common explicit singleton state or `.none` |
+| `CatalogWorkspace` | `file(atStandardizedURL:)`, `hasDuplicateFileName(_:)` | First file at a standardized location, and whether a name occurs twice. Each builds its index on first use after `contentRevision` changes and reads `files`, so callers keep observing the catalog |
+| `ReviewSubjectMasks` | `mask(for:)` | Main subject mask by standardized URL. The index is rebuilt when `CombinedReviewFeature.resultsRevision` changes; the last result for a photo wins |
+| `ZoomSessionModel` | `isZoomedIn` | True while the scale is above fit; changes only when the scale crosses fit. `rawPreviewMaximumDimension` reads it instead of `viewport` |
+| `DisplayReadyImage` | `prepareForMainScreen(_:) async -> CGImage` | A copy in the main screen's color space and Core Animation's layout, drawn off the main actor. Stored as `ZoomOverlayModel.displayCGImage` and `LoupeSessionModel.displayEmbeddedJPGImage` / `displayDevelopedRAWImage`; pixel readers keep the original |
 
 Read [ZoomSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/ZoomSessionModel.swift),
 [LoupeFocusPresentationModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/LoupeFocusPresentationModel.swift),
 [SubjectOutlinePresentationModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/SubjectOutlinePresentationModel.swift)
-and [WriteSavedFilesJSON.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/JSON/WriteSavedFilesJSON.swift).
+and [WriteSavedFilesJSON.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/JSON/WriteSavedFilesJSON.swift),
+and for the 3.5.3 rows [CatalogWorkspace.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/ViewModels/CatalogWorkspace.swift), [ReviewSubjectMasks.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift) and [DisplayReadyImage.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/Handlers/DisplayReadyImage.swift).
 The [viewer guide]({{< relref "../viewer-architecture.md" >}}) explains
 task ownership; the [RAW guide]({{< relref "../raw-inspection.md" >}})
 defines the render and display-evidence contracts.

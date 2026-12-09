@@ -2,13 +2,13 @@
 title: RawCull Tech Documentation
 linkTitle: Documentation
 menu: { main: { weight: 20 } }
-lastmod: 2026-11-30
+lastmod: 2026-12-09
 
-reviewed_commit: "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version: "3.5.1"
-reviewed_build: 472
-reviewed_on: "2026-11-30"
-review_scope: "Moved the baseline to 3.5.1 build 472 and added the 3.5.1 change table."
+reviewed_commit: "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_version: "3.5.3"
+reviewed_build: 477
+reviewed_on: "2026-12-09"
+review_scope: "Added the 3.5.3 change table and named the pages reviewed at build 477; the full-site baseline stays at 3.5.1 build 472."
 ---
 
 ## RawCull Developer Notes
@@ -158,6 +158,18 @@ for screen sessions, task identity and key routing, and
 for generic RAW admission, temporary EV rendering, histogram and clipping.
 The [developer guide]({{< relref "apidocs/rawcullapidoc.md" >}})
 provides the application tour; its detailed method reference is separate.
+
+## What is new in 3.5.3
+
+3.5.3 build 477, commit [62f18549](https://github.com/rsyncOSX/RawCull/commit/62f18549738f9db9c3cbe6715959424d29d00706), tagged `v3.5.3`. Only the pages in this table were reviewed against it; see the [review record]({{< relref "/docs/update.md" >}}#353-incremental-review).
+
+| Area | Change | Guide |
+| --- | --- | --- |
+| Burst review | **Previous Burst** and **Next Burst** visit only bursts that are not reviewed or deferred; **Mark Reviewed** opens the next open burst; the `G` shortcut and its silent defer are removed | [Burst Groups]({{< relref "burstgroup.md" >}}#browse-open-bursts-and-the-burst-map) |
+| AI Assessment | **Previous Assessment** and **Next Assessment** skip assessments whose burst is closed; both views share one title and burst number | [Burst Groups]({{< relref "burstgroup.md" >}}#browse-open-bursts-and-the-burst-map) |
+| Burst map | One tick per burst with its state and AI assessment, an overview of every burst, and **View > Show Burst Map** | [Burst Groups]({{< relref "burstgroup.md" >}}#browse-open-bursts-and-the-burst-map) |
+| Zoom and loupe | Images are decoded and color-converted for the display off the main actor; pan and pinch no longer rebuild the whole zoom overlay | [Viewer Architecture]({{< relref "viewer-architecture.md" >}}#zoom-and-loupe-images-are-prepared-for-display) |
+| Lookups | Review masks, Review decisions, AI Assessment and the burst map use cached indexes instead of catalog scans | [Performance]({{< relref "performance.md" >}}#what-353-changes-and-does-not-measure), [Internal API]({{< relref "apidocs/rawcull-internal-api.md" >}}) |
 
 ## What is new in 3.5.1
 

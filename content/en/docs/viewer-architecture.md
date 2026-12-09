@@ -2,16 +2,16 @@
 author = "Thomas Evensen"
 title = "Viewer Architecture and Keyboard Ownership"
 date = "2026-10-22"
-lastmod = "2026-11-25"
+lastmod = "2026-12-09"
 description = "Trace loupe, zoom, burst, comparison and AI presentation through sessions, task owners, shared geometry and keyboard routing."
 weight = 15
 mermaid = true
 
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Rechecked Review layer state and the AI Assessment filmstrip at build 472."
+reviewed_commit = "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_version = "3.5.3"
+reviewed_build = 477
+reviewed_on = "2026-12-09"
+review_scope = "Added 3.5.3 display-ready zoom and loupe images and the zoom gesture observation boundary; the rest is unchanged from build 472."
 +++
 
 # Viewer Architecture and Keyboard Ownership
@@ -37,6 +37,14 @@ The main actor owns these observable models. A separate view type limits which
 properties a section reads: zoom controls observe their session viewport;
 changing unrelated loupe zoom must not invalidate those controls. This is an
 ownership and observation boundary, not just a file-size convention.
+
+Pan and pinch gestures write `ZoomSessionModel.viewport` on every frame, and
+Observation tracks that struct as one value. Since 3.5.3 only `ZoomImageCanvas`
+(the transform) and `ZoomOverlayControls` (the scale readout and zoom buttons)
+read it. `ZoomOverlayView` reads `rawPreviewMaximumDimension`, which now depends
+on `isZoomedIn`. A `didSet` on `viewport` updates that flag only when the scale
+crosses fit, so the overlay's body re-runs at that point and not on every
+gesture frame. [ZoomSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/ViewModels/ZoomSessionModel.swift) · [ReviewViewBoundaryTests.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCullTests/ReviewViewBoundaryTests.swift)
 
 ```mermaid
 flowchart TD
@@ -245,6 +253,36 @@ inspection. The current image stays visible during upgrades.
 pixels. `ZoomImageCanvas` uses it for actual-pixel framing, and chrome uses it for
 the dimensions label. `ZoomPreviewHandler` publishes display pixels before awaiting
 analysis. See [RAW source policy]({{< relref "raw-inspection.md" >}}).
+
+## Zoom and loupe images are prepared for display
+
+Core Animation copies a `CGImage` into a decoded bitmap in the display's color
+space before showing it. An embedded JPEG from `OrientationNormalizedImageLoader`
+is still compressed when it reaches the view: `loadDirectImage` decodes with
+`kCGImageSourceShouldCacheImmediately: false` and returns the image unchanged
+for orientation 1. A developed RAW render is sRGB RGBA8. Without preparation,
+the decode or color conversion runs on the main thread while the frame is
+committed.
+
+Since 3.5.3, `DisplayReadyImage.prepareForMainScreen(_:)` redraws each zoom and
+loupe image off the main actor into a bitmap in the main screen's color space
+and Core Animation's pixel layout (8-bit BGRA premultiplied, or 16-bit float
+for deeper images). The prepared copy is only for drawing:
+
+| Owner | Original, for pixel readers | Prepared copy, for drawing |
+| --- | --- | --- |
+| `ZoomOverlayModel` | `cgImage`, read by the clipping overlay, the exposure histogram and focus analysis | `displayCGImage`, drawn by `ZoomImageCanvas` |
+| `LoupeSessionModel` | `embeddedJPGImage`, `developedRAWImage`, read by focus mask generation and the metadata overlay | `displayEmbeddedJPGImage`, `displayDevelopedRAWImage`, drawn by `LoupeImageContent` |
+
+Converting the original instead would change what the clipping overlay and
+histogram report, because they read sRGB values. The views fall back to the
+original when no copy exists. `ZoomPreviewHandler` and
+`LoupeSessionModel.beginSourceLoad` prepare the copy before their stale-result
+checks, and every path that clears an original clears its copy. Memory stays
+about the same: Core Animation made the same converted copy itself. Thumbnail
+sources are `NSImage` and are not prepared.
+
+[DisplayReadyImage.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/Handlers/DisplayReadyImage.swift) · [ZoomPreviewHandler.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/Handlers/ZoomPreviewHandler.swift) · [LoupeSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/ViewModels/LoupeSessionModel.swift) · [LoupeSessionModelTests.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCullTests/LoupeSessionModelTests.swift)
 
 ## Loupe metadata describes the displayed preview
 

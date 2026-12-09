@@ -3,13 +3,13 @@ title: Performance Measurement
 linkTitle: Performance
 description: RAW ZoomView preview measurements, historical catalog findings, benchmark semantics, and validation limits.
 weight: 85
-lastmod: 2026-11-30
+lastmod: 2026-12-09
 
-reviewed_commit: "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version: "3.5.1"
-reviewed_build: 472
-reviewed_on: "2026-11-30"
-review_scope: "Stated what 3.5.0 and 3.5.1 leave unmeasured. Recorded measurements are unchanged."
+reviewed_commit: "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_version: "3.5.3"
+reviewed_build: 477
+reviewed_on: "2026-12-09"
+review_scope: "Added the 3.5.3 main-thread changes and what they leave unmeasured. Recorded measurements are unchanged."
 ---
 
 # Performance Measurement
@@ -365,8 +365,39 @@ Builds 470 to 472 (3.5.1) add the closest-calls burst run and change no measured
 
 One known repetition is confirmed in source and unmeasured: the burst workspace
 builds a dictionary over the whole active catalog each time it resolves its files,
-and several properties of one view update do so. See
-[open source findings]({{< relref "update.md" >}}#open-source-findings).
+and several properties of one view update do so. It is still present in 3.5.3.
+See [open source findings]({{< relref "update.md" >}}#open-source-findings).
+
+## What 3.5.3 changes and does not measure
+
+Builds 476 and 477 remove main-thread work from viewing and review screens. The
+changes were found by reading the source after the same patterns were measured in
+RawBrowse, a sibling app. None was profiled in RawCull, so no hang, frame-time or
+latency figure is claimed for them.
+
+| Change | Work removed from the main thread | Evidence |
+| --- | --- | --- |
+| Display-ready zoom and loupe images ([a365d498](https://github.com/rsyncOSX/RawCull/commit/a365d498e0c3359432b4b700fd224eea70f8e453), [06aec773](https://github.com/rsyncOSX/RawCull/commit/06aec77367cc7580d655bf8ee834d96bd79a79dc)) | Decoding a lazily decoded JPEG, or color-converting an sRGB RAW render, during the frame commit | RawBrowse measured 90–120 ms hangs from the same pattern. RawCull's decode path was read in source; see [Viewer Architecture]({{< relref "viewer-architecture.md" >}}#zoom-and-loupe-images-are-prepared-for-display) |
+| Zoom gesture observation ([9ec5bb80](https://github.com/rsyncOSX/RawCull/commit/9ec5bb807ced51f5d8fbb5a833204443e8c4a80f)) | Re-running the whole zoom overlay body on every pan and pinch frame | A unit test checks that the RAW preview size is reported changed only when zoom crosses fit |
+| Review subject mask index ([3bb79909](https://github.com/rsyncOSX/RawCull/commit/3bb7990911a4e902a83e51f969ad00514e7705d8)) | A scan of every Review result per grid cell, with `standardizedFileURL` on each | Lookups now hash one URL. No cost when there are no Review results |
+| Catalog URL index and duplicate-name set ([d2052c56](https://github.com/rsyncOSX/RawCull/commit/d2052c564e6618a165c358fb819b3477e5d38f9d), [73068e6b](https://github.com/rsyncOSX/RawCull/commit/73068e6b85bdac051f7120ae4c27e6640341eeeb), [99bc32af](https://github.com/rsyncOSX/RawCull/commit/99bc32af63c860322e5ceb825729b1843ce39b7d)) | Catalog-wide scans or dictionaries in Review decision bars, AI Assessment and the burst map | Built once per change to `files`, on first use |
+
+`URL.standardizedFileURL` rebuilds the URL and calls `stat` to learn whether the
+path is a folder. An optimized micro-benchmark on the review machine measured about
+1.8 µs per call with a warm file system cache, against 0.4 µs for comparing
+`path` strings. At that rate, 60 visible grid cells over 300 Review results cost
+about 30 ms per grid update before the mask index, and one Review decision bar
+in a 3,000-photo catalog about 11 ms. These are estimates from the per-call
+figure, not measurements of the app.
+
+`DisplayReadyImage` now does the decode or conversion on a background thread, so
+an image can appear slightly later than before. The work itself is not removed.
+A cached RAW render is prepared again each time it is shown.
+
+To qualify the changes, record Instruments **Hangs** and **Time Profiler** while
+stepping through landscape embedded JPEGs in the zoom overlay and loupe, panning
+a zoomed image, and scrolling the grid after a Review run.
+[CatalogWorkspace.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/ViewModels/CatalogWorkspace.swift) · [ReviewSubjectMasks.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift)
 
 ## Vision gate measurements on 275 Sony ARWs
 

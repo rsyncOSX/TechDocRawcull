@@ -1,16 +1,56 @@
 ---
 title: Documentation Review Record
-description: Build 472 source review, per-page dispositions, and the incremental documentation baseline.
+description: Build 472 source review, the 3.5.3 incremental review, per-page dispositions, and the documentation baseline.
 weight: 95
-lastmod: 2026-11-30
-reviewed_commit: "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version: "3.5.1"
-reviewed_build: 472
-reviewed_on: "2026-11-30"
-review_scope: "Recorded the 3.5.1 delta, the page dispositions and the validation limits."
+lastmod: 2026-12-09
+reviewed_commit: "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_version: "3.5.3"
+reviewed_build: 477
+reviewed_on: "2026-12-09"
+review_scope: "Recorded the 3.5.3 incremental review; the build 472 record below is unchanged."
 ---
 
 # Documentation Review Record
+
+## 3.5.3 incremental review
+
+On **9 December 2026** the review compared **RawCull 3.5.3 build 477**, commit [62f18549](https://github.com/rsyncOSX/RawCull/commit/62f18549738f9db9c3cbe6715959424d29d00706), tagged `v3.5.3` and on both `version-3.5.3` and `main`, with the `v3.5.2` tag, [95fe52d9](https://github.com/rsyncOSX/RawCull/commit/95fe52d9d6a9e2f6b8e1650fe41804ff613e2880). This is an incremental review: only the pages below were checked against build 477. The rest of the site keeps the build 472 baseline, or build 474 where a page says so.
+
+| Change | Main paths |
+| --- | --- |
+| Burst review aligned with AI Assessment: open-burst browsing, Mark Reviewed opens the next open burst, `G` removed, shared title, narrow-window menu | `BurstWorkflowController+Grouping.swift`, `BurstGroupBrowser.swift`, `ReviewTitleBlock.swift`, `BurstWorkspaceHeader.swift`, `AIAssessmentWorkspace.swift` |
+| Mark Reviewed / Undo Reviewed labels in every burst view | `BurstWorkspaceHeader.swift`, `BurstGroupHeaderView.swift` |
+| Burst map and **View > Show Burst Map** | `BurstMap.swift`, `BurstFramePicksBar.swift`, `MenuCommands.swift` |
+| Display-ready zoom and loupe images | `DisplayReadyImage.swift`, `ZoomPreviewHandler.swift`, `ZoomOverlayModel.swift`, `LoupeSessionModel.swift`, `LoupeImageContent.swift` |
+| Zoom gesture observation | `ZoomSessionModel.swift` |
+| Indexed lookups | `ReviewSubjectMasks.swift`, `CombinedReviewFeature.swift`, `CatalogWorkspace.swift`, `ReviewDecisionActions.swift`, `AIAssessmentComparison.swift`, `BurstMap.swift` |
+| Version and build | `README.md`, `project.pbxproj`: 3.5.3, build 477 |
+
+### Findings that affect readers
+
+- **The `G` shortcut is gone.** The burst guide described `G` as the way to the next group. It also deferred an unrated burst without asking. [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#browse-open-bursts-and-the-burst-map)
+- **The picks bar.** The guide said the bar above the filmstrip appears only when the best-frame methods disagree. With the burst map on, it is always shown. [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#three-opinions-on-the-best-frame)
+- **Display copies.** Zoom and loupe draw a prepared copy of each image while pixel readers keep the original. [Viewer Architecture]({{< relref "/docs/viewer-architecture.md" >}}#zoom-and-loupe-images-are-prepared-for-display)
+- **Stale baseline.** Features and Competition named build 473 as untagged with `v3.5.1` as the last release. It now names `v3.5.2`. [Features and Competition]({{< relref "/docs/newfeatures.md" >}})
+
+### Open source findings in 3.5.3
+
+None of the findings below was fixed in 3.5.3. RC-06 is narrower: the burst map's catalog-wide URL dictionary in the same view was removed, but `BurstCullingWorkspaceView` still builds a catalog-wide ID dictionary each time it resolves ranked files.
+
+### Validation and limits
+
+The review read the source diff from `v3.5.2` to `v3.5.3` and checked every Swift name this review added against build 477. New source links pin to 62f18549; existing links keep their earlier pins. The application tests touched by the changes passed when the changes were made (zoom, loupe, Review, decision, burst map and batch assessment suites). The full test plan was not run. The site was built with Hugo. No performance figure was measured in RawCull; see [Performance]({{< relref "/docs/performance.md" >}}#what-353-changes-and-does-not-measure). The 3.5.2 changes (XMP sidecars, burst-relative sharpness) have no row in the documentation index yet.
+
+| Page | 3.5.3 outcome |
+| --- | --- |
+| [_index.md]({{< relref "/docs/_index.md" >}}) | Added the 3.5.3 change table |
+| [burstgroup.md]({{< relref "/docs/burstgroup.md" >}}) | Added open-burst browsing, the shared title and the burst map; removed `G`; corrected the picks bar |
+| [viewer-architecture.md]({{< relref "/docs/viewer-architecture.md" >}}) | Added display-ready images and the zoom gesture observation boundary |
+| [performance.md]({{< relref "/docs/performance.md" >}}) | Added the 3.5.3 changes, the `standardizedFileURL` estimate and what is unmeasured |
+| [apidocs/rawcull-internal-api.md]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}) | Replaced `advanceToNextBurstGroup` and added the lookup, zoom and display-image entry points |
+| [newfeatures.md]({{< relref "/docs/newfeatures.md" >}}) | Corrected the application source row |
+| [update.md]({{< relref "/docs/update.md" >}}) | This section |
+
 
 ## Reviewed source
 
@@ -55,7 +95,7 @@ These are limits in the application source at commit 6f2fc03e, build 472. None o
 | RC-03 | Reloading one comparison pane can discard a bulk load that other panes still need. | [ComparisonSessionModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/ComparisonSessionModel.swift) | Match the unit of invalidation to the unit of publication |
 | RC-04 | A late focus result can restore the previous group's images. | [ComparisonSessionModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/ComparisonSessionModel.swift) | Publish only the fields the work produced |
 | RC-05 | The rsync details table drops its last 11 records, including failure diagnostics. | [DetailsView](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/OutputViews/DetailsView.swift) | Filter by meaning, not by count |
-| RC-06 | The burst workspace builds a catalog-wide lookup several times per update. The cost is unmeasured. | [BurstCullingWorkspaceView](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift) | Derive once, then reuse |
+| RC-06 | The burst workspace builds a catalog-wide lookup several times per update. The cost is unmeasured. Still open in 3.5.3. | [BurstCullingWorkspaceView](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift) | Derive once, then reuse |
 | RC-01 | A thumbnail request for size 0 could be answered by a cached 200 px image. No caller passes 0. | [ThumbnailLoader](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Actors/ThumbnailLoader.swift) | Resolve defaults before choosing a path |
 | RC-07 | The similarity comparator orders the anchor before itself. | [CatalogController+Loading](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/CatalogController+Loading.swift) | A sort predicate must be a strict weak ordering |
 | DOC-02 | `FocusMaskAnalysisResolutionPolicy.calibrationScaled` is tested but no view calls it. A mask drawn from an image of another size uses a threshold calibrated near 1616 px. | [FocusMaskTypes](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/FocusandSharpness/FocusMaskTypes.swift) | A threshold is valid only at the scale where it was measured |

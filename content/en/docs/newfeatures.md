@@ -32,7 +32,7 @@ models.
 
 | Item | Value |
 | --- | --- |
-| Application source | [`ee947656`](https://github.com/rsyncOSX/RawCull/commit/ee94765614770da0bac0ffa571bef1837f3a5d57) on `version-3.5.2`, **3.5.2 build 473** (not yet tagged; the last release is `v3.5.1`) |
+| Application source | [`95fe52d9`](https://github.com/rsyncOSX/RawCull/commit/95fe52d9d6a9e2f6b8e1650fe41804ff613e2880), **3.5.2 build 474**, tagged `v3.5.2`. The 3.5.3 changes are listed in the [documentation index]({{< relref "_index.md" >}}#what-is-new-in-353) |
 | Distribution | App Store only. App Store availability was outside this source review |
 | Platform | Apple silicon, macOS 27 |
 | Competitor evidence | Vendor documentation checked **5 November 2026** |

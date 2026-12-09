@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Burst Groups"
 date = "2026-07-15"
-lastmod = "2026-12-08"
+lastmod = "2026-12-09"
 weight = 45
 tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "95fe52d9d6a9e2f6b8e1650fe41804ff613e2880"
-reviewed_version = "3.5.2"
-reviewed_build = 474
-reviewed_on = "2026-12-08"
-review_scope = "Corrected the sharpness normalization to per burst and described the burst evidence on Close-up cards; other sections unchanged from 3.5.1."
+reviewed_commit = "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_version = "3.5.3"
+reviewed_build = 477
+reviewed_on = "2026-12-09"
+review_scope = "Added 3.5.3 burst browsing, the shared title and the burst map, removed the G shortcut, and corrected when the picks bar appears; other sections unchanged from 3.5.2."
 +++
 
 # Burst Groups
@@ -256,8 +256,9 @@ candidates. It reuses `ComparisonImagePaneView`,
 `ZoomMetadataPanel` rather than creating a second image-inspection
 implementation. The cache key combines file identity and selected image source.
 
-`P`/`N` and the arrow keys move between frames, `G` advances to the next
-eligible multi-frame group, and `R` returns to the burst list. In the loupe and
+`P`/`N` and the arrow keys move between frames, and `R` returns to the burst
+list. Since 3.5.3 there is no key for the next group: **Previous Burst** and
+**Next Burst** replace the removed `G` shortcut (see below). In the loupe and
 zoom overlay `R` toggles developed RAW instead. Here the local key monitor claims
 it first. For the same reason `P` means *previous frame* here and *keeper* in the
 loupe. Use `0` to pick a keeper. The workspace
@@ -268,6 +269,59 @@ sharpness. It is a display order only. Escape
 returns to the active burst list.
 
 Focus check and Full can produce a subject outline. Press **S** on a reviewed frame to show it. RawCull looks up a retained mask in the displayed Review results by standardized file URL and checks the fingerprint before loading it. [Review presets and subject masks]({{< relref "/docs/ai/aiinrawcull.md" >}})
+
+## Browse open bursts and the burst map
+
+3.5.3 makes Burst review and AI Assessment one workflow.
+
+**Open bursts.** A burst is open for review when it has two or more frames and
+its state is `.none`, `.needsReview` or `.algorithmReviewed`. Reviewed,
+decision-applied, manual-override and deferred bursts are closed.
+`BurstWorkflowController.adjacentOpenBurstGroupID(from:by:)` walks the active
+scope from the current burst in either direction and returns the nearest open
+burst. `openAdjacentOpenBurstGroup(from:by:)` activates it.
+`openBurstGroupIDs` lists the open bursts in order, and
+`isBurstClosedForReview(files:)` answers for a set of files that is exactly
+one burst in the active scope. Files that are not one burst count as open.
+
+| Control | Where | Effect |
+| --- | --- | --- |
+| **Previous Burst** / **Next Burst** | Burst review toolbar (`BurstGroupBrowser`) | Open the nearest open burst; disabled when there is none. The review state is not changed |
+| **Mark Reviewed** | Burst review header | Marks the burst reviewed, then opens the next open burst. With none after it, the current burst stays |
+| **Previous Assessment** / **Next Assessment** (`P`/`N`) | AI Assessment | Skip assessments whose burst is closed. Assessments from a catalog that is not open are never skipped |
+
+The removed `G` shortcut (`advanceToNextBurstGroup(after:)`) deferred the
+current burst without asking when none of its frames had a rating. The new
+buttons leave the review state alone, so a burst is deferred only by an explicit
+action.
+
+**Shared title.** `ReviewTitleBlock` draws the title of both views: the burst
+number above one line with the catalog folder and short facts.
+`ReviewTitleBlock.burstTitle(position:)` formats the burst's position in the
+burst list as "Burst 02", so both views give a burst the same number. Burst
+review's line shows the frame count, the confidence and the position among open
+bursts, for example "3 of 12 open". The review button reads **Mark Reviewed** or
+**Undo Reviewed** after the burst's state, in Burst review, AI Assessment,
+Combined Review and on the burst cards.
+
+**Burst map.** `BurstMapModel.items` builds one `BurstMapItem` per burst with
+two or more frames in the active scope, in burst-list order: its number, a state
+(open, reviewed or deferred) and the first AI assessment whose frames match the
+burst. `BurstMapBar` shows `BurstMapBar.windowSize` (60) bursts around the
+current one, with counts for the rest at either end. The grid button opens
+`BurstMapOverview`, a tile per burst over the image. In AI Assessment the map is
+drawn in `.assessments` mode, where bursts without an assessment are greyed out
+and cannot be picked. **View > Show Burst Map** (`Shift-Command-B`) stores the
+setting under `BurstMapSettings.showsMapKey` and is on by default.
+
+Matching an assessment to a burst looks each frame up with
+`CatalogWorkspace.file(atStandardizedURL:)` and requires the same size and
+modification date. An edited frame at the same location drops the link.
+
+In narrow windows **Apply People Ranking** and the JPG/RAW source move into a
+**More** menu.
+
+[BurstWorkflowController+Grouping](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift) · [BurstGroupBrowser](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Views/ComparisonGridView/BurstGroupBrowser.swift) · [ReviewTitleBlock](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Views/ComparisonGridView/ReviewTitleBlock.swift) · [BurstMap](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Views/ComparisonGridView/BurstMap.swift) · [BurstWorkspaceHeader](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Views/ComparisonGridView/BurstWorkspaceHeader.swift) · [CullingGridCoordinatorTests](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCullTests/CullingGridCoordinatorTests.swift)
 
 ## Assess the ranked pair in each burst
 
@@ -312,7 +366,7 @@ static func leader<ID>(_ values: [(id: ID, value: Double)]) -> ID? {
 }
 ```
 
-The burst workspace and the AI Assessment window fill in the same `BurstFrameMarks` values, so each filmstrip shows what the other concluded. In the AI Assessment window the filmstrip keeps the frame shown in the left pane before the one in the right pane. Only those two frames swap places; the rest keep their order. The rank toggle still sorts the strip by rank. An assessed frame has an `AI 4.3` chip. `BurstFramePicksBar` appears above the filmstrip only when the AI has a clear leader *and* the methods name different files. Clicking a pick selects that frame. It changes no rating.
+The burst workspace and the AI Assessment window fill in the same `BurstFrameMarks` values, so each filmstrip shows what the other concluded. In the AI Assessment window the filmstrip keeps the frame shown in the left pane before the one in the right pane. Only those two frames swap places; the rest keep their order. The rank toggle still sorts the strip by rank. An assessed frame has an `AI 4.3` chip. `BurstFramePicksBar` shows the picks only when the AI has a clear leader *and* the methods name different files. Clicking a pick selects that frame. It changes no rating. Since 3.5.3 the bar also carries the burst map, so while **Show Burst Map** is on the bar is always shown, with or without picks.
 
 Read the AI score with care. It is the mean of at most three rubric scores from one 2048-pixel preview. Only the ranked pair is normally assessed, so **AI top** usually compares two frames, while **Sharpest** compares the whole burst. [BurstFrameMarks](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstFrameMarks.swift) · [BurstFramePicksBar](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstFramePicksBar.swift) · [BurstFrameMarksTests](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/BurstFrameMarksTests.swift)
 
@@ -386,7 +440,7 @@ selected file, recalculates second place, and sets `.manualWinnerOverride`.
 | Keep best                | `keepBestInGroup`                                      | On a safe result, rate the stored manual winner or the recommendation 3 stars and reject the rest |
 | Keep top two             | `keepTopTwoInGroup`                                    | On a safe result, rate first ranked candidate 3 stars, second 2 stars, and reject the rest |
 | Open group               | `compareBurstGroup`                                    | Open the workspace with up to four ranked comparison IDs                              |
-| Next group               | `advanceToNextBurstGroup`                              | Open the next eligible multi-frame group in the active queue                          |
+| Previous/next open burst | `openAdjacentOpenBurstGroup(from:by:)`                 | Open the nearest burst in the active scope that is not reviewed or deferred; review state unchanged |
 | Toggle reviewed/deferred | `toggleBurstGroupReviewed`, `toggleBurstGroupDeferred` | Persist or clear the explicit review state                                            |
 | Undo last burst action   | `undoLastBurstAction`                                  | Restore the previous ratings captured for the last one-click action                   |
 | Reindex                  | `reindexBurstAnalysis`                                 | Clear loaded analysis, delete the catalog cache, and recompute                        |
