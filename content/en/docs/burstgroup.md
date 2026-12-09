@@ -264,8 +264,8 @@ it first. For the same reason `P` means *previous frame* here and *keeper* in th
 loupe. Use `0` to pick a keeper. The workspace
 also exposes zoom, source selection (thumbnail, embedded JPEG with `J`, developed
 RAW from the picker), focus evidence, rating, pick/reject, reviewed state, and the
-detailed comparison grid. A separate toggle sorts the filmstrip by AF-point
-sharpness. It is a display order only. Escape
+detailed comparison grid. A separate toggle sorts the filmstrip by sharpness,
+the focus ratio compared within the burst (since 3.5.2). It is a display order only. Escape
 returns to the active burst list.
 
 Focus check and Full can produce a subject outline. Press **S** on a reviewed frame to show it. RawCull looks up a retained mask in the displayed Review results by standardized file URL and checks the fingerprint before loading it. [Review presets and subject masks]({{< relref "/docs/ai/aiinrawcull.md" >}})
@@ -577,13 +577,11 @@ unchanged. Read [CullingGridCoordinatorTests.swift](https://github.com/rsyncOSX/
 
 ## Missing AF evidence in older burst caches
 
-Opening a workspace requests `loadMissingAFPointScores(for:)` on the sharpness
-model. It analyzes only files with valid AF points and missing AF-center scores,
-retains access, and checks cancellation/scoring identity before publication.
-It does not start while ordinary scoring is active. Existing blended scores
-and recommended winners are not replaced. Read
-[SharpnessScoringModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift)
-and [SharpnessScoringTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/SharpnessScoringTests.swift).
+Up to 3.5.1, opening a workspace requested `loadMissingAFPointScores(for:)` to fill
+AF-center scores missing from older burst caches. 3.5.2 removed it with the
+AF-center sort key: ranking reads the focus ratio, and scores saved under an older
+descriptor are recomputed. See
+[Detailed Sharpness Scoring]({{< relref "detailsharpnessscoring.md" >}}#10-the-focus-ratio-rawculls-ranking-key).
 
 ## Manual Close-ups in the current workspace
 

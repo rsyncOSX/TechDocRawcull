@@ -269,6 +269,7 @@ Writes outside the app container require an active user-granted scope. The main 
 | Write | Scope source |
 |---|---|
 | Extracted JPEG sidecars next to RAW files | active catalog scope |
+| XMP rating sidecars next to RAW files (3.5.2) | the open catalog's grant, retained through `CatalogLifecycleCoordinator.retainSecurityScopedAccess(for:)` until the write returns |
 | Selected JPG export folder | operation-owned destination scope |
 | rsync destination writes | `destBookmark` scope |
 | rsync include file | app Application Support folder, no external scope required |

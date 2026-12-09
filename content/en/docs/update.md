@@ -1,13 +1,13 @@
 ---
 title: Documentation Review Record
-description: Build 472 source review, the 3.5.3 incremental review, per-page dispositions, and the documentation baseline.
+description: Build 472 source review, the 3.5.2 and 3.5.3 incremental reviews, per-page dispositions, and the documentation baseline.
 weight: 95
 lastmod: 2026-12-09
 reviewed_commit: "62f18549738f9db9c3cbe6715959424d29d00706"
 reviewed_version: "3.5.3"
 reviewed_build: 477
 reviewed_on: "2026-12-09"
-review_scope: "Recorded the 3.5.3 incremental review; the build 472 record below is unchanged."
+review_scope: "Recorded the 3.5.3 and 3.5.2 incremental reviews; the build 472 record below is unchanged."
 ---
 
 # Documentation Review Record
@@ -39,7 +39,7 @@ None of the findings below was fixed in 3.5.3. RC-06 is narrower: the burst map'
 
 ### Validation and limits
 
-The review read the source diff from `v3.5.2` to `v3.5.3` and checked every Swift name this review added against build 477. New source links pin to 62f18549; existing links keep their earlier pins. The application tests touched by the changes passed when the changes were made (zoom, loupe, Review, decision, burst map and batch assessment suites). The full test plan was not run. The site was built with Hugo. No performance figure was measured in RawCull; see [Performance]({{< relref "/docs/performance.md" >}}#what-353-changes-and-does-not-measure). The 3.5.2 changes (XMP sidecars, burst-relative sharpness) have no row in the documentation index yet.
+The review read the source diff from `v3.5.2` to `v3.5.3` and checked every Swift name this review added against build 477. New source links pin to 62f18549; existing links keep their earlier pins. The application tests touched by the changes passed when the changes were made (zoom, loupe, Review, decision, burst map and batch assessment suites). The full test plan was not run. The site was built with Hugo. No performance figure was measured in RawCull; see [Performance]({{< relref "/docs/performance.md" >}}#what-353-changes-and-does-not-measure). The 3.5.2 changes are recorded in the next section.
 
 | Page | 3.5.3 outcome |
 | --- | --- |
@@ -51,6 +51,44 @@ The review read the source diff from `v3.5.2` to `v3.5.3` and checked every Swif
 | [newfeatures.md]({{< relref "/docs/newfeatures.md" >}}) | Corrected the application source row |
 | [update.md]({{< relref "/docs/update.md" >}}) | This section |
 
+
+## 3.5.2 incremental review
+
+Also on **9 December 2026**, the review compared **RawCull 3.5.2 build 474**, commit [95fe52d9](https://github.com/rsyncOSX/RawCull/commit/95fe52d9d6a9e2f6b8e1650fe41804ff613e2880), tagged `v3.5.2`, with `v3.5.1`, [6f2fc03e](https://github.com/rsyncOSX/RawCull/commit/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7). Some pages had been updated for 3.5.2 while it was in development (Close Ups, Burst Groups, Features and Competition, PhotoEvidenceKit and XMPSidecarKit, 4–8 December). This pass covered the rest. Pages it edited describe build 477, because 3.5.3 changed none of the code they describe.
+
+| Change | Main paths |
+| --- | --- |
+| XMP sidecar rating exchange with XMPSidecarKit 1.0.0, and the import banner above the catalog | `RawCull/Model/XMP/`, `RawCull/Views/XMP/`, `RawCullMainView.swift`, copy workflow |
+| One burst-relative sharpness key from PhotoAnalysisKit 1.4.2 | `SharpnessScoringModel.swift`, `RawCullPhotoAnalysisAdapter.swift`, `FocusMaskTypes.swift`, `BurstAnalysisCoordinator.swift`, `ZoomCullingMetadata.swift` |
+| Grid and loupe sharpness sort added, then removed in the same release | `CatalogController+Sharpness.swift`, `CullingGridView.swift`, `SharpnessControlsView.swift`, `ImageTableVerticalView.swift` |
+| Burst evidence on Close-up cards | `BurstCloseUpEvidence.swift`, `BurstCullingWorkspaceView.swift`, PhotoEvidenceKit 1.1.6 |
+| rsync stats parse no longer writes a debug file | `RemoteDataNumbers.swift`, ParseRsyncOutput 1.0.2 |
+| Unused code removed (Periphery), lint and format fixes | many files, no behavior change |
+| Version and build | `README.md`, `project.pbxproj`: 3.5.2, build 474 |
+
+### Findings that affect readers
+
+- **Sharpness key.** The scoring pages described ranking by `finalScore` with a catalog-wide badge denominator, a grid sharpness sort and an AF-center backfill. 3.5.2 ranks by the focus ratio within each burst and removed the rest. [Detailed Sharpness Scoring]({{< relref "/docs/detailsharpnessscoring.md" >}}#10-the-focus-ratio-rawculls-ranking-key), [Focus Mask and Sharpness]({{< relref "/docs/focusmask.md" >}})
+- **Algorithm 8.** The scoring reference described PhotoAnalysisKit 1.4.1. 1.4.2 adds the focus ratio and the AF robust score, makes measured noise opt-in and removes the density factor. [Detailed Sharpness Scoring]({{< relref "/docs/detailsharpnessscoring.md" >}}#what-changed-since-algorithm-7)
+- **Pins.** The package page listed 24 pins. There are 25. [Packages]({{< relref "/docs/packages/_index.md" >}})
+- **File access.** The file and security tables did not list XMP sidecars or the exchange state. [File Read and Write]({{< relref "/docs/filereadandwrite.md" >}}), [Security]({{< relref "/docs/security.md" >}})
+- **Removed APIs.** `loadMissingAFPointScores(for:)`, `handleSharpnessSortingChange(isEnabled:)` and `afPointScores` were still named in the burst guide and the internal API. [Internal API]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}})
+
+### Validation and limits
+
+The review read the 3.5.2 commit messages, the source diff of the sharpness, XMP and rsync paths, and the PhotoAnalysisKit 1.4.2 commit (0f8f047b). It did not reread the 1.4.1 walkthroughs, the XMPSidecarKit sources (audited on 5 December) or the removed sort code beyond confirming it is gone at build 477. Every name this pass added was checked against build 477, and every new link against its pinned revision. The 3.5.2 application tests were not run for this review.
+
+| Page | 3.5.2 outcome |
+| --- | --- |
+| [detailsharpnessscoring.md]({{< relref "/docs/detailsharpnessscoring.md" >}}) | Moved to 1.4.2 algorithm 8; added section 10 on the focus ratio and RawCull's key; removed the density factor and the catalog denominator |
+| [focusmask.md]({{< relref "/docs/focusmask.md" >}}) | Moved to 1.4.2; rewrote the label section; removed the sort and backfill |
+| [detailsfocusmask.md]({{< relref "/docs/detailsfocusmask.md" >}}) | Noted that 1.4.2 leaves mask rendering unchanged for RawCull |
+| [packages/_index.md]({{< relref "/docs/packages/_index.md" >}}) | Pin table at build 477; XMPSidecarKit added; rsync debug file |
+| [packages/photoanalysiskit.md]({{< relref "/docs/packages/photoanalysiskit.md" >}}) | Added the 1.4.2 change; the 1.4.1 walkthrough stands |
+| [burstgroup.md]({{< relref "/docs/burstgroup.md" >}}) | Corrected the filmstrip sort and the AF backfill section |
+| [apidocs/rawcull-internal-api.md]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}) | Replaced the removed sharpness entry points |
+| [filereadandwrite.md]({{< relref "/docs/filereadandwrite.md" >}}), [security.md]({{< relref "/docs/security.md" >}}) | Added XMP sidecar rows; the rest of each page was not reviewed again |
+| [_index.md]({{< relref "/docs/_index.md" >}}) | Added the 3.5.2 change table |
 
 ## Reviewed source
 

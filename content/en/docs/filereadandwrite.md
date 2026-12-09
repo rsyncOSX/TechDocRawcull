@@ -32,6 +32,8 @@ changing sandbox access, cache locations, persistence, or export behavior.
 | Full-size JPEG preview cache                       | Read/write/prune                         | `FullSizeJPGDiskCache`, `ZoomPreviewHandler`                         |
 | Subject-mask cache                                 | Created at launch                        | PhotoAIKit stores configured by `RawCullAIModelRuntime`. Review keeps its own masks, and no feature reads this cache at this revision. |
 | Face evidence cache                                | Read/write/prune                         | `FaceEvidenceCache`, used by close-ups and People Ranking            |
+| `.xmp` sidecars beside RAW files (3.5.2)           | Read/write by text patch                 | `XMPExchangeController` through XMPSidecarKit; see [XMPSidecarKit]({{< relref "packages/xmpsidecarkit.md" >}}#9-rawcull-integration) |
+| App Support `xmp-exchange.json` and its lock file  | Read/write                               | XMPSidecarKit exchange state, separate from `savedfiles.json`        |
 | Exported `.jpg` files in a chosen destination      | Write                                    | `ExtractAndSaveJPGs`, `SaveJPGImage`                                 |
 | Temporary rsync include lists / process streams    | Write/delete/read                        | `ExecuteCopyFiles`, `ArgumentsSynchronize`, `PrepareOutputFromRsync` |
 | Destination security-scoped bookmark               | Read/write UserDefaults                  | `OpencatalogView`, copy workflow                                     |

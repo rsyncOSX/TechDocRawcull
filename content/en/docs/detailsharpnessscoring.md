@@ -2,29 +2,32 @@
 author = "Thomas Evensen"
 title = "Detailed Sharpness Scoring"
 date = "2026-08-21"
-lastmod = "2026-11-25"
+lastmod = "2026-12-09"
 weight = 41
 tags = ["sharpness", "focus", "scoring", "vision", "metal", "saliency"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread."
+reviewed_commit = "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_version = "3.5.3"
+reviewed_build = 477
+reviewed_on = "2026-12-09"
+review_scope = "Moved to PhotoAnalysisKit 1.4.2 (algorithm 8): the focus ratio, the AF robust score, opt-in measured noise and the removed density factor; RawCull's 3.5.2 ranking key and burst-relative labels."
 +++
 
 # Detailed Sharpness Scoring
 
 This is the algorithm-level reference for scalar sharpness at **PhotoAnalysisKit
-1.4.1**, revision **2f41e8b756f006e0218f86b103801ebb47cf8983**, the version RawCull
-3.5.1 resolves. Its scalar algorithm version is **7**. An earlier edition of this
-page described version 4 (package 1.3.1); [what changed](#what-changed-since-algorithm-4)
-is listed at the end. RawCull chooses
-files and image sources, maps UI settings, bounds work, publishes progress,
-normalizes badges, and persists results. PhotoAnalysisKit owns the analysis
-formula.
+1.4.2**, revision **0f8f047bacbcbef2e0ba4e0a07277f9870d71705**, the version RawCull 3.5.2 and 3.5.3 resolve. Its scalar
+algorithm version is **8**. Earlier editions described versions 4 and 7; what changed
+is listed at the end ([since algorithm 7](#what-changed-since-algorithm-7),
+[since algorithm 4](#what-changed-since-algorithm-4)).
+
+The package returns two kinds of value. Sections 2–8 describe `finalScore`, the
+blended detail score. Section 10 describes `focusRatio`, which RawCull has used as
+its only ranking key since 3.5.2. RawCull chooses files and image sources, maps UI
+settings, bounds work, publishes progress, compares scores within bursts, and
+persists results. PhotoAnalysisKit owns the analysis formulas.
 
 For ownership, cancellation, calibration, and UI flow, start with
 [Focus Mask And Sharpness](../focusmask/). This page concentrates on the package
@@ -66,8 +69,8 @@ final         = 0.2701 * 0.7333 = about 0.198
 
 There is no silhouette penalty because 50% is below 62%, and no subject-size
 bonus because the frame has a usable AF point. The final value is a raw relative score, not
-a percentage. RawCull later normalizes it against the catalog denominator for a
-badge.
+a percentage. RawCull 3.5.2 and later do not rank or label frames by it; they use
+the [focus ratio](#10-the-focus-ratio-rawculls-ranking-key).
 
 The numeric values above are illustrative inputs to the current formulas; they
 are not fixture output from a particular image.
@@ -92,7 +95,7 @@ flowchart TD
     LAPLACIAN --> BLEND
     BLEND --> RESULT["PhotoAnalysisResult / SharpnessBreakdown"]
     RESULT --> SM
-    SM --> PERSIST["RawCull normalization, sorting, persistence"]
+    SM --> PERSIST["focusRatio key, burst comparison, persistence"]
 ```
 
 ## 1. RawCull-Owned Input Policy
@@ -147,7 +150,7 @@ concurrency at two. Embedded-preview scoring uses the quality limit in the table
 
 Protected by: [RawCullTests/SharpnessScoringTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/SharpnessScoringTests.swift) preset, quality, size,
 and concurrency assertions; package policy also has
-[PhotoAnalysisKitTests/SharpnessMetricsTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Tests/PhotoAnalysisKitTests/SharpnessMetricsTests.swift).
+[PhotoAnalysisKitTests/SharpnessMetricsTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Tests/PhotoAnalysisKitTests/SharpnessMetricsTests.swift).
 
 ### Image Source
 
@@ -205,7 +208,7 @@ hint; a missing one keeps the configured hint. The hints are:
 The effective weight is the explicit preset override, else the aperture override,
 else `salientWeight`. Each is clamped to 0–1, and a nonfinite value is skipped.
 
-Protected by: [PhotoAnalysisKitTests/SharpnessMetricsTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Tests/PhotoAnalysisKitTests/SharpnessMetricsTests.swift) and
+Protected by: [PhotoAnalysisKitTests/SharpnessMetricsTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Tests/PhotoAnalysisKitTests/SharpnessMetricsTests.swift) and
 [RawCullTests/SharpnessScoringTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/SharpnessScoringTests.swift).
 
 ## 3. Normalization And Vision
@@ -233,7 +236,7 @@ the order is deterministic. Vision rectangles use
 a bottom-origin coordinate convention; the rendered bitmap is sampled with the Y
 coordinate inverted so the intended pixels are measured.
 
-Checked against [FocusMaskEngine+Scoring.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Sources/PhotoAnalysisKit/FocusMaskEngine+Scoring.swift). The package facade and
+Checked against [FocusMaskEngine+Scoring.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Sources/PhotoAnalysisKit/FocusMaskEngine+Scoring.swift). The package facade and
 RawCull integration tests check that analysis is available; they do not directly
 test candidate filtering, selection tie-breaks, or asymmetric Y-coordinate fixtures.
 
@@ -277,8 +280,8 @@ combined      = primary * (1 - w) + fine * w
 w             = clamped to 0...0.65
 ```
 
-Protected by: [PhotoAnalysisKitTests/SharpnessMetricsTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Tests/PhotoAnalysisKitTests/SharpnessMetricsTests.swift) ISO and
-numeric helper tests, and [PhotoAnalysisKitTests/PhotoAnalyzerTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Tests/PhotoAnalysisKitTests/PhotoAnalyzerTests.swift)
+Protected by: [PhotoAnalysisKitTests/SharpnessMetricsTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Tests/PhotoAnalysisKitTests/SharpnessMetricsTests.swift) ISO and
+numeric helper tests, and [PhotoAnalysisKitTests/PhotoAnalyzerTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Tests/PhotoAnalysisKitTests/PhotoAnalyzerTests.swift)
 end-to-end tests.
 
 ## 5. Region Samples And Robust Tail Score
@@ -288,7 +291,9 @@ The engine creates these sample sets:
 - full frame, excluding `borderInsetFraction` on every edge;
 - each Vision candidate;
 - a broad AF square with half-size `afRegionRadius`;
-- AF-center and AF-neighborhood squares for evidence;
+- AF-center and AF-neighborhood squares for evidence, plus nine overlapping
+  AF-center patches whose median is `FocusEvidence.afRobustScore` (new in 1.4.2,
+  steadier than `afCenterScore` when the AF point jitters slightly);
 - best local patches within the AF neighborhood and winning saliency region.
 
 Broad AF, saliency, and AF-neighborhood regions need at least 64 finite samples;
@@ -308,24 +313,20 @@ p20 = sample at floor((n - 1) * 0.20)
 p90 = sample at floor((n - 1) * 0.90)
 p97 = sample at floor((n - 1) * 0.97)
 
-band mean = mean(max(0, value - p20))
-            for original samples where p90 <= value <= p97
-
-density = min(1, (bandCount / n) / 0.06)
-robust tail score = band mean * density
+robust tail score = mean(max(0, value - p20))
+                    for original samples where p90 <= value <= p97
 ```
 
 If p97 is not greater than p90, or the band is unexpectedly empty, the fallback
-is `max(0, p90 - p20)`. The density factor is a band-occupancy multiplier,
-not an independent measure
-of spatial edge density. With distinct continuous samples, the p90...p97 band
-contains about 7% of samples, so the multiplier usually saturates at 1. Sparse
-outliers can still score low because the top 3% is excluded and the band mean
-is small; dense residual noise is not ruled out by this factor. Micro-contrast
+is `max(0, p90 - p20)`. Version 1.4.2 removed the earlier density factor,
+`min(1, (bandCount / n) / 0.06)`: the p90...p97 band always holds about 7% of
+the samples, so the 6% penalty never applied. Sparse outliers can still score
+low because the top 3% is excluded and the band mean is small; dense residual
+noise is not ruled out. Micro-contrast
 is the standard deviation of finite Laplacian samples, accumulated in `Double` so a
 large region does not lose precision.
 
-Protected by: [PhotoAnalysisKitTests/SharpnessMetricsTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Tests/PhotoAnalysisKitTests/SharpnessMetricsTests.swift) and the
+Protected by: [PhotoAnalysisKitTests/SharpnessMetricsTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Tests/PhotoAnalysisKitTests/SharpnessMetricsTests.swift) and the
 forwarding checks in [RawCullTests/SharpnessScoringTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/SharpnessScoringTests.swift).
 
 ## 6. Subject Construction
@@ -350,7 +351,7 @@ This prevents one tiny high-energy patch from replacing the broad subject
 measurement while still rewarding localized detail.
 
 Checked against `conservativeSubjectScore` and `computeSharpnessAnalysis` in
-[FocusMaskEngine+Scoring.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Sources/PhotoAnalysisKit/FocusMaskEngine+Scoring.swift). The pinned tests do not directly assert this
+[FocusMaskEngine+Scoring.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Sources/PhotoAnalysisKit/FocusMaskEngine+Scoring.swift). The pinned tests do not directly assert this
 blend.
 
 ### How A Local Patch Is Chosen
@@ -358,7 +359,7 @@ blend.
 "Best" means first selected by composite patch ranking, not necessarily the
 patch with the largest robust-tail score. The scoring path reuses
 `patchRankings` and `selectEvidencePatches` from
-[FocusMaskEngine+MaskGeneration.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Sources/PhotoAnalysisKit/FocusMaskEngine+MaskGeneration.swift), applied to the scoring energy image.
+[FocusMaskEngine+MaskGeneration.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Sources/PhotoAnalysisKit/FocusMaskEngine+MaskGeneration.swift), applied to the scoring energy image.
 
 When the search region is at most 1,048,576 pixels, the engine reads it back from the
 GPU once and slices every overlapping patch out of that buffer. Larger regions keep
@@ -453,7 +454,7 @@ reliable diagnosis of the physical cause of blur:
   0.55;
 - otherwise **none**.
 
-Protected by: [PhotoAnalysisKitTests/SharpnessMetricsTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Tests/PhotoAnalysisKitTests/SharpnessMetricsTests.swift) focus-failure
+Protected by: [PhotoAnalysisKitTests/SharpnessMetricsTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Tests/PhotoAnalysisKitTests/SharpnessMetricsTests.swift) focus-failure
 and aperture tests.
 
 ## 9. Score Range, UI Normalization, And Persistence
@@ -463,28 +464,80 @@ does **not** clamp the final score to 1.0. The subject-size multiplier can also
 raise the blended value. Treat the output as a stable relative metric, not a
 percentage or probability.
 
-RawCull stores the raw value. It computes a badge denominator from the lone
-score, small-set maximum, or large-set 90th-percentile element and clamps the UI
-ratio to 0...1. That presentation normalization does not change the stored score
-or burst-ranking input.
+Up to 3.5.1, RawCull ranked by this value and divided it by a catalog-wide badge
+denominator (the lone score, the small-set maximum or the large-set 90th
+percentile). 3.5.2 removed that denominator. RawCull still stores the breakdown,
+but ranks and labels by the focus ratio, compared within each burst
+([section 10](#10-the-focus-ratio-rawculls-ranking-key)).
 
-`SharpnessAnalysisDescriptor` schema 2 / algorithm 7 identifies package
-behavior. It includes scoring-affecting config, policy versions and the fallback ISO
-and aperture hint, excludes mask-only settings and actual capture values, and fixes
-the scoring gain at 7.62.
+`SharpnessAnalysisDescriptor` schema 3 / algorithm 8 identifies package
+behavior. It includes scoring-affecting config, policy versions, the fallback ISO
+and aperture hint, and, new in schema 3, `noiseCompensation`. It excludes mask-only
+settings and actual capture values, and fixes the scoring gain at 7.62. A schema 2
+descriptor decodes with no noise setting, which always meant `.exifISO`.
 RawCull adds source and effective pixel size, then validates source file size
 and modification date on reload. Legacy descriptors decode but are stale.
 
 Protected by:
 
-- [PhotoAnalysisKitTests/SharpnessAnalysisDescriptorTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Tests/PhotoAnalysisKitTests/SharpnessAnalysisDescriptorTests.swift);
+- [PhotoAnalysisKitTests/SharpnessAnalysisDescriptorTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Tests/PhotoAnalysisKitTests/SharpnessAnalysisDescriptorTests.swift);
 - [RawCullTests/SharpnessScoringTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/SharpnessScoringTests.swift);
 - [RawCullTests/CullingModelTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/CullingModelTests.swift).
 
+## 10. The Focus Ratio, RawCull's Ranking Key
+
+PhotoAnalysisKit 1.4.2 adds `SharpnessBreakdown.focusRatio`, a gain-invariant
+focus measure in 0...1:
+
+```text
+fine   = robust tail score of the Laplacian after a pre-blur of scale s
+coarse = robust tail score after a pre-blur of scale 2s
+focus ratio = clamp(1 - coarse / fine, 0, 1)     nil when fine <= 1e-4
+```
+
+`s` is the fine-detail scale used by scoring, `max(0.35, preBlurRadius * 0.58)`,
+and both passes use the stable scoring gain. The region is the AF neighborhood
+when the frame has a usable AF point, else the winning saliency region, else the
+inset frame; it needs at least 64 pixels. A uniform gain such as exposure or
+contrast scales both energies alike and cancels. An in-focus edge loses more
+energy to the extra blur than a soft one, so the ratio falls with defocus. Higher
+is sharper. The value is only meaningful between frames of the same scene.
+
+1.4.2 also adds `SharpnessConfiguration.noiseCompensation`. The default `.exifISO`
+keeps the EXIF ISO table for the pre-blur. `.measured` scales the pre-blur by
+noise measured in the decoded image (an Immerkær estimate) and reports
+`measuredNoiseSigma`, so identical pixels score the same at any ISO tag. The
+mapping is not yet calibrated on real bursts. RawCull does not set it, so it
+scores with `.exifISO`.
+
+How RawCull uses the ratio since 3.5.2:
+
+| Use | Rule | Owner |
+| --- | --- | --- |
+| Ranking key | `rankingScore(for:)` stores the clamped `focusRatio` in `SharpnessScoringModel.scores`. A breakdown without a ratio had no measurable detail and ranks as 0; no breakdown means unscored | `RawCullPhotoAnalysisAdapter` |
+| Burst ranking | `SharpnessScoringModel.rankBursts` ranks each burst with `maxScore` set to that burst's own best score | `SharpnessScoringModel` |
+| Burst order | `sortedBySharpness` orders frames by score within each burst; bursts keep their catalog place and unscored frames go last | `SharpnessScoringModel` |
+| Info panel | `burstRelativeScore` divides by the burst's best score when the burst has at least two scored frames, shown as "78 % of burst best" | `ZoomCullingMetadata` |
+| Labels | `SharpnessLabel` maps the burst-relative value: Sharp from 0.85, Good from 0.65, Check from 0.35, else Soft | `ImageItemView.swift` |
+
+3.5.2 removed the grid and loupe sharpness sort, the AF-center sort key and its
+lazy loading, the "AF Center" row in the info panel, and the catalog-wide
+`maxScore`. Badges and labels are relative to the burst's best frame, so the best
+frame of an all-soft burst still reads Sharp.
+
+Protected by: [PhotoAnalysisKitTests/SharpnessInvarianceTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Tests/PhotoAnalysisKitTests/SharpnessInvarianceTests.swift) (contrast,
+exposure and ISO invariance, defocus monotonicity, noise estimation and AF-jitter
+stability) and [RawCullTests/SharpnessScoringTests.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCullTests/SharpnessScoringTests.swift)
+(burst-relative sort, score and ranking). Source:
+[FocusMaskEngine+Scoring.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Sources/PhotoAnalysisKit/FocusMaskEngine+Scoring.swift),
+[SharpnessScoringModel.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift),
+[RawCullPhotoAnalysisAdapter.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/ViewModels/FocusandSharpness/RawCullPhotoAnalysisAdapter.swift).
+
 ## Assessment And Validation Priorities
 
-Source review on 2026-11-25 confirms that the formulas above match the pinned
-implementation. The metric is a practical relative-detail heuristic, but the
+Source review on 2026-11-25 confirmed the formulas against 1.4.1. The
+2026-12-09 review read the 1.4.2 change (commit 0f8f047b) and updated sections 5, 9
+and 10; with the default `.exifISO` noise setting the other sections are unchanged in 1.4.2. The metric is a practical relative-detail heuristic, but the
 existing numeric and facade tests do not establish that its ranking is optimal
 for real photographs.
 
@@ -505,9 +558,12 @@ Before tuning coefficients, validate these specific policies:
   and RAW decode independently. The fixed sigma thresholds and pre-blur are
   heuristics; larger thumbnails and a higher quality setting do not by themselves
   prove better rankings.
-- **Presentation:** a lone score above the denominator floor normalizes to 100%, and an all-soft
-  catalog can still produce Sharp labels. These are relative labels, not absolute
-  focus-quality judgments.
+- **Presentation:** labels are relative to the burst's best frame, so the best
+  frame of an all-soft burst reads Sharp. They are not absolute focus-quality
+  judgments.
+- **Focus ratio:** the invariance tests use synthetic images. Check the ratio
+  against photographer rankings on real bursts, including frames where the AF
+  neighborhood misses the subject, before tuning it.
 
 Use expert-ranked pairs from representative bursts and report pairwise ordering,
 top-choice agreement, and severe subject/background mistakes by condition.
@@ -530,6 +586,16 @@ When changing scoring:
 6. inspect raw score distributions separately from normalized badge labels;
 7. update this reference and the overview together.
 
+## What changed since algorithm 7
+
+| Topic | Algorithm 7 (package 1.4.1) | Algorithm 8 (package 1.4.2) |
+| --- | --- | --- |
+| Robust tail score | Band mean times a density factor | Band mean only; the factor never applied |
+| New outputs | None | `focusRatio`, `FocusEvidence.afRobustScore`, `measuredNoiseSigma` |
+| Noise pre-blur | EXIF ISO table | EXIF ISO table by default; `.measured` opt-in |
+| Cached results | Descriptor schema 2 | Descriptor schema 3, old scores are stale |
+| RawCull ranking key | `finalScore`, catalog-wide badge denominator | `focusRatio`, compared within each burst (3.5.2) |
+
 ## What changed since algorithm 4
 
 | Topic | Algorithm 4 (package 1.3.1) | Algorithm 7 (package 1.4.1) |
@@ -549,8 +615,8 @@ differs, so the app recomputes it.
 
 ## Validate AF-center ordering separately
 
-The app can backfill missing AF-center scores without replacing blended scores
-or recommended winners. This hydrates evidence; it does not change the formula.
+Up to 3.5.1 the app could backfill missing AF-center scores and sort by them.
+3.5.2 removed both; the opt-in comparison below still exports AF scores.
 
 `make releaseafcomparison RELEASE_CATALOG="/path/to/photos"` exports the fixed
 Wildlife / Balanced / 1024 px / embedded-preview recipe.

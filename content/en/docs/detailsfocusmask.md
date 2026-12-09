@@ -18,8 +18,10 @@ review_scope = "Moved the resolving app version to 3.5.1; the pin is unchanged a
 # Detailed Focus Mask Computation
 
 This page follows visible focus-mask rendering at **PhotoAnalysisKit 1.4.1**,
-revision **2f41e8b756f006e0218f86b103801ebb47cf8983**, the version RawCull 3.5.1
-resolves. The largest change since the earlier edition (1.3.1) is the threshold: it
+revision **2f41e8b756f006e0218f86b103801ebb47cf8983**. RawCull 3.5.2 and 3.5.3
+resolve 1.4.2 (`0f8f047bacbcbef2e0ba4e0a07277f9870d71705`), whose only mask change measures image noise when a host
+opts into `noiseCompensation = .measured`. RawCull does not, so rendering is
+unchanged. The largest change since the earlier edition (1.3.1) is the threshold: it
 is now a fixed cutoff and no longer adapts to each image.
 
 The focus mask is not the camera's AF-point marker. The marker reports where the

@@ -3,23 +3,25 @@ author = "Thomas Evensen"
 title = "How PhotoAnalysisKit Is Constructed"
 linkTitle = "PhotoAnalysisKit Architecture"
 date = "2026-08-21"
-lastmod = "2026-11-25"
+lastmod = "2026-12-09"
 description = "A detailed guide to PhotoAnalysisKit's image-analysis boundary, sharpness pipeline, focus evidence, masks, calibration, batching, feature prints, resources, and concurrency."
 tags = ["image-analysis", "sharpness", "focus-mask", "vision", "swift-package", "architecture"]
 categories = ["technical details"]
 mermaid = true
 weight = 20
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread."
+reviewed_commit = "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_version = "3.5.3"
+reviewed_build = 477
+reviewed_on = "2026-12-09"
+review_scope = "Added the 1.4.2 change that RawCull 3.5.2 pins; the 1.4.1 walkthrough below was not reread."
 +++
 
 # How PhotoAnalysisKit Is Constructed
 
 > **Revision audited:** PhotoAnalysisKit `1.4.1` at
-> `2f41e8b756f006e0218f86b103801ebb47cf8983`, the version RawCull 3.5.1 resolves.
+> `2f41e8b756f006e0218f86b103801ebb47cf8983`. RawCull 3.5.2 and 3.5.3 resolve
+> `1.4.2` at `0f8f047bacbcbef2e0ba4e0a07277f9870d71705`; its one change is summarized under
+> [What the 1.4 line changed](#what-the-14-line-changed). Links below stay on 1.4.1.
 
 PhotoAnalysisKit is the reusable measurement layer extracted from RawCull. It
 turns a decoded `CGImage` plus neutral capture metadata into sharpness,
@@ -37,6 +39,16 @@ feature-print requests onto the shared Vision gate. Version 1.4.1 shares one laz
 initialized Core Image context across focus engine instances. Treat queue admission
 and render reuse separately when investigating latency. The real-catalog comparison
 in the performance guide evaluated the gate change.
+
+Version 1.4.2 (algorithm 8, descriptor schema 3) adds `SharpnessBreakdown.focusRatio`,
+`1 − E(2s)/E(s)` over the AF neighborhood, else the saliency region, else the inset
+frame. Exposure and contrast cancel and defocus lowers it; compare it within one
+burst only. It also adds `FocusEvidence.afRobustScore` (the median of nine
+overlapping AF-center patches), an opt-in `noiseCompensation = .measured` with
+`measuredNoiseSigma` (the default stays `.exifISO`), and removes the robust-tail
+density factor, which never applied. RawCull 3.5.2 ranks by the focus ratio. See
+[Detailed Sharpness Scoring]({{< relref "../detailsharpnessscoring.md" >}}#10-the-focus-ratio-rawculls-ranking-key)
+and [SharpnessInvarianceTests](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Tests/PhotoAnalysisKitTests/SharpnessInvarianceTests.swift).
 [VisionRequestGate](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Sources/PhotoAnalysisKit/VisionRequestGate.swift) · [FocusMaskEngine](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Sources/PhotoAnalysisKit/FocusMaskEngine.swift) · [Performance measurements]({{< relref "/docs/performance.md" >}})
 
 Earlier 1.3.x releases changed the numbers themselves. Scalar algorithm 7 and the
@@ -553,9 +565,9 @@ Next, see how package-neutral measurements become culling-domain decisions in
 
 ## Current host AF evidence hydration
 
-RawCull's workspace fills missing AF-center evidence from older cached analysis
-without replacing blended scores or recommended winners. Cancellation and
-scoring identity guard publication. The host's optional `releaseafcomparison` workflow exports crops
+Up to 3.5.1, RawCull's workspace filled missing AF-center evidence from older
+cached analysis. 3.5.2 removed that backfill together with the AF-center sort key.
+The host's optional `releaseafcomparison` workflow still exports crops
 for a separately labeled comparison; it is not photographic qualification.
 
 ## Measurement And Inspection Stay Separate

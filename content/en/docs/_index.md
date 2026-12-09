@@ -8,7 +8,7 @@ reviewed_commit: "62f18549738f9db9c3cbe6715959424d29d00706"
 reviewed_version: "3.5.3"
 reviewed_build: 477
 reviewed_on: "2026-12-09"
-review_scope: "Added the 3.5.3 change table and named the pages reviewed at build 477; the full-site baseline stays at 3.5.1 build 472."
+review_scope: "Added the 3.5.3 and 3.5.2 change tables and named the pages reviewed at build 477; the full-site baseline stays at 3.5.1 build 472."
 ---
 
 ## RawCull Developer Notes
@@ -170,6 +170,18 @@ provides the application tour; its detailed method reference is separate.
 | Burst map | One tick per burst with its state and AI assessment, an overview of every burst, and **View > Show Burst Map** | [Burst Groups]({{< relref "burstgroup.md" >}}#browse-open-bursts-and-the-burst-map) |
 | Zoom and loupe | Images are decoded and color-converted for the display off the main actor; pan and pinch no longer rebuild the whole zoom overlay | [Viewer Architecture]({{< relref "viewer-architecture.md" >}}#zoom-and-loupe-images-are-prepared-for-display) |
 | Lookups | Review masks, Review decisions, AI Assessment and the burst map use cached indexes instead of catalog scans | [Performance]({{< relref "performance.md" >}}#what-353-changes-and-does-not-measure), [Internal API]({{< relref "apidocs/rawcull-internal-api.md" >}}) |
+
+## What is new in 3.5.2
+
+3.5.2 build 474, commit [95fe52d9](https://github.com/rsyncOSX/RawCull/commit/95fe52d9d6a9e2f6b8e1650fe41804ff613e2880), tagged `v3.5.2`. See the [review record]({{< relref "/docs/update.md" >}}#352-incremental-review).
+
+| Area | Change | Guide |
+| --- | --- | --- |
+| XMP sidecars | Export and import of ratings and rejects with a preview, a banner when sidecars hold new ratings, a per-photo conflict choice, and copying sidecars with tagged files, through XMPSidecarKit 1.0.0 | [XMPSidecarKit]({{< relref "packages/xmpsidecarkit.md" >}}#9-rawcull-integration), [File Read and Write]({{< relref "filereadandwrite.md" >}}) |
+| Sharpness | One ranking key, the gain-invariant focus ratio from PhotoAnalysisKit 1.4.2, compared within each burst; labels and the info panel are relative to the burst's best frame | [Detailed Sharpness Scoring]({{< relref "detailsharpnessscoring.md" >}}#10-the-focus-ratio-rawculls-ranking-key), [Focus Mask and Sharpness]({{< relref "focusmask.md" >}}) |
+| Grid and loupe | Sort by name or similarity only; burst views order frames by sharpness. The AF-center sort key and its backfill are removed | [Focus Mask and Sharpness]({{< relref "focusmask.md" >}}) |
+| Close Up | Each card in a burst shows the burst evidence and why the recommended frame was chosen | [Close Ups]({{< relref "closeups.md" >}}), [Burst Groups]({{< relref "burstgroup.md" >}}) |
+| Packages | 25 pins: ParseRsyncOutput 1.0.2, PhotoAnalysisKit 1.4.2, PhotoEvidenceKit 1.1.6 and the new XMPSidecarKit 1.0.0. A failed rsync stats parse no longer writes a debug file to the home folder | [Packages]({{< relref "packages/_index.md" >}}) |
 
 ## What is new in 3.5.1
 

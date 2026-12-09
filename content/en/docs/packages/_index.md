@@ -3,17 +3,17 @@ author = "Thomas Evensen"
 title = "RawCull Packages"
 linkTitle = "Packages"
 date = "2026-08-21"
-lastmod = "2026-11-30"
+lastmod = "2026-12-09"
 description = "Pinned package revisions, imported products, dependency direction, and the recommended architecture reading order."
 tags = ["ai", "analysis", "raw", "swift-package", "packages"]
 categories = ["technical details"]
 mermaid = true
 weight = 60
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Confirmed all 24 pins are unchanged at build 472."
+reviewed_commit = "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_version = "3.5.3"
+reviewed_build = 477
+reviewed_on = "2026-12-09"
+review_scope = "Moved the pin table to build 477: 3.5.2 updated three pins and added XMPSidecarKit (25 pins); 3.5.3 changed none."
 +++
 
 # RawCull Packages
@@ -22,29 +22,30 @@ Start here: [One Package, Three Imports: Understanding Swift Modules]({{< relref
 explains packages, products, targets and imports using PhotoEvidenceKit before
 you read the individual package architecture guides.
 
-RawCull is the composition root for five architecture packages and four small
-rsync/persistence support packages. Package repositories are separately versioned;
+RawCull is the composition root for five architecture packages, XMPSidecarKit for
+rating exchange (since 3.5.2), and four small rsync/persistence support packages. Package repositories are separately versioned;
 paths under `Sources/` and `Tests/` refer to the named repository, not files copied
 into this documentation site. The app translates between package contracts and
 owns selection, file access, caches, persistence, and review decisions.
 
-The guides describe the revisions that RawCull 3.5.1 build 472 resolves. Where a
-section keeps an older audit, it says so. A sibling checkout may be ahead of the
+The pin table describes what RawCull 3.5.3 build 477 resolves. Most package
+guides audit the revision of build 472 and say so; PhotoAnalysisKit's notes the
+1.4.2 change, and XMPSidecarKit's audits 1.0.0, the pinned version. A sibling checkout may be ahead of the
 revision the app builds, so always read the lockfile first.
 
-## Resolved dependencies in build 472
+## Resolved dependencies in build 477
 
-The application lockfile records 24 remote pins. They are unchanged since build 466; 3.5.1 did not edit the lockfile. Every direct package reference uses an *exact* version requirement, so an update is always a deliberate edit to the Xcode project. The MCP helper has a separate package graph. [Application lockfile](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved) · [MCP helper lockfile](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/Tools/RawCullMCP/Package.resolved)
+The application lockfile records 25 remote pins. 3.5.2 updated ParseRsyncOutput to 1.0.2, PhotoAnalysisKit to 1.4.2 and PhotoEvidenceKit to 1.1.6, and added XMPSidecarKit 1.0.0; 3.5.3 did not edit the lockfile, and the MCP helper's lockfile is unchanged since build 472. Every direct package reference uses an *exact* version requirement, so an update is always a deliberate edit to the Xcode project. The MCP helper has a separate package graph. [Application lockfile](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved) · [MCP helper lockfile](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/Tools/RawCullMCP/Package.resolved)
 
 | Identity | Version | Revision |
 | --- | --- | --- |
 | `coreai-models` | `1.0.0` | `5de95c6cd29e5e390fb36d87e13b2396668f7974` |
 | `decodeencodegeneric` | `1.0.0` | `b5ecbbbe1b244191efec1532a979f6ae342d6617` |
 | `eventsource` | `1.6.0` | `bb4b61273b5a976bb571859c17f903ebc3439df1` |
-| `parsersyncoutput` | `1.0.0` | `e079e0c9d34bf07f7f2a4312b40feea79ae14847` |
+| `parsersyncoutput` | `1.0.2` | `919711d2eedb56b48cbf199d47cd5d828a96694f` |
 | `photoaikit` | `3.1.0` | `26647c62d9933968d92bd00b162290cdd7c78fee` |
-| `photoanalysiskit` | `1.4.1` | `2f41e8b756f006e0218f86b103801ebb47cf8983` |
-| `photoevidencekit` | `1.1.5` | `e49d34adcfa2e2c43a4240c2e962dbe9defa4cad` |
+| `photoanalysiskit` | `1.4.2` | `0f8f047bacbcbef2e0ba4e0a07277f9870d71705` |
+| `photoevidencekit` | `1.1.6` | `32910ddeccf869dcb95282d7fdd43465ba8c0f49` |
 | `rawcullcore` | `1.1.5` | `ea8ac2fc6611949af2b55ec433456bfe502cf886` |
 | `rawparserkit` | `1.3.3` | `26df4abc2178d5c07d08f3883d84d0648f5141d3` |
 | `rsyncarguments` | `1.0.0` | `0ff6518136c208dfbecc1a918f045048ca79853d` |
@@ -61,11 +62,15 @@ The application lockfile records 24 remote pins. They are unchanged since build 
 | `swift-system` | `1.8.1` | `869129b7bf4ecc57b97d0193ad29690ca2134750` |
 | `swift-transformers` | `1.4.0` | `402a8a1105f52038b0949d9596981fc9e32bed17` |
 | `xgrammar` | `0.2.2` | `4d145cc13d878c751ebeed36af1c013074be76bc` |
+| `xmpsidecarkit` | `1.0.0` | `11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3` |
 | `yyjson` | `0.13.0` | `6447536015f3d600f3d65323b10976103b337ca7` |
 
-Nine of these are direct dependencies of the app: the five architecture packages
-plus RsyncArguments, RsyncProcessStreaming, ParseRsyncOutput and
-DecodeEncodeGeneric. `swift-sdk` is used by the `rawcull-mcp` helper target. The
+Ten of these are direct dependencies of the app: the five architecture packages,
+XMPSidecarKit (since 3.5.2), and RsyncArguments, RsyncProcessStreaming,
+ParseRsyncOutput and DecodeEncodeGeneric. ParseRsyncOutput 1.0.2 writes its
+`parse_rsync_error_<timestamp>.txt` debug file only on request, and RawCull no
+longer calls `getstats()` when rsync output has no stats summary, so a failed parse
+no longer leaves that file in the home folder. `swift-sdk` is used by the `rawcull-mcp` helper target. The
 rest are transitive, mostly through PhotoAIKit's Core AI backends and the MCP SDK.
 
 Do not infer the app boundary from every transitive pin. Xcode product
@@ -85,6 +90,7 @@ snapshots from October and November are in this site's Git history.
 | RsyncProcessStreaming                 | `RsyncProcessStreaming`                                                                                                                                      | `RsyncProcess` and `ProcessHandlers` used by the copy executor                                                                                                                             |
 | ParseRsyncOutput                      | `ParseRsyncOutput`                                                                                                                                           | parsed transfer progress and totals used by `RemoteDataNumbers`                                                                                                                            |
 | DecodeEncodeGeneric                   | `DecodeEncodeGeneric`                                                                                                                                        | generic JSON encode/decode used by saved-file persistence                                                                                                                                  |
+| [XMPSidecarKit](xmpsidecarkit/) | `XMPSidecarKit`, `XMPSidecarUI` | Sidecar planning, patching and exchange state; `XMPSidecarUI` supplies the plan table in the review sheet; used by `XMPExchangeController`, `XMPExchangeAdapter` and `XMPExchangeSheet` |
 
 RawCull owns the translations between these vocabularies. None of the five
 architecture packages imports another merely to share an app model.

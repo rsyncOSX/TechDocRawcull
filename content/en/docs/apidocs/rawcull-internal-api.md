@@ -137,7 +137,7 @@ Source: [CatalogController+Sharpness.swift](https://github.com/rsyncOSX/RawCull/
 2. A star filter narrows scoring to that rating.
 3. Otherwise, scoring uses the active catalog scope, including semantic-search selection when active.
 
-`handleSharpnessSortingChange(isEnabled:) async` applies current sorting and selects the first visible file when sharpness sorting is enabled. Read `sharpnessModel.scores`, `afPointScores` and `saliencyInfo` for results; these are measurements, not guaranteed judgments of photographic quality.
+Since 3.5.2 there is no grid sharpness sort; the re-sort applies the current name or similarity order. Read `sharpnessModel.scores` (the focus ratio, comparable only within a burst; see `SharpnessScoringModel.burstRelativeScore(for:scores:burstGroupLookup:)`) and `saliencyInfo` for results; these are measurements, not guaranteed judgments of photographic quality.
 
 ```swift
 await catalogController.calibrateAndScoreCurrentCatalog()
@@ -386,7 +386,7 @@ defines the render and display-evidence contracts.
 | `BurstReviewSessionModel` | `applyManualWinnerOverride(groupID:winnerID:)` | Set explicit override state and update any existing ranking |
 | `BurstReviewSessionModel` | `setReviewState(_:groupID:scopedGroups:)` | Update ordinary or synthetic singleton workflow state |
 | `BurstReviewSessionModel` | `reset()` | Clear data while retaining session identity |
-| `SharpnessScoringModel` | `loadMissingAFPointScores(for:) async` | Add AF-center evidence without replacing blended scores |
+| `SharpnessScoringModel` | `rankBursts(groups:…)`, `sortedBySharpness(_:burstGroupLookup:)` | Rank each burst against its own best score; order frames by score within each burst (3.5.2 replaced `loadMissingAFPointScores(for:)`) |
 | `RawCullSemanticSearchModel` | `hydrateSemanticArtifacts(_:) async -> Int` | Load compatible evidence with generation/provider guards |
 | `RawCullSemanticSearchModel` | `rankSemantically(query:files:) async` | Query cached evidence and publish guarded results |
 | `RawCullSemanticSearchModel` | `acceptArtifacts(_:sources:preservingExisting:catalogFileCount:)` | Replace indexing evidence or preserve existing legacy-import entries |

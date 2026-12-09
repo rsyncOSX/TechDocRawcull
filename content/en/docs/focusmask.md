@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Focus Mask and Sharpness"
 date = "2026-08-21"
-lastmod = "2026-11-25"
+lastmod = "2026-12-09"
 weight = 40
 tags = ["sharpness", "focus", "vision", "metal"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread."
+reviewed_commit = "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_version = "3.5.3"
+reviewed_build = 477
+reviewed_on = "2026-12-09"
+review_scope = "Moved to PhotoAnalysisKit 1.4.2 and the 3.5.2 focus-ratio key: descriptor schema 3, burst-relative labels, no grid sharpness sort and no AF-center backfill."
 +++
 
 # Focus Mask And Sharpness
@@ -21,7 +21,7 @@ RawCull exposes four related results, but they are not interchangeable:
 
 | Result               | Meaning                                                                                           | Main consumer                       |
 | -------------------- | ------------------------------------------------------------------------------------------------- | ----------------------------------- |
-| Scalar sharpness     | A package-computed ranking value based on full-frame, salient-subject, AF, and local-patch detail | Sorting, burst ranking, persistence |
+| Scalar sharpness     | `finalScore`, a blended detail value, and `focusRatio`, the gain-invariant value RawCull ranks by since 3.5.2 | Burst ranking and order, persistence |
 | Saliency evidence    | Vision candidates and an optional classification label/confidence                                 | Subject selection and diagnostics   |
 | Focus-point evidence | Camera AF position plus AF-center, neighborhood, and local scores                                 | Region selection and diagnostics    |
 | Rendered focus mask  | A thresholded, colorized overlay clipped to selected evidence patches                             | Visual inspection only              |
@@ -32,12 +32,12 @@ Mask presentation does not change scalar analysis. A weak or unfocused image is
 allowed to produce an empty overlay; the renderer does not lower its threshold
 merely to manufacture visible evidence.
 
-The detailed walkthroughs follow **PhotoAnalysisKit 1.4.1**, revision
-**2f41e8b756f006e0218f86b103801ebb47cf8983**, which RawCull 3.5.1 resolves. See the
+The detailed walkthroughs follow **PhotoAnalysisKit 1.4.2**, revision
+**0f8f047bacbcbef2e0ba4e0a07277f9870d71705**, which RawCull 3.5.2 and 3.5.3 resolve. See the
 [package snapshot]({{< relref "/docs/packages/_index.md" >}}). The package owns sharpness,
 saliency, calibration, focus evidence, and mask algorithms. RawCull owns UI
-settings, file decoding/source selection, workflow lifetime, normalization, and
-persistence.
+settings, file decoding/source selection, workflow lifetime, comparison within
+bursts, and persistence.
 
 ## Ownership From Controls To Package
 
@@ -112,10 +112,11 @@ settings are applied.
 
 `PhotoAnalyzer.sharpnessDescriptor(for:)` produces
 `SharpnessAnalysisDescriptor`, the package-owned identity for non-mask scalar
-analysis. At the pinned PhotoAnalysisKit 1.4.1 revision it has:
+analysis. At the pinned PhotoAnalysisKit 1.4.2 revision it has:
 
-- descriptor schema version 2;
-- scalar algorithm version 7;
+- descriptor schema version 3;
+- scalar algorithm version 8;
+- the noise compensation setting (`.exifISO` unless a host opts into `.measured`);
 - ISO-scaling policy version 1;
 - aperture-hint policy version 1;
 - the scoring-affecting configuration values and the stable scoring gain 7.62;
@@ -174,8 +175,9 @@ IDs, the scoring signature, and the concurrency limit.
 - Cancellation makes the package return nil and partial results are discarded.
 - Final score, saliency, and breakdown dictionaries are replaced only if the
   task is not cancelled and the generation still matches.
-- A successful run enables sharpness sorting, then `CatalogController` merges the
-  results into `CullingModel`.
+- A successful run merges the results into `CullingModel` through
+  `CatalogController`. Since 3.5.2 it no longer turns on a sort; the grid sorts
+  only by name or similarity.
 
 This is latest-wins state management. Cancelling work alone is insufficient;
 every progress and final commit also checks the generation.
@@ -186,24 +188,19 @@ the returned overlay or diagnostics.
 
 ## Raw Score Versus UI Label
 
-PhotoAnalysisKit does not promise that the raw scalar is a percentage or clamp
-the final value to 0...1. It is a relative detail metric whose scale is kept
-stable by the package gain and descriptor.
+PhotoAnalysisKit does not promise that `finalScore` is a percentage or clamp it to
+0...1. It is a relative detail metric whose scale is kept stable by the package
+gain and descriptor.
 
-RawCull computes an O(1) UI denominator when the score dictionary changes:
-
-```text
-fewer than 2 scores -> lone score, or 1
-2 through 9         -> maximum
-10 or more          -> element at floor((n - 1) * 0.90) in sorted scores
-denominator floor   -> 1e-6
-```
-
-Badge consumers clamp `score / maxScore` to 0...1 before mapping it to
-presentation labels. A lone score above the denominator floor therefore displays as 100%, and
-an all-soft catalog can still produce Sharp labels. The labels are relative to the
-current score set and do not establish absolute focus quality. That UI
-normalization is not persisted as the package score.
+Since 3.5.2 RawCull ranks and labels by `focusRatio` instead, which is in 0...1 and
+does not rise with exposure or contrast. It is compared only within a burst:
+`SharpnessScoringModel.burstRelativeScore` divides by the best score in the burst
+when at least two frames are scored, and `SharpnessLabel` maps that value to Sharp
+(from 0.85), Good (from 0.65), Check (from 0.35) or Soft. The catalog-wide
+denominator of 3.5.1 (lone score, small-set maximum or 90th percentile) is gone.
+The best frame of an all-soft burst still reads Sharp; the labels do not establish
+absolute focus quality. See
+[Detailed Sharpness Scoring]({{< relref "detailsharpnessscoring.md" >}}#10-the-focus-ratio-rawculls-ranking-key).
 
 ## Focus Mask Presentation
 
@@ -258,19 +255,20 @@ for overlay rendering.
 | RawCull/package Metal integration and scoring-source adaptation                                      | [RawCullTests/PhotoAnalysisKitIntegrationTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/PhotoAnalysisKitIntegrationTests.swift)          |
 | Preset/quality mapping, descriptor signatures, legacy invalidation, coalesced runs, UI normalization | [RawCullTests/SharpnessScoringTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/SharpnessScoringTests.swift)                     |
 | Persistence merge and file/signature validation behavior                                             | [RawCullTests/CullingModelTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/CullingModelTests.swift)                         |
-| Batch bounds, ordering, progress, decode failure, cancellation                                       | [PhotoAnalysisKitTests/PhotoAnalysisBatchTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Tests/PhotoAnalysisKitTests/PhotoAnalysisBatchTests.swift)          |
-| Descriptor inclusions/exclusions and policy versions                                                 | [PhotoAnalysisKitTests/SharpnessAnalysisDescriptorTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Tests/PhotoAnalysisKitTests/SharpnessAnalysisDescriptorTests.swift) |
-| Numeric score helpers, aperture policy, ISO curve, focus-failure classification                      | [PhotoAnalysisKitTests/SharpnessMetricsTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Tests/PhotoAnalysisKitTests/SharpnessMetricsTests.swift)            |
-| Analyze, mask, calibration, and cancellation facade                                                  | [PhotoAnalysisKitTests/PhotoAnalyzerTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/2f41e8b756f006e0218f86b103801ebb47cf8983/Tests/PhotoAnalysisKitTests/PhotoAnalyzerTests.swift)               |
+| Batch bounds, ordering, progress, decode failure, cancellation                                       | [PhotoAnalysisKitTests/PhotoAnalysisBatchTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Tests/PhotoAnalysisKitTests/PhotoAnalysisBatchTests.swift)          |
+| Descriptor inclusions/exclusions and policy versions                                                 | [PhotoAnalysisKitTests/SharpnessAnalysisDescriptorTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Tests/PhotoAnalysisKitTests/SharpnessAnalysisDescriptorTests.swift) |
+| Numeric score helpers, aperture policy, ISO curve, focus-failure classification                      | [PhotoAnalysisKitTests/SharpnessMetricsTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Tests/PhotoAnalysisKitTests/SharpnessMetricsTests.swift)            |
+| Focus ratio invariance (contrast, exposure, ISO), defocus monotonicity, measured noise, AF jitter | [PhotoAnalysisKitTests/SharpnessInvarianceTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Tests/PhotoAnalysisKitTests/SharpnessInvarianceTests.swift) |
+| Analyze, mask, calibration, and cancellation facade                                                  | [PhotoAnalysisKitTests/PhotoAnalyzerTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Tests/PhotoAnalysisKitTests/PhotoAnalyzerTests.swift)               |
 
 ## Restoring scores without repeated normalization
 
 [CatalogController+Sharpness.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/CatalogController+Sharpness.swift) restores persisted scores by building one
 filename index and validating the scoring signature, source byte size and
 modification date (within 0.001 seconds). It collects the valid values before
-publishing dictionaries, so normalization runs once per restoration. AF-center
-scores additionally require a valid current AF point, finite value and value
-above 1e-6. Empty restoration clears stale evidence. Store recovery invokes this
+publishing dictionaries, so observers update once per restoration. Empty
+restoration clears stale evidence. Scores saved before 3.5.2 carry an older
+descriptor and are recomputed. Store recovery invokes this
 same path before refreshing filters and selection; see
 [RawCullTests/ReviewPersistenceTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/ReviewPersistenceTests.swift).
 
@@ -287,15 +285,12 @@ while new-file/config transitions reset presentation. See
 task IDs and regression tests. The displayed zoom source and dedicated analysis
 image can differ; follow the coordinator's actual input when evaluating detail.
 
-## Hydrate missing AF evidence without reranking
+## AF-center backfill was removed
 
-Older burst caches can contain blended scores without AF-center scores.
-`loadMissingAFPointScores(for:)` in
-[SharpnessScoringModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift)
-analyzes valid AF points with missing evidence unless ordinary scoring is active.
-It retains access, checks cancellation and the scoring signature, and publishes
-only AF-center values. Existing blended scores and winners remain intact. The
-workspace requests this when its file set changes; package formulas are unchanged.
+Up to 3.5.1, `loadMissingAFPointScores(for:)` analyzed frames whose AF-center
+evidence was missing from older burst caches, because a grid sort used that score.
+3.5.2 removed the sort key, its lazy loading and the backfill. AF-center scores
+still appear as evidence where an analysis produced them.
 
 ## Close-up AF assistance is independent of scoring
 
@@ -305,7 +300,7 @@ camera AF targets and removes displaced viewport pan. The points are already in
 upright image coordinates, because `RawParserKitImageLoader.fileMetadata` applies
 `AFPointOrientation` during the scan.
 Group changes preserve that preference while resetting the inspection session.
-This does not call `PhotoAnalyzer`, rerank candidates or replace AF-center scores.
+This does not call `PhotoAnalyzer`, rerank candidates or change scores.
 Moving a manual region is not a request to recompute the focus mask or score.
 See [viewer ownership]({{< relref "viewer-architecture.md" >}}).
 
