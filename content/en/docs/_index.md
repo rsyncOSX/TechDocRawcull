@@ -4,11 +4,11 @@ linkTitle: Documentation
 menu: { main: { weight: 20 } }
 lastmod: 2026-12-10
 
-reviewed_commit: "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_commit: "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
 reviewed_version: "3.5.3"
-reviewed_build: 478
+reviewed_build: 480
 reviewed_on: "2026-12-10"
-review_scope: "Moved the full-site baseline to 3.5.3 build 478, with the 3.5.3 and 3.5.2 change tables and the smoke count."
+review_scope: "Full-site baseline at 3.5.3 build 478; the 3.5.3 table now covers build 480. The 3.5.2 table and the smoke count are unchanged."
 ---
 
 ## RawCull Developer Notes
@@ -162,12 +162,13 @@ provides the application tour; its detailed method reference is separate.
 
 ## What is new in 3.5.3
 
-3.5.3 build 478, commit [108c4fa5](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3), tagged `v3.5.3`. Build 478 reverts the display-ready zoom and loupe images that build 477 added. See the [review record]({{< relref "/docs/update.md" >}}#353-incremental-review).
+3.5.3 build 480, commit [40a6dbf0](https://github.com/rsyncOSX/RawCull/commit/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c), tagged `v3.5.3`. Build 478 reverts the display-ready zoom and loupe images that build 477 added. Build 480 lets a cancelled AI assessment continue. See the [review record]({{< relref "/docs/update.md" >}}#353-incremental-review) and the [build 480 follow-up]({{< relref "/docs/update.md" >}}#353-build-480-follow-up).
 
 | Area | Change | Guide |
 | --- | --- | --- |
 | Burst review | **Previous Burst** and **Next Burst** visit only bursts that are not reviewed or deferred; **Mark Reviewed** opens the next open burst; the `G` shortcut and its silent defer are removed | [Burst Groups]({{< relref "burstgroup.md" >}}#browse-open-bursts-and-the-burst-map) |
 | AI Assessment | **Previous Assessment** and **Next Assessment** skip assessments whose burst is closed; both views share one title and burst number | [Burst Groups]({{< relref "burstgroup.md" >}}#browse-open-bursts-and-the-burst-map) |
+| Burst AI assessment | Build 480: a cancelled or interrupted run offers **Continue (N left)** and keeps its results; opening Settings no longer stops the run or unloads Qwen | [Burst Groups]({{< relref "burstgroup.md" >}}#continue-a-cancelled-run), [AI Runtime]({{< relref "ai/airuntime.md" >}}#an-unchanged-refresh-leaves-a-running-task-alone) |
 | Burst map | One tick per burst with its state and AI assessment, an overview of every burst, and **View > Show Burst Map** | [Burst Groups]({{< relref "burstgroup.md" >}}#browse-open-bursts-and-the-burst-map) |
 | Zoom | Pan and pinch no longer rebuild the whole zoom overlay. Preparing zoom and loupe images off the main actor was tried in build 477 and reverted in build 478 | [Viewer Architecture]({{< relref "viewer-architecture.md" >}}#zoom-and-loupe-draw-the-loaded-image) |
 | Lookups | Review masks, Review decisions, AI Assessment and the burst map use cached indexes instead of catalog scans | [Performance]({{< relref "performance.md" >}}#what-353-changes-and-does-not-measure), [Internal API]({{< relref "apidocs/rawcull-internal-api.md" >}}) |

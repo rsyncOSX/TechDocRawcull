@@ -9,11 +9,11 @@ tags = ["ai", "analysis", "raw", "swift-package", "packages"]
 categories = ["technical details"]
 mermaid = true
 weight = 60
-reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
 reviewed_version = "3.5.3"
-reviewed_build = 478
+reviewed_build = 480
 reviewed_on = "2026-12-10"
-review_scope = "Moved the pin table to build 478: 3.5.2 updated three pins and added XMPSidecarKit (25 pins); 3.5.3 builds 477 and 478 changed none."
+review_scope = "Moved the pin table to build 478: 3.5.2 updated three pins and added XMPSidecarKit (25 pins); 3.5.3 builds 477 to 480 changed none."
 +++
 
 # RawCull Packages
@@ -28,12 +28,12 @@ paths under `Sources/` and `Tests/` refer to the named repository, not files cop
 into this documentation site. The app translates between package contracts and
 owns selection, file access, caches, persistence, and review decisions.
 
-The pin table describes what RawCull 3.5.3 build 478 resolves. Most package
+The pin table describes what RawCull 3.5.3 build 480 resolves. Most package
 guides audit the revision of build 472 and say so; PhotoAnalysisKit's notes the
 1.4.2 change, and XMPSidecarKit's audits 1.0.0, the pinned version. A sibling checkout may be ahead of the
 revision the app builds, so always read the lockfile first.
 
-## Resolved dependencies in build 478
+## Resolved dependencies in build 480
 
 The application lockfile records 25 remote pins. 3.5.2 updated ParseRsyncOutput to 1.0.2, PhotoAnalysisKit to 1.4.2 and PhotoEvidenceKit to 1.1.6, and added XMPSidecarKit 1.0.0; 3.5.3 did not edit the lockfile, and the MCP helper's lockfile is unchanged since build 472. Every direct package reference uses an *exact* version requirement, so an update is always a deliberate edit to the Xcode project. The MCP helper has a separate package graph. [Application lockfile](https://github.com/rsyncOSX/RawCull/blob/108c4fa5d851c39b1f123cb9ed4e4058b860aec3/RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved) · [MCP helper lockfile](https://github.com/rsyncOSX/RawCull/blob/108c4fa5d851c39b1f123cb9ed4e4058b860aec3/Tools/RawCullMCP/Package.resolved)
 

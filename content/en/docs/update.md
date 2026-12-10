@@ -1,16 +1,38 @@
 ---
 title: Documentation Review Record
-description: The 3.5.3 build 478 full-site review and baseline, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
+description: The 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review and baseline, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
 weight: 95
 lastmod: 2026-12-10
-reviewed_commit: "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_commit: "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
 reviewed_version: "3.5.3"
-reviewed_build: 478
+reviewed_build: 480
 reviewed_on: "2026-12-10"
-review_scope: "Full-site review at 3.5.3 build 478 and the new baseline; the 3.5.3, 3.5.2 and build 472 records below are kept."
+review_scope: "Recorded the 3.5.3 build 480 follow-up; the build 478 full-site review and baseline, and the 3.5.3, 3.5.2 and build 472 records below are kept."
 ---
 
 # Documentation Review Record
+
+## 3.5.3 build 480 follow-up
+
+On **10 December 2026** the review compared **RawCull 3.5.3 build 480**, commit [40a6dbf0](https://github.com/rsyncOSX/RawCull/commit/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c), with build 478, [108c4fa5](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3). The `v3.5.3` tag, `version-3.5.3` and `main` now point to 40a6dbf0. Both lockfiles are unchanged.
+
+| Change | Main paths |
+| --- | --- |
+| An unchanged Settings refresh no longer stops the AI task holding the lease or unloads Qwen; a cancelled or interrupted burst AI assessment can **Continue** with the bursts it had not finished ([485f0cad](https://github.com/rsyncOSX/RawCull/commit/485f0cad118503b42f22873964c18c49ca0e7b24)) | `CombinedReviewLease.swift`, `RawCullAISettingsModel.swift`, `BurstBatchAssessment.swift`, `BurstBatchAssessmentCard.swift`, `BurstGroupsHomeView.swift`, `BurstBatchAssessmentTests.swift` |
+| Version and build ([9a6830e2](https://github.com/rsyncOSX/RawCull/commit/9a6830e238f2fed5bcf3ef8ce04c516e3bc41d9c), [40a6dbf0](https://github.com/rsyncOSX/RawCull/commit/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c)) | `README.md`, `project.pbxproj`: 3.5.3, build 480 |
+
+**Findings that affect readers.** The site said a model refresh started elsewhere, for example from Settings, stops a running AI task. Since build 480 that holds only when the model locations changed. Opening the Cache or AI tab during a run now only rescans saved burst evidence. A cancelled burst AI assessment could only start over; it now offers **Continue (N left)**. The confirmation for starting over reads **Clear and Start Over**. [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#continue-a-cancelled-run), [AI Runtime]({{< relref "/docs/ai/airuntime.md" >}}#an-unchanged-refresh-leaves-a-running-task-alone)
+
+The review read the full source diff from 108c4fa5 to 40a6dbf0; the project file changed only `CURRENT_PROJECT_VERSION`. The selector named 29 candidate pages and no unmapped paths. Twelve of them were listed only for the README or the project file. The other 17 watch the lease, the Settings model or the burst batch, and their text about those was read against the diff. Only the pages in the table below needed a change. The five edited pages below carry `reviewed_build: 480`; the others keep 478. The baseline in `data/documentation-review.json` stays at build 478. Tests were not run for this review.
+
+| Page | Build 480 outcome |
+| --- | --- |
+| [burstgroup.md]({{< relref "/docs/burstgroup.md" >}}) | Added *Continue a cancelled run*, the Settings refresh exception and the **Clear and Start Over** label |
+| [ai/airuntime.md]({{< relref "/docs/ai/airuntime.md" >}}) | Added the unchanged-refresh deferral and the batch's Continue path |
+| [apidocs/rawcull-internal-api.md]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}) | Added `resumablePlan`, `remainingBursts`, `canResume`, `resume` and `discardResumableRun` |
+| [_index.md]({{< relref "/docs/_index.md" >}}) | Moved the 3.5.3 commit to build 480 and added the burst AI assessment row |
+| [packages/_index.md]({{< relref "/docs/packages/_index.md" >}}) | Moved the pin table to build 480; no pin changed |
+| [update.md]({{< relref "/docs/update.md" >}}) | This section |
 
 ## 3.5.3 build 478 full-site review
 

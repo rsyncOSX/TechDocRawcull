@@ -3,18 +3,18 @@ author = "Thomas Evensen"
 title = "The RawCull AI Runtime"
 linkTitle = "AI Runtime"
 date = "2026-09-03"
-lastmod = "2026-11-25"
+lastmod = "2026-12-10"
 description = "Runtime ownership, model activation, preset admission, inference sharing and Vision scheduling in RawCull."
 weight = 59
 tags = ["ai", "architecture", "runtime", "swift", "dependency-injection", "review"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
 reviewed_version = "3.5.3"
-reviewed_build = 478
+reviewed_build = 480
 reviewed_on = "2026-12-10"
-review_scope = "Delta-verified against 3.5.3 build 478: the runtime, MCP follow-up and batch assessment paths changed only by Periphery removals."
+review_scope = "Rechecked against 3.5.3 build 480: an unchanged Settings refresh no longer stops the lease owner, and the burst batch can continue a cancelled run; the rest as reviewed at build 478."
 +++
 
 # The RawCull AI runtime
@@ -165,6 +165,23 @@ models itself before its first inference, described under
 Using a complete snapshot avoids a transient mixture such as “new CLIP, old
 SAM, removed Qwen still active.” Every invocation describes one model-install
 state.
+
+### An unchanged refresh leaves a running task alone
+
+The Settings tabs refresh every time they appear: the AI tab, the model
+downloads list and the Cache tab all call `refresh()`. Up to build 478 each of
+those reapplied the locations, so opening Settings during an AI assessment
+stopped the lease owner and revalidated Qwen, which unloaded it.
+
+Since build 480 `RawCullAISettingsModel` remembers the locations it last handed
+to the model runtime, after `applyManagedModelLocations` returned. When the new
+snapshot equals them and `CombinedReviewLease.shouldDeferUnchangedModelRefresh`
+is true, Settings only rescans saved burst evidence and returns. That property
+is true when the lease is held and the current task is not the owner's own
+refresh, so a run that refreshes for itself still applies the models. A changed
+location, or a refresh with no AI task running, takes the full path. The
+deferral holds for any lease owner: Review, the burst batch and an MCP
+assessment.
 
 ### Generation-gated refresh
 
@@ -343,9 +360,17 @@ func refreshModels(for owner: UUID, _ refresh: @MainActor () async -> Void) asyn
 matches the lease owner. A task-local value suits this well. It follows the awaited
 call chain through Settings and the model runtime without adding a parameter to every
 method, including `async let` child tasks. A refresh started independently, for example
-from Settings, does not see the value, so it still stops the run. An unstructured
+from Settings, does not see the value, so it still stops the run when the model
+locations changed; an unchanged one is deferred, as described
+[above](#an-unchanged-refresh-leaves-a-running-task-alone). An unstructured
 `Task {}` created inside the scope would inherit it, and `Task.detached` would not. Moving the refresh ahead of `acquire` would also avoid the self-cancel, but
 another AI run could then start in the gap.
+
+A cancel ends the run, but since build 480 the burst batch keeps the plan and
+the bursts it finished. **Continue** acquires the lease again with a new run ID
+and assesses only the rest. It first rechecks the catalog and burst-analysis
+generation, and discards the plan if they changed. See
+[Burst Groups]({{< relref "/docs/burstgroup.md" >}}#continue-a-cancelled-run).
 
 The in-app batch and MCP follow-ups use `assessForMCP`, which binds each request
 to one model generation, retries one invalid response, and throws
@@ -353,7 +378,7 @@ to one model generation, retries one invalid response, and throws
 lock and authorization checks for shared jobs. A batch writes session entries
 using the open catalog's access. MCP results use the job's catalog grant.
 
-[CombinedReviewLease](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Storage/CombinedReviewLease.swift) · [QwenGenerationGate](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Qwen/QwenGenerationGate.swift) · [QwenInferenceRuntime](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift) · [BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [MCPAnalysisController+FollowUp](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Main/MCPAnalysisController+FollowUp.swift)
+[CombinedReviewLease](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Intelligence/CombinedReview/Storage/CombinedReviewLease.swift) · [QwenGenerationGate](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Qwen/QwenGenerationGate.swift) · [QwenInferenceRuntime](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift) · [BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [MCPAnalysisController+FollowUp](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Main/MCPAnalysisController+FollowUp.swift) · [RawCullAISettingsModel](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Intelligence/ModelManagement/RawCullAISettingsModel.swift)
 
 ### What the interface disables during AI work
 

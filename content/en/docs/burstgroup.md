@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Burst Groups"
 date = "2026-07-15"
-lastmod = "2026-12-09"
+lastmod = "2026-12-10"
 weight = 45
 tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
 reviewed_version = "3.5.3"
-reviewed_build = 478
+reviewed_build = 480
 reviewed_on = "2026-12-10"
-review_scope = "Delta-verified against 3.5.3 build 478: 3.5.3 build 478 changed only a compile detail in BurstCullingWorkspaceView; content as reviewed at build 477."
+review_scope = "Rechecked against 3.5.3 build 480: a cancelled or interrupted AI assessment can continue, and opening Settings no longer stops it; the rest as reviewed at build 478."
 +++
 
 # Burst Groups
@@ -336,15 +336,21 @@ A close call is a burst where the ranking was unsure between two distinct top fr
 
 Both runs need an open catalog, at least 16 GB of unified memory, an available Qwen model, and a free AI lease. The buttons stay disabled during catalog preparation or competing AI work.
 
-The plan snapshots the active catalog and burst-analysis generation. It skips Single Images, groups without matching analysis membership and groups with missing files. A closest-calls plan also skips every burst that is not a close call and puts the low-confidence ones first. For each eligible group, it takes the recommendation and distinct alternate when available. The worker reads previews up to 2048 pixels and asks Qwen about composition, exposure and subject visibility. It counts unreadable photos and failed assessments separately from successful findings. If Qwen is not ready yet, the batch refreshes the models itself before the first photo and keeps its AI lease while it does. A model change or refresh started elsewhere stops the run.
+The plan snapshots the active catalog and burst-analysis generation. It skips Single Images, groups without matching analysis membership and groups with missing files. A closest-calls plan also skips every burst that is not a close call and puts the low-confidence ones first. For each eligible group, it takes the recommendation and distinct alternate when available. The worker reads previews up to 2048 pixels and asks Qwen about composition, exposure and subject visibility. It counts unreadable photos and failed assessments separately from successful findings. If Qwen is not ready yet, the batch refreshes the models itself before the first photo and keeps its AI lease while it does. A model change started elsewhere stops the run. Since build 480, opening the Cache or AI tab in Settings does not: a Settings refresh whose model locations are unchanged only rescans saved burst evidence while the run holds the lease.
 
 The progress line counts bursts, or close calls for a closest-calls run (*Assessing close call 3 of 12*). An empty closest-calls plan fails with *No close calls to assess: every burst has a clear pick.* **Cancel** stops further work after the current photo. Between bursts the worker checks that the catalog and analysis generation still match. A completed burst with at least one successful assessment gets an entry in **AI Assessments**. While the batch runs, the main toolbar and the catalog maintenance actions are disabled.
 
-When results exist, **View Results** becomes the primary button and both assess buttons turn secondary. They keep their names; 3.5.1 removed the separate **Reassess** label. Either button now asks for confirmation, because starting a run clears the previous session entries first. The message says whether the close calls or every burst will be assessed. Entries last for the app session. The burst ranking and ratings change only through explicit culling actions. MCP follow-ups have a separate shared store and retention policy.
+### Continue a cancelled run
+
+Since build 480 a run that was cancelled, or stopped because the Qwen model changed or became unavailable, keeps its plan and the bursts it had finished. The card then shows **Continue (N left)** as the primary button, ahead of **View Results** and the two assess buttons. `N` counts the bursts the run had not finished; a burst that was tried and failed counts as finished. Continue assesses only those bursts, keeps the present results, and the progress counts on from where the run stopped. The cancelled message adds *Continue to assess the rest.*
+
+Continue is refused when the bursts changed since the run: the open catalog or the burst-analysis generation no longer matches the plan, or the burst analysis is not complete. The run that could be continued is then discarded and the card reads *The bursts changed since the run was cancelled. Start a new assessment.* A run that finishes, or that stops because the bursts changed during it, leaves nothing to continue.
+
+When results exist, **View Results** becomes the primary button, unless a run can be continued, and both assess buttons turn secondary. They keep their names; 3.5.1 removed the separate **Reassess** label. Either button now asks for confirmation, because starting a run clears the previous session entries first; the confirming button reads **Clear and Start Over**. The message says whether the close calls or every burst will be assessed. Entries last for the app session. The burst ranking and ratings change only through explicit culling actions. MCP follow-ups have a separate shared store and retention policy.
 
 **View AI Assessment** also appears for a burst whose saved entry matches its current files. Matching compares relative path, size and modification date for *every* frame, so a regrouped burst or an edited file no longer matches. Opened from the burst viewer, the assessment shows **Back to burst** and, separately, **Burst list**. Opened from the burst list, only **Burst list** is offered.
 
-[BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [BurstBatchAssessmentCard](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/SimilarityGridView/BurstBatchAssessmentCard.swift) · [BurstGroupsHomeView](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift) · [AIAssessmentCatalog](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/AIAssessments/AIAssessmentCatalog.swift) · [BurstBatchAssessmentTests](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/BurstBatchAssessmentTests.swift)
+[BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [BurstBatchAssessmentCard](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Views/SimilarityGridView/BurstBatchAssessmentCard.swift) · [BurstGroupsHomeView](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift) · [AIAssessmentCatalog](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Views/AIAssessments/AIAssessmentCatalog.swift) · [BurstBatchAssessmentTests](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCullTests/BurstBatchAssessmentTests.swift)
 
 ### Three opinions on the best frame
 
