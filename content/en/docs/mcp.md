@@ -9,11 +9,11 @@ weight = 46
 tags = ["mcp", "burst analysis", "photo assessment", "sandbox"]
 categories = ["technical details"]
 mermaid = true
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Checked tool flow against unchanged helper sources, moved the source map to build 472 and named both in-app burst runs."
+reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_version = "3.5.3"
+reviewed_build = 478
+reviewed_on = "2026-12-10"
+review_scope = "Delta-verified against 3.5.3 build 478: the tool flow and helper are unchanged; Periphery removed two unused accessors and a follow-up helper that the page does not name."
 +++
 
 RawCull's Model Context Protocol (MCP) integration lets a client such as Codex read an authorized catalog, request burst analysis, and review the resulting recommendations. You can follow up in the same chat to compare a burst's recommended frame and alternate, or ask for a Qwen assessment of specific photos. RawCull runs the image processing on your Mac. Codex uses the returned data to explain the results.

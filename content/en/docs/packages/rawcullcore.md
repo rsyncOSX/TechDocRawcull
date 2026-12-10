@@ -3,17 +3,17 @@ author = "Thomas Evensen"
 title = "How RawCullCore Is Constructed"
 linkTitle = "RawCullCore Architecture"
 date = "2026-08-21"
-lastmod = "2026-11-25"
+lastmod = "2026-12-10"
 description = "A detailed guide to RawCullCore's package-safe models, capture-time and EV-aware burst grouping, ranking evidence, confidence rules, histograms, concurrency, and tests."
 tags = ["culling", "burst", "ranking", "metadata", "swift-package", "architecture"]
 categories = ["technical details"]
 mermaid = true
 weight = 30
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread."
+reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_version = "3.5.3"
+reviewed_build = 478
+reviewed_on = "2026-12-10"
+review_scope = "Rechecked against 3.5.3 build 478: the 1.1.5 pin is unchanged; noted that RawCull now passes each burst's own best score as maxScore."
 +++
 
 # How RawCullCore Is Constructed
@@ -308,9 +308,16 @@ check contributes to ranking confidence. They answer different questions.
 If burst-relative sharpness is available, the ranking sharpness component is:
 
 ```text
-ranking sharpness = 0.65 × catalog-normalized sharpness
+ranking sharpness = 0.65 × normalized sharpness
                   + 0.35 × burst-relative sharpness
 ```
+
+Normalized sharpness is the score divided by the `maxScore` the caller passes.
+The package does not decide what that maximum is. Up to 3.5.1 RawCull passed the
+catalog's best score. Since 3.5.2 `SharpnessScoringModel.rankBursts` calls
+`rankGroup` once per burst with that burst's own best focus ratio, so both terms
+are relative to the burst and no sharpness value compares across bursts. See
+[Burst Groups]({{< relref "/docs/burstgroup.md" >}}#ranking-formula).
 
 The final candidate score is:
 

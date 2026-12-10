@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Synchronous Code"
 date = "2026-05-19"
-lastmod = "2026-11-25"
+lastmod = "2026-12-10"
 tags = ["concurrency", "imageio", "blocking"]
 categories = ["technical details"]
 mermaid = true
 weight = 85
 
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Checked against the 3.5.1 delta; only source links and the review marker moved."
+reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_version = "3.5.3"
+reviewed_build = 478
+reviewed_on = "2026-12-10"
+review_scope = "Rechecked against 3.5.3 build 478: added the XMP sidecar existence checks to rsync startup; the rest is unchanged."
 +++
 
 # Synchronous Code
@@ -86,7 +86,7 @@ extractors. The compatibility enums `JPGSonyARWExtractor` and
 | `focuspoints.json` and settings reads | Detached utility task | Whole-file `Data(contentsOf:)` can block even for normally small JSON files. |
 | ARW/NEF/DNG TIFF, MakerNote, and embedded-JPEG parsing | Runs within RAW-loader, extractor, scan, or package-test worker context | `FileHandle` and mapped/full-file fallback reads are synchronous. They must not be called directly from the main actor; full-file fallbacks make duration input-dependent. |
 | Sorting, filtering, histogram math, and small result transforms | `@concurrent` | CPU work is bounded, does not wait on blocking APIs, and benefits from leaving the caller's actor without requiring a dedicated blocking thread. |
-| rsync startup | Synchronous argument/include-list preparation and `executeProcess()` on `ExecuteCopyFiles`' main-actor method; output and completion are streamed asynchronously by `RsyncProcessStreaming` | `executeProcess()` launches and returns; it does not synchronously wait for rsync to finish. Include-list size and launch latency must stay bounded or be moved off the main actor. |
+| rsync startup | Synchronous argument/include-list preparation and `executeProcess()` on `ExecuteCopyFiles`' main-actor method; output and completion are streamed asynchronously by `RsyncProcessStreaming`. Since 3.5.2, with **Copy XMP sidecars** on, the same synchronous step also checks for an existing sidecar beside each selected RAW file (`XMPExchangeController.existingSidecarNames`) and appends those names to the include list | `executeProcess()` launches and returns; it does not synchronously wait for rsync to finish. Include-list size, the per-file sidecar existence checks and launch latency must stay bounded or be moved off the main actor. |
 
 App-owned artifact and culling persistence actors also perform atomic reads/writes and directory maintenance. Serialization protects their state, but it does not make filesystem APIs suspend. Keep batches bounded and move any measured long operation to detached I/O while passing only Sendable values back to the owner.
 

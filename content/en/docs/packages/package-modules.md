@@ -3,17 +3,17 @@ author = "Thomas Evensen"
 title = "One Package, Three Imports: Understanding Swift Modules"
 linkTitle = "Understanding Package Imports"
 date = "2026-11-08"
-lastmod = "2026-11-25"
+lastmod = "2026-12-10"
 description = "Learn how Swift packages, products, targets, modules, imports, and linking fit together using PhotoEvidenceKit as a concrete example."
 tags = ["swift-package", "modules", "learning", "architecture"]
 categories = ["technical details"]
 mermaid = true
 weight = 1
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Checked against the 3.5.1 delta; only source links and the review marker moved."
+reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_version = "3.5.3"
+reviewed_build = 478
+reviewed_on = "2026-12-10"
+review_scope = "Rechecked against 3.5.3 build 478: moved the manifest link to PhotoEvidenceKit 1.1.6 (manifest unchanged) and completed the source tree."
 +++
 
 # One Package, Three Imports: Understanding Swift Modules
@@ -32,8 +32,9 @@ package does not define a module with that name. Consequently, adding the packag
 to Xcode does not make `import PhotoEvidenceKit` valid.
 
 This guide uses the actual
-[PhotoEvidenceKit manifest](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Package.swift)
-at the RawCull-resolved 1.1.5 revision. Alternative designs later in this guide are
+[PhotoEvidenceKit manifest](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Package.swift)
+at 1.1.6, the revision RawCull 3.5.2 and later resolve. The manifest is unchanged
+from 1.1.5; 1.1.6 only adds source files to existing targets. Alternative designs later in this guide are
 teaching examples, not changes made to that package.
 
 ## 1. The Names Describe Different Things
@@ -124,14 +125,18 @@ PhotoEvidenceKit/
 │   ├── PhotoEvidenceContracts/
 │   │   ├── CloseUpContracts.swift
 │   │   ├── CloseUpRenderSource.swift
-│   │   └── CloseUpAFPoint.swift
+│   │   ├── CloseUpAFPoint.swift
+│   │   ├── CloseUpFrameEvidence.swift      (1.1.6)
+│   │   └── DetectedFaceCloseUp.swift
 │   ├── PhotoEvidenceEngine/
 │   │   ├── CloseUpCropGeometry.swift
 │   │   ├── CloseUpRasterizer.swift
-│   │   └── CloseUpRendering.swift
+│   │   ├── CloseUpRendering.swift
+│   │   └── DetectedFaceRasterizer.swift
 │   └── PhotoEvidenceUI/
 │       ├── CloseUpModel.swift
 │       ├── CloseUpCardModel.swift
+│       ├── CloseUpEvidenceBlock.swift      (1.1.6)
 │       └── CloseUpPanel.swift
 ├── Examples/PhotoEvidenceDemo/
 └── Tests/PhotoEvidenceKitTests/
@@ -229,6 +234,12 @@ into the lowest module.
 UI defines `CloseUpPanel`, `CloseUpModel` and its internal card model. It needs
 Contracts for frame/region values and Engine for rendering requests and results.
 It adds SwiftUI and Observation behavior on top of those lower layers.
+
+1.1.6 shows the same layering again. The host's burst measurements are a plain
+value, `CloseUpFrameEvidence`, so it lives in Contracts. The views that draw it,
+`CloseUpEvidenceBadge` and `CloseUpEvidenceBlock`, are internal to UI, and a host
+passes the values to `CloseUpPanel` keyed by frame URL. RawCull builds them in
+`BurstCloseUpEvidence.swift`, which imports only `PhotoEvidenceContracts` from the package.
 
 This direction prevents a change in presentation from requiring the engine to
 import a view. If Contracts tried to depend on UI while UI already depended on
@@ -390,11 +401,11 @@ system uses and avoids confusing a repository name with a module name.
 
 | Topic | PhotoEvidenceKit source |
 | --- | --- |
-| Package, products and targets | [Package.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Package.swift) |
-| Shared request and region values | [Sources/PhotoEvidenceContracts/CloseUpContracts.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Sources/PhotoEvidenceContracts/CloseUpContracts.swift) |
-| Engine imports and rendering boundary | [Sources/PhotoEvidenceEngine/CloseUpRendering.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Sources/PhotoEvidenceEngine/CloseUpRendering.swift) |
-| UI imports and public panel | [Sources/PhotoEvidenceUI/CloseUpPanel.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Sources/PhotoEvidenceUI/CloseUpPanel.swift) |
-| Internal UI implementation | [Sources/PhotoEvidenceUI/CloseUpCardModel.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/e49d34adcfa2e2c43a4240c2e962dbe9defa4cad/Sources/PhotoEvidenceUI/CloseUpCardModel.swift) |
+| Package, products and targets | [Package.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Package.swift) |
+| Shared request and region values | [Sources/PhotoEvidenceContracts/CloseUpContracts.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceContracts/CloseUpContracts.swift) |
+| Engine imports and rendering boundary | [Sources/PhotoEvidenceEngine/CloseUpRendering.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceEngine/CloseUpRendering.swift) |
+| UI imports and public panel | [Sources/PhotoEvidenceUI/CloseUpPanel.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceUI/CloseUpPanel.swift) |
+| Internal UI implementation | [Sources/PhotoEvidenceUI/CloseUpCardModel.swift](https://github.com/rsyncOSX/PhotoEvidenceKit/blob/32910ddeccf869dcb95282d7fdd43465ba8c0f49/Sources/PhotoEvidenceUI/CloseUpCardModel.swift) |
 
 Continue with [How PhotoEvidenceKit Is Constructed]({{< relref "photoevidencekit.md" >}})
 for the detailed runtime contracts and RawCull integration, or return to the

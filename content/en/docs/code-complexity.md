@@ -4,16 +4,16 @@ title = "Code Complexity Assessment"
 linkTitle = "Code Complexity"
 description = "Where RawCull's source is large, dense, or hard to follow, and what to refactor first."
 date = "2026-11-30"
-lastmod = "2026-11-30"
+lastmod = "2026-12-10"
 tags = ["complexity", "refactoring", "swift", "swiftui"]
 categories = ["technical details"]
 weight = 90
 
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Whole app, RawCullMCP tool and scripts, test targets excluded. Metrics from the graphify knowledge graph and a heuristic line/brace scan."
+reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_version = "3.5.3"
+reviewed_build = 478
+reviewed_on = "2026-12-10"
+review_scope = "Rechecked against 3.5.3 build 478: the measurements stay at build 472; added a note on which figures moved, from a file-level line count."
 +++
 
 # Code Complexity Assessment
@@ -24,6 +24,10 @@ This page records how complex that code is, where the complexity sits, and which
 
 {{% alert title="About the numbers" color="info" %}}
 Line counts, nesting depth and branch counts come from a quick heuristic script that matches braces and declarations. They are approximate. Type sizes add up the main declaration and all its extensions. The "most connected" figures come from the graphify knowledge graph built on the same commit.
+{{% /alert %}}
+
+{{% alert title="Since build 472" color="warning" %}}
+The figures below were measured at 3.5.1 build 472 and were not remeasured. A file-level count at 3.5.3 build 478 ([108c4fa5](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3)) shows where they have moved. The app target gained about 2,000 lines and 10 files, mostly XMP exchange, burst evidence on Close Up cards and the burst map. `BurstCullingWorkspaceView.swift` grew from about 590 to about 710 lines, so the view singled out below is now larger. The other large types in the table changed by fewer than 25 lines each. The overall rating stands.
 {{% /alert %}}
 
 ## What is in good shape

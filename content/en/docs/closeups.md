@@ -3,11 +3,11 @@ title = "Close Up"
 linkTitle = "Close Up"
 description = "Compare detail across frames using manual regions, pinned references, recorded autofocus points and detected crops."
 weight = 42
-reviewed_commit = "95fe52d9d6a9e2f6b8e1650fe41804ff613e2880"
-reviewed_version = "3.5.2"
-reviewed_build = 474
-reviewed_on = "2026-12-08"
-review_scope = "Added the burst evidence on each card (badge, measurement rows, provenance, Why) from the 3.5.2 branch; the rest is unchanged from 3.5.1."
+reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_version = "3.5.3"
+reviewed_build = 478
+reviewed_on = "2026-12-10"
+review_scope = "Delta-verified against 3.5.3 build 478: the burst evidence on each card is unchanged since 3.5.2; 3.5.3 changed burst browsing, not Close Up."
 lastmod = "2026-12-08"
 +++
 

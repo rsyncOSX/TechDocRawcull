@@ -8,7 +8,7 @@ reviewed_commit: "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
 reviewed_version: "3.5.3"
 reviewed_build: 478
 reviewed_on: "2026-12-10"
-review_scope: "Added the 3.5.3 and 3.5.2 change tables and named the pages reviewed at builds 477 and 478; the full-site baseline stays at 3.5.1 build 472."
+review_scope: "Moved the full-site baseline to 3.5.3 build 478, with the 3.5.3 and 3.5.2 change tables and the smoke count."
 ---
 
 ## RawCull Developer Notes
@@ -145,12 +145,13 @@ because it shows both ownership and the complete lifetime of the operation.
 
 ## Reviewed source baseline
 
-Reviewed on **30 November 2026** against **RawCull 3.5.1 build 472**,
-commit [6f2fc03e](https://github.com/rsyncOSX/RawCull/commit/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7), tagged `v3.5.1`. The commit
-is present on both `version-3.5.1` and `main`. The Xcode workspace resolves
-24 remote pins. See the [package snapshot]({{< relref "/docs/packages/_index.md" >}}) and
-[review record]({{< relref "/docs/update.md" >}}). Historical measurements retain
-their original source revisions.
+Reviewed on **10 December 2026** against **RawCull 3.5.3 build 478**,
+commit [108c4fa5](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3), tagged `v3.5.3`. The commit
+is present on both `version-3.5.3` and `main`. The Xcode workspace resolves
+25 remote pins. Every page was checked against this build; see the
+[package snapshot]({{< relref "/docs/packages/_index.md" >}}) and
+[review record]({{< relref "/docs/update.md" >}}#353-build-478-full-site-review). The previous full-site
+baseline was 3.5.1 build 472. Historical measurements retain their original source revisions.
 
 Read [Viewer Architecture and Keyboard Ownership]({{< relref "viewer-architecture.md" >}})
 for screen sessions, task identity and key routing, and
@@ -161,7 +162,7 @@ provides the application tour; its detailed method reference is separate.
 
 ## What is new in 3.5.3
 
-3.5.3 build 478, commit [108c4fa5](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3), tagged `v3.5.3`. Build 478 reverts the display-ready zoom and loupe images that build 477 added. Only the pages in this table were reviewed against these builds; see the [review record]({{< relref "/docs/update.md" >}}#353-incremental-review).
+3.5.3 build 478, commit [108c4fa5](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3), tagged `v3.5.3`. Build 478 reverts the display-ready zoom and loupe images that build 477 added. See the [review record]({{< relref "/docs/update.md" >}}#353-incremental-review).
 
 | Area | Change | Guide |
 | --- | --- | --- |
@@ -216,7 +217,7 @@ each file's grid gate before the save. See
 October 25 catalog reference, coalesced progress, cache-state limits and deferred
 validation. The phase 3–6 encoder, grid and source-load candidates were deferred; reduced
 sampled main-thread work does not establish faster loading or smoother frames.
-The build 472 smoke manifest expects 384 unique test identifiers, as in build 469. [Test targets](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/Makefile)
+The build 478 smoke manifest expects 382 unique test identifiers; build 472 expected 384. [Test targets](https://github.com/rsyncOSX/RawCull/blob/108c4fa5d851c39b1f123cb9ed4e4058b860aec3/Makefile)
 
 ## RAW previews in ZoomView
 

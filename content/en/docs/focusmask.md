@@ -8,11 +8,11 @@ tags = ["sharpness", "focus", "vision", "metal"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
 reviewed_version = "3.5.3"
-reviewed_build = 477
-reviewed_on = "2026-12-09"
-review_scope = "Moved to PhotoAnalysisKit 1.4.2 and the 3.5.2 focus-ratio key: descriptor schema 3, burst-relative labels, no grid sharpness sort and no AF-center backfill."
+reviewed_build = 478
+reviewed_on = "2026-12-10"
+review_scope = "Delta-verified against 3.5.3 build 478: unchanged since build 477."
 +++
 
 # Focus Mask And Sharpness

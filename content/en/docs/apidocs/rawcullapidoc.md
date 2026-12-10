@@ -2,23 +2,23 @@
 author = "Thomas Evensen"
 title = "RawCull Developer Guide"
 date = "2026-10-15"
-lastmod = "2026-11-30"
+lastmod = "2026-12-10"
 weight = 20
 tags = ["API"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Moved to build 472 and stated that releases go through the App Store only."
+reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_version = "3.5.3"
+reviewed_build = 478
+reviewed_on = "2026-12-10"
+review_scope = "Rechecked against build 478: removed the grid sharpness ordering, added XMPSidecarKit and XMP sidecars, and moved the smoke count to 382."
 +++
 
 
 # RawCull developer documentation
 
-Reviewed against RawCull 3.5.1 build 472 on 30 November 2026. [Source revision](https://github.com/rsyncOSX/RawCull/commit/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7)
+Written against RawCull 3.5.1 build 472 ([6f2fc03e](https://github.com/rsyncOSX/RawCull/commit/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7)) and rechecked against 3.5.3 build 478 on 10 December 2026. [Source revision](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3). Source links keep the revision they were checked at; the files they point to describe the same behavior at build 478 unless the text says otherwise.
 
 Read this guide in order for a tour from application launch to exported photographs. The walkthrough establishes the ownership and data-flow model; the API reference then explains individual operations, inputs, results and failure behavior. Source links identify the application revision used for each excerpt so the described implementation remains reproducible. Code marked **source excerpt** is copied from the implementation; **usage example** means an illustrative call inside the app module, with existing application objects and selected files. Neither kind is intended to be pasted into an unrelated standalone Swift program.
 
@@ -129,14 +129,14 @@ Read the following names as different questions, not interchangeable collections
 |---|---|
 | `files` | Which files were discovered in the loaded folder? |
 | `catalogDisplayCandidates` | Which files pass filename filtering, in the requested base order? |
-| `filteredFiles` | Which files are currently displayed after rating, sharpness and similarity/search rules? |
+| `filteredFiles` | Which files are currently displayed after rating, similarity and search rules? |
 | `activeCatalogFiles` | Which files belong to the active catalog scope, including a semantic-search selection? |
 | `selectedFileID` | Which photograph currently has focus? |
 | `selectedFileIDs` | Which photographs form the explicit grid selection? |
 
 For example, a folder may contain 200 files, filename filtering may admit 80, and a star filter may display 12. Semantic search can establish a further active selection used by downstream workflows. A count of selected thumbnails, a count of visible files and a count of files in the folder can all be correct while differing.
 
-`applyFilters(to:)` first applies nonsemantic rules. When semantic results exist, it keeps and orders admitted files by semantic result order. An empty semantic index yields an empty visible result. Without semantic search, image-to-image similarity ordering can take precedence over sharpness ordering, with the anchor first.
+`applyFilters(to:)` first applies nonsemantic rules. When semantic results exist, it keeps and orders admitted files by semantic result order. An empty semantic index yields an empty visible result. Without semantic search, image-to-image similarity ordering applies, with the anchor first. Since 3.5.2 the grid has no sharpness ordering: only burst views order frames by sharpness (see [Focus Mask and Sharpness]({{< relref "/docs/focusmask.md" >}})).
 
 **Usage example — inspect the scope before choosing an operation:**
 
@@ -277,15 +277,16 @@ Launch from Xcode, open a folder containing supported RAW photographs, inspect a
 | PhotoEvidenceKit | Manual close-up contracts, crop rendering and embeddable comparison UI |
 | RsyncArguments and RsyncProcessStreaming | Copy arguments and process execution |
 | ParseRsyncOutput | Interpretation of rsync output |
+| XMPSidecarKit | Star rating and reject exchange through XMP sidecar files (since 3.5.2) |
 | DecodeEncodeGeneric | Codable persistence support |
 
-Read exact direct and transitive pins in [Package.resolved](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved). Model bundles are separate assets with separate licences; consult [ModelAssets](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/ModelAssets/README.md) and its notices. Avoid copying a static version list into additional documents.
+Read exact direct and transitive pins in [Package.resolved](https://github.com/rsyncOSX/RawCull/blob/108c4fa5d851c39b1f123cb9ed4e4058b860aec3/RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved). Model bundles are separate assets with separate licences; consult [ModelAssets](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/ModelAssets/README.md) and its notices. Avoid copying a static version list into additional documents.
 
 ### Tests and release checks
 
 | Command | What it verifies |
 | --- | --- |
-| `make test-smoke` | Enumerates the smoke manifest before running the selected critical paths. Build 472 expects 384 unique test identifiers. |
+| `make test-smoke` | Enumerates the smoke manifest before running the selected critical paths. Build 478 expects 382 unique test identifiers (384 in build 472). |
 | `make test-full` | Copies the app version and build number into the README (`make sync-readme-version`), then runs the RawCull plan serially with Thread Sanitizer. It can therefore leave `README.md` modified. |
 | `make sync-readme-version` | Runs `Scripts/SyncReadmeVersion.sh`. With `--check` the script changes nothing and fails when the README is out of date. |
 | `make test-performance` | Verifies the performance selection and runs that plan. |
@@ -357,6 +358,7 @@ Catalog and sort generations reject stale asynchronous results. Changing catalog
 
 - Decisions and compatible sharpness metadata are represented by `SavedFiles` and `FileRecord`. The default culling store is `~/Library/Application Support/RawCull/savedfiles.json`.
 - `CullingModel` debounces writes, tracks unsaved changes, and exposes persistence failures. Catalog transitions flush pending decisions; app termination offers retry, cancellation or explicit discard if flushing fails.
+- XMP sidecars beside the RAW files carry star ratings and reject state to and from other apps. RawCull writes them only on an explicit export, or when a copy is set to write changed ratings first; see [XMPSidecarKit]({{< relref "/docs/packages/xmpsidecarkit.md" >}}#9-rawcull-integration).
 - Thumbnail identity includes source metadata and rendering identity. A path alone cannot safely identify a replacement image. Missing source fingerprint metadata disables thumbnail reuse.
 - Per-file analysis artifacts and burst snapshots have compatibility requirements. Do not interpret an artifact from a different backend or model as current evidence.
 - Combined Review retains run manifests, evidence and optionally exact model inputs. Clearing retained input images is different from deleting all reports.
@@ -622,7 +624,7 @@ worker slot and catalog grant through completion. See
 [Performance Measurement]({{< relref "../performance.md" >}}) for the
 cache-preserved recordings and the unproven backlog-performance benefit.
 
-The smoke manifest expects 384 unique identifiers; parameterized invocations
+The smoke manifest expects 382 unique identifiers at build 478; parameterized invocations
 are separate from identifier counts. `make releaseafcomparison` is an additional
 opt-in real-photo export/comparison workflow, not a production scoring change.
 

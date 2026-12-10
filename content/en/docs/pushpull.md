@@ -5,11 +5,11 @@ date = "2026-04-19"
 tags = ["git"]
 categories = ["technical details"]
 
-reviewed_commit = "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version = "3.5.1"
-reviewed_build = 472
-reviewed_on = "2026-11-30"
-review_scope = "Checked against the 3.5.1 delta; only source links and the review marker moved."
+reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_version = "3.5.3"
+reviewed_build = 478
+reviewed_on = "2026-12-10"
+review_scope = "Delta-verified against 3.5.3 build 478: no linked source changed."
 +++
 
 # Repository Git Workflow: Linear History

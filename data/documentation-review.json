@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "reviewed_on": "2026-11-30",
+  "reviewed_on": "2026-12-10",
   "application": {
-    "commit": "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7",
-    "branch": "version-3.5.1",
-    "version": "3.5.1",
-    "build": 472,
+    "commit": "108c4fa5d851c39b1f123cb9ed4e4058b860aec3",
+    "branch": "version-3.5.3",
+    "version": "3.5.3",
+    "build": 478,
     "lockfile": "RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
     "merge_status": "present on main",
     "local_packages": []
   },
-  "previous_application_commit": "328b570bf14d44bcf33efc58dc23da94bfadf439",
+  "previous_application_commit": "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7",
   "excluded": [],
   "pins": [
     {
@@ -45,8 +45,8 @@
       "kind": "remoteSourceControl",
       "location": "https://github.com/rsyncOSX/ParseRsyncOutput",
       "state": {
-        "revision": "e079e0c9d34bf07f7f2a4312b40feea79ae14847",
-        "version": "1.0.0"
+        "revision": "919711d2eedb56b48cbf199d47cd5d828a96694f",
+        "version": "1.0.2"
       }
     },
     {
@@ -63,8 +63,8 @@
       "kind": "remoteSourceControl",
       "location": "https://github.com/rsyncOSX/PhotoAnalysisKit.git",
       "state": {
-        "revision": "2f41e8b756f006e0218f86b103801ebb47cf8983",
-        "version": "1.4.1"
+        "revision": "0f8f047bacbcbef2e0ba4e0a07277f9870d71705",
+        "version": "1.4.2"
       }
     },
     {
@@ -72,8 +72,8 @@
       "kind": "remoteSourceControl",
       "location": "https://github.com/rsyncOSX/PhotoEvidenceKit.git",
       "state": {
-        "revision": "e49d34adcfa2e2c43a4240c2e962dbe9defa4cad",
-        "version": "1.1.5"
+        "revision": "32910ddeccf869dcb95282d7fdd43465ba8c0f49",
+        "version": "1.1.6"
       }
     },
     {
@@ -221,6 +221,15 @@
       }
     },
     {
+      "identity": "xmpsidecarkit",
+      "kind": "remoteSourceControl",
+      "location": "https://github.com/rsyncOSX/XMPSidecarKit.git",
+      "state": {
+        "revision": "11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3",
+        "version": "1.0.0"
+      }
+    },
+    {
       "identity": "yyjson",
       "kind": "remoteSourceControl",
       "location": "https://github.com/ibireme/yyjson.git",
@@ -233,27 +242,27 @@
   "pages": [
     {
       "path": "content/en/_index.md",
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: the landing text names no version, feature or source detail that changed.",
       "watch_paths": [
         "README.md",
         "RawCull.xcodeproj/project.pbxproj"
       ],
       "watch_packages": [],
-      "sha256": "feaca2fa854c845021e3eaaa82f6ef035e869692726fd41beeb1cb76d9faeeb2"
+      "sha256": "49b3bb823eff4c330cd15ee411425e2d93e5fbdb7004464a663d4ba1e20be635"
     },
     {
       "path": "content/en/about/index.md",
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: the release workflow statement still holds; the README dropped its DMG section and the Makefile keeps `make build`.",
       "watch_paths": [
         "Makefile",
         "README.md"
       ],
       "watch_packages": [],
-      "sha256": "68ed512665db2d44cd3cf52f9336ae6bb92807b75f9649c0538d79354e6e1b3a"
+      "sha256": "8b48febba2249dfcad2bb7d38e10d0e781d6a63d4f1a7eea1942a4d640d5a6f3"
     },
     {
       "path": "content/en/docs/_index.md",
-      "review_scope": "Moved the baseline to 3.5.1 build 472 and added the 3.5.1 change table.",
+      "review_scope": "Moved the full-site baseline to 3.5.3 build 478, with the 3.5.3 and 3.5.2 change tables and the smoke count.",
       "watch_paths": [
         "Config/*",
         "Makefile",
@@ -288,11 +297,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "96ccefdfacb95ac1bea0e8e0c9cd817cc574bbb2014fb231455e104197d9e3da"
+      "sha256": "18e8b20d595a90e95c6318ad1bf34e83007b64b1baa8306da1f9be2107e2fc43"
     },
     {
       "path": "content/en/docs/ai/_index.md",
-      "review_scope": "Checked against the 3.5.1 delta; only source links moved.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: Review, AI Assessment and model downloads are unchanged in behavior; the linked decision record is history.",
       "watch_paths": [
         "Docs/ai-features-decision.md",
         "RawCull.xcodeproj/*",
@@ -323,11 +332,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "22130d98d69ed6a0ea5a8e4b0d19dcfd2870190d5d5c36a0c1b4da045ef70b98"
+      "sha256": "154971017e9b5ecbb2817345ae67a49481f25fa7f0a94eeed1ea68e41ef506f0"
     },
     {
       "path": "content/en/docs/ai/aiinrawcull.md",
-      "review_scope": "Corrected the magnifier persistence for 3.5.1: it is view state and starts off.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: Review results now carry a revision and masks are indexed, but the mask lookup still uses the last displayed result; Periphery removals touched no named API.",
       "watch_paths": [
         "ModelAssets/*",
         "RawCull.xcodeproj/*",
@@ -403,11 +412,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "579f6163bcd99a3d589707fe39c504a2ad02541e08db134f33b180e1c69aa5d8"
+      "sha256": "6af0b2deb0ef6051bf6495850943edbc3bc8e0adb8cbc1781005956a99f3b199"
     },
     {
       "path": "content/en/docs/ai/airuntime.md",
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: the runtime, MCP follow-up and batch assessment paths changed only by Periphery removals.",
       "watch_paths": [
         "Docs/visionupdate.md",
         "RawCull/Intelligence/*",
@@ -463,11 +472,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "9453d443f9c0bb3fec680ae20a3d371159b47c9677ba183421829e5c42ecfbd4"
+      "sha256": "49d28d8e725d7d120d4bdef000237df57b9f8809d78b6165d90e4430e853c823"
     },
     {
       "path": "content/en/docs/ai/full-review.md",
-      "review_scope": "Rechecked against build 472: the run is unchanged and only the magnifier stopped being saved.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: the Full run is unchanged; the PhotoAIKit and Core AI pins are the same.",
       "watch_paths": [
         "RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
         "RawCull/Intelligence/CombinedReview/*",
@@ -505,11 +514,11 @@
         "coreai-models",
         "photoaikit"
       ],
-      "sha256": "6771fa02c8b38fe8373f1823dca27382c52c0fe0389071230b9d4c1edc12b8fe"
+      "sha256": "045ba7ab17e370f30ee86abb508bc50bfe724c509e14d6e8168a8c2aa8a7c146"
     },
     {
       "path": "content/en/docs/ai/rawcullai.md",
-      "review_scope": "Moved the current build reference to 472. The dated exporter and model recipe remains historical.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: model packs, the provenance catalog and the probe targets are unchanged.",
       "watch_paths": [
         "Makefile",
         "ModelAssets/*",
@@ -531,11 +540,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "02037db04cc9be0cbc1299fac5d78473f94e7a769dba8bcc1c55db4cbc5a59d4"
+      "sha256": "129662bcdeb9dcc5fdcb6a5beb7de1a68507441d7989451a719c045fe83819d5"
     },
     {
       "path": "content/en/docs/apidocs/_index.md",
-      "review_scope": "Checked the reading route against build 472.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: the reading route is unchanged.",
       "watch_paths": [
         "Config/*",
         "Makefile",
@@ -559,11 +568,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "a3d8832067c92c7d9b2654292e1c0b4e340aa3ca6d114685352a28befc0efb95"
+      "sha256": "857351b2c083c4c696dadd75959182c8ea9b8eb76e5ef9e44dd5363f7abff5cd"
     },
     {
       "path": "content/en/docs/apidocs/rawcull-internal-api.md",
-      "review_scope": "Added the 3.5.1 burst assessment scope to makePlan and the closest-call helpers.",
+      "review_scope": "Replaced advanceToNextBurstGroup with the 3.5.3 open-burst helpers and added the catalog lookups and zoom flag. Build 478 removed DisplayReadyImage.",
       "watch_paths": [
         "RawCull.xcodeproj/*",
         "RawCull/*",
@@ -625,11 +634,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "6759038e83f363d3c7a35f9f51646597fc3a25fc8b47df87db3a31a2ffc058b5"
+      "sha256": "f9e6b1fccf2164f3314c341fa073deea84d10ec13d8414a5b18308061a3ff0d2"
     },
     {
       "path": "content/en/docs/apidocs/rawcullapidoc.md",
-      "review_scope": "Moved to build 472 and stated that releases go through the App Store only.",
+      "review_scope": "Rechecked against build 478: removed the grid sharpness ordering, added XMPSidecarKit and XMP sidecars, and moved the smoke count to 382.",
       "watch_paths": [
         "Docs/contributing.md",
         "Makefile",
@@ -678,11 +687,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "2373acd73b819fbbf153378cb97a2be2292142edade5f6218c7a34970d011329"
+      "sha256": "311bbfd9e2536c4d5a4ed060df18cc948d219b81f1221e5909169aeacb9a085f"
     },
     {
       "path": "content/en/docs/burstgroup.md",
-      "review_scope": "Added the 3.5.1 closest-calls run, the two-button confirmation and the AI Assessment filmstrip order.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: 3.5.3 build 478 changed only a compile detail in BurstCullingWorkspaceView; content as reviewed at build 477.",
       "watch_paths": [
         "RawCull/Intelligence/BurstAnalysis/*",
         "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCacheRepository.swift",
@@ -747,11 +756,11 @@
         "photoevidencekit",
         "rawcullcore"
       ],
-      "sha256": "0b0f603f65b6490eacca13e4eb7539a168da20dc7ce83abb9eb9ce7b1e53dd6e"
+      "sha256": "b3cc5db32271db303a009c332913aee78a7dc544ca918aa6a0c56e7d076ec885"
     },
     {
       "path": "content/en/docs/cache-accounting.md",
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: cache accounting is unchanged; Periphery removed the unused prune wrappers in SharedMemoryCache.",
       "watch_paths": [
         "RawCull/Actors/SharedMemoryCache.swift",
         "RawCull/Model/Cache/TrackedThumbnailCache.swift",
@@ -759,11 +768,11 @@
         "RawCullTests/CacheAccountingConcurrencyTests.swift"
       ],
       "watch_packages": [],
-      "sha256": "e557678ef071a5afac2ed960e1c9bb4171cad4e3e513c779f2ea504644eae8cb"
+      "sha256": "01e0aecab72623422c9aabffc3b9a0b50e419e2c1a7edb0de4c492502108286a"
     },
     {
       "path": "content/en/docs/cache.md",
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: cache layers, the burst snapshot schema 9 and the purge are unchanged; Periphery removed unused prune wrappers.",
       "watch_paths": [
         "RawCull/Actors/*Cache*",
         "RawCull/Actors/*Thumbnail*",
@@ -811,7 +820,7 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "2345c6cf71dae1df9675567d9d8e2dcd414c6e4e83cb401d6b55fc4aa45747e8"
+      "sha256": "a73e11a124314968a1aba9f4beff9c05534e86d527b4df6add9ade56247e00ee"
     },
     {
       "path": "content/en/docs/closeups.md",
@@ -826,12 +835,12 @@
         "photoanalysiskit",
         "photoevidencekit"
       ],
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
-      "sha256": "42ab804253926cd32fbb0dca3e20ec04dbde5194af0503da51b9f55515403aa2"
+      "review_scope": "Delta-verified against 3.5.3 build 478: the burst evidence on each card is unchanged since 3.5.2; 3.5.3 changed burst browsing, not Close Up.",
+      "sha256": "741da2045cf9f69d5388f09e2052ddb1ca20e5c37760392846d47fce407face1"
     },
     {
       "path": "content/en/docs/code-complexity.md",
-      "review_scope": "New page. Assessed type size, function length, nesting and line density at build 472.",
+      "review_scope": "Rechecked against 3.5.3 build 478: the measurements stay at build 472; added a note on which figures moved, from a file-level line count.",
       "watch_paths": [
         "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
         "RawCull/Intelligence/CombinedReview/*",
@@ -845,11 +854,11 @@
         "RawCull/Main/RawCullMainView.swift"
       ],
       "watch_packages": [],
-      "sha256": "4f05c647732401948e6bbb7601178c2349a1b167f681b2174ec773031fd7f7a0"
+      "sha256": "f29c4f989d2c6fc2af2a04e8d4873aa3c4e923bdc9f48212246497a49d452efa"
     },
     {
       "path": "content/en/docs/concurrency.md",
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: actor ownership, the Vision gate and scoring coalescing are unchanged; 3.5.2 changed the sharpness key, not its scheduling.",
       "watch_paths": [
         "Docs/visionupdate.md",
         "RawCull/Actors/*Cache*",
@@ -933,11 +942,11 @@
         "rawcullcore",
         "rawparserkit"
       ],
-      "sha256": "4768d90683deb940ab352890a65f5ae847ebc7fe06bb872a0df70b82855f5932"
+      "sha256": "b915dbfdc192d178d4f8ddf6e71f448384c0e93db7403d528b715c218833d24f"
     },
     {
       "path": "content/en/docs/detailsfocusmask.md",
-      "review_scope": "Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: edited for PhotoAnalysisKit 1.4.2 in the 3.5.2 review; no linked source changed since.",
       "watch_paths": [
         "RawCull/Model/Handlers/*Analysis*",
         "RawCull/Model/Handlers/*Focus*",
@@ -957,11 +966,11 @@
       "watch_packages": [
         "photoanalysiskit"
       ],
-      "sha256": "c63e56a1b43b08da0d9fa4ff8d8e2d2338a42108adb45ab52dcd7de5c2924f96"
+      "sha256": "0c2b20256a65b1c4f028b4c534c67725a4056a06451b6e1fb91815476fc86192"
     },
     {
       "path": "content/en/docs/detailsharpnessscoring.md",
-      "review_scope": "Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: unchanged since build 477.",
       "watch_paths": [
         "Docs/visionupdate.md",
         "RawCull/Model/Handlers/*Analysis*",
@@ -985,11 +994,11 @@
         "photoanalysiskit",
         "rawparserkit"
       ],
-      "sha256": "f43f8154e30e45559293c1203f9aab6a04eb83133226b4a3d16542737c02b2fb"
+      "sha256": "da975e948bacfdfcba1e1091d845e0ca0376c04c72db75cb90d96f5965c44ab6"
     },
     {
       "path": "content/en/docs/filereadandwrite.md",
-      "review_scope": "Named both in-app burst assessment runs for 3.5.1. Storage rules are unchanged.",
+      "review_scope": "Rechecked against 3.5.3 build 478: XMP sidecars and exchange state (3.5.2), and the copy startup order with sidecar names.",
       "watch_paths": [
         "RawCull/Actors/*Disk*",
         "RawCull/Actors/Extract*",
@@ -1014,6 +1023,7 @@
         "RawCull/Model/ViewModels/CullingModel.swift",
         "RawCull/Model/ViewModels/FileOperationsModel.swift",
         "RawCull/Model/ViewModels/RatingsModel.swift",
+        "RawCull/Model/XMP/*",
         "RawCull/Views/ComparisonGridView/BurstCloseUpsView.swift",
         "RawCull/Views/CopyFiles/*",
         "RawCull/Views/CopyFiles/CopyFilesView.swift",
@@ -1031,13 +1041,14 @@
         "decodeencodegeneric",
         "photoaikit",
         "photoevidencekit",
-        "rawparserkit"
+        "rawparserkit",
+        "xmpsidecarkit"
       ],
-      "sha256": "3a750a1593d3fa5d4992b56d486abfa6a1df5bc8beaacc943e4545f16dcbf5d6"
+      "sha256": "c69636d172330045639c1d424dca74c8be26ab852effdbd37b1d55ab6013786e"
     },
     {
       "path": "content/en/docs/focusmask.md",
-      "review_scope": "Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: unchanged since build 477.",
       "watch_paths": [
         "RawCull/Model/FullSizePreviewLoader.swift",
         "RawCull/Model/Handlers/*Analysis*",
@@ -1070,11 +1081,11 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "13d5eef0bcc62f554b0e4f3542f12309d3217ab64d1a6bd214a1893b36c451b6"
+      "sha256": "09b25f097a313e994ac1840e8199282d7b22908a5fe01ccf8ab1253d69ab105d"
     },
     {
       "path": "content/en/docs/heavy.md",
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
+      "review_scope": "Rechecked against 3.5.3 build 478: added the XMP sidecar existence checks to rsync startup; the rest is unchanged.",
       "watch_paths": [
         "RawCull/Actors/*",
         "RawCull/Actors/*Cache*",
@@ -1128,7 +1139,7 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "7f7eaf432f2173eaef235acc5d2ba99ea8c9dfc8c2de9e55b7f3558b880b6dda"
+      "sha256": "6afcd07143fd089880354301b6c455e13c9407e57a0b811ccfffb562143c3301"
     },
     {
       "path": "content/en/docs/mcp.md",
@@ -1159,12 +1170,12 @@
       "watch_packages": [
         "swift-sdk"
       ],
-      "review_scope": "Checked tool flow against unchanged helper sources, moved the source map to build 472 and named both in-app burst runs.",
-      "sha256": "c6e03b072a11b5ac25d075c7f5c4f3fb44fe0767280f4b5e77fd4a1ed5f6ed5b"
+      "review_scope": "Delta-verified against 3.5.3 build 478: the tool flow and helper are unchanged; Periphery removed two unused accessors and a follow-up helper that the page does not name.",
+      "sha256": "6afec7a4da0bc23d4610246e6f06639112caa43e04b93a3ec1f6d66b581a4ceb"
     },
     {
       "path": "content/en/docs/memorypressure.md",
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: pressure handling is unchanged.",
       "watch_paths": [
         "RawCull/Actors/*Cache*",
         "RawCull/Actors/SharedMemoryCache.swift",
@@ -1187,18 +1198,26 @@
       "watch_packages": [
         "photoevidencekit"
       ],
-      "sha256": "65d945636cf499d53bf9eab37a6cf462863fa9c457276e9e242f033b6c3f5c6e"
+      "sha256": "7921ae00223a9fc78209587db3e1d5d42f1018835fa0bb7255ba1c544fcc03e2"
     },
     {
-      "path": "content/en/docs/newfeatures/_index.md",
-      "review_scope": "Updated the destination for 3.5.1.",
+      "path": "content/en/docs/newfeatures.md",
+      "review_scope": "Delta-verified against 3.5.3 build 478: the 3.5.3 burst browsing and map do not change a ranked gap; competitor evidence remains dated 5 November.",
       "watch_paths": [
         "Config/*",
+        "Docs/ai-features-decision.md",
+        "Docs/visionupdate.md",
         "Makefile",
+        "README.md",
         "RawCull.xcodeproj/*",
+        "RawCull.xcodeproj/project.pbxproj",
+        "RawCull/*",
         "RawCull/*.entitlements",
         "RawCull/Intelligence/BurstAnalysis/*",
+        "RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift",
+        "RawCull/Intelligence/Contracts/RawCullAIModels.swift",
         "RawCull/Model/Handlers/Burst*",
+        "RawCull/Model/JSON/WriteSavedFilesJSON.swift",
         "RawCull/Model/ViewModels/*Burst*",
         "RawCull/Views/ComparisonGridView/*",
         "RawCull/Views/CullingGrid/*",
@@ -1207,24 +1226,6 @@
         "RawCullTests/README*",
         "RawCullTests/Test*",
         "Scripts/*"
-      ],
-      "watch_packages": [],
-      "sha256": "8571a820db07b5a768934b643b9421b4f8fba35289bda649d7616ac9551d452b"
-    },
-    {
-      "path": "content/en/docs/newfeatures/newfeatures.md",
-      "review_scope": "Recorded the 3.5.1 delta and the release tags, and kept the ranked plan. Competitor evidence remains dated 5 November.",
-      "watch_paths": [
-        "Docs/ai-features-decision.md",
-        "Docs/visionupdate.md",
-        "Makefile",
-        "README.md",
-        "RawCull.xcodeproj/*",
-        "RawCull.xcodeproj/project.pbxproj",
-        "RawCull/*",
-        "RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift",
-        "RawCull/Intelligence/Contracts/RawCullAIModels.swift",
-        "RawCull/Model/JSON/WriteSavedFilesJSON.swift"
       ],
       "watch_packages": [
         "coreai-models",
@@ -1241,9 +1242,41 @@
         "swift-jinja",
         "swift-transformers",
         "xgrammar",
+        "xmpsidecarkit",
         "yyjson"
       ],
-      "sha256": "24f7d6e900223a17a227a7359124685435d0cbe3bd8b786115a9cf12468fe90c"
+      "sha256": "0f8bb2bf497fa00148e5c9f63c815869a3431fad41bb32d3d9b88dd1df59b2fc"
+    },
+    {
+      "path": "content/en/docs/open-tasks.md",
+      "review_scope": "Rechecked every task against 3.5.3 build 478: the Periphery run is done, RC-06 is narrower, and everything else is still open.",
+      "watch_paths": [
+        "Makefile",
+        ".swiftlint.yml",
+        ".periphery.yml",
+        ".github/*",
+        "RawCull.xctestplan",
+        "Scripts/*",
+        "Tools/RawCullMCP/*",
+        "RawCull/Views/OutputViews/*",
+        "RawCull/Actors/ThumbnailLoader.swift",
+        "RawCull/Model/ViewModels/ComparisonSessionModel.swift",
+        "RawCull/Model/ViewModels/CatalogController+Loading.swift",
+        "RawCull/Intelligence/Persistence/BurstAnalysisCache.swift",
+        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift",
+        "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
+        "RawCull/Intelligence/CombinedReview/*",
+        "RawCull/Views/AIAnalysis/*",
+        "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
+        "RawCull/Intelligence/Composition/*",
+        "RawCull/Main/MCPAnalysisController*"
+      ],
+      "watch_packages": [
+        "coreai-models",
+        "photoaikit",
+        "photoanalysiskit"
+      ],
+      "sha256": "680acfb41c1be94e42d7a9afa4631bec4f0eda32c3f0b2d14450b9915b4788ff"
     },
     {
       "path": "content/en/docs/packages/_index.md",
@@ -1278,10 +1311,11 @@
         "swift-system",
         "swift-transformers",
         "xgrammar",
+        "xmpsidecarkit",
         "yyjson"
       ],
-      "review_scope": "Confirmed all 24 pins are unchanged at build 472.",
-      "sha256": "14c94c8dbaa629649741580fd4095a4ab64dbc290193cffd66aad8d60decb008"
+      "review_scope": "Moved the pin table to build 478: 3.5.2 updated three pins and added XMPSidecarKit (25 pins); 3.5.3 builds 477 and 478 changed none.",
+      "sha256": "61d2e1729cb24bb9e5a4333f7c97cd8f65b3ac4017cb1978a689a6aa8e8ea420"
     },
     {
       "path": "content/en/docs/packages/package-modules.md",
@@ -1291,8 +1325,8 @@
       "watch_packages": [
         "photoevidencekit"
       ],
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
-      "sha256": "2ff8d122440218f2ef74f271ac8a1e08a0f712452d2bed688b5f9ad2bd182cd5"
+      "review_scope": "Rechecked against 3.5.3 build 478: moved the manifest link to PhotoEvidenceKit 1.1.6 (manifest unchanged) and completed the source tree.",
+      "sha256": "1f959e6af583e6a4723da91389088bd098cf84121414f2631fdabc126fe7d307"
     },
     {
       "path": "content/en/docs/packages/photoaikit.md",
@@ -1306,8 +1340,8 @@
       "watch_packages": [
         "photoaikit"
       ],
-      "review_scope": "Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread.",
-      "sha256": "03b11c4e7bac321c2a319e97dfe374760d93192d4c5712e12fc3e8f3b4f30059"
+      "review_scope": "Delta-verified against 3.5.3 build 478: the 3.1.0 pin is unchanged and the package sources were not reread.",
+      "sha256": "5e5fa5b0ae2041d91c96b189ecc4b2e265f6c3b3ddea938fe0a322edb1ad9b5b"
     },
     {
       "path": "content/en/docs/packages/photoanalysiskit.md",
@@ -1320,8 +1354,8 @@
       "watch_packages": [
         "photoanalysiskit"
       ],
-      "review_scope": "Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread.",
-      "sha256": "017117c37381ba0ca2e2e7d3afe9684e16ffdce623058bccb6ec91e246f842d1"
+      "review_scope": "Delta-verified against 3.5.3 build 478: the 1.4.2 pin is unchanged; the 1.4.1 walkthrough was not reread.",
+      "sha256": "a3de400a0d8ff7e99f000b0cfa50ab039ad921c86c490dbfec250d413d152c15"
     },
     {
       "path": "content/en/docs/packages/photoevidencekit.md",
@@ -1334,8 +1368,8 @@
       "watch_packages": [
         "photoevidencekit"
       ],
-      "review_scope": "Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread.",
-      "sha256": "96e06affd83b9502ad2cf5f2911fd1eda8aa1afb0d1da55f934b38b4708d6936"
+      "review_scope": "Delta-verified against 3.5.3 build 478: the 1.1.6 pin is unchanged.",
+      "sha256": "4dc95a155728f3fb2becdc8f7bef36058eb5cddab5a02772824f15c10739d5d5"
     },
     {
       "path": "content/en/docs/packages/rawcullcore.md",
@@ -1348,8 +1382,8 @@
       "watch_packages": [
         "rawcullcore"
       ],
-      "review_scope": "Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread.",
-      "sha256": "62cf00751050d8bfb8f4fd9c76a39034dab87e321f4c03a0af2ecc106e825048"
+      "review_scope": "Rechecked against 3.5.3 build 478: the 1.1.5 pin is unchanged; noted that RawCull now passes each burst's own best score as maxScore.",
+      "sha256": "d87708bb74533842cad22ab35656ddfd8c14773a86b49dceaf81b317560c36c3"
     },
     {
       "path": "content/en/docs/packages/rawparserkit.md",
@@ -1362,12 +1396,30 @@
       "watch_packages": [
         "rawparserkit"
       ],
-      "review_scope": "Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread.",
-      "sha256": "84ac7f14e07c69c209f1ee30f251dc6f63becc9da46a14b99a63f0e77c5711aa"
+      "review_scope": "Delta-verified against 3.5.3 build 478: the 1.3.3 pin is unchanged and the package sources were not reread.",
+      "sha256": "e9d4c290cd103afe31b0959bf4fd53beeede43894f7d860ae66b914e93dd3505"
+    },
+    {
+      "path": "content/en/docs/packages/xmpsidecarkit.md",
+      "review_scope": "XMPSidecarKit 1.0.0 sources and tests read in full. The integration section describes RawCull at 2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6, the first commit that pins the package, and the banner fix at ee94765614770da0bac0ffa571bef1837f3a5d57. Integration links rechecked against RawCull 3.5.3 build 478 (108c4fa5): only formatting and the Show Burst Map menu item changed in the linked files.",
+      "watch_paths": [
+        "RawCull/Model/XMP/*",
+        "RawCull/Views/XMP/*",
+        "RawCull/Views/CopyFiles/*",
+        "RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift",
+        "RawCull/Views/Tools/MenuCommands.swift",
+        "RawCull/Main/RawCullMainView.swift",
+        "RawCull/Main/RawCullApp.swift",
+        "RawCullTests/XMP*"
+      ],
+      "watch_packages": [
+        "xmpsidecarkit"
+      ],
+      "sha256": "a138200917a02f0d17d994cd0736065065bd5f0deb5638961f3b4311534b8361"
     },
     {
       "path": "content/en/docs/performance.md",
-      "review_scope": "Stated what 3.5.0 and 3.5.1 leave unmeasured. Recorded measurements are unchanged.",
+      "review_scope": "Added the 3.5.3 main-thread changes, the build 478 revert of display-ready images, and what they leave unmeasured. Recorded measurements are unchanged.",
       "watch_paths": [
         "Docs/*Performance*",
         "Docs/visionupdate.md",
@@ -1409,18 +1461,18 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "0cb85b8351529de793ebc72bd89b09271c16664fcea8d6951df78333fda3a73c"
+      "sha256": "cf4dd3436163a1f991d83198c90538ad3afafe1c64471eac95df152f524377b8"
     },
     {
       "path": "content/en/docs/pushpull.md",
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: no linked source changed.",
       "watch_paths": [],
       "watch_packages": [],
-      "sha256": "9798c2f680468525ba054b6224ad7658412fb6bcadf07a0f581cf9501ac7d3e5"
+      "sha256": "f7814df913411c2368cddb7cefbe1ce723591e1b25f2b065e8ba329698ad611e"
     },
     {
       "path": "content/en/docs/raw-inspection.md",
-      "review_scope": "Checked against the 3.5.1 delta; renderer, registry and session are unchanged.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: renderer, registry and session are unchanged; the 3.5.3 zoom flag is described in Viewer Architecture.",
       "watch_paths": [
         "RawCull/Actors/Extract*",
         "RawCull/Model/*Histogram*",
@@ -1449,11 +1501,11 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "840071664faf89ba0d426403d7112dd1c9cae67c78973621da5799d105a4c2b4"
+      "sha256": "025a6997ab9f1fd233a320d19ca7652251e0715889cb43e39be065b762bb4841"
     },
     {
       "path": "content/en/docs/security.md",
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: the XMP sidecar scope row was added for 3.5.2; copy scopes and cleanup are unchanged.",
       "watch_paths": [
         "RawCull/Actors/Extract*",
         "RawCull/Actors/ExtractAndSaveJPGs.swift",
@@ -1484,6 +1536,7 @@
         "RawCull/Model/ViewModels/CullingModel.swift",
         "RawCull/Model/ViewModels/FileOperationsModel.swift",
         "RawCull/Model/ViewModels/RawCullViewModel.swift",
+        "RawCull/Model/XMP/*",
         "RawCull/PrivacyInfo.xcprivacy",
         "RawCull/Views/ComparisonGridView/*",
         "RawCull/Views/ComparisonGridView/BurstCloseUpsView.swift",
@@ -1506,13 +1559,14 @@
         "photoaikit",
         "photoevidencekit",
         "rawparserkit",
-        "rsyncprocessstreaming"
+        "rsyncprocessstreaming",
+        "xmpsidecarkit"
       ],
-      "sha256": "0bcecbf6367026d45e0cb1a2e3f7a8895246e057953f3010cad4510b7a5daa1d"
+      "sha256": "058f6866dcdd04f37e079e9e3dc2a93146a6f17ea23dd798784ce6db43e7671a"
     },
     {
       "path": "content/en/docs/sonymakernoteparser.md",
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: RawParserKit 1.3.3 is still pinned.",
       "watch_paths": [
         "RawCull/Actors/ScanFiles.swift",
         "RawCull/Model/RawImageLoading.swift"
@@ -1520,11 +1574,11 @@
       "watch_packages": [
         "rawparserkit"
       ],
-      "sha256": "3231da6b6a1a2c29541b8ae4ef9b80fe1957e449c9ba03484cf1069e2739d2a0"
+      "sha256": "c93318841497b76b534acd1e4058a14aa3129fa67c6ca9b223ad21db895c5562"
     },
     {
       "path": "content/en/docs/thumbnail.md",
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: the scan pipeline and caches are unchanged; the grid lost its sharpness sort and FullSizePreviewLoader its single-use protocol.",
       "watch_paths": [
         "RawCull/Actors/DiscoverFiles.swift",
         "RawCull/Actors/DiskCacheManager.swift",
@@ -1562,11 +1616,11 @@
         "rawcullcore",
         "rawparserkit"
       ],
-      "sha256": "5ac33d90eb40b2c2194bb37d2dd4b885a67ba246f853fc3ce4d0658951a1f31b"
+      "sha256": "9dba30608ccb7e84d4f6e47ffa5825cff487caa34b5b0828b8b6bc3a2c1a7f83"
     },
     {
       "path": "content/en/docs/update.md",
-      "review_scope": "Recorded the 3.5.1 delta, the page dispositions and the validation limits.",
+      "review_scope": "Full-site review at 3.5.3 build 478 and the new baseline; the 3.5.3, 3.5.2 and build 472 records below are kept.",
       "watch_paths": [
         "*.entitlements",
         ".gitignore",
@@ -1611,11 +1665,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "4548d89541ad78042caf4e35c98ed903f87697a944262374504eab1cdc1fa5b5"
+      "sha256": "7b825e281d6043047cd90ae65e2000c34884a1fbac4c847a3eed273f49b032d9"
     },
     {
       "path": "content/en/docs/viewer-architecture.md",
-      "review_scope": "Rechecked Review layer state and the AI Assessment filmstrip at build 472.",
+      "review_scope": "Added the 3.5.3 zoom gesture observation boundary and recorded the build 478 revert of display-ready zoom and loupe images; the rest is unchanged from build 472.",
       "watch_paths": [
         "RawCull/Intelligence/BurstAnalysis/*",
         "RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift",
@@ -1676,21 +1730,21 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "a9f1bf9dcb15ee4d4f449df5b36142a97d00d2ffb00c2b0c82c07a7af6c39864"
+      "sha256": "f689094a68034cbefe319b008e18c071e06643cc32b230fdf818f2dfad325bf8"
     },
     {
       "path": "content/en/search.md",
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: no source-dependent content.",
       "watch_paths": [],
       "watch_packages": [],
-      "sha256": "d18f347018021f9292246f09aa4b3801cc35b8f63874b7bbaf34ae05f9badbfd"
+      "sha256": "2151f77abc49d7cd037525d438a2b93681bb5f61161c7de340ac9593d23824f5"
     },
     {
       "path": "content/en/site.md",
-      "review_scope": "Checked against the 3.5.1 delta; only source links and the review marker moved.",
+      "review_scope": "Delta-verified against 3.5.3 build 478: no source-dependent content.",
       "watch_paths": [],
       "watch_packages": [],
-      "sha256": "7a1aeea8b977dcae6da5f98879395a771687f2f99c885691df97cb503d467afd"
+      "sha256": "f04c653722d257fce33976ab03e2d1df2766c679f032b58b4cd539ef0e7d2a43"
     }
   ]
 }

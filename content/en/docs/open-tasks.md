@@ -2,15 +2,15 @@
 title: Open Tasks
 description: Every task from the former RawCull Docs folder that is not done yet, grouped by area, with what "done" means for each.
 weight: 96
-lastmod: 2026-12-03
-reviewed_commit: "e32a93faee7f9e4f3f7de52ef0068e905b85c862"
-reviewed_version: "3.5.1"
-reviewed_build: 472
-reviewed_on: "2026-12-03"
-review_scope: "Merged the open tasks of the ten plans and reviews in RawCull/Docs, which was removed after this page was written."
+lastmod: 2026-12-10
+reviewed_commit: "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_version: "3.5.3"
+reviewed_build: 478
+reviewed_on: "2026-12-10"
+review_scope: "Rechecked every task against 3.5.3 build 478: the Periphery run is done, RC-06 is narrower, and everything else is still open."
 ---
 
-This page replaces the `Docs` folder of the RawCull repository. It keeps only work that has **not** been done as of version 3.5.1 (build 472). Finished plans, test logs and decisions are left out. The full original documents are in git history at commit [`e32a93fa`](https://github.com/rsyncOSX/RawCull/tree/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs).
+This page replaces the `Docs` folder of the RawCull repository. It keeps only work that has **not** been done. It was written for version 3.5.1 (build 472) and rechecked against 3.5.3 build 478 ([108c4fa5](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3)); the only task finished since is the `periphery` run. Finished plans, test logs and decisions are left out. The full original documents are in git history at commit [`e32a93fa`](https://github.com/rsyncOSX/RawCull/tree/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs).
 
 ## Sources
 
@@ -19,7 +19,7 @@ This page replaces the `Docs` folder of the RawCull repository. It keeps only wo
 | [review-actions-plan.md](https://github.com/rsyncOSX/RawCull/blob/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs/review-actions-plan.md) | Plan for CI, lint, coverage and commit hygiene (review of 2026-11-21) | Most of it, see [Build, CI and code quality](#build-ci-and-code-quality) |
 | [review349.md](https://github.com/rsyncOSX/RawCull/blob/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs/review349.md) | 3.4.9 engineering review, findings RC-01 to RC-07 | All seven findings and one product question, see [Bugs from the 3.4.9 review](#bugs-from-the-349-review) |
 | [ver352models.md](https://github.com/rsyncOSX/RawCull/blob/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs/ver352models.md) | 3.5.2 model review: Core AI updates and SAM 3 prompts | All of it, see [SAM 3 pack and Core AI runtime](#sam-3-pack-and-core-ai-runtime) |
-| [ai-features-decision.md](https://github.com/rsyncOSX/RawCull/blob/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs/ai-features-decision.md) | Decision to keep Review as the only in-app AI review (shipped in 3.4.9) | Four code-review follow-ups and a `periphery` run, see [Review feature follow-ups](#review-feature-follow-ups) |
+| [ai-features-decision.md](https://github.com/rsyncOSX/RawCull/blob/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs/ai-features-decision.md) | Decision to keep Review as the only in-app AI review (shipped in 3.4.9) | Four code-review follow-ups (the `periphery` run was done in 3.5.2), see [Review feature follow-ups](#review-feature-follow-ups) |
 | [visionupdate.md](https://github.com/rsyncOSX/RawCull/blob/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs/visionupdate.md) | Plan to make Vision calls safe to run concurrently (done) | One end-to-end check, see [Vision gate](#vision-gate) |
 | [mcpserver.md](https://github.com/rsyncOSX/RawCull/blob/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs/mcpserver.md) | MCP setup, tool reference and TestFlight evidence | Deferred tests and the signed gates, see [MCP](#mcp) |
 | [aiandmcp.md](https://github.com/rsyncOSX/RawCull/blob/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs/aiandmcp.md) | Design and release gates for MCP photo assessments | Gates 3–5 (tracked under [MCP](#mcp)) |
@@ -39,7 +39,7 @@ The user-facing MCP setup and tool reference is on the [MCP page]({{< relref "mc
 
 ## Bugs from the 3.4.9 review
 
-Reviewed against commit `0513a30e`. None of the findings is fixed. None of them modifies original photographs.
+Reviewed against commit `0513a30e`. None of the findings is fixed at 3.5.3 build 478. RC-06 is narrower: 3.5.3 removed the burst map's catalog-wide dictionary, but `bestFrameFiles` still builds one. None of them modifies original photographs.
 
 | Order | ID | Severity | Problem | Fix |
 |---|---|---|---|---|
@@ -121,11 +121,11 @@ Out of scope: notarization and App Store upload in CI (they need signing secrets
 
 Review replaced Deep AI Review, Qwen Vision and Objects in 3.4.9. Open items from the code review after the deletion:
 
-- **Masks from saved runs.** The subject outline (S key) and mask badges come only from the run on screen (`displayedResults`). A new run, or a relaunch before Review is opened, hides masks of photos reviewed earlier. Look masks up in saved runs.
+- **Masks from saved runs.** The subject outline (S key) and mask badges come only from the run on screen (`displayedResults`; 3.5.3 indexes it but reads nothing else). A new run, or a relaunch before Review is opened, hides masks of photos reviewed earlier. Look masks up in saved runs.
 - **Rating-key test.** The Review rating keys (X, P/0, 1–5, T) have no test; the key handler is private to `CombinedReviewView`.
 - **Silent rating key on a changed file.** A rating key does nothing, with no message, when the photo changed on disk after the review. Check `isUnchanged` in `unavailableReason`.
 - **Leftover names and store.** Rename `isDeepAIReviewBlockedByOtherWork` (it gates MCP), `CatalogController+AIAnalysis.swift`, and move `ObjectInstanceDeduplicator` out of `Intelligence/ObjectAnalysis/`. The `SAM3Masks` store is still created and shown in AI settings, but nothing writes to it: remove the store and its settings row.
-- **Run `periphery scan`** to find code left unused by the deletion.
+- **Done in 3.5.2:** `periphery scan` was run and the unused code it reported was removed ([a970a053](https://github.com/rsyncOSX/RawCull/commit/a970a05383f0fa4480bd1952c783539a601b4862)). It still reports the phantom `Kind` type parameter in `ReviewID`, which is kept on purpose.
 
 ## Vision gate
 

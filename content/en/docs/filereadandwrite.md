@@ -3,13 +3,13 @@ title: File Read and Write Reference
 description: Files, folders, and persistent data touched by RawCull
 weight: 70
 mermaid: true
-lastmod: 2026-11-30
+lastmod: 2026-12-10
 
-reviewed_commit: "6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7"
-reviewed_version: "3.5.1"
-reviewed_build: 472
-reviewed_on: "2026-11-30"
-review_scope: "Named both in-app burst assessment runs for 3.5.1. Storage rules are unchanged."
+reviewed_commit: "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_version: "3.5.3"
+reviewed_build: 478
+reviewed_on: "2026-12-10"
+review_scope: "Rechecked against 3.5.3 build 478: XMP sidecars and exchange state (3.5.2), and the copy startup order with sidecar names."
 ---
 
 # File Read and Write Reference
@@ -142,10 +142,15 @@ Main files:
 | [RemoteDataNumbers.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ParametersRsync/RemoteDataNumbers.swift)      | Summarizes copied file counts and sizes         |
 
 `ExecuteCopyFiles.startCopyFiles()` first derives the selected filenames from the
-current `CatalogController`. It then creates an operation-unique file under
+current `CatalogController`. Since 3.5.2 it then acquires the source scope, before
+writing anything, because with **Copy XMP sidecars** on it must look in the source
+folder: `XMPExchangeController.existingSidecarNames` returns the sidecars that exist
+for the selected RAW files, and their names follow the RAW names in the same list,
+so one rsync run copies both. It then creates an operation-unique file under
 `Application Support/RawCull/CopyLists/`. Each UTF-8 filename is terminated by
 NUL, and rsync receives `--from0` plus `--files-from=<path>`. This preserves
 spaces and newlines without converting the list into command-line arguments.
+[ExecuteCopyFiles.swift at build 478](https://github.com/rsyncOSX/RawCull/blob/108c4fa5d851c39b1f123cb9ed4e4058b860aec3/RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift)
 
 The source is the currently selected catalog URL and the destination is restored
 only from `destBookmark`; there is no arbitrary path fallback. Both successful

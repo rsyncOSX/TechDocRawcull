@@ -8,11 +8,11 @@ tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
 reviewed_version = "3.5.3"
-reviewed_build = 477
-reviewed_on = "2026-12-09"
-review_scope = "Added 3.5.3 burst browsing, the shared title and the burst map, removed the G shortcut, and corrected when the picks bar appears; other sections unchanged from 3.5.2."
+reviewed_build = 478
+reviewed_on = "2026-12-10"
+review_scope = "Delta-verified against 3.5.3 build 478: 3.5.3 build 478 changed only a compile detail in BurstCullingWorkspaceView; content as reviewed at build 477."
 +++
 
 # Burst Groups

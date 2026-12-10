@@ -1,16 +1,89 @@
 ---
 title: Documentation Review Record
-description: Build 472 source review, the 3.5.2 and 3.5.3 incremental reviews, per-page dispositions, and the documentation baseline.
+description: The 3.5.3 build 478 full-site review and baseline, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
 weight: 95
 lastmod: 2026-12-10
 reviewed_commit: "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
 reviewed_version: "3.5.3"
 reviewed_build: 478
 reviewed_on: "2026-12-10"
-review_scope: "Recorded the 3.5.3 (builds 477 and 478) and 3.5.2 incremental reviews; the build 472 record below is unchanged."
+review_scope: "Full-site review at 3.5.3 build 478 and the new baseline; the 3.5.3, 3.5.2 and build 472 records below are kept."
 ---
 
 # Documentation Review Record
+
+## 3.5.3 build 478 full-site review
+
+On **10 December 2026** every page was checked against **RawCull 3.5.3 build 478**, commit [108c4fa5](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3), tagged `v3.5.3` and on `version-3.5.3` and `main`. The previous full-site baseline was 3.5.1 build 472, [6f2fc03e](https://github.com/rsyncOSX/RawCull/commit/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7). This review covers the whole delta between them: 34 commits, 112 files. The 3.5.2 and 3.5.3 passes below had already checked the pages those releases changed most. This pass checked the rest and moved the baseline in `data/documentation-review.json` to build 478 with all 25 pins.
+
+### Method
+
+- The selector named 39 candidate pages and no unmapped paths. Its page map was stale: two entries pointed to a `newfeatures/` folder that no longer exists, and Open Tasks and XMPSidecarKit had no entry. The map now has one entry per page.
+- For every page, each RawCull source link was compared with build 478. Where the linked file had changed, the text around the link was read against the diff. Links stay at the revision they were checked at unless the text was edited.
+- Every Swift name that exists at build 472 and not at build 478 was searched for in the site. The only hits are deliberate history (`advanceToNextBurstGroup`, `loadMissingAFPointScores`, `handleSharpnessSortingChange`, `afPointScores`).
+- Each open task and open source finding was checked against build 478 source.
+- Package checkouts were compared with the pins. All match; RawCullCore has one unreleased doc-comment commit after 1.1.5.
+
+### Findings that affect readers
+
+- **Grid sharpness order.** The developer guide said similarity ordering takes precedence over sharpness ordering in the grid. Since 3.5.2 the grid has no sharpness order. [Developer guide]({{< relref "/docs/apidocs/rawcullapidoc.md" >}})
+- **Smoke manifest.** Two pages said 384 smoke tests. Build 478 expects 382, after the sharpness sort tests were removed ([67427c37](https://github.com/rsyncOSX/RawCull/commit/67427c378c481d96896eef5f58b1dc15721cc37b)). [Developer guide]({{< relref "/docs/apidocs/rawcullapidoc.md" >}}), [Documentation index]({{< relref "/docs/_index.md" >}})
+- **Copy startup.** With **Copy XMP sidecars** on, copying acquires the source scope before it writes the include list and adds existing sidecar names to it. The file and synchronous-code pages described the 3.5.1 order. [File Read and Write]({{< relref "/docs/filereadandwrite.md" >}}), [Synchronous Code]({{< relref "/docs/heavy.md" >}})
+- **Burst normalization.** The RawCullCore page called the first sharpness term catalog-normalized. RawCull now passes each burst's own best score. [RawCullCore]({{< relref "/docs/packages/rawcullcore.md" >}}#72-score-each-candidate)
+- **Open tasks.** The `periphery` run is done. [Open Tasks]({{< relref "/docs/open-tasks.md" >}})
+- **Package layout.** The module guide described PhotoEvidenceKit 1.1.5; 1.1.6 adds the evidence value and its views. [Package Modules]({{< relref "/docs/packages/package-modules.md" >}})
+- **Complexity figures.** `BurstCullingWorkspaceView.swift` grew from about 590 to about 710 lines; the page now says which figures moved. [Code Complexity]({{< relref "/docs/code-complexity.md" >}})
+
+### Validation and limits
+
+The review read source diffs, not running code. The app tests were not run and the site was not built with Hugo. Package sources were not reread unless their pin moved; PhotoAIKit, RawParserKit and RawCullCore guides keep their earlier audits. The code complexity measurements were not repeated; only file line counts were. Competitor research in Features and Competition keeps its date, 5 November 2026. Every page now carries `reviewed_build: 478`. A "Delta-verified" scope means the page was checked and needed no content change.
+
+### Page dispositions at build 478
+
+| Page | Outcome |
+| --- | --- |
+| [_index.md]({{< relref "/docs/_index.md" >}}) | Moved the full-site baseline to 3.5.3 build 478, with the 3.5.3 and 3.5.2 change tables and the smoke count. |
+| [ai/_index.md]({{< relref "/docs/ai/_index.md" >}}) | Delta-verified against 3.5.3 build 478: Review, AI Assessment and model downloads are unchanged in behavior; the linked decision record is history. |
+| [ai/aiinrawcull.md]({{< relref "/docs/ai/aiinrawcull.md" >}}) | Delta-verified against 3.5.3 build 478: Review results now carry a revision and masks are indexed, but the mask lookup still uses the last displayed result; Periphery removals touched no named API. |
+| [ai/airuntime.md]({{< relref "/docs/ai/airuntime.md" >}}) | Delta-verified against 3.5.3 build 478: the runtime, MCP follow-up and batch assessment paths changed only by Periphery removals. |
+| [ai/full-review.md]({{< relref "/docs/ai/full-review.md" >}}) | Delta-verified against 3.5.3 build 478: the Full run is unchanged; the PhotoAIKit and Core AI pins are the same. |
+| [ai/rawcullai.md]({{< relref "/docs/ai/rawcullai.md" >}}) | Delta-verified against 3.5.3 build 478: model packs, the provenance catalog and the probe targets are unchanged. |
+| [apidocs/_index.md]({{< relref "/docs/apidocs/_index.md" >}}) | Delta-verified against 3.5.3 build 478: the reading route is unchanged. |
+| [apidocs/rawcull-internal-api.md]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}) | Replaced advanceToNextBurstGroup with the 3.5.3 open-burst helpers and added the catalog lookups and zoom flag. Build 478 removed DisplayReadyImage. |
+| [apidocs/rawcullapidoc.md]({{< relref "/docs/apidocs/rawcullapidoc.md" >}}) | Rechecked against build 478: removed the grid sharpness ordering, added XMPSidecarKit and XMP sidecars, and moved the smoke count to 382. |
+| [burstgroup.md]({{< relref "/docs/burstgroup.md" >}}) | Delta-verified against 3.5.3 build 478: 3.5.3 build 478 changed only a compile detail in BurstCullingWorkspaceView; content as reviewed at build 477. |
+| [cache-accounting.md]({{< relref "/docs/cache-accounting.md" >}}) | Delta-verified against 3.5.3 build 478: cache accounting is unchanged; Periphery removed the unused prune wrappers in SharedMemoryCache. |
+| [cache.md]({{< relref "/docs/cache.md" >}}) | Delta-verified against 3.5.3 build 478: cache layers, the burst snapshot schema 9 and the purge are unchanged; Periphery removed unused prune wrappers. |
+| [closeups.md]({{< relref "/docs/closeups.md" >}}) | Delta-verified against 3.5.3 build 478: the burst evidence on each card is unchanged since 3.5.2; 3.5.3 changed burst browsing, not Close Up. |
+| [code-complexity.md]({{< relref "/docs/code-complexity.md" >}}) | Rechecked against 3.5.3 build 478: the measurements stay at build 472; added a note on which figures moved, from a file-level line count. |
+| [concurrency.md]({{< relref "/docs/concurrency.md" >}}) | Delta-verified against 3.5.3 build 478: actor ownership, the Vision gate and scoring coalescing are unchanged; 3.5.2 changed the sharpness key, not its scheduling. |
+| [detailsfocusmask.md]({{< relref "/docs/detailsfocusmask.md" >}}) | Delta-verified against 3.5.3 build 478: edited for PhotoAnalysisKit 1.4.2 in the 3.5.2 review; no linked source changed since. |
+| [detailsharpnessscoring.md]({{< relref "/docs/detailsharpnessscoring.md" >}}) | Delta-verified against 3.5.3 build 478: unchanged since build 477. |
+| [filereadandwrite.md]({{< relref "/docs/filereadandwrite.md" >}}) | Rechecked against 3.5.3 build 478: XMP sidecars and exchange state (3.5.2), and the copy startup order with sidecar names. |
+| [focusmask.md]({{< relref "/docs/focusmask.md" >}}) | Delta-verified against 3.5.3 build 478: unchanged since build 477. |
+| [heavy.md]({{< relref "/docs/heavy.md" >}}) | Rechecked against 3.5.3 build 478: added the XMP sidecar existence checks to rsync startup; the rest is unchanged. |
+| [mcp.md]({{< relref "/docs/mcp.md" >}}) | Delta-verified against 3.5.3 build 478: the tool flow and helper are unchanged; Periphery removed two unused accessors and a follow-up helper that the page does not name. |
+| [memorypressure.md]({{< relref "/docs/memorypressure.md" >}}) | Delta-verified against 3.5.3 build 478: pressure handling is unchanged. |
+| [newfeatures.md]({{< relref "/docs/newfeatures.md" >}}) | Delta-verified against 3.5.3 build 478: the 3.5.3 burst browsing and map do not change a ranked gap; competitor evidence remains dated 5 November. |
+| [open-tasks.md]({{< relref "/docs/open-tasks.md" >}}) | Rechecked every task against 3.5.3 build 478: the Periphery run is done, RC-06 is narrower, and everything else is still open. |
+| [packages/_index.md]({{< relref "/docs/packages/_index.md" >}}) | Moved the pin table to build 478: 3.5.2 updated three pins and added XMPSidecarKit (25 pins); 3.5.3 builds 477 and 478 changed none. |
+| [packages/package-modules.md]({{< relref "/docs/packages/package-modules.md" >}}) | Rechecked against 3.5.3 build 478: moved the manifest link to PhotoEvidenceKit 1.1.6 (manifest unchanged) and completed the source tree. |
+| [packages/photoaikit.md]({{< relref "/docs/packages/photoaikit.md" >}}) | Delta-verified against 3.5.3 build 478: the 3.1.0 pin is unchanged and the package sources were not reread. |
+| [packages/photoanalysiskit.md]({{< relref "/docs/packages/photoanalysiskit.md" >}}) | Delta-verified against 3.5.3 build 478: the 1.4.2 pin is unchanged; the 1.4.1 walkthrough was not reread. |
+| [packages/photoevidencekit.md]({{< relref "/docs/packages/photoevidencekit.md" >}}) | Delta-verified against 3.5.3 build 478: the 1.1.6 pin is unchanged. |
+| [packages/rawcullcore.md]({{< relref "/docs/packages/rawcullcore.md" >}}) | Rechecked against 3.5.3 build 478: the 1.1.5 pin is unchanged; noted that RawCull now passes each burst's own best score as maxScore. |
+| [packages/rawparserkit.md]({{< relref "/docs/packages/rawparserkit.md" >}}) | Delta-verified against 3.5.3 build 478: the 1.3.3 pin is unchanged and the package sources were not reread. |
+| [packages/xmpsidecarkit.md]({{< relref "/docs/packages/xmpsidecarkit.md" >}}) | XMPSidecarKit 1.0.0 sources and tests read in full. The integration section describes RawCull at 2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6, the first commit that pins the package, and the banner fix at ee94765614770da0bac0ffa571bef1837f3a5d57. Integration links rechecked against RawCull 3.5.3 build 478 (108c4fa5): only formatting and the Show Burst Map menu item changed in the linked files. |
+| [performance.md]({{< relref "/docs/performance.md" >}}) | Added the 3.5.3 main-thread changes, the build 478 revert of display-ready images, and what they leave unmeasured. Recorded measurements are unchanged. |
+| [pushpull.md]({{< relref "/docs/pushpull.md" >}}) | Delta-verified against 3.5.3 build 478: no linked source changed. |
+| [raw-inspection.md]({{< relref "/docs/raw-inspection.md" >}}) | Delta-verified against 3.5.3 build 478: renderer, registry and session are unchanged; the 3.5.3 zoom flag is described in Viewer Architecture. |
+| [security.md]({{< relref "/docs/security.md" >}}) | Delta-verified against 3.5.3 build 478: the XMP sidecar scope row was added for 3.5.2; copy scopes and cleanup are unchanged. |
+| [sonymakernoteparser.md]({{< relref "/docs/sonymakernoteparser.md" >}}) | Delta-verified against 3.5.3 build 478: RawParserKit 1.3.3 is still pinned. |
+| [thumbnail.md]({{< relref "/docs/thumbnail.md" >}}) | Delta-verified against 3.5.3 build 478: the scan pipeline and caches are unchanged; the grid lost its sharpness sort and FullSizePreviewLoader its single-use protocol. |
+| [viewer-architecture.md]({{< relref "/docs/viewer-architecture.md" >}}) | Added the 3.5.3 zoom gesture observation boundary and recorded the build 478 revert of display-ready zoom and loupe images; the rest is unchanged from build 472. |
+| [update.md]({{< relref "/docs/update.md" >}}) | This section, and the build 478 follow-up below. |
+
+The four site pages (home, About, site information and search) were checked too and need no change. Their records are in the manifest.
 
 ## 3.5.3 build 478 follow-up
 
@@ -148,7 +221,7 @@ The site has 39 technical pages and four site pages. The new page is [Code Compl
 
 ## Open source findings
 
-These are limits in the application source at commit 6f2fc03e, build 472. None of their files changed in 3.5.1, so all remain open. They are listed so that the guides do not describe intended behavior as actual behavior. RC numbers refer to the app's own [3.4.9 engineering review](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/Docs/review349.md). Every item was checked by reading the source. DOC-01 was also reproduced by a failing test before it was fixed; the others were not reproduced at run time.
+These are limits in the application source. They were recorded at commit 6f2fc03e, build 472, and rechecked at 3.5.3 build 478, where all remain open; RC-06 is narrower, see the 3.5.3 section above. They are listed so that the guides do not describe intended behavior as actual behavior. RC numbers refer to the app's own [3.4.9 engineering review](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/Docs/review349.md). Every item was checked by reading the source. DOC-01 was also reproduced by a failing test before it was fixed; the others were not reproduced at run time.
 
 | ID | What happens | Where | The rule it breaks |
 | --- | --- | --- | --- |
@@ -175,7 +248,7 @@ The code complexity figures were not checked by a second method. They come from 
 
 For 3.5.1 the review read the full source diff, checked that every linked path exists at 6f2fc03e, and confirmed that the lockfile is unchanged. The app tests were not run for this review, and the site was not built with Hugo. The 3.5.0 record stands: after the DOC-01 fix the app's test plan was run on the tree committed as 328b570b and 753 tests passed, without Thread Sanitizer and without the opt-in tests that need real models. The package test suites were not run. The app UI, installed models, TestFlight upload and benchmarks were not run. Historical links remain in the performance guide, the model recipe and one viewer design note, because those documents were removed from the app repository. Competitor research keeps its date, 5 November 2026.
 
-## Page dispositions
+## Page dispositions at build 472
 
 | Page | Review outcome |
 | --- | --- |
@@ -250,8 +323,8 @@ silently requalified by an empty app diff.
 For a manual comparison:
 
 ```sh
-git -C /path/to/RawCull log --oneline 6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7..HEAD
-git -C /path/to/RawCull diff --stat 6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7..HEAD
+git -C /path/to/RawCull log --oneline 108c4fa5d851c39b1f123cb9ed4e4058b860aec3..HEAD
+git -C /path/to/RawCull diff --stat 108c4fa5d851c39b1f123cb9ed4e4058b860aec3..HEAD
 ```
 
 After reviewing the candidate pages, record the new actual commit, project

@@ -10,11 +10,11 @@ categories = ["technical details"]
 weight = 55
 aliases = ["/docs/newfeatures/newfeatures/"]
 
-reviewed_commit = "95fe52d9d6a9e2f6b8e1650fe41804ff613e2880"
-reviewed_version = "3.5.2"
-reviewed_build = 474
-reviewed_on = "2026-12-08"
-review_scope = "Rank 2 steps 1–2 (evidence on Close Up cards and an explained burst recommendation) marked done on the version-3.5.2 branch; steps 3–4 remain. Competitor evidence remains dated 5 November."
+reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_version = "3.5.3"
+reviewed_build = 478
+reviewed_on = "2026-12-10"
+review_scope = "Delta-verified against 3.5.3 build 478: the 3.5.3 burst browsing and map do not change a ranked gap; competitor evidence remains dated 5 November."
 +++
 
 # RawCull Features and Competition
