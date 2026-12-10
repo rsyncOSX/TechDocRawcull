@@ -5,11 +5,11 @@ description: RAW ZoomView preview measurements, historical catalog findings, ben
 weight: 85
 lastmod: 2026-12-10
 
-reviewed_commit: "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_commit: "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
 reviewed_version: "3.5.3"
-reviewed_build: 478
+reviewed_build: 480
 reviewed_on: "2026-12-10"
-review_scope: "Added the 3.5.3 main-thread changes, the build 478 revert of display-ready images, and what they leave unmeasured. Recorded measurements are unchanged."
+review_scope: "Delta-verified against 3.5.3 build 480: only the README and the project build number changed since build 478. Recorded measurements are unchanged."
 ---
 
 # Performance Measurement

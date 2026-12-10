@@ -9,11 +9,11 @@ mermaid = true
 weight = 35
 slug = "concurrency-revised"
 
-reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
 reviewed_version = "3.5.3"
-reviewed_build = 478
+reviewed_build = 480
 reviewed_on = "2026-12-10"
-review_scope = "Delta-verified against 3.5.3 build 478: actor ownership, the Vision gate and scoring coalescing are unchanged; 3.5.2 changed the sharpness key, not its scheduling."
+review_scope = "Delta-verified against 3.5.3 build 480: the lease's parked waiters and task-local owner are unchanged; shouldDeferUnchangedModelRefresh reads them without suspending."
 +++
 
 # Concurrency

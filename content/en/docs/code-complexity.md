@@ -9,11 +9,11 @@ tags = ["complexity", "refactoring", "swift", "swiftui"]
 categories = ["technical details"]
 weight = 90
 
-reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
 reviewed_version = "3.5.3"
-reviewed_build = 478
+reviewed_build = 480
 reviewed_on = "2026-12-10"
-review_scope = "Rechecked against 3.5.3 build 478: the measurements stay at build 472; added a note on which figures moved, from a file-level line count."
+review_scope = "Delta-verified against 3.5.3 build 480: the measurements stay at build 472; build 480 added about 140 lines to the burst batch and Settings model, which does not change the rating."
 +++
 
 # Code Complexity Assessment

@@ -3,11 +3,11 @@ title: Open Tasks
 description: Every task from the former RawCull Docs folder that is not done yet, grouped by area, with what "done" means for each.
 weight: 96
 lastmod: 2026-12-10
-reviewed_commit: "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_commit: "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
 reviewed_version: "3.5.3"
-reviewed_build: 478
+reviewed_build: 480
 reviewed_on: "2026-12-10"
-review_scope: "Rechecked every task against 3.5.3 build 478: the Periphery run is done, RC-06 is narrower, and everything else is still open."
+review_scope: "Delta-verified against 3.5.3 build 480: no task or finding concerns the lease refresh or the burst batch; everything listed is still open."
 ---
 
 This page replaces the `Docs` folder of the RawCull repository. It keeps only work that has **not** been done. It was written for version 3.5.1 (build 472) and rechecked against 3.5.3 build 478 ([108c4fa5](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3)); the only task finished since is the `periphery` run. Finished plans, test logs and decisions are left out. The full original documents are in git history at commit [`e32a93fa`](https://github.com/rsyncOSX/RawCull/tree/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs).

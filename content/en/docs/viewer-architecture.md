@@ -7,11 +7,11 @@ description = "Trace loupe, zoom, burst, comparison and AI presentation through 
 weight = 15
 mermaid = true
 
-reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
 reviewed_version = "3.5.3"
-reviewed_build = 478
+reviewed_build = 480
 reviewed_on = "2026-12-10"
-review_scope = "Added the 3.5.3 zoom gesture observation boundary and recorded the build 478 revert of display-ready zoom and loupe images; the rest is unchanged from build 472."
+review_scope = "Delta-verified against 3.5.3 build 480: the burst batch change does not touch viewer sessions or key routing; content as reviewed at build 478."
 +++
 
 # Viewer Architecture and Keyboard Ownership

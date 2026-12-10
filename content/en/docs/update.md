@@ -1,13 +1,13 @@
 ---
 title: Documentation Review Record
-description: The 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review and baseline, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
+description: The 3.5.3 build 480 follow-up and baseline, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
 weight: 95
 lastmod: 2026-12-10
 reviewed_commit: "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
 reviewed_version: "3.5.3"
 reviewed_build: 480
 reviewed_on: "2026-12-10"
-review_scope: "Recorded the 3.5.3 build 480 follow-up; the build 478 full-site review and baseline, and the 3.5.3, 3.5.2 and build 472 records below are kept."
+review_scope: "Recorded the 3.5.3 build 480 follow-up and moved the baseline to build 480; the build 478 full-site review and the 3.5.3, 3.5.2 and build 472 records below are kept."
 ---
 
 # Documentation Review Record
@@ -23,7 +23,9 @@ On **10 December 2026** the review compared **RawCull 3.5.3 build 480**, commit 
 
 **Findings that affect readers.** The site said a model refresh started elsewhere, for example from Settings, stops a running AI task. Since build 480 that holds only when the model locations changed. Opening the Cache or AI tab during a run now only rescans saved burst evidence. A cancelled burst AI assessment could only start over; it now offers **Continue (N left)**. The confirmation for starting over reads **Clear and Start Over**. [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#continue-a-cancelled-run), [AI Runtime]({{< relref "/docs/ai/airuntime.md" >}}#an-unchanged-refresh-leaves-a-running-task-alone)
 
-The review read the full source diff from 108c4fa5 to 40a6dbf0; the project file changed only `CURRENT_PROJECT_VERSION`. The selector named 29 candidate pages and no unmapped paths. Twelve of them were listed only for the README or the project file. The other 17 watch the lease, the Settings model or the burst batch, and their text about those was read against the diff. Only the pages in the table below needed a change. The five edited pages below carry `reviewed_build: 480`; the others keep 478. The baseline in `data/documentation-review.json` stays at build 478. Tests were not run for this review.
+The review read the full source diff from 108c4fa5 to 40a6dbf0; the project file changed only `CURRENT_PROJECT_VERSION`. The selector named 29 candidate pages and no unmapped paths. Twelve of them were listed only for the README or the project file. The other 17 watch the lease, the Settings model or the burst batch, and their text about those was read against the diff. Only the pages in the table below needed a change. Tests were not run for this review.
+
+**Baseline.** The baseline in `data/documentation-review.json` now records build 480 at 40a6dbf0, with the previous commit 108c4fa5, the same 25 pins and a fresh hash for every page. Every page carries `reviewed_build: 480`. The pages in the table below were edited. The others are delta-verified: their scope names what was checked, and their content and `lastmod` are as reviewed at build 478. XMPSidecarKit keeps its package revision as `reviewed_commit`.
 
 | Page | Build 480 outcome |
 | --- | --- |
@@ -345,8 +347,8 @@ silently requalified by an empty app diff.
 For a manual comparison:
 
 ```sh
-git -C /path/to/RawCull log --oneline 108c4fa5d851c39b1f123cb9ed4e4058b860aec3..HEAD
-git -C /path/to/RawCull diff --stat 108c4fa5d851c39b1f123cb9ed4e4058b860aec3..HEAD
+git -C /path/to/RawCull log --oneline 40a6dbf0221913a52bdd5af257f68cc77a2a9a4c..HEAD
+git -C /path/to/RawCull diff --stat 40a6dbf0221913a52bdd5af257f68cc77a2a9a4c..HEAD
 ```
 
 After reviewing the candidate pages, record the new actual commit, project

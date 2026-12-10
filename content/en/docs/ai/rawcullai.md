@@ -7,11 +7,11 @@ weight = 25
 tags = ["ai", "models", "hugging-face", "core-ai", "background-assets", "release"]
 categories = ["technical details"]
 
-reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
+reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
 reviewed_version = "3.5.3"
-reviewed_build = 478
+reviewed_build = 480
 reviewed_on = "2026-12-10"
-review_scope = "Delta-verified against 3.5.3 build 478: model packs, the provenance catalog and the probe targets are unchanged."
+review_scope = "Delta-verified against 3.5.3 build 480: model packs, the provenance catalog and the probe targets are unchanged; the Settings model change does not touch them."
 +++
 
 # Download and prepare the three AI model packs

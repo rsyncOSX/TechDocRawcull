@@ -8,7 +8,7 @@ reviewed_commit: "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
 reviewed_version: "3.5.3"
 reviewed_build: 480
 reviewed_on: "2026-12-10"
-review_scope: "Full-site baseline at 3.5.3 build 478; the 3.5.3 table now covers build 480. The 3.5.2 table and the smoke count are unchanged."
+review_scope: "Moved the baseline to 3.5.3 build 480 and added build 480 to the 3.5.3 table. The 3.5.2 table and the smoke count are unchanged."
 ---
 
 ## RawCull Developer Notes
@@ -145,12 +145,14 @@ because it shows both ownership and the complete lifetime of the operation.
 
 ## Reviewed source baseline
 
-Reviewed on **10 December 2026** against **RawCull 3.5.3 build 478**,
-commit [108c4fa5](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3), tagged `v3.5.3`. The commit
+Reviewed on **10 December 2026** against **RawCull 3.5.3 build 480**,
+commit [40a6dbf0](https://github.com/rsyncOSX/RawCull/commit/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c), tagged `v3.5.3`. The commit
 is present on both `version-3.5.3` and `main`. The Xcode workspace resolves
-25 remote pins. Every page was checked against this build; see the
-[package snapshot]({{< relref "/docs/packages/_index.md" >}}) and
-[review record]({{< relref "/docs/update.md" >}}#353-build-478-full-site-review). The previous full-site
+25 remote pins. Every page was checked in full against build 478 and against the
+delta to build 480; see the
+[package snapshot]({{< relref "/docs/packages/_index.md" >}}),
+[build 480 follow-up]({{< relref "/docs/update.md" >}}#353-build-480-follow-up) and
+[full-site review]({{< relref "/docs/update.md" >}}#353-build-478-full-site-review). The previous full-site
 baseline was 3.5.1 build 472. Historical measurements retain their original source revisions.
 
 Read [Viewer Architecture and Keyboard Ownership]({{< relref "viewer-architecture.md" >}})
