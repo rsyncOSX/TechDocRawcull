@@ -3,13 +3,13 @@ title: Performance Measurement
 linkTitle: Performance
 description: RAW ZoomView preview measurements, historical catalog findings, benchmark semantics, and validation limits.
 weight: 85
-lastmod: 2026-12-09
+lastmod: 2026-12-10
 
-reviewed_commit: "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_commit: "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
 reviewed_version: "3.5.3"
-reviewed_build: 477
-reviewed_on: "2026-12-09"
-review_scope: "Added the 3.5.3 main-thread changes and what they leave unmeasured. Recorded measurements are unchanged."
+reviewed_build: 478
+reviewed_on: "2026-12-10"
+review_scope: "Added the 3.5.3 main-thread changes, the build 478 revert of display-ready images, and what they leave unmeasured. Recorded measurements are unchanged."
 ---
 
 # Performance Measurement
@@ -377,7 +377,6 @@ latency figure is claimed for them.
 
 | Change | Work removed from the main thread | Evidence |
 | --- | --- | --- |
-| Display-ready zoom and loupe images ([a365d498](https://github.com/rsyncOSX/RawCull/commit/a365d498e0c3359432b4b700fd224eea70f8e453), [06aec773](https://github.com/rsyncOSX/RawCull/commit/06aec77367cc7580d655bf8ee834d96bd79a79dc)) | Decoding a lazily decoded JPEG, or color-converting an sRGB RAW render, during the frame commit | RawBrowse measured 90–120 ms hangs from the same pattern. RawCull's decode path was read in source; see [Viewer Architecture]({{< relref "viewer-architecture.md" >}}#zoom-and-loupe-images-are-prepared-for-display) |
 | Zoom gesture observation ([9ec5bb80](https://github.com/rsyncOSX/RawCull/commit/9ec5bb807ced51f5d8fbb5a833204443e8c4a80f)) | Re-running the whole zoom overlay body on every pan and pinch frame | A unit test checks that the RAW preview size is reported changed only when zoom crosses fit |
 | Review subject mask index ([3bb79909](https://github.com/rsyncOSX/RawCull/commit/3bb7990911a4e902a83e51f969ad00514e7705d8)) | A scan of every Review result per grid cell, with `standardizedFileURL` on each | Lookups now hash one URL. No cost when there are no Review results |
 | Catalog URL index and duplicate-name set ([d2052c56](https://github.com/rsyncOSX/RawCull/commit/d2052c564e6618a165c358fb819b3477e5d38f9d), [73068e6b](https://github.com/rsyncOSX/RawCull/commit/73068e6b85bdac051f7120ae4c27e6640341eeeb), [99bc32af](https://github.com/rsyncOSX/RawCull/commit/99bc32af63c860322e5ceb825729b1843ce39b7d)) | Catalog-wide scans or dictionaries in Review decision bars, AI Assessment and the burst map | Built once per change to `files`, on first use |
@@ -390,9 +389,15 @@ about 30 ms per grid update before the mask index, and one Review decision bar
 in a 3,000-photo catalog about 11 ms. These are estimates from the per-call
 figure, not measurements of the app.
 
-`DisplayReadyImage` now does the decode or conversion on a background thread, so
-an image can appear slightly later than before. The work itself is not removed.
-A cached RAW render is prepared again each time it is shown.
+Build 477 also prepared zoom and loupe images for display off the main thread
+([a365d498](https://github.com/rsyncOSX/RawCull/commit/a365d498e0c3359432b4b700fd224eea70f8e453),
+[06aec773](https://github.com/rsyncOSX/RawCull/commit/06aec77367cc7580d655bf8ee834d96bd79a79dc)),
+after RawBrowse measured 90–120 ms hangs from the same pattern. Build 478 reverted
+it ([75aea8f3](https://github.com/rsyncOSX/RawCull/commit/75aea8f3f0ebdcef09ab2a43337cb12e583fbb3a))
+because it caused problems with JPG loading. The decode of a lazily decoded JPEG,
+or the color conversion of an sRGB RAW render, again runs on the main thread when
+the frame is committed. See
+[Viewer Architecture]({{< relref "viewer-architecture.md" >}}#zoom-and-loupe-draw-the-loaded-image).
 
 To qualify the changes, record Instruments **Hangs** and **Time Profiler** while
 stepping through landscape embedded JPEGs in the zoom overlay and loupe, panning

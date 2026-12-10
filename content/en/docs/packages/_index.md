@@ -3,17 +3,17 @@ author = "Thomas Evensen"
 title = "RawCull Packages"
 linkTitle = "Packages"
 date = "2026-08-21"
-lastmod = "2026-12-09"
+lastmod = "2026-12-10"
 description = "Pinned package revisions, imported products, dependency direction, and the recommended architecture reading order."
 tags = ["ai", "analysis", "raw", "swift-package", "packages"]
 categories = ["technical details"]
 mermaid = true
 weight = 60
-reviewed_commit = "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
 reviewed_version = "3.5.3"
-reviewed_build = 477
-reviewed_on = "2026-12-09"
-review_scope = "Moved the pin table to build 477: 3.5.2 updated three pins and added XMPSidecarKit (25 pins); 3.5.3 changed none."
+reviewed_build = 478
+reviewed_on = "2026-12-10"
+review_scope = "Moved the pin table to build 478: 3.5.2 updated three pins and added XMPSidecarKit (25 pins); 3.5.3 builds 477 and 478 changed none."
 +++
 
 # RawCull Packages
@@ -28,14 +28,14 @@ paths under `Sources/` and `Tests/` refer to the named repository, not files cop
 into this documentation site. The app translates between package contracts and
 owns selection, file access, caches, persistence, and review decisions.
 
-The pin table describes what RawCull 3.5.3 build 477 resolves. Most package
+The pin table describes what RawCull 3.5.3 build 478 resolves. Most package
 guides audit the revision of build 472 and say so; PhotoAnalysisKit's notes the
 1.4.2 change, and XMPSidecarKit's audits 1.0.0, the pinned version. A sibling checkout may be ahead of the
 revision the app builds, so always read the lockfile first.
 
-## Resolved dependencies in build 477
+## Resolved dependencies in build 478
 
-The application lockfile records 25 remote pins. 3.5.2 updated ParseRsyncOutput to 1.0.2, PhotoAnalysisKit to 1.4.2 and PhotoEvidenceKit to 1.1.6, and added XMPSidecarKit 1.0.0; 3.5.3 did not edit the lockfile, and the MCP helper's lockfile is unchanged since build 472. Every direct package reference uses an *exact* version requirement, so an update is always a deliberate edit to the Xcode project. The MCP helper has a separate package graph. [Application lockfile](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved) · [MCP helper lockfile](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/Tools/RawCullMCP/Package.resolved)
+The application lockfile records 25 remote pins. 3.5.2 updated ParseRsyncOutput to 1.0.2, PhotoAnalysisKit to 1.4.2 and PhotoEvidenceKit to 1.1.6, and added XMPSidecarKit 1.0.0; 3.5.3 did not edit the lockfile, and the MCP helper's lockfile is unchanged since build 472. Every direct package reference uses an *exact* version requirement, so an update is always a deliberate edit to the Xcode project. The MCP helper has a separate package graph. [Application lockfile](https://github.com/rsyncOSX/RawCull/blob/108c4fa5d851c39b1f123cb9ed4e4058b860aec3/RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved) · [MCP helper lockfile](https://github.com/rsyncOSX/RawCull/blob/108c4fa5d851c39b1f123cb9ed4e4058b860aec3/Tools/RawCullMCP/Package.resolved)
 
 | Identity | Version | Revision |
 | --- | --- | --- |

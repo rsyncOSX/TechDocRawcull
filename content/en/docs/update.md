@@ -2,19 +2,42 @@
 title: Documentation Review Record
 description: Build 472 source review, the 3.5.2 and 3.5.3 incremental reviews, per-page dispositions, and the documentation baseline.
 weight: 95
-lastmod: 2026-12-09
-reviewed_commit: "62f18549738f9db9c3cbe6715959424d29d00706"
+lastmod: 2026-12-10
+reviewed_commit: "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
 reviewed_version: "3.5.3"
-reviewed_build: 477
-reviewed_on: "2026-12-09"
-review_scope: "Recorded the 3.5.3 and 3.5.2 incremental reviews; the build 472 record below is unchanged."
+reviewed_build: 478
+reviewed_on: "2026-12-10"
+review_scope: "Recorded the 3.5.3 (builds 477 and 478) and 3.5.2 incremental reviews; the build 472 record below is unchanged."
 ---
 
 # Documentation Review Record
 
+## 3.5.3 build 478 follow-up
+
+On **10 December 2026** the review compared **RawCull 3.5.3 build 478**, commit [108c4fa5](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3), with build 477, [62f18549](https://github.com/rsyncOSX/RawCull/commit/62f18549738f9db9c3cbe6715959424d29d00706). The `v3.5.3` tag, `version-3.5.3` and `main` now point to 108c4fa5. The lockfile is unchanged.
+
+| Change | Main paths |
+| --- | --- |
+| Revert of the display-ready zoom and loupe images (a365d498, 06aec773), because they caused problems with JPG loading ([75aea8f3](https://github.com/rsyncOSX/RawCull/commit/75aea8f3f0ebdcef09ab2a43337cb12e583fbb3a)) | `DisplayReadyImage.swift` removed; `ZoomPreviewHandler.swift`, `ZoomOverlayModel.swift`, `ZoomOverlayView.swift`, `LoupeSessionModel.swift`, `LoupeImageContent.swift`, `LoupeSessionModelTests.swift` |
+| Compact toolbar width read before the `Sendable` geometry closure, a compile fix with no behavior change | `BurstCullingWorkspaceView.swift` |
+| Version and build | `README.md`, `project.pbxproj`: 3.5.3, build 478 |
+
+**Finding that affects readers.** The site described zoom and loupe drawing a prepared copy of each image off the main thread. Build 478 draws the loaded image again, so the decode or color conversion is back on the main thread. Viewer Architecture, Performance, the Internal API and the 3.5.3 table on the home page now say so, and keep the build 477 attempt as history. [Viewer Architecture]({{< relref "/docs/viewer-architecture.md" >}}#zoom-and-loupe-draw-the-loaded-image)
+
+The review read the full source diff from 62f18549 to 108c4fa5 and searched the site for every removed name (`DisplayReadyImage`, `displayCGImage`, `displayEmbeddedJPGImage`, `displayDevelopedRAWImage`). No other page named them. The zoom gesture change (9ec5bb80) and the indexed lookups are not affected by the revert. Tests were not run for this review, and the site was not built.
+
+| Page | Build 478 outcome |
+| --- | --- |
+| [viewer-architecture.md]({{< relref "/docs/viewer-architecture.md" >}}) | Replaced the display-ready section with what zoom and loupe draw now, and recorded the revert |
+| [performance.md]({{< relref "/docs/performance.md" >}}) | Removed the display-ready row and recorded the revert |
+| [apidocs/rawcull-internal-api.md]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}) | Removed the `DisplayReadyImage` entry point |
+| [_index.md]({{< relref "/docs/_index.md" >}}) | Moved the 3.5.3 row and commit to build 478 |
+| [packages/_index.md]({{< relref "/docs/packages/_index.md" >}}) | Moved the pin table to build 478; no pin changed |
+| [update.md]({{< relref "/docs/update.md" >}}) | This section |
+
 ## 3.5.3 incremental review
 
-On **9 December 2026** the review compared **RawCull 3.5.3 build 477**, commit [62f18549](https://github.com/rsyncOSX/RawCull/commit/62f18549738f9db9c3cbe6715959424d29d00706), tagged `v3.5.3` and on both `version-3.5.3` and `main`, with the `v3.5.2` tag, [95fe52d9](https://github.com/rsyncOSX/RawCull/commit/95fe52d9d6a9e2f6b8e1650fe41804ff613e2880). This is an incremental review: only the pages below were checked against build 477. The rest of the site keeps the build 472 baseline, or build 474 where a page says so.
+On **9 December 2026** the review compared **RawCull 3.5.3 build 477**, commit [62f18549](https://github.com/rsyncOSX/RawCull/commit/62f18549738f9db9c3cbe6715959424d29d00706), then tagged `v3.5.3` and on both `version-3.5.3` and `main`, with the `v3.5.2` tag, [95fe52d9](https://github.com/rsyncOSX/RawCull/commit/95fe52d9d6a9e2f6b8e1650fe41804ff613e2880). This is an incremental review: only the pages below were checked against build 477. The rest of the site keeps the build 472 baseline, or build 474 where a page says so.
 
 | Change | Main paths |
 | --- | --- |
@@ -30,7 +53,7 @@ On **9 December 2026** the review compared **RawCull 3.5.3 build 477**, commit [
 
 - **The `G` shortcut is gone.** The burst guide described `G` as the way to the next group. It also deferred an unrated burst without asking. [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#browse-open-bursts-and-the-burst-map)
 - **The picks bar.** The guide said the bar above the filmstrip appears only when the best-frame methods disagree. With the burst map on, it is always shown. [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#three-opinions-on-the-best-frame)
-- **Display copies.** Zoom and loupe draw a prepared copy of each image while pixel readers keep the original. [Viewer Architecture]({{< relref "/docs/viewer-architecture.md" >}}#zoom-and-loupe-images-are-prepared-for-display)
+- **Display copies.** Zoom and loupe drew a prepared copy of each image while pixel readers kept the original. Build 478 reverted this; see the follow-up above. [Viewer Architecture]({{< relref "/docs/viewer-architecture.md" >}}#zoom-and-loupe-draw-the-loaded-image)
 - **Stale baseline.** Features and Competition named build 473 as untagged with `v3.5.1` as the last release. It now names `v3.5.2`. [Features and Competition]({{< relref "/docs/newfeatures.md" >}})
 
 ### Open source findings in 3.5.3

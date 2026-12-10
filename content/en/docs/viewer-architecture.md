@@ -2,16 +2,16 @@
 author = "Thomas Evensen"
 title = "Viewer Architecture and Keyboard Ownership"
 date = "2026-10-22"
-lastmod = "2026-12-09"
+lastmod = "2026-12-10"
 description = "Trace loupe, zoom, burst, comparison and AI presentation through sessions, task owners, shared geometry and keyboard routing."
 weight = 15
 mermaid = true
 
-reviewed_commit = "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
 reviewed_version = "3.5.3"
-reviewed_build = 477
-reviewed_on = "2026-12-09"
-review_scope = "Added 3.5.3 display-ready zoom and loupe images and the zoom gesture observation boundary; the rest is unchanged from build 472."
+reviewed_build = 478
+reviewed_on = "2026-12-10"
+review_scope = "Added the 3.5.3 zoom gesture observation boundary and recorded the build 478 revert of display-ready zoom and loupe images; the rest is unchanged from build 472."
 +++
 
 # Viewer Architecture and Keyboard Ownership
@@ -254,35 +254,30 @@ pixels. `ZoomImageCanvas` uses it for actual-pixel framing, and chrome uses it f
 the dimensions label. `ZoomPreviewHandler` publishes display pixels before awaiting
 analysis. See [RAW source policy]({{< relref "raw-inspection.md" >}}).
 
-## Zoom and loupe images are prepared for display
+## Zoom and loupe draw the loaded image
 
 Core Animation copies a `CGImage` into a decoded bitmap in the display's color
 space before showing it. An embedded JPEG from `OrientationNormalizedImageLoader`
 is still compressed when it reaches the view: `loadDirectImage` decodes with
 `kCGImageSourceShouldCacheImmediately: false` and returns the image unchanged
-for orientation 1. A developed RAW render is sRGB RGBA8. Without preparation,
-the decode or color conversion runs on the main thread while the frame is
-committed.
+for orientation 1. A developed RAW render is sRGB RGBA8. So the decode or color
+conversion runs on the main thread while the frame is committed.
 
-Since 3.5.3, `DisplayReadyImage.prepareForMainScreen(_:)` redraws each zoom and
-loupe image off the main actor into a bitmap in the main screen's color space
-and Core Animation's pixel layout (8-bit BGRA premultiplied, or 16-bit float
-for deeper images). The prepared copy is only for drawing:
+`ZoomImageCanvas` draws `ZoomOverlayModel.cgImage`, the same image the clipping
+overlay, the exposure histogram and focus analysis read. `LoupeImageContent`
+draws `LoupeSessionModel.embeddedJPGImage` or `developedRAWImage`, the images
+focus mask generation and the metadata overlay read.
 
-| Owner | Original, for pixel readers | Prepared copy, for drawing |
-| --- | --- | --- |
-| `ZoomOverlayModel` | `cgImage`, read by the clipping overlay, the exposure histogram and focus analysis | `displayCGImage`, drawn by `ZoomImageCanvas` |
-| `LoupeSessionModel` | `embeddedJPGImage`, `developedRAWImage`, read by focus mask generation and the metadata overlay | `displayEmbeddedJPGImage`, `displayDevelopedRAWImage`, drawn by `LoupeImageContent` |
+Build 477 tried to move that work off the main thread. `DisplayReadyImage`
+redrew each zoom and loupe image into a separate copy in the main screen's color
+space, kept only for drawing (`displayCGImage`, `displayEmbeddedJPGImage`,
+`displayDevelopedRAWImage`). Build 478 reverted it
+([75aea8f3](https://github.com/rsyncOSX/RawCull/commit/75aea8f3f0ebdcef09ab2a43337cb12e583fbb3a))
+because the prepared copies caused problems with JPG loading. If the idea comes
+back, the lesson from that attempt still holds: convert a drawing copy, not the
+original, because the clipping overlay and histogram read sRGB values.
 
-Converting the original instead would change what the clipping overlay and
-histogram report, because they read sRGB values. The views fall back to the
-original when no copy exists. `ZoomPreviewHandler` and
-`LoupeSessionModel.beginSourceLoad` prepare the copy before their stale-result
-checks, and every path that clears an original clears its copy. Memory stays
-about the same: Core Animation made the same converted copy itself. Thumbnail
-sources are `NSImage` and are not prepared.
-
-[DisplayReadyImage.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/Handlers/DisplayReadyImage.swift) · [ZoomPreviewHandler.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/Handlers/ZoomPreviewHandler.swift) · [LoupeSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/ViewModels/LoupeSessionModel.swift) · [LoupeSessionModelTests.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCullTests/LoupeSessionModelTests.swift)
+[ZoomOverlayView.swift](https://github.com/rsyncOSX/RawCull/blob/108c4fa5d851c39b1f123cb9ed4e4058b860aec3/RawCull/Views/ZoomViews/ZoomOverlayView.swift) · [ZoomPreviewHandler.swift](https://github.com/rsyncOSX/RawCull/blob/108c4fa5d851c39b1f123cb9ed4e4058b860aec3/RawCull/Model/Handlers/ZoomPreviewHandler.swift) · [LoupeImageContent.swift](https://github.com/rsyncOSX/RawCull/blob/108c4fa5d851c39b1f123cb9ed4e4058b860aec3/RawCull/Views/ThumbnailComponents/LoupeImageContent.swift)
 
 ## Loupe metadata describes the displayed preview
 

@@ -2,16 +2,16 @@
 author = "Thomas Evensen"
 title = "RawCull Internal Swift API"
 date = "2026-10-22"
-lastmod = "2026-12-09"
+lastmod = "2026-12-10"
 description = "Application-internal catalog, culling, preview, scoring, similarity, AI, persistence and copy method contracts."
 weight = 25
 mermaid = true
 
-reviewed_commit = "62f18549738f9db9c3cbe6715959424d29d00706"
+reviewed_commit = "108c4fa5d851c39b1f123cb9ed4e4058b860aec3"
 reviewed_version = "3.5.3"
-reviewed_build = 477
-reviewed_on = "2026-12-09"
-review_scope = "Replaced advanceToNextBurstGroup with the 3.5.3 open-burst helpers and added the catalog lookups, display-ready images and zoom flag."
+reviewed_build = 478
+reviewed_on = "2026-12-10"
+review_scope = "Replaced advanceToNextBurstGroup with the 3.5.3 open-burst helpers and added the catalog lookups and zoom flag. Build 478 removed DisplayReadyImage."
 +++
 
 # RawCull Internal Swift API
@@ -363,13 +363,13 @@ For further test setup, read [TestIsolationHelpers.swift](https://github.com/rsy
 | `CatalogWorkspace` | `file(atStandardizedURL:)`, `hasDuplicateFileName(_:)` | First file at a standardized location, and whether a name occurs twice. Each builds its index on first use after `contentRevision` changes and reads `files`, so callers keep observing the catalog |
 | `ReviewSubjectMasks` | `mask(for:)` | Main subject mask by standardized URL. The index is rebuilt when `CombinedReviewFeature.resultsRevision` changes; the last result for a photo wins |
 | `ZoomSessionModel` | `isZoomedIn` | True while the scale is above fit; changes only when the scale crosses fit. `rawPreviewMaximumDimension` reads it instead of `viewport` |
-| `DisplayReadyImage` | `prepareForMainScreen(_:) async -> CGImage` | A copy in the main screen's color space and Core Animation's layout, drawn off the main actor. Stored as `ZoomOverlayModel.displayCGImage` and `LoupeSessionModel.displayEmbeddedJPGImage` / `displayDevelopedRAWImage`; pixel readers keep the original |
 
 Read [ZoomSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/ZoomSessionModel.swift),
 [LoupeFocusPresentationModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/LoupeFocusPresentationModel.swift),
 [SubjectOutlinePresentationModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/SubjectOutlinePresentationModel.swift)
 and [WriteSavedFilesJSON.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/JSON/WriteSavedFilesJSON.swift),
-and for the 3.5.3 rows [CatalogWorkspace.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/ViewModels/CatalogWorkspace.swift), [ReviewSubjectMasks.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift) and [DisplayReadyImage.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/Handlers/DisplayReadyImage.swift).
+and for the 3.5.3 rows [CatalogWorkspace.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/ViewModels/CatalogWorkspace.swift) and [ReviewSubjectMasks.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift).
+`DisplayReadyImage`, added in build 477, was removed in build 478.
 The [viewer guide]({{< relref "../viewer-architecture.md" >}}) explains
 task ownership; the [RAW guide]({{< relref "../raw-inspection.md" >}})
 defines the render and display-evidence contracts.
