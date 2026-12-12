@@ -639,7 +639,7 @@ a burst card thumbnail opens the workspace at that frame. Navigation follows
 the active frame for single-frame inspection and preserves explicit multi-frame
 membership. See
 [viewer ownership]({{< relref "viewer-architecture.md" >}}) and
-[remaining unified evidence work]({{< relref "/docs/newfeatures.md#scope-for-item-2-unified-burst-evidence" >}})
+[remaining unified evidence work]({{< relref "/docs/newfeatures.md#scope-for-rank-2-unified-burst-evidence" >}})
 (subject region proposals and a Close Up shortlist to Review).
 
 ## People Ranking in the comparison workspace
