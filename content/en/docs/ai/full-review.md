@@ -3,17 +3,17 @@ author = "Thomas Evensen"
 title = "Full Review Execution"
 linkTitle = "Full Review Execution"
 date = "2026-11-24"
-lastmod = "2026-11-30"
+lastmod = "2026-12-13"
 description = "A source-level trace from the Full preset through installed model URLs, prompts, local inference, and saved evidence."
 weight = 58
 tags = ["ai", "review", "photoaikit", "qwen", "sam3", "clip"]
 categories = ["technical details"]
 mermaid = true
-reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
-reviewed_version = "3.5.3"
-reviewed_build = 480
-reviewed_on = "2026-12-10"
-review_scope = "Delta-verified against 3.5.3 build 480: the Full run and model activation are unchanged; an unchanged Settings refresh now defers while a run holds the lease (AI Runtime)."
+reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_version = "3.5.4"
+reviewed_build = 481
+reviewed_on = "2026-12-13"
+review_scope = "Checked against 3.5.4 build 481: the report selection rules state the single-ID rule, and a failed-synthesis report keeps coverage limitations; the rest as reviewed at build 478."
 +++
 
 # Trace a Full Review from SwiftUI to saved evidence
@@ -86,9 +86,9 @@ The depth setting caps crops per photo and across the selection. Standard allows
 
 ### Reconcile and assemble the per-image report
 
-With both measurements and available crop observations, `finish` may request reconciliation. The final `synthesize` call attaches the overview and builds a new instruction from the user’s goal, source information and admitted observation rows. It excludes reconciliation prose from the synthesis inputs. Each row has a short alias such as `o1`, scope information and supported text. RawCull prioritizes rows and omits optional rows that exceed the context allowance. It computes the eligible row IDs for each criterion before asking Qwen to select one ID or null per criterion. [Synthesis implementation](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift#L414) · [Evidence grounding](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Evidence/ReviewSynthesisGrounding.swift)
+With both measurements and available crop observations, `finish` may request reconciliation. The final `synthesize` call attaches the overview and builds a new instruction from the user’s goal, source information and admitted observation rows. It excludes reconciliation prose from the synthesis inputs. Each row has a short alias such as `o1`, scope information and supported text. RawCull prioritizes rows and omits optional rows that exceed the context allowance. It computes the eligible row IDs for each criterion before asking Qwen to select one ID or null per criterion. Qwen tended to copy a whole allowed-ID list such as `"o2,o3"` into every key, and a retry that did not name that mistake repeated it. Since build 481 the shared `reportSelectionRules`, used by the report and its selection repair, state the single-ID rule twice, with an example. [Selection rules](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift) [Synthesis implementation](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift#L414) · [Evidence grounding](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Evidence/ReviewSynthesisGrounding.swift)
 
-The report parser resolves aliases to the original evidence IDs and copies the selected criterion text. Measurements remain available as numeric evidence in the UI. Missing categories and uninspected regions become limitations. If report synthesis fails validation, RawCull saves an evidence-only summary and an incomplete report with no accepted generated claims. This lets the developer distinguish a report-generation failure from the loss of earlier observations. [Report fallback and row selection](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift#L449) · [Response validation](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/CombinedReviewResponse.swift)
+The report parser resolves aliases to the original evidence IDs and copies the selected criterion text. Measurements remain available as numeric evidence in the UI. Missing categories and uninspected regions become limitations. If report synthesis fails validation, RawCull saves an evidence-only summary and an incomplete report with no accepted generated claims. Since build 481 that report carries the same per-criterion coverage limitations (`coverageLimitations`) as a synthesized one, so each unsupported criterion is still named. This lets the developer distinguish a report-generation failure from the loss of earlier observations. [Report fallback and row selection](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift#L449) · [Response validation](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/CombinedReviewResponse.swift)
 
 ## 5. Follow the multi-photo branch and saved results
 

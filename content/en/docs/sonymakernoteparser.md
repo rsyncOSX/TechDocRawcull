@@ -7,11 +7,11 @@ tags = ["focus points", "sony", "nikon", "dng", "arw", "nef", "parser"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
-reviewed_version = "3.5.3"
-reviewed_build = 480
-reviewed_on = "2026-12-10"
-review_scope = "Delta-verified against 3.5.3 build 480: RawParserKit 1.3.3 is still pinned."
+reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_version = "3.5.4"
+reviewed_build = 481
+reviewed_on = "2026-12-13"
+review_scope = "Delta-verified against 3.5.4 build 481: RawParserKit 1.3.3 is still pinned."
 +++
 
 # Sony, Nikon, and DNG Metadata Parsers

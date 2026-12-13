@@ -3,17 +3,17 @@ author = "Thomas Evensen"
 title = "RawCull Packages"
 linkTitle = "Packages"
 date = "2026-08-21"
-lastmod = "2026-12-10"
+lastmod = "2026-12-13"
 description = "Pinned package revisions, imported products, dependency direction, and the recommended architecture reading order."
 tags = ["ai", "analysis", "raw", "swift-package", "packages"]
 categories = ["technical details"]
 mermaid = true
 weight = 60
-reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
-reviewed_version = "3.5.3"
-reviewed_build = 480
-reviewed_on = "2026-12-10"
-review_scope = "Moved the pin table to build 478: 3.5.2 updated three pins and added XMPSidecarKit (25 pins); 3.5.3 builds 477 to 480 changed none."
+reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_version = "3.5.4"
+reviewed_build = 481
+reviewed_on = "2026-12-13"
+review_scope = "Moved the pin table to build 481: nine pins changed, among them PhotoAnalysisKit 1.4.3; still 25 pins."
 +++
 
 # RawCull Packages
@@ -28,38 +28,38 @@ paths under `Sources/` and `Tests/` refer to the named repository, not files cop
 into this documentation site. The app translates between package contracts and
 owns selection, file access, caches, persistence, and review decisions.
 
-The pin table describes what RawCull 3.5.3 build 480 resolves. Most package
+The pin table describes what RawCull 3.5.4 build 481 resolves. Most package
 guides audit the revision of build 472 and say so; PhotoAnalysisKit's notes the
-1.4.2 change, and XMPSidecarKit's audits 1.0.0, the pinned version. A sibling checkout may be ahead of the
+1.4.2 and 1.4.3 changes, and XMPSidecarKit's audits 1.0.0, the pinned version. A sibling checkout may be ahead of the
 revision the app builds, so always read the lockfile first.
 
-## Resolved dependencies in build 480
+## Resolved dependencies in build 481
 
-The application lockfile records 25 remote pins. 3.5.2 updated ParseRsyncOutput to 1.0.2, PhotoAnalysisKit to 1.4.2 and PhotoEvidenceKit to 1.1.6, and added XMPSidecarKit 1.0.0; 3.5.3 did not edit the lockfile, and the MCP helper's lockfile is unchanged since build 472. Every direct package reference uses an *exact* version requirement, so an update is always a deliberate edit to the Xcode project. The MCP helper has a separate package graph. [Application lockfile](https://github.com/rsyncOSX/RawCull/blob/108c4fa5d851c39b1f123cb9ed4e4058b860aec3/RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved) · [MCP helper lockfile](https://github.com/rsyncOSX/RawCull/blob/108c4fa5d851c39b1f123cb9ed4e4058b860aec3/Tools/RawCullMCP/Package.resolved)
+The application lockfile records 25 remote pins. 3.5.2 updated ParseRsyncOutput to 1.0.2, PhotoAnalysisKit to 1.4.2 and PhotoEvidenceKit to 1.1.6, and added XMPSidecarKit 1.0.0; 3.5.3 did not edit the lockfile. 3.5.4 build 481 updated nine pins: PhotoAnalysisKit to 1.4.3 (it only adds a catalog evaluation tool), and the transitive EventSource 1.6.1, swift-asn1 1.7.6, swift-collections 1.7.7, swift-huggingface 1.0.2, swift-jinja 3.4.0, swift-log 1.18.0, swift-nio 2.106.0 and swift-system 1.9.1. The MCP helper's lockfile is unchanged since build 472. Every direct package reference uses an *exact* version requirement, so an update is always a deliberate edit to the Xcode project. The MCP helper has a separate package graph. [Application lockfile](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved) · [MCP helper lockfile](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/Tools/RawCullMCP/Package.resolved)
 
 | Identity | Version | Revision |
 | --- | --- | --- |
 | `coreai-models` | `1.0.0` | `5de95c6cd29e5e390fb36d87e13b2396668f7974` |
 | `decodeencodegeneric` | `1.0.0` | `b5ecbbbe1b244191efec1532a979f6ae342d6617` |
-| `eventsource` | `1.6.0` | `bb4b61273b5a976bb571859c17f903ebc3439df1` |
+| `eventsource` | `1.6.1` | `c3c9534a38895f13a6fd929ea18619c97f889631` |
 | `parsersyncoutput` | `1.0.2` | `919711d2eedb56b48cbf199d47cd5d828a96694f` |
 | `photoaikit` | `3.1.0` | `26647c62d9933968d92bd00b162290cdd7c78fee` |
-| `photoanalysiskit` | `1.4.2` | `0f8f047bacbcbef2e0ba4e0a07277f9870d71705` |
+| `photoanalysiskit` | `1.4.3` | `88c7fa67348607063d47d588b922b056195dc542` |
 | `photoevidencekit` | `1.1.6` | `32910ddeccf869dcb95282d7fdd43465ba8c0f49` |
 | `rawcullcore` | `1.1.5` | `ea8ac2fc6611949af2b55ec433456bfe502cf886` |
 | `rawparserkit` | `1.3.3` | `26df4abc2178d5c07d08f3883d84d0648f5141d3` |
 | `rsyncarguments` | `1.0.0` | `0ff6518136c208dfbecc1a918f045048ca79853d` |
 | `rsyncprocessstreaming` | `1.0.0` | `dd86f012b352888fd146e0b6e103740dc237f740` |
-| `swift-asn1` | `1.7.4` | `917b472dbe53ba699cbb0495f9a95a084bc6364d` |
+| `swift-asn1` | `1.7.6` | `811e7af3a1829600a9bc34e03ff70d2e849c28c7` |
 | `swift-atomics` | `1.3.1` | `0442cb5a3f98ab802acb777929fdb446bda11a34` |
-| `swift-collections` | `1.7.5` | `f96b909e1a9e469620bc5037c1e24e00153f376f` |
+| `swift-collections` | `1.7.7` | `1fafba0208bc3daf47ecd707fc41d2f40c4337e7` |
 | `swift-crypto` | `4.5.2` | `da9d28d69ebe3894b18376c8f2395c2f37b8448f` |
-| `swift-huggingface` | `1.0.0` | `c30143a4616f3fa994ee3ab3e3464f752845c07c` |
-| `swift-jinja` | `3.0.0` | `a091d6ae559ee97e904a0f3c2890b21949d0306f` |
-| `swift-log` | `1.17.0` | `e3da04078777e6a1b72ce19981fbd6539b0847d8` |
-| `swift-nio` | `2.105.0` | `2f58d8ef84438d6517fc78bcea2f8527e3c72936` |
+| `swift-huggingface` | `1.0.2` | `4937896c2202083ddeb7af4396ab6be909c5b572` |
+| `swift-jinja` | `3.4.0` | `6221a38fbf4719ef1b5cfe406eedf38d035edfde` |
+| `swift-log` | `1.18.0` | `a8e21d20ba39cdcbd148faf0ea78c7c28206449c` |
+| `swift-nio` | `2.106.0` | `7934ad32eaff7925ae07ec4eb1b06e7cfaabd0c8` |
 | `swift-sdk` | `0.12.1` | `a0ae212ebf6eab5f754c3129608bc5557637e605` |
-| `swift-system` | `1.8.1` | `869129b7bf4ecc57b97d0193ad29690ca2134750` |
+| `swift-system` | `1.9.1` | `97add3185a407c9c2a8b5a09578c49bda2706dba` |
 | `swift-transformers` | `1.4.0` | `402a8a1105f52038b0949d9596981fc9e32bed17` |
 | `xgrammar` | `0.2.2` | `4d145cc13d878c751ebeed36af1c013074be76bc` |
 | `xmpsidecarkit` | `1.0.0` | `11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3` |

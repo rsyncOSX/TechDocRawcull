@@ -2,12 +2,12 @@
 title: Open Tasks
 description: Every task from the former RawCull Docs folder that is not done yet, grouped by area, with what "done" means for each.
 weight: 96
-lastmod: 2026-12-10
-reviewed_commit: "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
-reviewed_version: "3.5.3"
-reviewed_build: 480
-reviewed_on: "2026-12-10"
-review_scope: "Delta-verified against 3.5.3 build 480: no task or finding concerns the lease refresh or the burst batch; everything listed is still open."
+lastmod: 2026-12-13
+reviewed_commit: "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_version: "3.5.4"
+reviewed_build: 481
+reviewed_on: "2026-12-13"
+review_scope: "Checked against 3.5.4 build 481: the SAM 3 qualification probes now run in RawCull-test; every other task is still open."
 ---
 
 This page replaces the `Docs` folder of the RawCull repository. It keeps only work that has **not** been done. It was written for version 3.5.1 (build 472) and rechecked against 3.5.3 build 478 ([108c4fa5](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3)); the only task finished since is the `periphery` run. Finished plans, test logs and decisions are left out. The full original documents are in git history at commit [`e32a93fa`](https://github.com/rsyncOSX/RawCull/tree/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs).
@@ -77,7 +77,7 @@ Tasks, in order:
    - `input_ids` is `[1, 32]`, input and output names unchanged;
    - one-word prompts (`bird`, `head`, `subject`) are at least as good as today;
    - multi-word prompts (`bird head`, `great egret`, `bird of prey`, `white-tailed eagle`) improve on the same images;
-   - `make combinedinputstest` and `make combinedselectiontest` pass with the candidate installed;
+   - `make combinedinputstest` and `make combinedselectiontest` (in RawCull-test since build 481) pass with the candidate installed;
    - record archive SHA-256, source revision, exporter commit and notices as described on the [AI models page]({{< relref "/docs/ai/rawcullai.md" >}}).
 5. **Ship** a new version of the `rawcull-sam3` asset pack.
 

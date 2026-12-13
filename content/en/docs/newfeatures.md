@@ -306,7 +306,7 @@ qualification debt:
   paths and by **Delete Cache**. A culler that forgets decisions loses trust
   faster than one that lacks a feature.
 - **CI and the lint baseline** (no workflow and no `lint` target exist at build
-  480), the Vision regression test, and a photographic check of the three
+  481), the Vision regression test, and a photographic check of the three
   Review presets on 20 real photos.
 
 Details: [Open Tasks]({{< relref "/docs/open-tasks.md" >}}) and

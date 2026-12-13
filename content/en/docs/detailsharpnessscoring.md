@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Detailed Sharpness Scoring"
 date = "2026-08-21"
-lastmod = "2026-12-09"
+lastmod = "2026-12-13"
 weight = 41
 tags = ["sharpness", "focus", "scoring", "vision", "metal", "saliency"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
-reviewed_version = "3.5.3"
-reviewed_build = 480
-reviewed_on = "2026-12-10"
-review_scope = "Delta-verified against 3.5.3 build 480: no watched source changed since build 478; content as reviewed at build 478."
+reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_version = "3.5.4"
+reviewed_build = 481
+reviewed_on = "2026-12-13"
+review_scope = "Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478."
 +++
 
 # Detailed Sharpness Scoring
@@ -618,7 +618,8 @@ differs, so the app recomputes it.
 Up to 3.5.1 the app could backfill missing AF-center scores and sort by them.
 3.5.2 removed both; the opt-in comparison below still exports AF scores.
 
-`make releaseafcomparison RELEASE_CATALOG="/path/to/photos"` exports the fixed
+`make releaseafcomparison RELEASE_CATALOG="/path/to/photos"`, run in
+[RawCull-test](https://github.com/rsyncOSX/RawCull-test/tree/66b104c7a911989742f242f6573d5d9890c5b659) since build 481, exports the fixed
 Wildlife / Balanced / 1024 px / embedded-preview recipe.
 [CompareAFSharpness.py](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/Scripts/CompareAFSharpness.py) compares exported AF scores against
 Laplacian variance and mean Sobel magnitude on matching crops. Production
@@ -628,7 +629,7 @@ pairs and blinded photographer labels fixed; track unavailable evidence,
 photographer ties, model ties and uncertain labels alongside agreement.
 
 Follow the optional NumPy/OpenCV setup and labeling protocol in
-[Release test guide](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullReleaseTests/README.md). The report does not
+[Release test guide](https://github.com/rsyncOSX/RawCull-test/blob/66b104c7a911989742f242f6573d5d9890c5b659/Docs/ReleaseTests.md) (build 472's copy: [RawCullReleaseTests/README.md](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullReleaseTests/README.md)). The report does not
 claim statistical significance or change app scoring. This documentation pass
 did not run this opt-in comparison or qualify photographic accuracy.
 

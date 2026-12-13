@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "RawCull Developer Guide"
 date = "2026-10-15"
-lastmod = "2026-12-10"
+lastmod = "2026-12-13"
 weight = 20
 tags = ["API"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
-reviewed_version = "3.5.3"
-reviewed_build = 480
-reviewed_on = "2026-12-10"
-review_scope = "Delta-verified against 3.5.3 build 480: the BurstBatchAssessment composition is unchanged; resume is listed in the Internal API."
+reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_version = "3.5.4"
+reviewed_build = 481
+reviewed_on = "2026-12-13"
+review_scope = "Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number."
 +++
 
 
@@ -286,15 +286,15 @@ Read exact direct and transitive pins in [Package.resolved](https://github.com/r
 
 | Command | What it verifies |
 | --- | --- |
-| `make test-smoke` | Enumerates the smoke manifest before running the selected critical paths. Build 478 expects 382 unique test identifiers (384 in build 472). |
+| `make test-smoke` | Enumerates the smoke manifest before running the selected critical paths. Build 481 expects 385 unique test identifiers (382 in build 478, 384 in build 472). |
 | `make test-full` | Copies the app version and build number into the README (`make sync-readme-version`), then runs the RawCull plan serially with Thread Sanitizer. It can therefore leave `README.md` modified. |
 | `make sync-readme-version` | Runs `Scripts/SyncReadmeVersion.sh`. With `--check` the script changes nothing and fails when the README is out of date. |
 | `make test-performance` | Verifies the performance selection and runs that plan. |
 | `make analyze` | Builds for testing in isolated DerivedData and runs the SwiftLint analyzer against the clean compiler log, including unused declarations and imports. |
-| `make combinedreviewtest`, `make combinedinputstest`, `make combinedselectiontest` | Opt-in single-image Review, encoder/input-contract and six-file selection probes. Supply the relevant model assets and fixtures. |
-| `make releasesharpnesstest` | Runs the hostless Release sharpness comparison on the chosen catalog. |
 
-For a release candidate, tag the clean commit for the app’s Xcode marketing version and run `make release-check`. It runs preflight (including tag-on-HEAD and model provenance), the AI import boundary, MCP helper and Release store tests, then smoke tests. Confirm app and downloader build numbers match. Upload with `make upload-app-store`, install the processed build through TestFlight, verify its model downloads and workflows, then submit that tested build in App Store Connect. Upload and submission are separate steps. Releases go through the App Store only, because the model asset downloads rule out a DMG release. The Makefile still has a Developer ID DMG path (`make build`), but since 3.5.1 the release metadata tests no longer check a DMG name in the README. [Make targets](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/Makefile) · [Release checklist](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/README.md)
+Since build 481 the opt-in tests that need real photos or installed models live in the separate [RawCull-test](https://github.com/rsyncOSX/RawCull-test/tree/66b104c7a911989742f242f6573d5d9890c5b659) repository: `make combinedreviewtest`, `make combinedinputstest`, `make combinedselectiontest`, `make releasesharpnesstest`, `make releaseafcomparison`, `make catalog-performance`, `make qwentest` and the eye-state calibration (`make eyestatetest`, `make eyestatecheck`). RawCull-test copies the RawCull sources those tests need and pins the same packages; `make check-drift` there reports copies that differ from RawCull. RawCull keeps the `RawCull`, `Smoke` and `Performance` test plans.
+
+For a release candidate, tag the clean commit `v<marketing version>-<build number>`, for example `v3.5.4-481`, and run `make release-check`. Since build 481 there is one tag per build, because several builds can share a marketing version. It runs preflight (including tag-on-HEAD and model provenance), the AI import boundary, MCP helper and Release store tests, then smoke tests. Confirm app and downloader build numbers match. Upload with `make upload-app-store`, which since build 481 uses the project's build number so App Store Connect shows the same build as the tag (`BUILD_NUMBER=N` overrides it; `make upload-internal` keeps Xcode-managed numbers). Install the processed build through TestFlight, verify its model downloads and workflows, then submit that tested build in App Store Connect. Upload and submission are separate steps. Releases go through the App Store only, because the model asset downloads rule out a DMG release. The Makefile still has a Developer ID DMG path (`make build`), but since 3.5.1 the release metadata tests no longer check a DMG name in the README. [Make targets](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/Makefile) · [Release checklist](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/README.md)
 
 ## Architecture and ownership
 
@@ -624,8 +624,8 @@ worker slot and catalog grant through completion. See
 [Performance Measurement]({{< relref "../performance.md" >}}) for the
 cache-preserved recordings and the unproven backlog-performance benefit.
 
-The smoke manifest expects 382 unique identifiers at build 478; parameterized invocations
-are separate from identifier counts. `make releaseafcomparison` is an additional
+The smoke manifest expects 385 unique identifiers at build 481 (382 at build 478); parameterized invocations
+are separate from identifier counts. `make releaseafcomparison`, in RawCull-test since build 481, is an additional
 opt-in real-photo export/comparison workflow, not a production scoring change.
 
 ## Catalog progress and navigation updates — October 25

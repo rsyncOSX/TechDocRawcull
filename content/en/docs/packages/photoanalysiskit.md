@@ -3,17 +3,17 @@ author = "Thomas Evensen"
 title = "How PhotoAnalysisKit Is Constructed"
 linkTitle = "PhotoAnalysisKit Architecture"
 date = "2026-08-21"
-lastmod = "2026-12-09"
+lastmod = "2026-12-13"
 description = "A detailed guide to PhotoAnalysisKit's image-analysis boundary, sharpness pipeline, focus evidence, masks, calibration, batching, feature prints, resources, and concurrency."
 tags = ["image-analysis", "sharpness", "focus-mask", "vision", "swift-package", "architecture"]
 categories = ["technical details"]
 mermaid = true
 weight = 20
-reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
-reviewed_version = "3.5.3"
-reviewed_build = 480
-reviewed_on = "2026-12-10"
-review_scope = "Delta-verified against 3.5.3 build 480: the 1.4.2 pin is unchanged; the 1.4.1 walkthrough was not reread."
+reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_version = "3.5.4"
+reviewed_build = 481
+reviewed_on = "2026-12-13"
+review_scope = "Checked against 3.5.4 build 481: 1.4.3 only adds the catalog evaluation tool; the AF comparison moved to RawCull-test. The 1.4.1 walkthrough was not reread."
 +++
 
 # How PhotoAnalysisKit Is Constructed
@@ -21,7 +21,10 @@ review_scope = "Delta-verified against 3.5.3 build 480: the 1.4.2 pin is unchang
 > **Revision audited:** PhotoAnalysisKit `1.4.1` at
 > `2f41e8b756f006e0218f86b103801ebb47cf8983`. RawCull 3.5.2 and 3.5.3 resolve
 > `1.4.2` at `0f8f047bacbcbef2e0ba4e0a07277f9870d71705`; its one change is summarized under
-> [What the 1.4 line changed](#what-the-14-line-changed). Links below stay on 1.4.1.
+> [What the 1.4 line changed](#what-the-14-line-changed). RawCull 3.5.4 build 481
+> resolves `1.4.3` at `88c7fa67348607063d47d588b922b056195dc542`, which only adds
+> the catalog evaluation tool moved from RawCull (`Tools/CatalogEvaluation`); the
+> library is unchanged. Links below stay on 1.4.1.
 
 PhotoAnalysisKit is the reusable measurement layer extracted from RawCull. It
 turns a decoded `CGImage` plus neutral capture metadata into sharpness,
@@ -567,7 +570,7 @@ Next, see how package-neutral measurements become culling-domain decisions in
 
 Up to 3.5.1, RawCull's workspace filled missing AF-center evidence from older
 cached analysis. 3.5.2 removed that backfill together with the AF-center sort key.
-The host's optional `releaseafcomparison` workflow still exports crops
+The optional `releaseafcomparison` workflow, in RawCull-test since build 481, still exports crops
 for a separately labeled comparison; it is not photographic qualification.
 
 ## Measurement And Inspection Stay Separate

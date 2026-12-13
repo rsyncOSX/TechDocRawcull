@@ -3,13 +3,13 @@ title: Performance Measurement
 linkTitle: Performance
 description: RAW ZoomView preview measurements, historical catalog findings, benchmark semantics, and validation limits.
 weight: 85
-lastmod: 2026-12-10
+lastmod: 2026-12-13
 
-reviewed_commit: "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
-reviewed_version: "3.5.3"
-reviewed_build: 480
-reviewed_on: "2026-12-10"
-review_scope: "Delta-verified against 3.5.3 build 480: only the README and the project build number changed since build 478. Recorded measurements are unchanged."
+reviewed_commit: "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_version: "3.5.4"
+reviewed_build: 481
+reviewed_on: "2026-12-13"
+review_scope: "Checked against 3.5.4 build 481: the catalog benchmark and its scripts run from RawCull-test. Recorded measurements are unchanged."
 ---
 
 # Performance Measurement
@@ -132,12 +132,18 @@ the benchmark reference is stored separately under
 
 ## Run the catalog benchmark
 
-Run from the RawCull app repository with Xcode and pinned dependencies available:
+Since build 481 the benchmark, its test target and its scripts live in the
+separate [RawCull-test](https://github.com/rsyncOSX/RawCull-test/tree/66b104c7a911989742f242f6573d5d9890c5b659) repository, which copies the
+RawCull sources it measures and pins the same packages. Run from that repository
+with Xcode and pinned dependencies available:
 
 ```sh
 python3 -B Scripts/RunCatalogPerformance.py "/Volumes/Photos/My ARW Catalog" \
   --output /tmp/rawcull-reference --runs 3 --steps 100 --pixels 1616
 ```
+
+`make catalog-performance CATALOG=… PERF_ARGS='…'` there wraps the same command.
+Up to build 480 the runner was in the RawCull repository.
 
 Use a new output directory outside the repository and catalog. The source folder
 is read only and nonrecursive; the benchmark requires valid ARWs. The CLI defaults
@@ -159,7 +165,7 @@ requires both a median increase over 20% and over 5 ms; tails still need review.
 App phase instrumentation uses subsystem `no.blogspot.RawCull`, category
 `CatalogPerformance`, intervals `CatalogOpen`, `CatalogMetadataScan`,
 `CatalogThumbnailPreload` and event `CatalogThumbnailPreloadComplete`.
-`Scripts/ExportCatalogTrace.py` exports available tables and records missing/empty
+RawCull-test's `Scripts/ExportCatalogTrace.py` exports available tables and records missing/empty
 data; `Scripts/ValidateCatalogSignposts.py` validates pairing and completion.
 A successful export alone does not establish usable phase or UI evidence.
 Preserve complete traces and matching binaries/dSYMs before cleaning temporary data.

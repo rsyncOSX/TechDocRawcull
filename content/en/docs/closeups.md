@@ -7,7 +7,7 @@ reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
 reviewed_version = "3.5.4"
 reviewed_build = 481
 reviewed_on = "2026-12-13"
-review_scope = "Checked against 3.5.4 build 481 for eye state: added the eye badge and how it is measured; the rest as reviewed at build 480."
+review_scope = "Checked against 3.5.4 build 481: added the eye badge, how it is measured and its cache; the rest as reviewed at build 480."
 lastmod = "2026-12-13"
 +++
 

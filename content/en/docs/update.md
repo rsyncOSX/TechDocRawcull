@@ -1,32 +1,34 @@
 ---
 title: Documentation Review Record
-description: The 3.5.4 build 481 follow-up, the 3.5.3 build 480 follow-up and baseline, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
+description: The 3.5.4 build 481 review and baseline, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
 weight: 95
 lastmod: 2026-12-13
 reviewed_commit: "2c0c483bf71b993bab795ca8f0f1bd955261b425"
 reviewed_version: "3.5.4"
 reviewed_build: 481
 reviewed_on: "2026-12-13"
-review_scope: "Recorded the 3.5.4 build 481 follow-up for eye state; the build 480 follow-up and baseline and the earlier records below are kept."
+review_scope: "Recorded the 3.5.4 build 481 review and moved the baseline to build 481; the build 480 follow-up and the earlier records below are kept."
 ---
 
 # Documentation Review Record
 
-## 3.5.4 build 481 follow-up
+## 3.5.4 build 481 review
 
-On **13 December 2026** the review compared **RawCull 3.5.4 build 481**, commit [2c0c483b](https://github.com/rsyncOSX/RawCull/commit/2c0c483bf71b993bab795ca8f0f1bd955261b425), tagged `v3.5.4-481` and on `version-3.5.4` and `main`, with build 480, [40a6dbf0](https://github.com/rsyncOSX/RawCull/commit/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c), for the new eye-state feature.
+On **13 December 2026** the review compared **RawCull 3.5.4 build 481**, commit [2c0c483b](https://github.com/rsyncOSX/RawCull/commit/2c0c483bf71b993bab795ca8f0f1bd955261b425), tagged `v3.5.4-481` and on `version-3.5.4` and `main`, with build 480, [40a6dbf0](https://github.com/rsyncOSX/RawCull/commit/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c). It first documented the eye-state feature, then reviewed the rest of the delta and moved the baseline. The MCP helper lockfile is unchanged.
 
 | Change | Main paths |
 | --- | --- |
 | Eye state per detected face: Vision eye-contour aperture plus an optional Qwen check of the eye line, a badge on the face strip, closed-eye frames last in People Ranking, a Settings › AI toggle and a pause while the lease is held ([6d10b369](https://github.com/rsyncOSX/RawCull/commit/6d10b36912f0210b4dda5996da23d6b2e8c56d5a)) | `RawCull/Intelligence/EyeState/`, `PeopleRankingPreview.swift`, `CombinedReviewLease.swift`, `RawCullAISettingsModel.swift`, `BurstDetectedFacesView.swift`, `BurstCullingWorkspaceView.swift`, `AISettingsTab.swift` |
 | Review report-selection retries name the single-ID rule; failed-synthesis reports keep coverage limitations ([62655abb](https://github.com/rsyncOSX/RawCull/commit/62655abb2ffa34fd49381bdb4cac5f3a8a0f94f6)) | `CombinedReviewResponse.swift`, `CombinedReviewExecution.swift` |
 | Nine pins updated (EventSource 1.6.1, PhotoAnalysisKit 1.4.3, swift-asn1 1.7.6, swift-collections 1.7.7, swift-huggingface 1.0.2, swift-jinja 3.4.0, swift-log 1.18.0, swift-nio 2.106.0, swift-system 1.9.1) ([0229ceef](https://github.com/rsyncOSX/RawCull/commit/0229ceef3db3fceb7943b42ea884f7faf9c939cb)) | `Package.resolved` |
-| Performance, installed-model and catalog-evaluation tests, test plans and scripts moved to RawCull-test; release builds are tagged and uploaded with the project build number | `RawCullTests/`, `Scripts/`, `*.xctestplan`, `README.md` |
-| Version and build ([3780907c](https://github.com/rsyncOSX/RawCull/commit/3780907c), [18ca981c](https://github.com/rsyncOSX/RawCull/commit/18ca981c)) | `README.md`, `project.pbxproj`: 3.5.4, build 481 |
+| Opt-in performance, installed-model and release tests, their schemes, test plans, Make targets and scripts moved to [RawCull-test](https://github.com/rsyncOSX/RawCull-test) ([92474c02](https://github.com/rsyncOSX/RawCull/commit/92474c02b516e41750d29dcdf233a3cb50a280db), [1628d9f3](https://github.com/rsyncOSX/RawCull/commit/1628d9f30d4e941914b3b80e8c9f33f0e5288a7e)); the smoke manifest expects 385 identifiers; release tags name the build and uploads use the project build number ([53be8ed1](https://github.com/rsyncOSX/RawCull/commit/53be8ed1c3d1f4446bade42cb368b2ecbb88a7cc), [2c0c483b](https://github.com/rsyncOSX/RawCull/commit/2c0c483bf71b993bab795ca8f0f1bd955261b425)) | `Makefile`, `RawCullPerformanceTests/`, `RawCullReleaseTests/`, `Scripts/`, `*.xctestplan`, `xcschemes/`, `README.md` |
+| Version and build ([3780907c](https://github.com/rsyncOSX/RawCull/commit/3780907c153dfeacffae4f40d1898b5a73eef957), [18ca981c](https://github.com/rsyncOSX/RawCull/commit/18ca981c719bd1128fcc809563a40665ecb34b90)) | `README.md`, `project.pbxproj`: 3.5.4, build 481 |
 
-**Findings that affect readers.** Faces now carry an eye state, and People Ranking moves closed-eye frames last. Qwen has a fourth in-app caller that never takes the lease but pauses while it is held. Features and Competition moved eye state from the largest gap to a shipped first version, and rank 1 is now to finish it. [Close Up]({{< relref "/docs/closeups.md" >}}#eye-state-on-human-faces), [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#people-ranking-in-the-comparison-workspace), [AI Runtime]({{< relref "/docs/ai/airuntime.md" >}}#shared-inference-the-lease-and-the-generation-gate), [Features and Competition]({{< relref "/docs/newfeatures.md" >}}#shipped-eye-state)
+**Findings that affect readers.** Faces now carry an eye state, and People Ranking moves closed-eye frames last. Qwen has a fourth in-app caller that never takes the lease but pauses while it is held. Features and Competition moved eye state from the largest gap to a shipped first version, and rank 1 is now to finish it. The opt-in `make combinedreviewtest`, `combinedinputstest`, `combinedselectiontest`, `releasesharpnesstest`, `releaseafcomparison` and `catalog-performance` targets, and the catalog benchmark scripts, are no longer in RawCull; the site pointed to them there. The smoke count was 382. The release tag was `v<marketing version>`; it is now `v<version>-<build>`. A Review report that failed synthesis no longer drops its coverage limitations. [Developer guide]({{< relref "/docs/apidocs/rawcullapidoc.md" >}}#tests-and-release-checks), [Performance]({{< relref "/docs/performance.md" >}}#run-the-catalog-benchmark), [Full Review Execution]({{< relref "/docs/ai/full-review.md" >}}) [Close Up]({{< relref "/docs/closeups.md" >}}#eye-state-on-human-faces), [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#people-ranking-in-the-comparison-workspace), [AI Runtime]({{< relref "/docs/ai/airuntime.md" >}}#shared-inference-the-lease-and-the-generation-gate), [Features and Competition]({{< relref "/docs/newfeatures.md" >}}#shipped-eye-state)
 
-This follow-up covers the eye-state feature only. The Review retry fix, the pin updates and the moved tests are recorded above but their pages ([Full Review Execution]({{< relref "/docs/ai/full-review.md" >}}), [packages]({{< relref "/docs/packages/_index.md" >}}), [Code Complexity]({{< relref "/docs/code-complexity.md" >}}) and [Performance]({{< relref "/docs/performance.md" >}})) were not rechecked. The edited pages below carry `reviewed_build: 481`; the others keep 480. The baseline in `data/documentation-review.json` stays at build 480. Tests were not run for this review.
+The review read the full source diff from 40a6dbf0 to 2c0c483b. The selector named 34 candidate pages and three unmapped paths, the deleted `CatalogPerformance`, `ReleaseObjects` and `ReleaseSharpness` test plans; they are covered under the developer guide and the AI model recipe. Pages listed only for the README, the project file, the deleted schemes or test files, or the eye-state views were read for statements about those and needed no change. PhotoAnalysisKit 1.4.3 adds only `Tools/CatalogEvaluation`; its library diff from 1.4.2 is empty. The transitive pin updates touch no documented behaviour. Tests were not run for this review.
+
+**Baseline.** `data/documentation-review.json` now records build 481 at 2c0c483b on `version-3.5.4`, with the previous commit 40a6dbf0, the 25 pins of the build 481 lockfile and a fresh hash for every page. Close Up and Burst Groups now also watch `RawCull/Intelligence/EyeState/*`. Every page carries `reviewed_build: 481`. The pages in the table below were edited; the others are delta-verified, with content and `lastmod` as reviewed at build 480. XMPSidecarKit keeps its package revision as `reviewed_commit`.
 
 | Page | Build 481 outcome |
 | --- | --- |
@@ -35,7 +37,15 @@ This follow-up covers the eye-state feature only. The Review retry fix, the pin 
 | [ai/airuntime.md]({{< relref "/docs/ai/airuntime.md" >}}) | Eye state as a Qwen caller paused by the lease; the Settings toggle |
 | [ai/aiinrawcull.md]({{< relref "/docs/ai/aiinrawcull.md" >}}) | Added the `EyeState` folder and Qwen's eye-state job |
 | [newfeatures.md]({{< relref "/docs/newfeatures.md" >}}) | Eye state shipped; capability tables, verdicts and rank 1 updated |
-| [_index.md]({{< relref "/docs/_index.md" >}}) | Added *What is new in 3.5.4* |
+| [_index.md]({{< relref "/docs/_index.md" >}}) | Added *What is new in 3.5.4*, moved the baseline to build 481 and the smoke count to 385 |
+| [ai/full-review.md]({{< relref "/docs/ai/full-review.md" >}}) | The single-ID selection rule and coverage limitations on a failed-synthesis report |
+| [ai/rawcullai.md]({{< relref "/docs/ai/rawcullai.md" >}}) | The installed-model probes and release test plans moved to RawCull-test |
+| [apidocs/rawcullapidoc.md]({{< relref "/docs/apidocs/rawcullapidoc.md" >}}) | Smoke count 385, opt-in tests in RawCull-test, per-build release tag and upload build number |
+| [performance.md]({{< relref "/docs/performance.md" >}}) | The catalog benchmark runs from RawCull-test |
+| [detailsharpnessscoring.md]({{< relref "/docs/detailsharpnessscoring.md" >}}) | `releaseafcomparison` and its guide moved to RawCull-test |
+| [open-tasks.md]({{< relref "/docs/open-tasks.md" >}}) | The SAM 3 qualification probes run in RawCull-test |
+| [packages/_index.md]({{< relref "/docs/packages/_index.md" >}}) | Pin table moved to build 481; nine pins changed |
+| [packages/photoanalysiskit.md]({{< relref "/docs/packages/photoanalysiskit.md" >}}) | Noted 1.4.3 and the moved AF comparison |
 
 ## 3.5.3 build 480 follow-up
 
@@ -372,8 +382,8 @@ silently requalified by an empty app diff.
 For a manual comparison:
 
 ```sh
-git -C /path/to/RawCull log --oneline 40a6dbf0221913a52bdd5af257f68cc77a2a9a4c..HEAD
-git -C /path/to/RawCull diff --stat 40a6dbf0221913a52bdd5af257f68cc77a2a9a4c..HEAD
+git -C /path/to/RawCull log --oneline 2c0c483bf71b993bab795ca8f0f1bd955261b425..HEAD
+git -C /path/to/RawCull diff --stat 2c0c483bf71b993bab795ca8f0f1bd955261b425..HEAD
 ```
 
 After reviewing the candidate pages, record the new actual commit, project
