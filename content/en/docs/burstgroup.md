@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Burst Groups"
 date = "2026-07-15"
-lastmod = "2026-12-10"
+lastmod = "2026-12-13"
 weight = 45
 tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
-reviewed_version = "3.5.3"
-reviewed_build = 480
-reviewed_on = "2026-12-10"
-review_scope = "Rechecked against 3.5.3 build 480: a cancelled or interrupted AI assessment can continue, and opening Settings no longer stops it; the rest as reviewed at build 478."
+reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_version = "3.5.4"
+reviewed_build = 481
+reviewed_on = "2026-12-13"
+review_scope = "Checked against 3.5.4 build 481 for eye state: People Ranking moves closed-eye frames last; the rest as reviewed at build 480."
 +++
 
 # Burst Groups
@@ -650,4 +650,13 @@ while the candidate order matches the current group and its source frames.
 **Restore Best Frame Order** clears that order. A successful check also marks the
 frame with most face detail. If the faces differ too much in size, no order is
 applied and the filmstrip says that face detail is unavailable. Persisted burst
-recommendations and ratings remain independent. [BurstCullingWorkspaceView.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift)
+recommendations and ratings remain independent.
+
+Since 3.5.4 build 481 People Ranking also uses
+[eye state]({{< relref "/docs/closeups.md#eye-state-on-human-faces" >}}). Frames
+whose single face has closed eyes move after every other frame; each group keeps
+its face-detail order. Nothing moves when every frame, or no frame, has closed
+eyes. A frame with several faces, or without an eye state, stays where face
+detail puts it. The button's help says how many frames moved. The ranking loads
+eye states cache-first, so a burst whose close-ups were already open ranks
+without asking Qwen again. [EyeAwarePeopleRanking.swift](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/RawCull/Intelligence/EyeState/EyeAwarePeopleRanking.swift) [BurstCullingWorkspaceView.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift)

@@ -2,13 +2,13 @@
 title: RawCull Tech Documentation
 linkTitle: Documentation
 menu: { main: { weight: 20 } }
-lastmod: 2026-12-10
+lastmod: 2026-12-13
 
-reviewed_commit: "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
-reviewed_version: "3.5.3"
-reviewed_build: 480
-reviewed_on: "2026-12-10"
-review_scope: "Moved the baseline to 3.5.3 build 480 and added build 480 to the 3.5.3 table. The 3.5.2 table and the smoke count are unchanged."
+reviewed_commit: "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_version: "3.5.4"
+reviewed_build: 481
+reviewed_on: "2026-12-13"
+review_scope: "Added What is new in 3.5.4 (build 481). The reviewed baseline stays at 3.5.3 build 480."
 ---
 
 ## RawCull Developer Notes
@@ -161,6 +161,17 @@ for screen sessions, task identity and key routing, and
 for generic RAW admission, temporary EV rendering, histogram and clipping.
 The [developer guide]({{< relref "apidocs/rawcullapidoc.md" >}})
 provides the application tour; its detailed method reference is separate.
+
+## What is new in 3.5.4
+
+3.5.4 build 481, commit [2c0c483b](https://github.com/rsyncOSX/RawCull/commit/2c0c483bf71b993bab795ca8f0f1bd955261b425), tagged `v3.5.4-481`, on `version-3.5.4` and `main`. See the [build 481 follow-up]({{< relref "/docs/update.md" >}}#354-build-481-follow-up).
+
+| Area | Change | Guide |
+| --- | --- | --- |
+| Eye state | Each detected face in Close Up shows **Eyes open**, **Eyes closed** or **Eyes unclear**, measured from Vision eye contours and, when Qwen is installed, a one-word Qwen check of the eye line. **Settings › AI › Check eyes with Qwen** switches the Qwen check; it pauses while another AI task holds the lease | [Close Up]({{< relref "closeups.md" >}}#eye-state-on-human-faces), [AI Runtime]({{< relref "ai/airuntime.md" >}}#shared-inference-the-lease-and-the-generation-gate) |
+| People Ranking | Frames whose single face has closed eyes move last; the button's help says how many moved | [Burst Groups]({{< relref "burstgroup.md" >}}#people-ranking-in-the-comparison-workspace) |
+| Review | A report-selection retry now names the single-ID rule, so Qwen no longer repeats the allowed-ID list in every report key; a report that failed synthesis keeps its coverage limitations | [Full Review Execution]({{< relref "ai/full-review.md" >}}) |
+| Packages | Nine pins updated, among them PhotoAnalysisKit 1.4.3; still 25 pins. Performance, installed-model and catalog-evaluation tests and scripts moved to the separate RawCull-test repository | [Packages]({{< relref "packages/_index.md" >}}) |
 
 ## What is new in 3.5.3
 

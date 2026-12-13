@@ -3,18 +3,18 @@ author = "Thomas Evensen"
 title = "AI Models in RawCull"
 linkTitle = "AI Models in RawCull"
 date = "2026-09-20"
-lastmod = "2026-11-30"
+lastmod = "2026-12-13"
 description = "Review presets, model requirements, findings, saved evidence, decision controls and CLIP indexing in RawCull."
 weight = 58
 tags = ["ai", "clip", "sam3", "qwen", "review", "architecture", "core-ai"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
-reviewed_version = "3.5.3"
-reviewed_build = 480
-reviewed_on = "2026-12-10"
-review_scope = "Delta-verified against 3.5.3 build 480: Review and AI Assessment behavior is unchanged; the unchanged-refresh deferral and Continue are described in AI Runtime and Burst Groups."
+reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_version = "3.5.4"
+reviewed_build = 481
+reviewed_on = "2026-12-13"
+review_scope = "Checked against 3.5.4 build 481 for eye state: the EyeState source folder and Qwen's new job; the rest as reviewed at build 480."
 +++
 
 # AI models in RawCull
@@ -223,7 +223,7 @@ The catalog in code is the authority. `RawCullAIModelDownloadCatalog.prepared` l
 | --- | --- | --- | ---: | ---: |
 | DataComp CLIP, ViT-B/32 at 256 px | Similarity, burst grouping, semantic search, Review relevance | `rawcull-clip-datacomp`, `Models/CLIP-DataComp` | 282,967,354 bytes | 307,800,172 bytes |
 | Meta SAM 3 | Subject and concept masks in Review | `rawcull-sam3`, `Models/SAM3` | 1,542,689,931 bytes | 1,667,570,378 bytes |
-| Qwen3-VL-2B-Instruct | Review text, burst and MCP assessments | `rawcull-qwen3-vl-2b`, `Models/Qwen/qwen3_vl_2b` | 3,754,599,603 bytes | 5,395,195,663 bytes |
+| Qwen3-VL-2B-Instruct | Review text, burst and MCP assessments, eye state per face | `rawcull-qwen3-vl-2b`, `Models/Qwen/qwen3_vl_2b` | 3,754,599,603 bytes | 5,395,195,663 bytes |
 
 SAM 3 requires explicit acceptance of its bundled, hash-verified licence before download. The other two do not. OpenAI CLIP has an enum case, a resource manager and a path, but `includeOpenAICLIP` is `false`, so no production pack offers it. Vision needs no download and is always available for similarity. [RawCullAIModelDownloadCatalog](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/ModelManagement/RawCullAIModelDownloadCatalog.swift)
 
@@ -243,6 +243,7 @@ The directory is organized by responsibility, not by model.
 | `SubjectMasks` | [SubjectMaskFocusScorer](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/SubjectMasks/SubjectMaskFocusScorer.swift), [SubjectMaskOutlineRenderer](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/SubjectMasks/SubjectMaskOutlineRenderer.swift) | Detail measured inside a mask, and the drawn outline |
 | `ObjectAnalysis` | [ObjectInstanceDeduplicator](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/ObjectAnalysis/ObjectInstanceDeduplicator.swift), [ObjectJSONEnvelope](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/ObjectAnalysis/ObjectJSONEnvelope.swift) | Two helpers kept from the retired Objects feature. Review uses both. |
 | `BurstAnalysis` | [BurstAnalysisCoordinator](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift) | Burst pipeline, snapshots and People Ranking. See [Burst Groups]({{< relref "/docs/burstgroup.md" >}}). |
+| `EyeState` | [EyeStateAnalyzer](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/RawCull/Intelligence/EyeState/EyeStateAnalyzer.swift), [EyeStateLoader](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/RawCull/Intelligence/EyeState/EyeStateLoader.swift), [EyeStateQwenSource](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/RawCull/Intelligence/EyeState/EyeStateQwenSource.swift) | Open, closed or unknown per detected face from eye contours and, when installed, Qwen; used by the face strip and People Ranking. See [Close Up]({{< relref "/docs/closeups.md#eye-state-on-human-faces" >}}). |
 | `Persistence` | [PerFileAnalysisArtifactStore](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Persistence/PerFileAnalysisArtifactStore.swift), [BurstAnalysisCache](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Persistence/BurstAnalysisCache.swift) | Similarity artifacts, burst snapshots and face evidence |
 | `Presentation` | [CombinedReviewPresentation](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Presentation/CombinedReviewPresentation.swift), [CombinedReviewLimitDigest](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Presentation/CombinedReviewLimitDigest.swift) | Turns stored evidence and pipeline reasons into sentences and findings |
 

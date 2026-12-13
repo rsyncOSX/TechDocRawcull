@@ -3,18 +3,18 @@ author = "Thomas Evensen"
 title = "The RawCull AI Runtime"
 linkTitle = "AI Runtime"
 date = "2026-09-03"
-lastmod = "2026-12-10"
+lastmod = "2026-12-13"
 description = "Runtime ownership, model activation, preset admission, inference sharing and Vision scheduling in RawCull."
 weight = 59
 tags = ["ai", "architecture", "runtime", "swift", "dependency-injection", "review"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
-reviewed_version = "3.5.3"
-reviewed_build = 480
-reviewed_on = "2026-12-10"
-review_scope = "Rechecked against 3.5.3 build 480: an unchanged Settings refresh no longer stops the lease owner, and the burst batch can continue a cancelled run; the rest as reviewed at build 478."
+reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_version = "3.5.4"
+reviewed_build = 481
+reviewed_on = "2026-12-13"
+review_scope = "Checked against 3.5.4 build 481 for eye state: a Qwen caller outside the lease that the lease pauses; the rest as reviewed at build 480."
 +++
 
 # The RawCull AI runtime
@@ -324,7 +324,7 @@ Two mechanisms protect different scopes. They are easy to confuse.
 
 | Mechanism | Scope | Protects |
 | --- | --- | --- |
-| `CombinedReviewLease.shared` | Main actor, one whole run | Only one of Review, the in-app burst batch and an MCP assessment can own AI work. It also lets model replacement stop the owner. |
+| `CombinedReviewLease.shared` | Main actor, one whole run | Only one of Review, the in-app burst batch and an MCP assessment can own AI work. It also lets model replacement stop the owner, and pauses eye state's use of Qwen while held. |
 | `QwenGenerationGate` | Inside the Qwen actor, one response | Only one generation runs at a time, across all callers. |
 
 The gate is needed even though `QwenInferenceRuntime` is an actor. An actor
@@ -371,6 +371,19 @@ the bursts it finished. **Continue** acquires the lease again with a new run ID
 and assesses only the rest. It first rechecks the catalog and burst-analysis
 generation, and discards the plan if they changed. See
 [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#continue-a-cancelled-run).
+
+Eye state in Burst Review (build 481) is a fourth Qwen caller, but it never
+takes the lease. `RawCullAISettingsModel` publishes the validated Qwen runtime
+and model name to `EyeStateQwenSource.shared` whenever the Qwen status changes,
+and publishes `nil` when Qwen is unavailable. `acquire` pauses that source and
+`release` resumes it, so eye state leaves Qwen to whichever task owns the lease.
+A model handed out before a pause throws `Paused` on its next question; the
+loader then returns the contour result without caching it. The toggle
+**Settings › AI › Check eyes with Qwen** (UserDefaults key
+`eyeStateChecksWithQwen`, on when absent) switches the source off entirely. Each
+eye-state request still passes through `QwenGenerationGate`. See
+[Close Up]({{< relref "/docs/closeups.md#eye-state-on-human-faces" >}}).
+[EyeStateQwenSource](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/RawCull/Intelligence/EyeState/EyeStateQwenSource.swift)
 
 The in-app batch and MCP follow-ups use `assessForMCP`, which binds each request
 to one model generation, retries one invalid response, and throws

@@ -3,12 +3,12 @@ title = "Close Up"
 linkTitle = "Close Up"
 description = "Compare detail across frames using manual regions, pinned references, recorded autofocus points and detected crops."
 weight = 42
-reviewed_commit = "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c"
-reviewed_version = "3.5.3"
-reviewed_build = 480
-reviewed_on = "2026-12-10"
-review_scope = "Delta-verified against 3.5.3 build 480: only the README and the project build number changed since build 478."
-lastmod = "2026-12-08"
+reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_version = "3.5.4"
+reviewed_build = 481
+reviewed_on = "2026-12-13"
+review_scope = "Checked against 3.5.4 build 481 for eye state: added the eye badge and how it is measured; the rest as reviewed at build 480."
+lastmod = "2026-12-13"
 +++
 
 Close Up is the inspection panel in the burst and Single Images workspace.
@@ -148,7 +148,7 @@ resumes afterwards. Detection and manual comparison use separate regions.
 
 | Tile | What you see | How to use it |
 | --- | --- | --- |
-| Human face | A face crop and, when available, a local preview detail value | Compare similar captures of the same face at comparable preview scales. |
+| Human face | A face crop, an eye badge (**Eyes open**, **Eyes closed** or **Eyes unclear**) and, when available, a local preview detail value | Compare similar captures of the same face at comparable preview scales, and check the badge for blinks. |
 | Animal head | A crop around usable head landmarks | Check head framing and visible detail. |
 | Animal eye | A tighter crop around each usable eye landmark | Inspect the visible eye and use a manual RAW crop when more source detail is needed. |
 
@@ -166,6 +166,41 @@ ranking. If the strip reports that detection is unavailable, use **Retry**.
 A manual card with a render failure offers **Retry image**.
 
 The automatic strip awaits PhotoAnalysisKit’s face and animal requests. Those requests use the same serial Vision queue as sharpness and feature-print indexing. RawCull also bounds work in the detected-evidence loader with `BurstEvidenceWorkLimiter`, which hands a finished slot straight to the next waiter. Face results are cached on disk for 30 days. Animal regions are cached in memory for 64 previews. A manual crop uses PhotoEvidenceKit’s renderer and can be inspected independently of detection. [BurstDetectedFacesView](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstDetectedFacesView.swift)
+
+### Eye state on human faces
+
+Since 3.5.4 build 481 each human face crop carries an eye badge. It loads after
+the crops appear, so it first reads **Eyes…**. A green **Eyes open**, a red
+**Eyes closed** or a grey **Eyes unclear** follows. Hover the badge to see how
+each eye was measured. If eye state could not be loaded, the badge is hidden.
+
+RawCull measures each face in two ways:
+
+1. **Eye contours.** Vision's face landmarks give a contour per eye. The
+   aperture is the eyelid opening divided by the eye width, so it does not
+   depend on head roll or face size. Below 0.13 the eye is closed; at 0.17 or
+   above it is open; in between it is unclear. An eye narrower than 8 preview
+   pixels, or a head turned more than 0.6 radians, is unclear rather than
+   guessed. These thresholds (version 2) were calibrated on 150 labelled eyes
+   in 62 ARW files.
+2. **Qwen, when installed.** RawCull sends a square crop around the eye line of
+   the face to Qwen3-VL and asks for one word, open or closed. A clear answer
+   decides the face; anything else falls back to the contours. Qwen takes
+   about 0.8 s per face. On 75 labelled faces it caught 10 of 19 closed faces
+   and called no open face closed, against 9 and 1 for the contours alone.
+
+A face counts as closed when either eye is closed, so a wink or half blink is a
+reject. Otherwise it is open when either eye is open, since a turned face may
+show only one eye.
+
+Qwen is asked only when **Settings › AI › Check eyes with Qwen** is on (the
+default), the model is installed and validated, and no Review, burst AI
+assessment or MCP assessment holds the [shared lease]({{< relref "/docs/ai/airuntime.md#shared-inference-the-lease-and-the-generation-gate" >}}).
+Eye states are cached on disk in `Caches/RawCull/EyeState`, next to the face
+evidence, and pruned after 30 days. A cache record is tied to the file, the
+thresholds, the Vision landmarks revision, the macOS version and the model, so
+switching Qwen on or off measures again. A badge loaded while Qwen was paused
+or failed uses the contours alone and is not cached, so a later load asks Qwen. [EyeState sources](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/RawCull/Intelligence/EyeState)
 
 ## Example workflow for a wildlife burst
 
