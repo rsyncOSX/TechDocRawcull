@@ -138,7 +138,11 @@ These are long rather than conceptually hard, and pulling out subviews fixes the
 
 In order of value:
 
-1. **Split `SimilarityScoringModel`** into indexing, ranking and burst grouping, and remove the semantic-search forwarding layer. Callers can talk to `RawCullSemanticSearchModel` directly.
+1. **Shrink `SimilarityScoringModel` in two steps.** The steps carry different risk, so they are listed separately:
+   1. **Remove the semantic-search forwarding layer (low risk).** About 13 properties and 8 methods only pass calls on to `RawCullSemanticSearchModel`. Almost all callers are in `RawCullSemanticSearchFeature` and its tests, and views never reach the model directly, so the compiler finds every call site. Three links are not forwarding and must stay: `gridContentRevision` adds both models' counters so the grid redraws when search results change, indexing hands new embeddings to the semantic model through `acceptArtifacts`, and `reset()` resets both.
+   2. **Then move burst grouping into its own type (medium-low risk).** Grouping has its own state (groups, lookup, boundary evidence, sensitivity, the adjacent-distance cache) and only reads a snapshot of `embeddings`. The reset path has to keep bumping the grouping generation, so a grouping run left over from before a reset can never match a newer one.
+
+   Keep indexing and ranking together. Ranking is small and reads the indexing state directly, and `RawCullSimilarityFeature` deliberately keeps one observable owner for that state, so splitting them costs more than it gains.
 2. **Reformat and break up `CombinedReviewFeature.plan` and `synthesize`.** One statement per line, normal line width, and the per-concept segmentation and head association moved into named helpers.
 3. **Pull the key routing out of `ThumbnailKeyNavigationModifier`** into a plain, testable type, with named constants instead of raw key codes.
 4. **Break up the longest SwiftUI `body` properties** into subviews, starting with `BurstCullingWorkspaceView`, which keeps growing, and `CandidateInspectorView`.
