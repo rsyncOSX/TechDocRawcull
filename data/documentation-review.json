@@ -844,7 +844,7 @@
     },
     {
       "path": "content/en/docs/code-complexity.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: the measurements stay at build 472; build 481 adds about 900 lines of eye state in small files and moves tests out, which the prioritised list does not depend on.",
+      "review_scope": "Remeasured at 3.5.4 build 481 with a rewritten heuristic script, and the most connected nodes taken from the graphify graph rebuilt on 2026-12-14.",
       "watch_paths": [
         "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
         "RawCull/Intelligence/CombinedReview/*",
@@ -855,10 +855,11 @@
         "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
         "RawCull/Views/ComparisonGridView/CandidateInspectorView.swift",
         "RawCull/Views/ThumbnailComponents/ThumbnailKeyNavigationModifier.swift",
-        "RawCull/Main/RawCullMainView.swift"
+        "RawCull/Main/RawCullMainView.swift",
+        "RawCull/Views/RawCullSidebarMainView/SharedMainToolbarContent.swift"
       ],
       "watch_packages": [],
-      "sha256": "95f498719f69c83ddb0e69408e2c30b401f09061b9812539aa0507d32963712f"
+      "sha256": "48aef810ed7ca6692f029b2bf63f6608704f528cb4e3d016467cecba1e146277"
     },
     {
       "path": "content/en/docs/concurrency.md",
