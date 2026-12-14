@@ -355,7 +355,7 @@ keep portraits on blinks it cannot see.
 | **Eyes open / closed / unclear** badge under every human face crop in Close Up, with the per-eye measurement in its help | Eye sharpness (in focus versus open) |
 | Eye-contour aperture from Vision landmarks, thresholds calibrated on 150 labelled eyes; small eyes and turned heads are unclear, not guessed | Closed-eye recall: 10 of 19 closed faces found with Qwen on the labelled set, 9 with contours alone |
 | A one-word Qwen check of the eye-line crop when Qwen is installed (**Settings › AI › Check eyes with Qwen**, on by default); paused while another AI task holds the lease | Use in Best Frame ranking, the burst AI assessment, Review, MCP and XMP |
-| People Ranking moves frames whose single face has closed eyes last | Frames with several faces (groups) |
+| People Ranking moves frames where any face has closed eyes last; after build 481 it also ranks groups (faces matched frame to frame, scored by the weakest face) | Group matching evaluated on labelled group bursts |
 | Results cached on disk per file, thresholds, landmarks revision and model | Animal and bird eyes (rank 4, deferred) |
 
 A wink or half blink counts as closed. No rating or reject is set from eye state.

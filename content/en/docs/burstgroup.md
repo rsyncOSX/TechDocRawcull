@@ -660,11 +660,21 @@ frame with most face detail. If the faces differ too much in size, no order is
 applied and the filmstrip says that face detail is unavailable. Persisted burst
 recommendations and ratings remain independent.
 
+**Groups.** After build 481, People Ranking also ranks frames with several faces.
+Every frame must show the same number of faces, and each face is matched to the
+face it overlaps most in the previous frame. Each face's detail is taken relative
+to that face's best frame, and a frame scores by its least detailed face, so one
+soft face spoils a group frame. The frame marked with most face detail is the one
+whose weakest face holds up best. If the face count changes, a face cannot be
+matched, or any face differs too much in size, no order is applied and the alert
+names the frame. The matching tolerance is experimental and not yet evaluated on
+labelled group bursts.
+
 Since 3.5.4 build 481 People Ranking also uses
 [eye state]({{< relref "/docs/closeups.md#eye-state-on-human-faces" >}}). Frames
-whose single face has closed eyes move after every other frame; each group keeps
+where any face has closed eyes move after every other frame; each group keeps
 its face-detail order. Nothing moves when every frame, or no frame, has closed
-eyes. A frame with several faces, or without an eye state, stays where face
+eyes. A frame without an eye state for each of its faces stays where face
 detail puts it. The button's help says how many frames moved. The ranking loads
 eye states cache-first, so a burst whose close-ups were already open ranks
 without asking Qwen again. A cached eye state from an older face detector
