@@ -3,17 +3,17 @@ author = "Thomas Evensen"
 title = "Full Review Execution"
 linkTitle = "Full Review Execution"
 date = "2026-11-24"
-lastmod = "2026-12-13"
+lastmod = "2026-12-14"
 description = "A source-level trace from the Full preset through installed model URLs, prompts, local inference, and saved evidence."
 weight = 58
 tags = ["ai", "review", "photoaikit", "qwen", "sam3", "clip"]
 categories = ["technical details"]
 mermaid = true
-reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_commit = "aae5c4984f588307ccf343646d443260034a54fc"
 reviewed_version = "3.5.4"
 reviewed_build = 481
-reviewed_on = "2026-12-13"
-review_scope = "Checked against 3.5.4 build 481: the report selection rules state the single-ID rule, and a failed-synthesis report keeps coverage limitations; the rest as reviewed at build 478."
+reviewed_on = "2026-12-14"
+review_scope = "Checked against 3.5.4 build 481 at aae5c498: cancellation, required mask writes, fresh file identity, source-unavailable and undecodable-record fixes; the rest as reviewed at 2c0c483b."
 +++
 
 # Trace a Full Review from SwiftUI to saved evidence
@@ -94,7 +94,7 @@ The report parser resolves aliases to the original evidence IDs and copies the s
 
 For more than one photo, `compare` runs after per-image work. It assembles a 2,048 × 2,048 labeled overview board and an instruction referencing evidence from the reviewed photos. The Qwen request attaches that single board. The comparison validates its references and can abstain while leaving per-image reports available. A comparable tie can schedule optional pair boards. Both images must have one candidate subject with the same concept, and their qualified whole-subject crops must match in source policy and fidelity and be within the scale tolerance. Deep allows up to two such pairs and Exhaustive up to four. Comparison calls validate their responses directly through the comparison parser. [Comparison execution](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewComparisonExecution.swift) · [Board renderer](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift#L594)
 
-`perform` is the breakpoint for stage transitions, budget consumption, artifact reuse and failure diagnostics. The manifest tracks stage state, dependencies, compatibility and artifact keys. The store writes per-run JSON under `runs/` and stage artifacts under `stages/` under `RawCull/AnalysisArtifacts/CombinedReview` in the app’s user Application Support directory. Exact input retention can save the request rasters as PNGs under `inputs/` for inspection. Compact retention can still keep masks needed for later processing. Cancel preserves completed work. Resume checks saved compatibility, file and model identities and artifact validity before reusing work. The Review Record window reads the same feature state and links findings to retained inputs and diagnostics. [Work execution](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewWorkExecution.swift) · [Artifact store](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Storage/ReviewArtifactStore.swift) · [Record window](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/AIAnalysis/CombinedReviewRecordWindow.swift)
+`perform` is the breakpoint for stage transitions, budget consumption, artifact reuse and failure diagnostics. The manifest tracks stage state, dependencies, compatibility and artifact keys. The store writes per-run JSON under `runs/` and stage artifacts under `stages/` under `RawCull/AnalysisArtifacts/CombinedReview` in the app’s user Application Support directory. Exact input retention can save the request rasters as PNGs under `inputs/` for inspection. Compact retention can still keep masks needed for later processing. Cancel preserves completed work, and marks only the run that stopped: a run that fails before its own manifest is saved leaves the previous finished run as it was. Subject masks that later stages read back must be written; a failed write fails the stage so it is redone, and resume rejects an available subject whose mask is missing. Resume checks saved compatibility, file and model identities and artifact validity before reusing work. File identity is read fresh each time, with URL resource-value caches cleared, so a photo edited during a run is detected. A failed source stage reports the source as unavailable rather than incompatible. A stored record that cannot be decoded is replaced on the next write, while a newer schema or another kind of record is still protected. An unreadable saved run is skipped with a log warning, so an older run may then appear as the latest. The Review Record window reads the same feature state and links findings to retained inputs and diagnostics. [Work execution](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewWorkExecution.swift) · [Artifact store](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Storage/ReviewArtifactStore.swift) · [Record window](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/AIAnalysis/CombinedReviewRecordWindow.swift)
 
 ## 6. Inspect an actual request in Xcode
 

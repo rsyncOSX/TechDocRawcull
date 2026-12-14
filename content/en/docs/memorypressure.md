@@ -3,13 +3,13 @@ title: Memory Pressure
 description: How RawCull measures memory and reacts to macOS pressure events
 weight: 30
 mermaid: true
-lastmod: 2026-11-25
+lastmod: 2026-12-14
 
-reviewed_commit: "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_commit: "aae5c4984f588307ccf343646d443260034a54fc"
 reviewed_version: "3.5.4"
 reviewed_build: 481
-reviewed_on: "2026-12-13"
-review_scope: "Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478."
+reviewed_on: "2026-12-14"
+review_scope: "Checked against 3.5.4 build 481 at aae5c498: warning floors (50 MiB preview, 16 MiB grid) and the critical grid cap; the rest as reviewed at 2c0c483b."
 ---
 
 # Memory Pressure
@@ -35,8 +35,8 @@ flowchart TD
     B --> C["DispatchSourceMemoryPressure"]
     C --> D{"event"}
     D -->|"normal"| E["refreshConfig from settings/adaptive policy"]
-    D -->|"warning"| F["shrink cache limits to 60 percent"]
-    D -->|"critical"| G["clear memory caches and set 50 MiB preview cap"]
+    D -->|"warning"| F["shrink cache limits to 60 percent, not below the floors"]
+    D -->|"critical"| G["clear memory caches, set 50 MiB preview and 16 MiB grid caps"]
     F --> H["Notify file handler warning"]
     G --> H
     E --> I["Clear warning"]
@@ -130,14 +130,14 @@ At non-normal pressure, RawCull returns reduced baseline limits and then the liv
 | Event | Code path | Effect |
 |---|---|---|
 | Normal | `handleMemoryPressureEvent`, `.normal` | Set pressure level to normal, refresh config, clear warning |
-| Warning | `.warning` | Set pressure level to warning, reduce the current preview and grid cost limits to 60 percent, retain entries for `NSCache` to evict, show warning |
-| Critical | `.critical` | Set pressure level to critical, clear preview and grid RAM caches, reset their accounting through the wrappers, and set the preview limit to 50 MiB |
+| Warning | `.warning` | Set pressure level to warning, reduce the current preview and grid cost limits to 60 percent, but never below 50 MiB (preview) or 16 MiB (grid), retain entries for `NSCache` to evict, show warning |
+| Critical | `.critical` | Set pressure level to critical, clear preview and grid RAM caches, reset their accounting through the wrappers, and set the preview limit to 50 MiB and the grid limit to 16 MiB |
 
 The grid cache is cleared on critical pressure too. The disk caches are not deleted; only RAM is released.
 
-Warning shrinks the *current* limit, so repeated warning events compound: two warnings leave 36 percent of the original limit. Recovery recalculates instead of multiplying back, so this cannot drift permanently.
+Warning shrinks the *current* limit, so repeated warning events compound: two warnings leave 36 percent of the original limit. The compounding stops at the floors, `pressureFloorBytes` (50 MiB) and `gridPressureFloorBytes` (16 MiB). Without them, enough warnings would round a limit down to 0, which `NSCache` treats as no limit at all. Recovery recalculates instead of multiplying back, so this cannot drift permanently.
 
-The 50 MiB critical cap applies to the preview cache. Critical handling clears the grid cache but does not rewrite its live cost limit. A later `.normal` event calls `refreshConfig()`, re-runs the adaptive calculation using current memory and saved settings, restores both live limits, and clears the UI warning. Recovery does not repopulate either cache; normal demand and preload work warm them again.
+Critical handling sets both live limits to those same floors: 50 MiB for the preview cache and 16 MiB for the grid cache. A later `.normal` event calls `refreshConfig()`, re-runs the adaptive calculation using current memory and saved settings, restores both live limits, and clears the UI warning. Recovery does not repopulate either cache; normal demand and preload work warm them again.
 
 ## Why Pressure State Is Lock-Backed
 
@@ -190,7 +190,7 @@ For an operational limit change, capture a diagnostics session with the same rep
 1. Record idle, initial grid population, sustained scrolling, loupe/preview use, and recovery after induced or observed pressure.
 2. Compare peak process footprint, preview/grid cost and item counts, live limits, and time to first usable grid using Instruments or temporary development instrumentation.
 3. Confirm warning shrinks both live caches without deleting disk data.
-4. Confirm critical clears both RAM caches, preview falls to the 50 MiB cap, and `.normal` restores adaptive limits.
+4. Confirm critical clears both RAM caches, preview falls to the 50 MiB cap and grid to 16 MiB, repeated warnings stop at those floors, and `.normal` restores adaptive limits.
    Observe the pressure state directly; there is no production pressure-event counter.
 5. Reject a larger limit if it only raises footprint without improving reuse; reject a smaller limit if it creates repeated cold extraction or visible grid/preview churn.
 

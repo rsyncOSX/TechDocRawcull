@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Thumbnails and Scan Pipeline"
 date = "2026-07-15"
-lastmod = "2026-11-25"
+lastmod = "2026-12-14"
 weight = 10
 tags = ["thumbnails", "scan", "ARW", "NEF", "extraction"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_commit = "aae5c4984f588307ccf343646d443260034a54fc"
 reviewed_version = "3.5.4"
 reviewed_build = 481
-reviewed_on = "2026-12-13"
-review_scope = "Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478."
+reviewed_on = "2026-12-14"
+review_scope = "Checked against 3.5.4 build 481 at aae5c498: pressure floors, hidden files skipped by discovery, preload supersession, focus points cleared per scan; the rest as reviewed at 2c0c483b."
 +++
 
 # Thumbnails and Scan Pipeline
@@ -86,7 +86,8 @@ actors.
 
 `DiscoverFiles` enumerates a directory off the main actor and filters extensions
 through `RawFormatRegistry.allExtensions`. Its `recursive` parameter controls
-whether subdirectories are traversed.
+whether subdirectories are traversed. Like `ScanFiles`, it skips hidden files,
+so AppleDouble companions such as `._DSC0001.ARW` are never queued.
 
 The RawParserKit 1.3.3 registry contains:
 
@@ -137,7 +138,9 @@ and MakerNote extraction passes.
 
 If **no** native focus-location strings are found for the catalog, `ScanFiles`
 falls back to `focuspoints.json`. This is catalog-wide fallback behavior; it
-does not merge JSON entries into a partly populated native result.
+does not merge JSON entries into a partly populated native result. Each scan
+starts without the previous catalog's focus points, and an unreadable
+`focuspoints.json` is logged and ignored.
 
 `FileItem` is an app typealias for `RawCullCore.RawCullFileItem`, keeping scan
 output usable by the pure package engines and tests.
@@ -149,7 +152,9 @@ After scan, sort, ratings, and valid saved scores are applied,
 to warm browsing caches. A catalog URL already recorded in `processedURLs` is
 not preloaded again during the same app session. The actor registers the catalog
 with `ThumbnailPreloadGate` for exactly the lifetime of this preload and always
-ends the gate after the task returns or is cancelled.
+ends the gate after the task returns or is cancelled. A new preload cancels the
+previous one and waits for it to drain before it touches the shared progress
+counters; a preload overtaken while it waits stops without starting work.
 
 The outer task group admits at most:
 
@@ -222,8 +227,9 @@ for the callback ordering and concurrency tests.
 
 Both caches are cost-limited. The preview item count limit is intentionally high
 so byte cost is the normal binding constraint. Under warning memory pressure
-both limits shrink to 60%; under critical pressure both caches are cleared and
-the preview cache is temporarily capped at 50 MiB.
+both limits shrink to 60%, but never below 50 MiB (preview) and 16 MiB (grid);
+under critical pressure both caches are cleared and temporarily capped at those
+same floors.
 
 ## UI-Driven Thumbnail Loading
 

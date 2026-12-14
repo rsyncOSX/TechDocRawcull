@@ -2,16 +2,16 @@
 author = "Thomas Evensen"
 title = "RawCull Internal Swift API"
 date = "2026-10-22"
-lastmod = "2026-12-10"
+lastmod = "2026-12-14"
 description = "Application-internal catalog, culling, preview, scoring, similarity, AI, persistence and copy method contracts."
 weight = 25
 mermaid = true
 
-reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_commit = "aae5c4984f588307ccf343646d443260034a54fc"
 reviewed_version = "3.5.4"
 reviewed_build = 481
-reviewed_on = "2026-12-13"
-review_scope = "Delta-verified against 3.5.4 build 481: no listed type or method changed; eye state adds internal types under Intelligence/EyeState, described in Close Up and AI Runtime."
+reviewed_on = "2026-12-14"
+review_scope = "Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
 +++
 
 # RawCull Internal Swift API
@@ -392,7 +392,7 @@ defines the render and display-evidence contracts.
 | `RawCullSemanticSearchModel` | `acceptArtifacts(_:sources:preservingExisting:catalogFileCount:)` | Replace indexing evidence or preserve existing legacy-import entries |
 
 [RawCullSemanticSearchModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchModel.swift)
-is retained by `SimilarityScoringModel`, whose forwarding API remains available.
+is retained by `SimilarityScoringModel` as `semanticSearchModel`; callers use it directly, since build 481 removed the forwarding API. Burst grouping state is likewise reached through `similarityModel.burstGrouping` ([SimilarityBurstGroupingModel.swift](https://github.com/rsyncOSX/RawCull/blob/aae5c4984f588307ccf343646d443260034a54fc/RawCull/Intelligence/Similarity/SimilarityBurstGroupingModel.swift)).
 App admission and selection remain in the semantic feature. Combined Review's
 orchestration/work/comparison extensions still share one feature/run owner;
 `ReviewRunError` now has its own file.

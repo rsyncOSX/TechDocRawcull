@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "reviewed_on": "2026-12-13",
+  "reviewed_on": "2026-12-14",
   "application": {
-    "commit": "2c0c483bf71b993bab795ca8f0f1bd955261b425",
-    "branch": "version-3.5.4",
+    "commit": "aae5c4984f588307ccf343646d443260034a54fc",
+    "branch": "main",
     "version": "3.5.4",
     "build": 481,
     "lockfile": "RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
     "merge_status": "present on main",
     "local_packages": []
   },
-  "previous_application_commit": "40a6dbf0221913a52bdd5af257f68cc77a2a9a4c",
+  "previous_application_commit": "2c0c483bf71b993bab795ca8f0f1bd955261b425",
   "excluded": [],
   "pins": [
     {
@@ -242,27 +242,27 @@
   "pages": [
     {
       "path": "content/en/_index.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: the landing text names no version, feature or source detail that changed.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the landing text names no version, feature or source detail that changed.",
       "watch_paths": [
         "README.md",
         "RawCull.xcodeproj/project.pbxproj"
       ],
       "watch_packages": [],
-      "sha256": "cac6ae9b64a85fb0ba2e4d3f48f56704f63e015a4618528dbdce4631285b930c"
+      "sha256": "63389b2d1ad7084e6fa83454597a96bcb3be0d5d0e2804abb364ea203acda878"
     },
     {
       "path": "content/en/about/index.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: the release workflow statement still holds; the README added where the tests live and its pins, and the Makefile now tags each build.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the release workflow statement still holds; the README added where the tests live and its pins, and the Makefile now tags each build.",
       "watch_paths": [
         "Makefile",
         "README.md"
       ],
       "watch_packages": [],
-      "sha256": "73fabe254806fb908c1a639bbd94fd0b4e3e93bc11de0965b9a62ca9ade2ad89"
+      "sha256": "cf9cb7d16f9795cec7a177079ba353e45829eb9875e5c0bf4fa830b69fad5996"
     },
     {
       "path": "content/en/docs/_index.md",
-      "review_scope": "Moved the baseline to 3.5.4 build 481, added What is new in 3.5.4 and moved the smoke count to 385. The 3.5.3 and 3.5.2 tables are unchanged.",
+      "review_scope": "Checked against 3.5.4 build 481 at aae5c498: baseline moved, fixes and code structure added to What is new, state ownership updated; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "Config/*",
         "Makefile",
@@ -297,11 +297,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "a3e4525c166691deb5562353e28139b4ad162ac54c5b6f2beeb853db4bd37665"
+      "sha256": "5641d2028730c391202ac59328e033125f89a7ceb92ea9415402c0c9b8a3d80d"
     },
     {
       "path": "content/en/docs/ai/_index.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: the section overview names no behavior that eye state, the Review selection rules or the moved tests changed.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the section overview names no behavior that eye state, the Review selection rules or the moved tests changed.",
       "watch_paths": [
         "Docs/ai-features-decision.md",
         "RawCull.xcodeproj/*",
@@ -332,11 +332,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "7d4c5a3c2d7683ad76cfef082303e70342e8db499a968f701231e9dbc1a71bbb"
+      "sha256": "0c8957ebb476bb7c5feb8d3b567487b161b84496ca86118f0208fd10b31f7f50"
     },
     {
       "path": "content/en/docs/ai/aiinrawcull.md",
-      "review_scope": "Checked against 3.5.4 build 481: added the EyeState source folder and Qwen's eye-state job; Review presets and results are unchanged by the selection-rule fix.",
+      "review_scope": "Checked against 3.5.4 build 481 at aae5c498: grouping state owner and source link added; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "ModelAssets/*",
         "RawCull.xcodeproj/*",
@@ -412,11 +412,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "4e87d1ccd31da99d99ad3072627912d53623c81c07e91c66ab1bf589e3e26508"
+      "sha256": "72e1bac4d3fff374b18228ee296ca6a17fa6828f16faff303c3ba95b65aa6a63"
     },
     {
       "path": "content/en/docs/ai/airuntime.md",
-      "review_scope": "Checked against 3.5.4 build 481: eye state is a Qwen caller outside the lease that the lease pauses, with its Settings toggle; the rest as reviewed at build 480.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: eye state is a Qwen caller outside the lease that the lease pauses, with its Settings toggle; the rest as reviewed at build 480.",
       "watch_paths": [
         "Docs/visionupdate.md",
         "RawCull/Intelligence/*",
@@ -472,11 +472,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "9d836d16d6d0f9f1e12bdea2821f2d9a64f647c1c65e03823722fdf9b92360d5"
+      "sha256": "c65442056e3df85d0cb30f1a7148499430e56836090282575a1fa6a09bc533b9"
     },
     {
       "path": "content/en/docs/ai/full-review.md",
-      "review_scope": "Checked against 3.5.4 build 481: the report selection rules state the single-ID rule, and a failed-synthesis report keeps coverage limitations; the rest as reviewed at build 478.",
+      "review_scope": "Checked against 3.5.4 build 481 at aae5c498: cancellation, required mask writes, fresh file identity, source-unavailable and undecodable-record fixes; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
         "RawCull/Intelligence/CombinedReview/*",
@@ -514,11 +514,11 @@
         "coreai-models",
         "photoaikit"
       ],
-      "sha256": "a7e27b185ce02af470c2735e3907f6eaa9b973a273be972e128774cfc3a5d69c"
+      "sha256": "d0226875851cddc1ca078f49940f8a3b7c6e814cb8a4fc4a91a63a9c18cdb996"
     },
     {
       "path": "content/en/docs/ai/rawcullai.md",
-      "review_scope": "Checked against 3.5.4 build 481: model packs and the provenance catalog are unchanged; the installed-model probes and release test plans moved to RawCull-test.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: model packs and the provenance catalog are unchanged; the installed-model probes and release test plans moved to RawCull-test.",
       "watch_paths": [
         "Makefile",
         "ModelAssets/*",
@@ -540,11 +540,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "1b730401f2b261591d144b166352b90576a1538a7d3020a81fd9ac144add2fae"
+      "sha256": "f939d72bfcc2426f1f3239187e3ca23354d6642df032b7e27a26c3da702740ef"
     },
     {
       "path": "content/en/docs/apidocs/_index.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: the reading route is unchanged.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the reading route is unchanged.",
       "watch_paths": [
         "Config/*",
         "Makefile",
@@ -568,11 +568,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "e5fcfe7191961638b92805114bcfeefcfea6462ecfb390e31311c3703368e833"
+      "sha256": "c0ac757e3a13f33da16698a9958dae2c193c610f60f141fdda21215200631a19"
     },
     {
       "path": "content/en/docs/apidocs/rawcull-internal-api.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: no listed type or method changed; eye state adds internal types under Intelligence/EyeState, described in Close Up and AI Runtime.",
+      "review_scope": "Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull.xcodeproj/*",
         "RawCull/*",
@@ -634,11 +634,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "9cc5b9cc84072a705534d6e7ebcd79f8a9ebaa8eef372c7654920669952653a0"
+      "sha256": "dc5de70358b863f608be9801aacea8844d47f2f0b80c5ac054d7ba4672a69df6"
     },
     {
       "path": "content/en/docs/apidocs/rawcullapidoc.md",
-      "review_scope": "Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number.",
       "watch_paths": [
         "Docs/contributing.md",
         "Makefile",
@@ -687,11 +687,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "a68f57adf2c4dd4e4eba52d8b876fd50e46ecd43fa18af91ea6b2d3507f38837"
+      "sha256": "abc841299d98fd6b416eecc51bb0934120de00e4939c37a6eb7cc227299b3e66"
     },
     {
       "path": "content/en/docs/burstgroup.md",
-      "review_scope": "Checked against 3.5.4 build 481: People Ranking moves closed-eye frames last; the rest as reviewed at build 480.",
+      "review_scope": "Checked against 3.5.4 build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull/Intelligence/BurstAnalysis/*",
         "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCacheRepository.swift",
@@ -758,11 +758,11 @@
         "photoevidencekit",
         "rawcullcore"
       ],
-      "sha256": "d41d15d16e785ad7004fd237e310f08787c34e8d88bbb4e34696db4b98c18c9e"
+      "sha256": "1aa19f651ea673e6746131b8c232981084411dc6358ff7c922b518dadbab2a0b"
     },
     {
       "path": "content/en/docs/cache-accounting.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
       "watch_paths": [
         "RawCull/Actors/SharedMemoryCache.swift",
         "RawCull/Model/Cache/TrackedThumbnailCache.swift",
@@ -770,11 +770,11 @@
         "RawCullTests/CacheAccountingConcurrencyTests.swift"
       ],
       "watch_packages": [],
-      "sha256": "d1dd791ebda37b1d9b0b563d62daf63d6bc89cd786db36165e310d24ca4731a4"
+      "sha256": "112373c2c4c11640d7e333fcc7b5e78c78c067c5262163e88063a22e5db0f6d5"
     },
     {
       "path": "content/en/docs/cache.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: the eye-state disk cache is described in Close Up; the cache layers described here are unchanged.",
+      "review_scope": "Checked against 3.5.4 build 481 at aae5c498: pressure floors and cache-named cleanup; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull/Actors/*Cache*",
         "RawCull/Actors/*Thumbnail*",
@@ -822,7 +822,7 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "0224c96e53fc26301e58156b20cb5c89698be3e4b930cccba59de25d12b1ebe2"
+      "sha256": "2fb43e85e5e53f4b74321f3a34a86d362960b17ca29fe2a25625304c74a3cf5a"
     },
     {
       "path": "content/en/docs/closeups.md",
@@ -839,14 +839,15 @@
         "photoanalysiskit",
         "photoevidencekit"
       ],
-      "review_scope": "Checked against 3.5.4 build 481: added the eye badge, how it is measured and its cache; the rest as reviewed at build 480.",
-      "sha256": "dbd526f81799f4f00571b969d799e77402d18ff27e12cbb1fb4a2f02dda485f5"
+      "review_scope": "Checked against 3.5.4 build 481 at aae5c498: eye-state cache tied to the face detector revision; the rest as reviewed at 2c0c483b.",
+      "sha256": "a796a87a804eba0dcba260d06edb715738fbe28a28f69061131e3d4f3cb726eb"
     },
     {
       "path": "content/en/docs/code-complexity.md",
-      "review_scope": "Remeasured at 3.5.4 build 481 with a rewritten heuristic script, and the most connected nodes taken from the graphify graph rebuilt on 2026-12-14.",
+      "review_scope": "Remeasured at 3.5.4 build 481 (aae5c498, after the SimilarityScoringModel refactor) with a rewritten heuristic script; the most connected nodes come from the graphify graph rebuilt on 2026-12-14 just before that refactor.",
       "watch_paths": [
         "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
+        "RawCull/Intelligence/Similarity/SimilarityBurstGroupingModel.swift",
         "RawCull/Intelligence/CombinedReview/*",
         "RawCull/Main/MCPAnalysisController*",
         "RawCull/Model/ViewModels/CatalogController*",
@@ -859,11 +860,11 @@
         "RawCull/Views/RawCullSidebarMainView/SharedMainToolbarContent.swift"
       ],
       "watch_packages": [],
-      "sha256": "2a72b99f9e4c5afca2a1ce5893c5bfd7cf88a0efb9990b9c55c0a10b57b0a331"
+      "sha256": "0f6417da1153e34ae9e2774ab1f8d0ba261ddc85d1f0f80b67e25501170f8f66"
     },
     {
       "path": "content/en/docs/concurrency.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: the lease's waiters and task-local owner are unchanged; eye state follows the existing loader, Vision gate and work-limiter patterns.",
+      "review_scope": "Checked against 3.5.4 build 481 at aae5c498: ownership table split for SimilarityBurstGroupingModel and the removed forwarding API; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "Docs/visionupdate.md",
         "RawCull/Actors/*Cache*",
@@ -947,11 +948,11 @@
         "rawcullcore",
         "rawparserkit"
       ],
-      "sha256": "3935b093e1af2094a2b39ab063e877b3c482507f291d9aa15b82200fe65f2591"
+      "sha256": "5ee98fc9305a1271ef1220c6c35491c7391a81e498ba82d8cb6e0486258ef7d7"
     },
     {
       "path": "content/en/docs/detailsfocusmask.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478.",
       "watch_paths": [
         "RawCull/Model/Handlers/*Analysis*",
         "RawCull/Model/Handlers/*Focus*",
@@ -971,11 +972,11 @@
       "watch_packages": [
         "photoanalysiskit"
       ],
-      "sha256": "de14ffc4bcf3dd5fb586558baf3a87f67adbdab9db64a0971d9a9978f0743b72"
+      "sha256": "db82bc3eb7cfe4c75a0deeef531fb678e6b438d4681f69c183188b145d5bf137"
     },
     {
       "path": "content/en/docs/detailsharpnessscoring.md",
-      "review_scope": "Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478.",
       "watch_paths": [
         "Docs/visionupdate.md",
         "RawCull/Model/Handlers/*Analysis*",
@@ -999,11 +1000,11 @@
         "photoanalysiskit",
         "rawparserkit"
       ],
-      "sha256": "8313fe46ff828990fb93d53a9c431ab58a0116ef6fcc215c8a6317cb66013fa6"
+      "sha256": "4368ab073eafc771e80b0bf543a590500f722477c95998cb7e320e4c82c69b93"
     },
     {
       "path": "content/en/docs/filereadandwrite.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: no persisted path changed; the eye-state cache lives under Caches and is described in Close Up.",
+      "review_scope": "Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull/Actors/*Disk*",
         "RawCull/Actors/Extract*",
@@ -1049,11 +1050,11 @@
         "rawparserkit",
         "xmpsidecarkit"
       ],
-      "sha256": "c44da87de5d4f9367e1d9c5a1f05b404e361826242033fb620561dbdf06ee214"
+      "sha256": "bb5064dbe56d666ed603618eb5940f039338b976405a05c9087ed814fbac469a"
     },
     {
       "path": "content/en/docs/focusmask.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478.",
       "watch_paths": [
         "RawCull/Model/FullSizePreviewLoader.swift",
         "RawCull/Model/Handlers/*Analysis*",
@@ -1086,11 +1087,11 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "07537543c429d6afe4513b7bac3d13dd4051c4c822d09b9ba98a95bd981317cf"
+      "sha256": "c87143f4c613ddeda08c7d45aa7828ab1fc22438da85f243d6e8e73def98af76"
     },
     {
       "path": "content/en/docs/heavy.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: the moved scripts were not referenced; the eye-state Vision pass uses the same serial Vision gate; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the moved scripts were not referenced; the eye-state Vision pass uses the same serial Vision gate; content as reviewed at build 478.",
       "watch_paths": [
         "RawCull/Actors/*",
         "RawCull/Actors/*Cache*",
@@ -1144,7 +1145,7 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "894af9320d7758bac0c84a07bd9e786513148b56effd06089946726fb5e33d67"
+      "sha256": "16093a79f458788e15073bbd662b57c751ddc44e4402712097d399b90c14b5e5"
     },
     {
       "path": "content/en/docs/mcp.md",
@@ -1175,12 +1176,12 @@
       "watch_packages": [
         "swift-sdk"
       ],
-      "review_scope": "Delta-verified against 3.5.4 build 481: the tool flow and helper, and the helper lockfile, are unchanged.",
-      "sha256": "9f318a5dc43de9a441af840778433d6df147c2e1b7d1f8d8dbf3eee0f018d329"
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the tool flow and helper, and the helper lockfile, are unchanged.",
+      "sha256": "96e3aef555db2e7fa10f2819bd44b61bb84daa9148951c92c43b6f36ae913d42"
     },
     {
       "path": "content/en/docs/memorypressure.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
+      "review_scope": "Checked against 3.5.4 build 481 at aae5c498: warning floors (50 MiB preview, 16 MiB grid) and the critical grid cap; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull/Actors/*Cache*",
         "RawCull/Actors/SharedMemoryCache.swift",
@@ -1203,11 +1204,11 @@
       "watch_packages": [
         "photoevidencekit"
       ],
-      "sha256": "bdcaac9988ee3d7b3f4591b9096bb2417f1aac4fb76db4fc343e60534560a80d"
+      "sha256": "1a20152c57edfd2e19f851aef3dcce689e1a944bb699dafee7db3a0018c03d09"
     },
     {
       "path": "content/en/docs/newfeatures.md",
-      "review_scope": "Updated for 3.5.4 build 481: eye state per detected face shipped, so the capability tables, the verdicts and the ranking moved. Competitor evidence as checked on 12 December 2026.",
+      "review_scope": "Checked against 3.5.4 build 481 at aae5c498: application source moved; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "Config/*",
         "Docs/ai-features-decision.md",
@@ -1250,11 +1251,11 @@
         "xmpsidecarkit",
         "yyjson"
       ],
-      "sha256": "2717187a7cc761a5e7bd8e1180cb9d1ac8368b279fbfcb88b78098ad18c310e8"
+      "sha256": "d09088096c51f67bf7ac26fa933bea0db9b164842e9fd2d576442da773e75bc3"
     },
     {
       "path": "content/en/docs/open-tasks.md",
-      "review_scope": "Checked against 3.5.4 build 481: the SAM 3 qualification probes now run in RawCull-test; every other task is still open.",
+      "review_scope": "Checked against 3.5.4 build 481 at aae5c498: full Thread Sanitizer run recorded, SimilarityScoringModel split partly done; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "Makefile",
         ".swiftlint.yml",
@@ -1281,7 +1282,7 @@
         "photoaikit",
         "photoanalysiskit"
       ],
-      "sha256": "5b757f9ad4e817a97781d66de8fb813f9f9658b5debade9a94e0348a8cd4655a"
+      "sha256": "0f5feaf874bde0de39dee7b5d5b1abf980ffb0213fbd1248fff43d95ce0d61f8"
     },
     {
       "path": "content/en/docs/packages/_index.md",
@@ -1319,8 +1320,8 @@
         "xmpsidecarkit",
         "yyjson"
       ],
-      "review_scope": "Moved the pin table to build 481: nine pins changed, among them PhotoAnalysisKit 1.4.3; still 25 pins.",
-      "sha256": "33b5a75af10f5cf14ad28235843211dcb2eaf73e36753ac873e510202008a0d4"
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Moved the pin table to build 481: nine pins changed, among them PhotoAnalysisKit 1.4.3; still 25 pins.",
+      "sha256": "47072de1e44a8caaf523fe0d277ef624a01464b39b4c06a3a9371e9012fe5107"
     },
     {
       "path": "content/en/docs/packages/package-modules.md",
@@ -1330,8 +1331,8 @@
       "watch_packages": [
         "photoevidencekit"
       ],
-      "review_scope": "Delta-verified against 3.5.4 build 481: the PhotoEvidenceKit example and its 1.1.6 pin are unchanged.",
-      "sha256": "a6333d07a75231f97df21bbec196538b029ab80624105b30b66745af657b9526"
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoEvidenceKit example and its 1.1.6 pin are unchanged.",
+      "sha256": "a1b2e5f38e4c49b4f266f608202fa92bb8c3d2044872ccbae267457d22f50396"
     },
     {
       "path": "content/en/docs/packages/photoaikit.md",
@@ -1345,8 +1346,8 @@
       "watch_packages": [
         "photoaikit"
       ],
-      "review_scope": "Delta-verified against 3.5.4 build 481: the 3.1.0 pin is unchanged and the package sources were not reread.",
-      "sha256": "c85d4944ec2762585594193967faafb833d5f99921ae3108a015122f71550e12"
+      "review_scope": "Checked against 3.5.4 build 481 at aae5c498: host semantic-state ownership without the forwarding API; the rest as reviewed at 2c0c483b.",
+      "sha256": "0237031bb2b2f95382bf71c0147a98ffc2e57af1b0fe5e1e00b09e7c3d9b48ac"
     },
     {
       "path": "content/en/docs/packages/photoanalysiskit.md",
@@ -1359,8 +1360,8 @@
       "watch_packages": [
         "photoanalysiskit"
       ],
-      "review_scope": "Checked against 3.5.4 build 481: 1.4.3 only adds the catalog evaluation tool; the AF comparison moved to RawCull-test. The 1.4.1 walkthrough was not reread.",
-      "sha256": "e99496aa55663ccf6a7f3421482615c9b5e9b7d048fdc8683910914942eedccd"
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: 1.4.3 only adds the catalog evaluation tool; the AF comparison moved to RawCull-test. The 1.4.1 walkthrough was not reread.",
+      "sha256": "117b641f76f5253c9ce9d8220c54ce13f2275eb982477aaef8a6c598480ce215"
     },
     {
       "path": "content/en/docs/packages/photoevidencekit.md",
@@ -1373,8 +1374,8 @@
       "watch_packages": [
         "photoevidencekit"
       ],
-      "review_scope": "Delta-verified against 3.5.4 build 481: the 1.1.6 pin is unchanged.",
-      "sha256": "dc4f9023d3f28d6c2fe0c7a08fc64d3b8f0bbd66789585af5124ea0674f82d53"
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.1.6 pin is unchanged.",
+      "sha256": "01f7498a969e07647a84474e11dedbf0e9b7f9bd2ee19d9a54eef653ede61bbf"
     },
     {
       "path": "content/en/docs/packages/rawcullcore.md",
@@ -1387,8 +1388,8 @@
       "watch_packages": [
         "rawcullcore"
       ],
-      "review_scope": "Delta-verified against 3.5.4 build 481: the 1.1.5 pin is unchanged.",
-      "sha256": "4f7036abf0a84383c13f71d3e2eaa81015aa55596f9324305a0a8c6684dac2da"
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.1.5 pin is unchanged.",
+      "sha256": "44cbd7dfabb31fd3911781df0c7c84b5462776a793957c04d6b4db70d7beece7"
     },
     {
       "path": "content/en/docs/packages/rawparserkit.md",
@@ -1401,8 +1402,8 @@
       "watch_packages": [
         "rawparserkit"
       ],
-      "review_scope": "Delta-verified against 3.5.4 build 481: the 1.3.3 pin is unchanged and the package sources were not reread.",
-      "sha256": "85ee96671cb54d8d2cd12d79bdf78ba205372743c1d009d7b6281fbb5afa0106"
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.3.3 pin is unchanged and the package sources were not reread.",
+      "sha256": "0323a4a0e11f004769f48ceaf99f7fb36dc37cc20fe981a0ec23ed6bdc71be15"
     },
     {
       "path": "content/en/docs/packages/xmpsidecarkit.md",
@@ -1424,7 +1425,7 @@
     },
     {
       "path": "content/en/docs/performance.md",
-      "review_scope": "Checked against 3.5.4 build 481: the catalog benchmark and its scripts run from RawCull-test. Recorded measurements are unchanged.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: the catalog benchmark and its scripts run from RawCull-test. Recorded measurements are unchanged.",
       "watch_paths": [
         "Docs/*Performance*",
         "Docs/visionupdate.md",
@@ -1466,18 +1467,18 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "bb1002ee4222b6779e95a2ccbb82d02b5126263be7b60dd4e14e9eb8e77b9a42"
+      "sha256": "59fc3786a030d5945ac5728971e4c3d06320bc5354599e841edbc61d0be4b7b5"
     },
     {
       "path": "content/en/docs/pushpull.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
       "watch_paths": [],
       "watch_packages": [],
-      "sha256": "bacfe58bf83cf6d9045f19046362a3fcbb46554cb48a500670857e0a233fe70b"
+      "sha256": "82a637f408c9275f1fbb0cdefd8d8649d361d23c73770f377ef5a672e751fba8"
     },
     {
       "path": "content/en/docs/raw-inspection.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: the comparison-view changes add eye state only; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the comparison-view changes add eye state only; content as reviewed at build 478.",
       "watch_paths": [
         "RawCull/Actors/Extract*",
         "RawCull/Model/*Histogram*",
@@ -1506,11 +1507,11 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "e40f39608d23771db7676f904b3a46c3da214a4941ff78cf944b90863cd1b4f1"
+      "sha256": "15784c94282c18457b58f2adc9c8eee50512eda72f6f3496f72df3ab47150403"
     },
     {
       "path": "content/en/docs/security.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: eye state retains catalog access the same way as the face loader; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: eye state retains catalog access the same way as the face loader; content as reviewed at build 478.",
       "watch_paths": [
         "RawCull/Actors/Extract*",
         "RawCull/Actors/ExtractAndSaveJPGs.swift",
@@ -1567,11 +1568,11 @@
         "rsyncprocessstreaming",
         "xmpsidecarkit"
       ],
-      "sha256": "72ec2c1ffe68f771072c05deec1809f9eda8d9586ee85976c243b6b35dc15fa3"
+      "sha256": "04a58f8f83d473338683109c4fe2f49e5f8eb43551f2ad78937e708b4665b199"
     },
     {
       "path": "content/en/docs/sonymakernoteparser.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: RawParserKit 1.3.3 is still pinned.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: RawParserKit 1.3.3 is still pinned.",
       "watch_paths": [
         "RawCull/Actors/ScanFiles.swift",
         "RawCull/Model/RawImageLoading.swift"
@@ -1579,11 +1580,11 @@
       "watch_packages": [
         "rawparserkit"
       ],
-      "sha256": "d1e1d9318fe89a2673a98307beb0267693bef3eb2610a519f70a12449a4d15e2"
+      "sha256": "cf0bac1ca54f52d768e34f7d129c9c747477580aeed604c5d3f5b8368875751f"
     },
     {
       "path": "content/en/docs/thumbnail.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
+      "review_scope": "Checked against 3.5.4 build 481 at aae5c498: pressure floors, hidden files skipped by discovery, preload supersession, focus points cleared per scan; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull/Actors/DiscoverFiles.swift",
         "RawCull/Actors/DiskCacheManager.swift",
@@ -1621,11 +1622,11 @@
         "rawcullcore",
         "rawparserkit"
       ],
-      "sha256": "67b60ee57af1e3c18720ef1d5a361940e127f82ba657078cf910a0e286aabc63"
+      "sha256": "56a38d323f4734ae4c485bf87d88b985afc104889ba783bfe12228fcb641d4b8"
     },
     {
       "path": "content/en/docs/update.md",
-      "review_scope": "Recorded the 3.5.4 build 481 review and moved the baseline to build 481; the build 480 follow-up and the earlier records below are kept.",
+      "review_scope": "Recorded the build 481 retag review and moved the baseline to aae5c498; the earlier records below are kept.",
       "watch_paths": [
         "*.entitlements",
         ".gitignore",
@@ -1670,11 +1671,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "1e84daabb97056ffffc764bbd6bee1442a4b94c52f9bb931b4ffdab775745af8"
+      "sha256": "f23770609e2010884b8f9a2e53b9f29cc631918945b63b3d47fc7fd26e0ebfb7"
     },
     {
       "path": "content/en/docs/viewer-architecture.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: the face strip's eye badge loads in the strip's existing keyed task; sessions and key routing are unchanged.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the face strip's eye badge loads in the strip's existing keyed task; sessions and key routing are unchanged.",
       "watch_paths": [
         "RawCull/Intelligence/BurstAnalysis/*",
         "RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift",
@@ -1735,21 +1736,21 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "c3d9dad316e68ea50bb5d141ebb96e2552eabf3b863dd0ed03286c04f0a78d36"
+      "sha256": "b0fdeca35ffc989371567f7a19a10a2b73fe7997348362ecb64ae2e03f29a119"
     },
     {
       "path": "content/en/search.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
       "watch_paths": [],
       "watch_packages": [],
-      "sha256": "ee37086513730a601070b58240f2da4e9cb45dc33a763cbbebc27c70def5c8e8"
+      "sha256": "90d79996637e89837a711a97aba06f4809502065a97b6f7b4e77a0829368c9a9"
     },
     {
       "path": "content/en/site.md",
-      "review_scope": "Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
       "watch_paths": [],
       "watch_packages": [],
-      "sha256": "2b73d936e6142d367a5eee7fc64e50c8fd16d58c0ba06f0e5f6e5dbfc27a390f"
+      "sha256": "ccbb0cba3f5a07803e3674dd8d94399c4c6783f3c90644fc601d0cb2fc45f6ce"
     }
   ]
 }

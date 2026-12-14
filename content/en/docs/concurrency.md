@@ -2,18 +2,18 @@
 author = "Thomas Evensen"
 title = "Concurrency"
 date = "2026-08-21"
-lastmod = "2026-11-25"
+lastmod = "2026-12-14"
 tags = ["concurrency", "actors", "swift"]
 categories = ["technical details"]
 mermaid = true
 weight = 35
 slug = "concurrency-revised"
 
-reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_commit = "aae5c4984f588307ccf343646d443260034a54fc"
 reviewed_version = "3.5.4"
 reviewed_build = 481
-reviewed_on = "2026-12-13"
-review_scope = "Delta-verified against 3.5.4 build 481: the lease's waiters and task-local owner are unchanged; eye state follows the existing loader, Vision gate and work-limiter patterns."
+reviewed_on = "2026-12-14"
+review_scope = "Checked against 3.5.4 build 481 at aae5c498: ownership table split for SimilarityBurstGroupingModel and the removed forwarding API; the rest as reviewed at 2c0c483b."
 +++
 
 # Concurrency
@@ -140,7 +140,8 @@ expensive work.
 | `RawCullViewModel`                                          | Assembles catalog, selection, ratings, navigation and workflow owners |
 | `CullingModel`                                              | In-memory culling records, debounced save task, persistence revision and errors                                              |
 | `SharpnessScoringModel`                                     | Scoring request/generation, options, progress, scores and breakdowns                                                         |
-| `SimilarityScoringModel` | Image artifacts, indexing/ranking/grouping generations and forwarding semantic API |
+| `SimilarityScoringModel` | Image artifacts and indexing/ranking generations; owns the burst grouping and semantic search models |
+| `SimilarityBurstGroupingModel` | Burst groups, lookup, boundary evidence, sensitivity and mode, grouping task and generation, adjacent-distance cache |
 | `RawCullSemanticSearchModel` | Semantic service, evidence, hydration/query tasks and generations, progress and result selection |
 | `BurstReviewSessionModel` | Review results, explicit states, queue filter, comparison group, undo entry and review revision |
 | `RawCullSimilarityFeature` / `RawCullSemanticSearchFeature` | Focused operation surfaces, application bindings, and projections over the one shared scoring model                          |

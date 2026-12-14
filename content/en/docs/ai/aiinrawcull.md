@@ -3,18 +3,18 @@ author = "Thomas Evensen"
 title = "AI Models in RawCull"
 linkTitle = "AI Models in RawCull"
 date = "2026-09-20"
-lastmod = "2026-12-13"
+lastmod = "2026-12-14"
 description = "Review presets, model requirements, findings, saved evidence, decision controls and CLIP indexing in RawCull."
 weight = 58
 tags = ["ai", "clip", "sam3", "qwen", "review", "architecture", "core-ai"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_commit = "aae5c4984f588307ccf343646d443260034a54fc"
 reviewed_version = "3.5.4"
 reviewed_build = 481
-reviewed_on = "2026-12-13"
-review_scope = "Checked against 3.5.4 build 481: added the EyeState source folder and Qwen's eye-state job; Review presets and results are unchanged by the selection-rule fix."
+reviewed_on = "2026-12-14"
+review_scope = "Checked against 3.5.4 build 481 at aae5c498: grouping state owner and source link added; the rest as reviewed at 2c0c483b."
 +++
 
 # AI models in RawCull
@@ -175,7 +175,8 @@ For compatible normalized image embeddings, PhotoAIKit returns cosine distance.
 from an anchor. When ranking against an anchor it adds a 0.10 penalty if both
 photos have a saliency subject label and the labels differ. Those labels come
 from PhotoAnalysisKit's Vision classification during sharpness scoring, not from
-CLIP. The distances are then used for ranking and burst grouping.
+CLIP. The distances are then used for ranking and burst grouping; the grouping
+state itself lives in `SimilarityBurstGroupingModel`, which the scoring model owns.
 
 This responsibility split is deliberate:
 
@@ -238,7 +239,7 @@ The directory is organized by responsibility, not by model.
 | `ModelManagement` | [RawCullAIModelDownloadsModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/ModelManagement/RawCullAIModelDownloadsModel.swift), [RawCullAIModelResourceManager](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/ModelManagement/RawCullAIModelResourceManager.swift), [RawCullAISettingsModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/ModelManagement/RawCullAISettingsModel.swift) | Download, licence, validation and activation |
 | `CombinedReview` | [CombinedReviewFeature](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift), then `Execution`, `Evidence`, `Imaging` and `Storage` | The Review run: admission, stages, pixels, evidence rules and saved artifacts |
 | `Qwen` | [QwenInferenceRuntime](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift), [QwenPhotoAssessment](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Qwen/QwenPhotoAssessment.swift) | The inference actor and the structured photo assessment |
-| `Similarity` | [SimilarityScoringModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Similarity/SimilarityScoringModel.swift), [RawCullVisionSimilarityService](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Similarity/RawCullVisionSimilarityService.swift) | Artifacts, ranking, grouping, and the Vision and CLIP services |
+| `Similarity` | [SimilarityScoringModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Similarity/SimilarityScoringModel.swift), [RawCullVisionSimilarityService](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Similarity/RawCullVisionSimilarityService.swift) | Artifacts, ranking, grouping ([SimilarityBurstGroupingModel](https://github.com/rsyncOSX/RawCull/blob/aae5c4984f588307ccf343646d443260034a54fc/RawCull/Intelligence/Similarity/SimilarityBurstGroupingModel.swift)), and the Vision and CLIP services |
 | `SemanticSearch` | [RawCullSemanticSearchModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchModel.swift), [RawCullSemanticSearchService](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchService.swift) | Query state and deterministic ranking of cached CLIP artifacts |
 | `SubjectMasks` | [SubjectMaskFocusScorer](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/SubjectMasks/SubjectMaskFocusScorer.swift), [SubjectMaskOutlineRenderer](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/SubjectMasks/SubjectMaskOutlineRenderer.swift) | Detail measured inside a mask, and the drawn outline |
 | `ObjectAnalysis` | [ObjectInstanceDeduplicator](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/ObjectAnalysis/ObjectInstanceDeduplicator.swift), [ObjectJSONEnvelope](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/ObjectAnalysis/ObjectJSONEnvelope.swift) | Two helpers kept from the retired Objects feature. Review uses both. |

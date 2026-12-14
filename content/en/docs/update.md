@@ -1,16 +1,43 @@
 ---
 title: Documentation Review Record
-description: The 3.5.4 build 481 review and baseline, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
+description: The 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
 weight: 95
-lastmod: 2026-12-13
-reviewed_commit: "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+lastmod: 2026-12-14
+reviewed_commit: "aae5c4984f588307ccf343646d443260034a54fc"
 reviewed_version: "3.5.4"
 reviewed_build: 481
-reviewed_on: "2026-12-13"
-review_scope: "Recorded the 3.5.4 build 481 review and moved the baseline to build 481; the build 480 follow-up and the earlier records below are kept."
+reviewed_on: "2026-12-14"
+review_scope: "Recorded the build 481 retag review and moved the baseline to aae5c498; the earlier records below are kept."
 ---
 
 # Documentation Review Record
+
+## 3.5.4 build 481 retag review
+
+On **14 December 2026** the tag `v3.5.4-481` moved from [2c0c483b](https://github.com/rsyncOSX/RawCull/commit/2c0c483bf71b993bab795ca8f0f1bd955261b425) to [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc) on `main`; `version-3.5.4` ([51971141](https://github.com/rsyncOSX/RawCull/commit/51971141a5bd819ed8a4e8ab1d196d012dcc2c50)) holds the same source. Version and build stay 3.5.4 (481), and both lockfiles are unchanged. The delta has two parts:
+
+| Change | Source |
+|---|---|
+| Review fixes in caching, scanning and Combined Review ([1069f980](https://github.com/rsyncOSX/RawCull/commit/1069f980c8950122695134f82794f626377da803)) | `Actors/`, `Intelligence/CombinedReview/`, `EyeStateLoader`, `SubjectMasks/`, `ObjectInstanceDeduplicator`, `SettingsViewModel` |
+| `SimilarityScoringModel` refactor: semantic forwarding layer removed ([87e7fa19](https://github.com/rsyncOSX/RawCull/commit/87e7fa19)), burst grouping moved to `SimilarityBurstGroupingModel` ([8f831c32](https://github.com/rsyncOSX/RawCull/commit/8f831c32)) | `Intelligence/Similarity/`, `Intelligence/SemanticSearch/`, callers and tests |
+
+The review read the full diff from 2c0c483b to aae5c498. The selector named 29 candidate pages, no unmapped paths and no pin changes. Many pages were listed only because they watch whole folders such as `Intelligence/` or `RawCullTests/`; they were searched for every changed type, member and behaviour and needed no change. Not documented anywhere, so not added: the subject-priority mask decoding, the AF-point clamp and the `CGContext` buffer fixes. `make test-full` (full test plan with Thread Sanitizer) passed on the refactor branch: 830 of 830 tests.
+
+| Page | Retag outcome |
+|---|---|
+| [Code Complexity]({{< relref "/docs/code-complexity.md" >}}) | Remeasured at aae5c498; `SimilarityScoringModel` now ~730 lines; its follow-up recorded as done |
+| [Burst Groups]({{< relref "/docs/burstgroup.md" >}}) | Grouping state owner `SimilarityBurstGroupingModel`; stale eye states from an older face detector skipped |
+| [Concurrency]({{< relref "/docs/concurrency.md" >}}) | Ownership table split for the grouping model |
+| [Documentation index]({{< relref "/docs/_index.md" >}}) | Baseline moved to aae5c498; fixes and code structure added to *What is new in 3.5.4* |
+| [AI Models in RawCull]({{< relref "/docs/ai/aiinrawcull.md" >}}), [internal API]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}), [PhotoAIKit]({{< relref "/docs/packages/photoaikit.md" >}}) | Forwarding API removed; grouping model linked |
+| [Open Tasks]({{< relref "/docs/open-tasks.md" >}}) | Thread Sanitizer run done; `SimilarityScoringModel` split partly done |
+| [Memory Pressure]({{< relref "/docs/memorypressure.md" >}}), [Cache]({{< relref "/docs/cache.md" >}}) | Warning floors at 50 MiB and 16 MiB; critical caps the grid too; cleanup deletes only cache-named files |
+| [Thumbnails]({{< relref "/docs/thumbnail.md" >}}), [File Read and Write]({{< relref "/docs/filereadandwrite.md" >}}) | Hidden files skipped by discovery; preload supersession; focus points cleared per scan; settings snapshot waits for the load |
+| [Close Up]({{< relref "/docs/closeups.md" >}}) | Eye-state cache tied to the face detector revision |
+| [Full Review Execution]({{< relref "/docs/ai/full-review.md" >}}) | Cancellation of the stopped run only, required mask writes, fresh file identity, source-unavailable failure, replacement of undecodable records |
+| [New Features]({{< relref "/docs/newfeatures.md" >}}) | Application source moved to aae5c498 |
+
+**Baseline.** `data/documentation-review.json` records build 481 at aae5c498 on `main`, with the previous commit 2c0c483b, the unchanged 25 pins and a fresh hash for every page. Code Complexity also watches `SimilarityBurstGroupingModel.swift`. Every page that carried 2c0c483b as `reviewed_commit` now carries aae5c498; unedited pages keep their content and `lastmod`.
 
 ## 3.5.4 build 481 review
 
@@ -382,8 +409,8 @@ silently requalified by an empty app diff.
 For a manual comparison:
 
 ```sh
-git -C /path/to/RawCull log --oneline 2c0c483bf71b993bab795ca8f0f1bd955261b425..HEAD
-git -C /path/to/RawCull diff --stat 2c0c483bf71b993bab795ca8f0f1bd955261b425..HEAD
+git -C /path/to/RawCull log --oneline aae5c4984f588307ccf343646d443260034a54fc..HEAD
+git -C /path/to/RawCull diff --stat aae5c4984f588307ccf343646d443260034a54fc..HEAD
 ```
 
 After reviewing the candidate pages, record the new actual commit, project

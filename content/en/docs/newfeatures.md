@@ -3,18 +3,18 @@ author = "Thomas Evensen"
 title = "RawCull Features and Competition"
 linkTitle = "Features and Competition"
 date = "2026-09-01"
-lastmod = "2026-12-13"
+lastmod = "2026-12-14"
 description = "What RawCull 3.5.4 does today, how it compares with the most popular culling applications, and which features to build next, ranked and explained."
 tags = ["roadmap", "features", "culling", "ai", "competition", "xmp", "faces", "mcp"]
 categories = ["technical details"]
 weight = 55
 aliases = ["/docs/newfeatures/newfeatures/"]
 
-reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_commit = "aae5c4984f588307ccf343646d443260034a54fc"
 reviewed_version = "3.5.4"
 reviewed_build = 481
-reviewed_on = "2026-12-13"
-review_scope = "Updated for 3.5.4 build 481: eye state per detected face shipped, so the capability tables, the verdicts and the ranking moved. Competitor evidence as checked on 12 December 2026."
+reviewed_on = "2026-12-14"
+review_scope = "Checked against 3.5.4 build 481 at aae5c498: application source moved; the rest as reviewed at 2c0c483b."
 +++
 
 # RawCull Features and Competition
@@ -40,7 +40,7 @@ state. The second and third features come from where RawCull already leads
 
 | Item | Value |
 | --- | --- |
-| Application source | [`2c0c483b`](https://github.com/rsyncOSX/RawCull/commit/2c0c483bf71b993bab795ca8f0f1bd955261b425), **3.5.4 build 481**, tagged `v3.5.4-481`, on `version-3.5.4` and `main`. Build 481 adds eye state; the rest of this page was reviewed at 3.5.3 build 480 ([`40a6dbf0`](https://github.com/rsyncOSX/RawCull/commit/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c)). Changes per release are in the [documentation index]({{< relref "_index.md" >}}#what-is-new-in-354) |
+| Application source | [`aae5c498`](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), **3.5.4 build 481**, tagged `v3.5.4-481`, on `main` (same source on `version-3.5.4`). Build 481 adds eye state, review fixes and a `SimilarityScoringModel` refactor that changes nothing visible; the rest of this page was reviewed at 3.5.3 build 480 ([`40a6dbf0`](https://github.com/rsyncOSX/RawCull/commit/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c)). Changes per release are in the [documentation index]({{< relref "_index.md" >}}#what-is-new-in-354) |
 | Distribution | App Store only. App Store availability was outside this source review |
 | Platform | Apple silicon, macOS 27 |
 | Competitor evidence | Vendor pages checked **12 December 2026** for Aftershoot, Capture One, Narrative and FilterPixel. Adobe's and Capture One's support pages refused automated reading; those rows rest on the **5 November 2026** check plus the vendors' release pages |

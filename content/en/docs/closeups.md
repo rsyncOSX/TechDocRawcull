@@ -3,12 +3,12 @@ title = "Close Up"
 linkTitle = "Close Up"
 description = "Compare detail across frames using manual regions, pinned references, recorded autofocus points and detected crops."
 weight = 42
-reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_commit = "aae5c4984f588307ccf343646d443260034a54fc"
 reviewed_version = "3.5.4"
 reviewed_build = 481
-reviewed_on = "2026-12-13"
-review_scope = "Checked against 3.5.4 build 481: added the eye badge, how it is measured and its cache; the rest as reviewed at build 480."
-lastmod = "2026-12-13"
+reviewed_on = "2026-12-14"
+review_scope = "Checked against 3.5.4 build 481 at aae5c498: eye-state cache tied to the face detector revision; the rest as reviewed at 2c0c483b."
+lastmod = "2026-12-14"
 +++
 
 Close Up is the inspection panel in the burst and Single Images workspace.
@@ -199,7 +199,9 @@ assessment or MCP assessment holds the [shared lease]({{< relref "/docs/ai/airun
 Eye states are cached on disk in `Caches/RawCull/EyeState`, next to the face
 evidence, and pruned after 30 days. A cache record is tied to the file, the
 thresholds, the Vision landmarks revision, the macOS version and the model, so
-switching Qwen on or off measures again. A badge loaded while Qwen was paused
+switching Qwen on or off measures again. A record made by an older face
+detector revision is never used, also not by the cache-only lookups of People
+Ranking. A badge loaded while Qwen was paused
 or failed uses the contours alone and is not cached, so a later load asks Qwen. [EyeState sources](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/RawCull/Intelligence/EyeState)
 
 ## Example workflow for a wildlife burst

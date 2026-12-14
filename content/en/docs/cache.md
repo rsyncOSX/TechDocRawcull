@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Memory Cache"
 date = "2026-05-19"
-lastmod = "2026-11-25"
+lastmod = "2026-12-14"
 weight = 20
 tags = ["memory", "cache", "evictions", "thumbnails"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_commit = "aae5c4984f588307ccf343646d443260034a54fc"
 reviewed_version = "3.5.4"
 reviewed_build = 481
-reviewed_on = "2026-12-13"
-review_scope = "Delta-verified against 3.5.4 build 481: the eye-state disk cache is described in Close Up; the cache layers described here are unchanged."
+reviewed_on = "2026-12-14"
+review_scope = "Checked against 3.5.4 build 481 at aae5c498: pressure floors and cache-named cleanup; the rest as reviewed at 2c0c483b."
 +++
 
 # Cache System
@@ -179,8 +179,8 @@ separate eviction-history or hit-rate diagnostics store.
 | Kernel event | RawCull response                                                                          |
 | ------------ | ----------------------------------------------------------------------------------------- |
 | `.normal`    | Restore cache configuration from settings/adaptive policy                                 |
-| `.warning`   | Reduce preview and grid cache cost limits to 60 percent of their current limits           |
-| `.critical`  | Clear both memory caches, reset accounting, set preview cache limit to 50 MiB until recovery |
+| `.warning`   | Reduce preview and grid cache cost limits to 60 percent of their current limits, never below 50 MiB (preview) or 16 MiB (grid) |
+| `.critical`  | Clear both memory caches, reset accounting, set preview limit to 50 MiB and grid limit to 16 MiB until recovery |
 
 The current pressure level is stored behind an `OSAllocatedUnfairLock` and
 exposed as a synchronous `nonisolated` property. This lets `MemoryViewModel`
@@ -192,6 +192,10 @@ read pressure state without an actor hop.
 schema-specific directory. Its filename is an MD5 hash of the complete cache
 identifier. MD5 is a fixed-width filesystem key here, not a security primitive.
 A corrupt JPEG is removed and treated as a cache miss, and writes are atomic.
+Cleanup, both of expired entries and of the legacy flat directory, deletes only
+files named the way the cache names them (32 lowercase hex characters and
+`.jpg`), so it never removes other files from a directory the cache points at.
+`FullSizeJPGDiskCache` uses the same name check when it prunes.
 Callers encode to Sendable `Data` before crossing the actor/task boundary.
 
 `FullSizeJPGDiskCache` stores larger embedded previews for the zoom overlay. It

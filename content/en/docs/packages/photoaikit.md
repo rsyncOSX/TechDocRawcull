@@ -3,17 +3,17 @@ author = "Thomas Evensen"
 title = "How PhotoAIKit Is Constructed"
 linkTitle = "PhotoAIKit Architecture"
 date = "2026-08-21"
-lastmod = "2026-11-25"
+lastmod = "2026-12-14"
 description = "A detailed guide to PhotoAIKit's contracts, CLIP image and text inference, semantic comparison, SAM 3 and EfficientSAM, workflows, storage, concurrency, and model identity."
 tags = ["ai", "swift-package", "clip", "semantic-search", "sam3", "architecture"]
 categories = ["technical details"]
 mermaid = true
 weight = 10
-reviewed_commit = "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_commit = "aae5c4984f588307ccf343646d443260034a54fc"
 reviewed_version = "3.5.4"
 reviewed_build = 481
-reviewed_on = "2026-12-13"
-review_scope = "Delta-verified against 3.5.4 build 481: the 3.1.0 pin is unchanged and the package sources were not reread."
+reviewed_on = "2026-12-14"
+review_scope = "Checked against 3.5.4 build 481 at aae5c498: host semantic-state ownership without the forwarding API; the rest as reviewed at 2c0c483b."
 +++
 
 # How PhotoAIKit Is Constructed
@@ -641,8 +641,9 @@ three use a `CGImage`. Their outputs and acceptance conditions differ.
 ## Host semantic-state ownership
 
 RawCull's `RawCullSemanticSearchModel` owns
-cached evidence, capability, hydration and query presentation, retained behind
-SimilarityScoringModel's existing API. The package still owns encoding and
+cached evidence, capability, hydration and query presentation, retained by
+`SimilarityScoringModel` as `semanticSearchModel`, which callers use directly
+(the forwarding API was removed in build 481). The package still owns encoding and
 comparison of compatible embeddings; this host extraction does not alter its
 models, artifact compatibility or ranking algorithms.
 

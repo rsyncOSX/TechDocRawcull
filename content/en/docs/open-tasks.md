@@ -2,12 +2,12 @@
 title: Open Tasks
 description: Every task from the former RawCull Docs folder that is not done yet, grouped by area, with what "done" means for each.
 weight: 96
-lastmod: 2026-12-13
-reviewed_commit: "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+lastmod: 2026-12-14
+reviewed_commit: "aae5c4984f588307ccf343646d443260034a54fc"
 reviewed_version: "3.5.4"
 reviewed_build: 481
-reviewed_on: "2026-12-13"
-review_scope: "Checked against 3.5.4 build 481: the SAM 3 qualification probes now run in RawCull-test; every other task is still open."
+reviewed_on: "2026-12-14"
+review_scope: "Checked against 3.5.4 build 481 at aae5c498: full Thread Sanitizer run recorded, SimilarityScoringModel split partly done; the rest as reviewed at 2c0c483b."
 ---
 
 This page replaces the `Docs` folder of the RawCull repository. It keeps only work that has **not** been done. It was written for version 3.5.1 (build 472) and rechecked against 3.5.3 build 478 ([108c4fa5](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3)); the only task finished since is the `periphery` run. Finished plans, test logs and decisions are left out. The full original documents are in git history at commit [`e32a93fa`](https://github.com/rsyncOSX/RawCull/tree/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs).
@@ -53,9 +53,9 @@ Reviewed against commit `0513a30e`. None of the findings is fixed at 3.5.3 build
 
 **Open product question.** Should **Clear caches** or a model-driven reindex erase reviewed and deferred decisions? Today they live in the same snapshot as derived scores, and the purge clears it. If they should survive, store manual decisions apart from derived scores, as ratings are in `CullingModel`. Then extract decision persistence from `BurstWorkflowController`. Decide this together with RC-02.
 
-**Not covered by that review** (it was a partial pass): actor reentrancy in `ScanAndCreateThumbnails`, `SharedMemoryCache` and `DiskCacheManager`, the 16 `Task.detached` uses, MCP job lifecycle and grant scope, and the large SwiftUI views. Also unverified: a full Thread Sanitizer run, frame-time measurements, a VoiceOver walkthrough, and entitlement and network audits of a packaged release.
+**Not covered by that review** (it was a partial pass): actor reentrancy in `ScanAndCreateThumbnails`, `SharedMemoryCache` and `DiskCacheManager`, the 16 `Task.detached` uses, MCP job lifecycle and grant scope, and the large SwiftUI views. A full Thread Sanitizer run has since passed (`make test-full`, 830 tests, 3.5.4 build 481 at `aae5c498`), and build 481 makes a superseded thumbnail preload stop and wait for the old one to drain. Still unverified: frame-time measurements, a VoiceOver walkthrough, and entitlement and network audits of a packaged release.
 
-**Refactoring candidates from the same review:** split decision persistence out of `BurstWorkflowController` first; then index supersession, waiters and completion out of `SimilarityScoringModel`.
+**Refactoring candidates from the same review:** split decision persistence out of `BurstWorkflowController` first; then index supersession, waiters and completion out of `SimilarityScoringModel`. Build 481 already moved burst grouping and the semantic-search forwarding layer out of that model; see [Code Complexity]({{< relref "code-complexity.md" >}}).
 
 ## SAM 3 pack and Core AI runtime
 
@@ -107,7 +107,7 @@ The 2026-11-21 review scored RawCull about 6.9 / 10, held down by build/CI (4.0)
 | 2 | **CI for RawCull.** Self-hosted runner on your Mac (label `xcode-27`, separate macOS user, own repositories only, no fork PRs). `ci.yml` on every PR and push to `main`: `lint`, `verify-ai-import-boundary`, `verify-model-provenance`, `test-scripts`, `test-mcp`, `test-smoke`. `nightly.yml`: `test-full` (Thread Sanitizer), the `RawCull` test plan in parallel 3× in a row, `test-performance` with results stored as an artifact. Require `ci.yml` on `main`. Find out whether the test host runs with `CODE_SIGNING_ALLOWED=NO` (the app uses a team-prefixed app group). Keep release, sharpness, combined-review and MCP-release targets manual. | M | A PR with a deliberate lint error fails, the same PR without it passes, and one nightly run is green. |
 | 3 | **CI for the five packages** (PhotoAIKit, PhotoAnalysisKit, PhotoEvidenceKit, RawCullCore, RawParserKit): `swift build` and `swift test`; PhotoAnalysisKit also with `--sanitize=thread`. A package release needs a green run on its tag. | S | Each package shows a green run on `main`. |
 | 4 | **Vision regression test.** Add `VisionConcurrencyRegressionTests` to `RawCullTests`: `activeProcessorCount × 3` concurrent feature prints through the shared `VisionFeaturePrintBackend` from `RawCullAIModelRuntime` plus the same number of `SharpnessScoringModel` scorings, with `.timeLimit(.minutes(1))`. If it fails on a loaded runner, capture a `sample` before raising the limit. | S | Passes 3 runs in a row in the nightly job. |
-| 7 | **Pay down the baseline**, one PR each: `identifier_name` (281 errors, 209 in tests; rename or add a looser nested `.swiftlint.yml` for `RawCullTests/`, pick one way); `force_unwrapping` in app code first (`CombinedReviewResponse.swift` 6, `ReviewImageSource.swift` 4); split the ~1,050-line `SimilarityScoringModel` into indexing, distance computation and presentation state (run `RawCullSimilarityFeatureTests` and `PhotoAIKitSimilarityMigrationTests` before and after). Run `make lint-baseline` after each PR so the baseline only shrinks, and track the error count. | M | 0 errors in `RawCull/`, no app type body over 600 lines. |
+| 7 | **Pay down the baseline**, one PR each: `identifier_name` (281 errors, 209 in tests; rename or add a looser nested `.swiftlint.yml` for `RawCullTests/`, pick one way); `force_unwrapping` in app code first (`CombinedReviewResponse.swift` 6, `ReviewImageSource.swift` 4); `SimilarityScoringModel` is down to about 780 lines after build 481 moved burst grouping out and removed the forwarding layer; keep indexing and ranking together. Run `make lint-baseline` after each PR so the baseline only shrinks, and track the error count. | M | 0 errors in `RawCull/`, no app type body over 600 lines. |
 | 8 | **Commit and release hygiene** (tag check is done): imperative commit titles that name the area, and no more "update"; a `commit-msg` hook in `Scripts/hooks/` installed by `make install-hooks`; squash-merge feature branches, one commit per plan step; a `CHANGELOG.md` section per tagged version; write these rules down for contributors. | XS | No "update" commits on `main` since the change; every shipped build has a tag and a changelog entry. |
 | 9 | **Coverage.** Enable code coverage in `RawCull.xctestplan` for the `RawCull` target (keep `test-smoke` without it), collect it nightly. Add `Scripts/CoverageReport.py` (`xcrun xccov view --report --json`, line coverage per `Intelligence/`, `Main/`, `Model/`, `Actors/`, `Views/`) with a `Test*.py`. Measure a week, then set minimums 2 points below for `Intelligence/`, `Main/` and `Model/`. Packages: `swift test --enable-code-coverage`, print the total, no minimum yet. | S | The nightly job publishes per-folder coverage and enforces the three minimums. |
 

@@ -3,13 +3,13 @@ title: File Read and Write Reference
 description: Files, folders, and persistent data touched by RawCull
 weight: 70
 mermaid: true
-lastmod: 2026-12-10
+lastmod: 2026-12-14
 
-reviewed_commit: "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_commit: "aae5c4984f588307ccf343646d443260034a54fc"
 reviewed_version: "3.5.4"
 reviewed_build: 481
-reviewed_on: "2026-12-13"
-review_scope: "Delta-verified against 3.5.4 build 481: no persisted path changed; the eye-state cache lives under Caches and is described in Close Up."
+reviewed_on: "2026-12-14"
+review_scope: "Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b."
 ---
 
 # File Read and Write Reference
@@ -55,7 +55,8 @@ Catalog reads include:
 - optional `focuspoints.json`.
 
 `DiscoverFiles` uses `RawFormatRegistry.allExtensions` so it follows the parser
-registry.
+registry, and skips hidden files (such as AppleDouble `._` companions) as
+`ScanFiles` does.
 
 ## App Support Files
 
@@ -205,8 +206,9 @@ The main-actor model loads once through `ensureLoaded()`. Encoding happens on
 the main actor from a consistent observable snapshot, and `SettingsFileWriter`
 performs directory creation and atomic writing through an actor. Background
 actors use `SettingsViewModel.shared.asyncgetsettings()` to obtain a Sendable
-`SavedSettings` value rather than reading observable properties across isolation
-boundaries.
+`SavedSettings` value. It first waits for the initial load, so a caller never
+gets the defaults in place of the saved settings. Callers take this value
+rather than reading observable properties across isolation boundaries.
 
 AI model selection and copy bookmarks are separate preferences and may still use
 `UserDefaults`; do not treat those as part of `settings.json` without an

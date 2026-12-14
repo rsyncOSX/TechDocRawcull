@@ -2,13 +2,13 @@
 title: RawCull Tech Documentation
 linkTitle: Documentation
 menu: { main: { weight: 20 } }
-lastmod: 2026-12-13
+lastmod: 2026-12-14
 
-reviewed_commit: "2c0c483bf71b993bab795ca8f0f1bd955261b425"
+reviewed_commit: "aae5c4984f588307ccf343646d443260034a54fc"
 reviewed_version: "3.5.4"
 reviewed_build: 481
-reviewed_on: "2026-12-13"
-review_scope: "Moved the baseline to 3.5.4 build 481, added What is new in 3.5.4 and moved the smoke count to 385. The 3.5.3 and 3.5.2 tables are unchanged."
+reviewed_on: "2026-12-14"
+review_scope: "Checked against 3.5.4 build 481 at aae5c498: baseline moved, fixes and code structure added to What is new, state ownership updated; the rest as reviewed at 2c0c483b."
 ---
 
 ## RawCull Developer Notes
@@ -145,13 +145,15 @@ because it shows both ownership and the complete lifetime of the operation.
 
 ## Reviewed source baseline
 
-Reviewed on **13 December 2026** against **RawCull 3.5.4 build 481**,
-commit [2c0c483b](https://github.com/rsyncOSX/RawCull/commit/2c0c483bf71b993bab795ca8f0f1bd955261b425), tagged `v3.5.4-481`. The commit
-is present on both `version-3.5.4` and `main`. The Xcode workspace resolves
+Reviewed on **14 December 2026** against **RawCull 3.5.4 build 481**,
+commit [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc) on `main`, tagged `v3.5.4-481`. The tag moved there from
+2c0c483b after the review fixes and the `SimilarityScoringModel` refactor were
+merged; `version-3.5.4` holds the same source. The Xcode workspace resolves
 25 remote pins. Every page was checked in full against build 478 and against the
 deltas to builds 480 and 481; see the
 [package snapshot]({{< relref "/docs/packages/_index.md" >}}),
 [build 481 review]({{< relref "/docs/update.md" >}}#354-build-481-review),
+[build 481 retag review]({{< relref "/docs/update.md" >}}#354-build-481-retag-review),
 [build 480 follow-up]({{< relref "/docs/update.md" >}}#353-build-480-follow-up) and
 [full-site review]({{< relref "/docs/update.md" >}}#353-build-478-full-site-review). The previous full-site
 baseline was 3.5.1 build 472. Historical measurements retain their original source revisions.
@@ -165,13 +167,15 @@ provides the application tour; its detailed method reference is separate.
 
 ## What is new in 3.5.4
 
-3.5.4 build 481, commit [2c0c483b](https://github.com/rsyncOSX/RawCull/commit/2c0c483bf71b993bab795ca8f0f1bd955261b425), tagged `v3.5.4-481`, on `version-3.5.4` and `main`. See the [build 481 review]({{< relref "/docs/update.md" >}}#354-build-481-review).
+3.5.4 build 481, commit [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), tagged `v3.5.4-481`, on `main`, with the same source on `version-3.5.4`. See the [build 481 review]({{< relref "/docs/update.md" >}}#354-build-481-review) and the [retag review]({{< relref "/docs/update.md" >}}#354-build-481-retag-review).
 
 | Area | Change | Guide |
 | --- | --- | --- |
 | Eye state | Each detected face in Close Up shows **Eyes open**, **Eyes closed** or **Eyes unclear**, measured from Vision eye contours and, when Qwen is installed, a one-word Qwen check of the eye line. **Settings › AI › Check eyes with Qwen** switches the Qwen check; it pauses while another AI task holds the lease | [Close Up]({{< relref "closeups.md" >}}#eye-state-on-human-faces), [AI Runtime]({{< relref "ai/airuntime.md" >}}#shared-inference-the-lease-and-the-generation-gate) |
 | People Ranking | Frames whose single face has closed eyes move last; the button's help says how many moved | [Burst Groups]({{< relref "burstgroup.md" >}}#people-ranking-in-the-comparison-workspace) |
 | Review | A report-selection retry now names the single-ID rule, so Qwen no longer repeats the allowed-ID list in every report key; a report that failed synthesis keeps its coverage limitations | [Full Review Execution]({{< relref "ai/full-review.md" >}}) |
+| Fixes | Memory-pressure warnings stop at 50 MiB (preview) and 16 MiB (grid) instead of shrinking toward 0, which `NSCache` treats as unlimited; file discovery skips hidden AppleDouble files; a new thumbnail preload waits for the old one to drain; disk cache cleanup deletes only cache-named files; Review no longer marks a previous finished run as cancelled and redoes a stage whose subject mask could not be saved | [Memory Pressure]({{< relref "memorypressure.md" >}}), [Thumbnails]({{< relref "thumbnail.md" >}}), [Full Review Execution]({{< relref "ai/full-review.md" >}}) |
+| Code structure | Burst grouping moved out of `SimilarityScoringModel` into `SimilarityBurstGroupingModel`, and the semantic-search forwarding layer was removed; no visible change | [Code Complexity]({{< relref "code-complexity.md" >}}), [Burst Groups]({{< relref "burstgroup.md" >}}) |
 | Packages and tests | Nine pins updated, among them PhotoAnalysisKit 1.4.3; still 25 pins. Opt-in performance, installed-model and release tests and their scripts moved to the separate RawCull-test repository; the smoke manifest expects 385 identifiers. Release tags now name the build (`v3.5.4-481`) | [Packages]({{< relref "packages/_index.md" >}}), [Developer guide]({{< relref "apidocs/rawcullapidoc.md" >}}#tests-and-release-checks) |
 
 ## What is new in 3.5.3
@@ -222,8 +226,10 @@ provides the application tour; its detailed method reference is separate.
 `BurstWorkflowController` retains [BurstReviewSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/BurstReviewSessionModel.swift)
 for review decisions, independently of viewport/image sessions.
 `SimilarityScoringModel` retains [RawCullSemanticSearchModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchModel.swift)
-for semantic evidence, provider configuration and queries, while keeping its
-existing forwarding API. Combined Review still has one mutable feature/run
+for semantic evidence, provider configuration and queries, and
+[SimilarityBurstGroupingModel.swift](https://github.com/rsyncOSX/RawCull/blob/aae5c4984f588307ccf343646d443260034a54fc/RawCull/Intelligence/Similarity/SimilarityBurstGroupingModel.swift) for burst groups. Callers
+reach both directly, as `semanticSearchModel` and `burstGrouping`; the old
+forwarding API was removed in build 481. Combined Review still has one mutable feature/run
 owner, with orchestration, work support and comparison in separate extensions.
 
 Preload workers await disk saves before releasing worker slots, but release
