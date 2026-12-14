@@ -1,16 +1,39 @@
 ---
 title: Documentation Review Record
-description: The 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
+description: The 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
 weight: 95
 lastmod: 2026-12-14
-reviewed_commit: "aae5c4984f588307ccf343646d443260034a54fc"
+reviewed_commit: "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version: "3.5.4"
-reviewed_build: 481
+reviewed_build: 482
 reviewed_on: "2026-12-14"
-review_scope: "Recorded the build 481 retag review and moved the baseline to aae5c498; the earlier records below are kept."
+review_scope: "Recorded the build 482 review; the baseline in data/documentation-review.json stays at build 481 (aae5c498). The earlier records below are kept."
 ---
 
 # Documentation Review Record
+
+## 3.5.4 build 482 review
+
+On **14 December 2026** the review compared **RawCull 3.5.4 build 482**, commit [02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637), tagged `v3.5.4-482` on `main`, with build 481 at [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc). `version-3.5.4` ([f6f2b61e](https://github.com/rsyncOSX/RawCull/commit/f6f2b61e8bbd1cea929bb460303f7609b38c9388)) holds the same source. Both lockfiles are unchanged, so the 25 pins are those of build 481.
+
+| Change | Main paths |
+| --- | --- |
+| People Ranking ranks frames with several faces: faces matched frame to frame by overlap (at least 0.3, one to one), the face-size check per face, each frame scored by its least detailed face relative to that face's best frame, and frames where any face has closed eyes moved last. A changed face count or an unmatched face stops the ranking and names the frame. `EyeStateResult.frameState` and `EyeStatePolicy.frame` replace `singleFaceState`; the face strip shows **N faces ready** instead of *Multiple faces detected* ([d8cd7148](https://github.com/rsyncOSX/RawCull/commit/d8cd71486e5b22c43f527fea520dbb25def9a7fd)) | `PeopleRankingPreview.swift`, `EyeState.swift`, `EyeAwarePeopleRanking.swift`, `BurstDetectedFacesView.swift`, `BurstWorkspaceFilmstrip.swift`, `BurstCloseUpTests.swift`, `EyeStateTests.swift` |
+| Build 482 ([f6f2b61e](https://github.com/rsyncOSX/RawCull/commit/f6f2b61e8bbd1cea929bb460303f7609b38c9388)) | `README.md`, `project.pbxproj`: 3.5.4, build 482 |
+
+**Findings that affect readers.** People Ranking no longer stops on a frame with several faces; it ranks groups, and one soft face or one blink spoils a group frame. The frame marked *Most face detail* is, for groups, the frame whose weakest face holds up best. The new alerts are *The number of faces changes at …* and *The faces in … could not be matched to the previous frame*. A face seen in only some frames, such as a passer-by, stops the ranking. The overlap tolerance is experimental and has not been measured on labelled group bursts. [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#people-ranking-in-the-comparison-workspace), [Features and Competition]({{< relref "/docs/newfeatures.md" >}}#shipped-eye-state), [What is new in 3.5.4]({{< relref "/docs/_index.md" >}}#what-is-new-in-354)
+
+The review read the full source diff from aae5c498 to 02d117d4: nine paths. The selector named 28 candidate pages, no unmapped paths and no pin changes. Most pages were listed only because they watch `README.md`, the project file or whole folders such as `Intelligence/`, `RawCullTests/` or `Views/ComparisonGridView/`. Every candidate page was searched for People Ranking, the changed types and members, the face strip labels and the single-face rule; only the three pages below needed a change. The People Ranking and eye-state suites passed (28 tests). `make test-full` was not run for this build.
+
+| Page | Build 482 outcome |
+| --- | --- |
+| [burstgroup.md]({{< relref "/docs/burstgroup.md" >}}) | People Ranking for groups: matching, weakest-face score, stop conditions; any closed face moves a frame last |
+| [newfeatures.md]({{< relref "/docs/newfeatures.md" >}}) | Application source moved to 02d117d4; groups in the capability table, the closed-eye verdict, rank 1 and the shipped eye-state table; a test step for group ranking |
+| [_index.md]({{< relref "/docs/_index.md" >}}) | *What is new in 3.5.4* names build 482 and adds *People Ranking for groups*; a note under the reviewed baseline |
+
+**RawCull-test.** The copied sources and tests were synced to build 482 ([80843acb](https://github.com/rsyncOSX/RawCull-test/commit/80843acb1ae0b526938b479e5447b656915a38f8)); `make check-drift` shows no changed copies. `EvaluatePeopleRanking.py --group` now also matches faces automatically the way the app does, moves closed-eye frames last, and reports whether the matching agrees with labelled tracks (group policy version 2, [1c334c15](https://github.com/rsyncOSX/RawCull-test/commit/1c334c1518e3b1b8313bb614addb9e9a85bda589)).
+
+**Baseline.** Not advanced. `data/documentation-review.json` still records build 481 at aae5c498, so the selector will keep listing these 28 pages until the baseline moves to 02d117d4 with fresh page hashes. Pages other than the three above keep `reviewed_build: 481`.
 
 ## 3.5.4 build 481 retag review
 
