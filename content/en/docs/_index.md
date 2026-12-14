@@ -4,11 +4,11 @@ linkTitle: Documentation
 menu: { main: { weight: 20 } }
 lastmod: 2026-12-14
 
-reviewed_commit: "aae5c4984f588307ccf343646d443260034a54fc"
+reviewed_commit: "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version: "3.5.4"
-reviewed_build: 481
+reviewed_build: 482
 reviewed_on: "2026-12-14"
-review_scope: "Checked against 3.5.4 build 481 at aae5c498: baseline moved, fixes and code structure added to What is new, state ownership updated; the rest as reviewed at 2c0c483b."
+review_scope: "Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b."
 ---
 
 ## RawCull Developer Notes
@@ -158,6 +158,12 @@ deltas to builds 480 and 481; see the
 [full-site review]({{< relref "/docs/update.md" >}}#353-build-478-full-site-review). The previous full-site
 baseline was 3.5.1 build 472. Historical measurements retain their original source revisions.
 
+Build 482 ([02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637),
+tagged `v3.5.4-482`) changes only People Ranking, which now ranks groups. The pages
+that describe it, [Burst Groups]({{< relref "burstgroup.md" >}}#people-ranking-in-the-comparison-workspace),
+[Features and Competition]({{< relref "newfeatures.md" >}}) and
+[What is new in 3.5.4](#what-is-new-in-354), are updated for it; the rest stays reviewed at build 481.
+
 Read [Viewer Architecture and Keyboard Ownership]({{< relref "viewer-architecture.md" >}})
 for screen sessions, task identity and key routing, and
 [RAW Formats and Exposure Inspection]({{< relref "raw-inspection.md" >}})
@@ -167,12 +173,13 @@ provides the application tour; its detailed method reference is separate.
 
 ## What is new in 3.5.4
 
-3.5.4 build 481, commit [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), tagged `v3.5.4-481`, on `main`, with the same source on `version-3.5.4`. See the [build 481 review]({{< relref "/docs/update.md" >}}#354-build-481-review) and the [retag review]({{< relref "/docs/update.md" >}}#354-build-481-retag-review).
+3.5.4 build 482, commit [02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637), tagged `v3.5.4-482`, on `main`, with the same source on `version-3.5.4`. Build 482 adds People Ranking for groups. Build 481 was commit [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), tagged `v3.5.4-481`. See the [build 481 review]({{< relref "/docs/update.md" >}}#354-build-481-review) and the [retag review]({{< relref "/docs/update.md" >}}#354-build-481-retag-review).
 
 | Area | Change | Guide |
 | --- | --- | --- |
 | Eye state | Each detected face in Close Up shows **Eyes open**, **Eyes closed** or **Eyes unclear**, measured from Vision eye contours and, when Qwen is installed, a one-word Qwen check of the eye line. **Settings › AI › Check eyes with Qwen** switches the Qwen check; it pauses while another AI task holds the lease | [Close Up]({{< relref "closeups.md" >}}#eye-state-on-human-faces), [AI Runtime]({{< relref "ai/airuntime.md" >}}#shared-inference-the-lease-and-the-generation-gate) |
-| People Ranking | Frames where any face has closed eyes move last, groups included; the button's help says how many moved | [Burst Groups]({{< relref "burstgroup.md" >}}#people-ranking-in-the-comparison-workspace) |
+| People Ranking | Frames whose face has closed eyes move last; the button's help says how many moved | [Burst Groups]({{< relref "burstgroup.md" >}}#people-ranking-in-the-comparison-workspace) |
+| People Ranking for groups | Build 482: People Ranking also ranks frames with several faces. Each face is matched to the face it overlaps most in the previous frame, and a frame scores by its least detailed face, so one soft face spoils it. A frame where any face has closed eyes moves last. A changed face count, an unmatched face or faces that vary too much in size stop the ranking, and the alert names the frame. The face strip shows **N faces ready** instead of a warning | [Burst Groups]({{< relref "burstgroup.md" >}}#people-ranking-in-the-comparison-workspace) |
 | Review | A report-selection retry now names the single-ID rule, so Qwen no longer repeats the allowed-ID list in every report key; a report that failed synthesis keeps its coverage limitations | [Full Review Execution]({{< relref "ai/full-review.md" >}}) |
 | Fixes | Memory-pressure warnings stop at 50 MiB (preview) and 16 MiB (grid) instead of shrinking toward 0, which `NSCache` treats as unlimited; file discovery skips hidden AppleDouble files; a new thumbnail preload waits for the old one to drain; disk cache cleanup deletes only cache-named files; Review no longer marks a previous finished run as cancelled and redoes a stage whose subject mask could not be saved | [Memory Pressure]({{< relref "memorypressure.md" >}}), [Thumbnails]({{< relref "thumbnail.md" >}}), [Full Review Execution]({{< relref "ai/full-review.md" >}}) |
 | Code structure | Burst grouping moved out of `SimilarityScoringModel` into `SimilarityBurstGroupingModel`, and the semantic-search forwarding layer was removed; no visible change | [Code Complexity]({{< relref "code-complexity.md" >}}), [Burst Groups]({{< relref "burstgroup.md" >}}) |
