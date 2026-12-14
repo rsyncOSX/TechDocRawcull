@@ -7,7 +7,7 @@ reviewed_commit: "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version: "3.5.4"
 reviewed_build: 482
 reviewed_on: "2026-12-14"
-review_scope: "Recorded the build 482 review; the baseline in data/documentation-review.json stays at build 481 (aae5c498). The earlier records below are kept."
+review_scope: "Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
 ---
 
 # Documentation Review Record
@@ -33,7 +33,7 @@ The review read the full source diff from aae5c498 to 02d117d4: nine paths. The 
 
 **RawCull-test.** The copied sources and tests were synced to build 482 ([80843acb](https://github.com/rsyncOSX/RawCull-test/commit/80843acb1ae0b526938b479e5447b656915a38f8)); `make check-drift` shows no changed copies. `EvaluatePeopleRanking.py --group` now also matches faces automatically the way the app does, moves closed-eye frames last, and reports whether the matching agrees with labelled tracks (group policy version 2, [1c334c15](https://github.com/rsyncOSX/RawCull-test/commit/1c334c1518e3b1b8313bb614addb9e9a85bda589)).
 
-**Baseline.** Not advanced. `data/documentation-review.json` still records build 481 at aae5c498, so the selector will keep listing these 28 pages until the baseline moves to 02d117d4 with fresh page hashes. Pages other than the three above keep `reviewed_build: 481`.
+**Baseline.** `data/documentation-review.json` now records build 482 at 02d117d4 on `main`, with the previous commit aae5c498, the unchanged 25 pins and a fresh hash for every page. The watch paths are unchanged. Every page that carried aae5c498 as `reviewed_commit` now carries 02d117d4 and `reviewed_build: 482`; the 39 pages not edited for this build are marked delta-verified and keep their content and `lastmod`. XMPSidecarKit keeps its package revision as `reviewed_commit`.
 
 ## 3.5.4 build 481 retag review
 
@@ -432,8 +432,8 @@ silently requalified by an empty app diff.
 For a manual comparison:
 
 ```sh
-git -C /path/to/RawCull log --oneline aae5c4984f588307ccf343646d443260034a54fc..HEAD
-git -C /path/to/RawCull diff --stat aae5c4984f588307ccf343646d443260034a54fc..HEAD
+git -C /path/to/RawCull log --oneline 02d117d44d9714f5e1459c3e272daf5f31052637..HEAD
+git -C /path/to/RawCull diff --stat 02d117d44d9714f5e1459c3e272daf5f31052637..HEAD
 ```
 
 After reviewing the candidate pages, record the new actual commit, project

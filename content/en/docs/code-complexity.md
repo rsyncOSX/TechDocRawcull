@@ -9,11 +9,11 @@ tags = ["complexity", "refactoring", "swift", "swiftui"]
 categories = ["technical details"]
 weight = 90
 
-reviewed_commit = "aae5c4984f588307ccf343646d443260034a54fc"
+reviewed_commit = "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version = "3.5.4"
-reviewed_build = 481
+reviewed_build = 482
 reviewed_on = "2026-12-14"
-review_scope = "Remeasured at 3.5.4 build 481 (aae5c498, after the SimilarityScoringModel refactor) with a rewritten heuristic script; the most connected nodes come from the graphify graph rebuilt on 2026-12-14 just before that refactor."
+review_scope = "Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Remeasured at 3.5.4 build 481 (aae5c498, after the SimilarityScoringModel refactor) with a rewritten heuristic script; the most connected nodes come from the graphify graph rebuilt on 2026-12-14 just before that refactor."
 +++
 
 # Code Complexity Assessment

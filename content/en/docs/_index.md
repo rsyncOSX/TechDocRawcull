@@ -8,7 +8,7 @@ reviewed_commit: "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version: "3.5.4"
 reviewed_build: 482
 reviewed_on: "2026-12-14"
-review_scope: "Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b."
+review_scope: "Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new and the baseline moved to build 482; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b."
 ---
 
 ## RawCull Developer Notes
@@ -145,12 +145,14 @@ because it shows both ownership and the complete lifetime of the operation.
 
 ## Reviewed source baseline
 
-Reviewed on **14 December 2026** against **RawCull 3.5.4 build 481**,
-commit [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc) on `main`, tagged `v3.5.4-481`. The tag moved there from
+Reviewed on **14 December 2026** against **RawCull 3.5.4 build 482**,
+commit [02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637) on `main`, tagged `v3.5.4-482`;
+`version-3.5.4` holds the same source. Build 481 was [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), tagged `v3.5.4-481`, where the tag moved from
 2c0c483b after the review fixes and the `SimilarityScoringModel` refactor were
-merged; `version-3.5.4` holds the same source. The Xcode workspace resolves
+merged. The Xcode workspace resolves
 25 remote pins. Every page was checked in full against build 478 and against the
-deltas to builds 480 and 481; see the
+deltas to builds 480, 481 and 482; see the
+[build 482 review]({{< relref "/docs/update.md" >}}#354-build-482-review),
 [package snapshot]({{< relref "/docs/packages/_index.md" >}}),
 [build 481 review]({{< relref "/docs/update.md" >}}#354-build-481-review),
 [build 481 retag review]({{< relref "/docs/update.md" >}}#354-build-481-retag-review),
@@ -158,11 +160,10 @@ deltas to builds 480 and 481; see the
 [full-site review]({{< relref "/docs/update.md" >}}#353-build-478-full-site-review). The previous full-site
 baseline was 3.5.1 build 472. Historical measurements retain their original source revisions.
 
-Build 482 ([02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637),
-tagged `v3.5.4-482`) changes only People Ranking, which now ranks groups. The pages
+Build 482 changes only People Ranking, which now ranks groups. The pages
 that describe it, [Burst Groups]({{< relref "burstgroup.md" >}}#people-ranking-in-the-comparison-workspace),
 [Features and Competition]({{< relref "newfeatures.md" >}}) and
-[What is new in 3.5.4](#what-is-new-in-354), are updated for it; the rest stays reviewed at build 481.
+[What is new in 3.5.4](#what-is-new-in-354), are updated for it; the others are delta-verified at build 482.
 
 Read [Viewer Architecture and Keyboard Ownership]({{< relref "viewer-architecture.md" >}})
 for screen sessions, task identity and key routing, and
