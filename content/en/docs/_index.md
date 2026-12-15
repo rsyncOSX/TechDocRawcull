@@ -4,11 +4,11 @@ linkTitle: Documentation
 menu: { main: { weight: 20 } }
 lastmod: 2026-12-15
 
-reviewed_commit: "02d117d44d9714f5e1459c3e272daf5f31052637"
+reviewed_commit: "157b91580d61b1ce05cf2d5e058c04cb11f69f9b"
 reviewed_version: "3.5.4"
-reviewed_build: 482
-reviewed_on: "2026-12-14"
-review_scope: "Updated 15 December 2026 for the three changes listed under What is new at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new and the baseline moved to build 482; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b."
+reviewed_build: 483
+reviewed_on: "2026-12-15"
+review_scope: "Checked against 3.5.4 build 483 at 157b9158: the three changes listed under What is new. Before that: Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new and the baseline moved to build 482; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b."
 ---
 
 ## RawCull Developer Notes
@@ -145,13 +145,14 @@ because it shows both ownership and the complete lifetime of the operation.
 
 ## Reviewed source baseline
 
-Reviewed on **14 December 2026** against **RawCull 3.5.4 build 482**,
-commit [02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637) on `main`, tagged `v3.5.4-482`;
-`version-3.5.4` holds the same source. Build 481 was [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), tagged `v3.5.4-481`, where the tag moved from
+Reviewed on **15 December 2026** against **RawCull 3.5.4 build 483**,
+commit [157b9158](https://github.com/rsyncOSX/RawCull/commit/157b91580d61b1ce05cf2d5e058c04cb11f69f9b) on `version-3.5.4`, tagged `v3.5.4-483`;
+`main` holds the same source. Build 482 was [02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637). Build 481 was [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), tagged `v3.5.4-481`, where the tag moved from
 2c0c483b after the review fixes and the `SimilarityScoringModel` refactor were
 merged. The Xcode workspace resolves
 25 remote pins. Every page was checked in full against build 478 and against the
-deltas to builds 480, 481 and 482; see the
+deltas to builds 480, 481, 482 and 483; see the
+[build 483 review]({{< relref "/docs/update.md" >}}#354-build-483-review),
 [build 482 review]({{< relref "/docs/update.md" >}}#354-build-482-review),
 [package snapshot]({{< relref "/docs/packages/_index.md" >}}),
 [build 481 review]({{< relref "/docs/update.md" >}}#354-build-481-review),
@@ -160,10 +161,12 @@ deltas to builds 480, 481 and 482; see the
 [full-site review]({{< relref "/docs/update.md" >}}#353-build-478-full-site-review). The previous full-site
 baseline was 3.5.1 build 472. Historical measurements retain their original source revisions.
 
-Build 482 changes only People Ranking, which now ranks groups. The pages
+Build 483 changes sharpness size, review marks and the one-click burst actions; the
+[build 483 review]({{< relref "/docs/update.md" >}}#354-build-483-review) lists the pages updated for it.
+Build 482 changed only People Ranking, which now ranks groups. The pages
 that describe it, [Burst Groups]({{< relref "burstgroup.md" >}}#people-ranking-in-the-comparison-workspace),
 [Features and Competition]({{< relref "newfeatures.md" >}}) and
-[What is new in 3.5.4](#what-is-new-in-354), are updated for it; the others are delta-verified at build 482.
+[What is new in 3.5.4](#what-is-new-in-354), were updated for it. All other pages are delta-verified at build 483.
 
 Read [Viewer Architecture and Keyboard Ownership]({{< relref "viewer-architecture.md" >}})
 for screen sessions, task identity and key routing, and
@@ -174,7 +177,7 @@ provides the application tour; its detailed method reference is separate.
 
 ## What is new in 3.5.4
 
-3.5.4 build 482, commit [02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637), tagged `v3.5.4-482`, on `main`, with the same source on `version-3.5.4`. Build 482 adds People Ranking for groups. Build 481 was commit [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), tagged `v3.5.4-481`. See the [build 481 review]({{< relref "/docs/update.md" >}}#354-build-481-review) and the [retag review]({{< relref "/docs/update.md" >}}#354-build-481-retag-review).
+3.5.4 build 483, commit [157b9158](https://github.com/rsyncOSX/RawCull/commit/157b91580d61b1ce05cf2d5e058c04cb11f69f9b), tagged `v3.5.4-483`, on `version-3.5.4`, with the same source on `main`. Build 483 scores sharpness at 1,024 px, keeps review marks with the ratings and stops the one-click actions from rejecting frames; see the [build 483 review]({{< relref "/docs/update.md" >}}#354-build-483-review). Build 482, commit [02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637), added People Ranking for groups. Build 481 was commit [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), tagged `v3.5.4-481`. See the [build 481 review]({{< relref "/docs/update.md" >}}#354-build-481-review) and the [retag review]({{< relref "/docs/update.md" >}}#354-build-481-retag-review).
 
 | Area | Change | Guide |
 | --- | --- | --- |
@@ -184,9 +187,9 @@ provides the application tour; its detailed method reference is separate.
 | Review | A report-selection retry now names the single-ID rule, so Qwen no longer repeats the allowed-ID list in every report key; a report that failed synthesis keeps its coverage limitations | [Full Review Execution]({{< relref "ai/full-review.md" >}}) |
 | Fixes | Memory-pressure warnings stop at 50 MiB (preview) and 16 MiB (grid) instead of shrinking toward 0, which `NSCache` treats as unlimited; file discovery skips hidden AppleDouble files; a new thumbnail preload waits for the old one to drain; disk cache cleanup deletes only cache-named files; Review no longer marks a previous finished run as cancelled and redoes a stage whose subject mask could not be saved | [Memory Pressure]({{< relref "memorypressure.md" >}}), [Thumbnails]({{< relref "thumbnail.md" >}}), [Full Review Execution]({{< relref "ai/full-review.md" >}}) |
 | Code structure | Burst grouping moved out of `SimilarityScoringModel` into `SimilarityBurstGroupingModel`, and the semantic-search forwarding layer was removed; no visible change | [Code Complexity]({{< relref "code-complexity.md" >}}), [Burst Groups]({{< relref "burstgroup.md" >}}) |
-| Sharpness size | After build 482: sharpness is scored at 1,024 px or more instead of 512 px, because burst picks changed too easily at the smaller size. Catalogs scored before need scoring once more ([c7944f78](https://github.com/rsyncOSX/RawCull/commit/c7944f78082c06371aaac473b077f29dca82d680)) | [Detailed Sharpness Scoring]({{< relref "detailsharpnessscoring.md" >}}#preset-and-quality) |
-| Keep Best and Keep Top Two | After build 482: they rate their picks and leave every other frame unchanged; before, they rejected the rest of the burst ([f035eb92](https://github.com/rsyncOSX/RawCull/commit/f035eb92d2000e66927657d273bd94d941eda7a0)) | [Burst Groups]({{< relref "burstgroup.md" >}}#user-actions) |
-| Review marks | After build 482: reviewed and deferred marks are saved with the ratings, so Delete Cache, reindexing and long catalog paths no longer lose them ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)) | [Burst Groups]({{< relref "burstgroup.md" >}}#review-marks) |
+| Sharpness size | Build 483: sharpness is scored at 1,024 px or more instead of 512 px, because burst picks changed too easily at the smaller size. Catalogs scored before need scoring once more ([c7944f78](https://github.com/rsyncOSX/RawCull/commit/c7944f78082c06371aaac473b077f29dca82d680)) | [Detailed Sharpness Scoring]({{< relref "detailsharpnessscoring.md" >}}#preset-and-quality) |
+| Keep Best and Keep Top Two | Build 483: they rate their picks and leave every other frame unchanged; before, they rejected the rest of the burst ([f035eb92](https://github.com/rsyncOSX/RawCull/commit/f035eb92d2000e66927657d273bd94d941eda7a0)) | [Burst Groups]({{< relref "burstgroup.md" >}}#user-actions) |
+| Review marks | Build 483: reviewed and deferred marks are saved with the ratings, so Delete Cache, reindexing and long catalog paths no longer lose them ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)) | [Burst Groups]({{< relref "burstgroup.md" >}}#review-marks) |
 | Packages and tests | Nine pins updated, among them PhotoAnalysisKit 1.4.3; still 25 pins. Opt-in performance, installed-model and release tests and their scripts moved to the separate RawCull-test repository; the smoke manifest expects 385 identifiers. Release tags now name the build (`v3.5.4-481`) | [Packages]({{< relref "packages/_index.md" >}}), [Developer guide]({{< relref "apidocs/rawcullapidoc.md" >}}#tests-and-release-checks) |
 
 ## What is new in 3.5.3
@@ -249,7 +252,7 @@ each file's grid gate before the save. See
 October 25 catalog reference, coalesced progress, cache-state limits and deferred
 validation. The phase 3–6 encoder, grid and source-load candidates were deferred; reduced
 sampled main-thread work does not establish faster loading or smoother frames.
-The smoke manifest expects 386 unique test identifiers at 5fe2e055, after build 482; build 481 expected 385, build 478 expected 382 and build 472 384. [Test targets](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/Makefile)
+The smoke manifest expects 386 unique test identifiers at build 483; build 481 expected 385, build 478 expected 382 and build 472 384. [Test targets](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/Makefile)
 
 ## RAW previews in ZoomView
 

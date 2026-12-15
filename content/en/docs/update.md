@@ -1,30 +1,33 @@
 ---
 title: Documentation Review Record
-description: The 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
+description: The 3.5.4 build 483 review, the 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
 weight: 95
 lastmod: 2026-12-15
-reviewed_commit: "02d117d44d9714f5e1459c3e272daf5f31052637"
+reviewed_commit: "157b91580d61b1ce05cf2d5e058c04cb11f69f9b"
 reviewed_version: "3.5.4"
-reviewed_build: 482
-reviewed_on: "2026-12-14"
-review_scope: "Updated 15 December 2026 for the changes made after build 482 at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
+reviewed_build: 483
+reviewed_on: "2026-12-15"
+review_scope: "Checked against 3.5.4 build 483 at 157b9158: recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
 ---
 
 # Documentation Review Record
 
-## Changes after 3.5.4 build 482
+## 3.5.4 build 483 review
 
-On **15 December 2026** the pages below were updated for three commits on `version-3.5.4` that come after build 482 and have no build number of their own yet. This is **not a full review**: the recorded baseline in `data/documentation-review.json` stays at build 482, 02d117d4, and the next review must cover this delta for every page.
+On **15 December 2026** the review compared **RawCull 3.5.4 build 483**, commit [157b9158](https://github.com/rsyncOSX/RawCull/commit/157b91580d61b1ce05cf2d5e058c04cb11f69f9b), tagged `v3.5.4-483` on `version-3.5.4`, with build 482 at [02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637). `main` (64890455) holds the same source. Both lockfiles are unchanged, so the 25 pins are those of build 482. The tag `v3.5.4-482` on GitHub has since moved to d686a545, which differs from 02d117d4 only in `README.md` and `Scripts/VerifyAIImportBoundary.sh`.
 
 | Change | Main paths |
 | --- | --- |
 | Sharpness is scored at 1,024 px or more; smaller saved sizes are raised when settings load ([c7944f78](https://github.com/rsyncOSX/RawCull/commit/c7944f78082c06371aaac473b077f29dca82d680)) | `SharpnessScoringOptions.swift`, `SettingsViewModel.swift`, `ScoringParametersSheetView.swift` |
 | Keep Best and Keep Top Two no longer reject the other frames ([f035eb92](https://github.com/rsyncOSX/RawCull/commit/f035eb92d2000e66927657d273bd94d941eda7a0)) | `BurstWorkflowController+Grouping.swift` |
 | RC-02: review marks saved with the ratings; burst cache files named by digest ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)) | `CullingModel.swift`, `SavedFiles.swift`, `BurstAnalysisCache.swift`, `CacheSettingsTab.swift` |
+| Build 483, and README sections on scoring size and review marks ([157b9158](https://github.com/rsyncOSX/RawCull/commit/157b91580d61b1ce05cf2d5e058c04cb11f69f9b)) | `README.md`, `project.pbxproj` |
 
-`make test-full` passed at 5fe2e055: 843 tests with Thread Sanitizer. The smoke manifest expects 386 identifiers. The changes were not tried in the running app. The measurements come from RawCull-test's `make burst-agreement`.
+The review read the full source diff from 02d117d4 to 157b9158: 22 paths. The selector named 35 candidate pages, no unmapped paths and no pin changes. Every page was searched for the scoring size, Keep Best and Keep Top Two, review marks, the burst cache and Delete Cache; the pages below needed a change.
 
-| Page | Outcome |
+`make test-full` passed on the source of 157b9158: 843 tests with Thread Sanitizer. The smoke manifest expects 386 identifiers. The changes were not tried in the running app. The measurements come from RawCull-test's `make burst-agreement`.
+
+| Page | Build 483 outcome |
 | --- | --- |
 | [burstgroup.md]({{< relref "/docs/burstgroup.md" >}}) | New *Review Marks* section, one-click actions, what high confidence means, cache file names |
 | [detailsharpnessscoring.md]({{< relref "/docs/detailsharpnessscoring.md" >}}), [focusmask.md]({{< relref "/docs/focusmask.md" >}}) | 1,024 px default and minimum, with the measurement |
@@ -32,7 +35,10 @@ On **15 December 2026** the pages below were updated for three commits on `versi
 | [internal API]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}), [developer guide]({{< relref "/docs/apidocs/rawcullapidoc.md" >}}) | Keep Best, Keep Top Two, troubleshooting, smoke count |
 | [open-tasks.md]({{< relref "/docs/open-tasks.md" >}}) | RC-02 and its product question closed |
 | [newfeatures.md]({{< relref "/docs/newfeatures.md" >}}) | Measured agreement added; the guided burst cull moved to rank 1 and eye state to rank 3 |
-| [_index.md]({{< relref "/docs/_index.md" >}}) | The three changes listed under *What is new in 3.5.4* |
+| [concurrency.md]({{< relref "/docs/concurrency.md" >}}), [code-complexity.md]({{< relref "/docs/code-complexity.md" >}}) | `CullingModel` also owns review marks; the size of `BurstWorkflowController` |
+| [_index.md]({{< relref "/docs/_index.md" >}}) | The three changes listed under *What is new in 3.5.4*; baseline moved to build 483 |
+
+**Baseline.** `data/documentation-review.json` now records build 483 at 157b9158, with the previous commit 02d117d4, the unchanged 25 pins and a fresh hash for every page. The watch paths are unchanged. Pages not edited for this build are marked delta-verified and keep their content and `lastmod`. XMPSidecarKit keeps its package revision as `reviewed_commit`.
 
 ## 3.5.4 build 482 review
 
@@ -455,8 +461,8 @@ silently requalified by an empty app diff.
 For a manual comparison:
 
 ```sh
-git -C /path/to/RawCull log --oneline 02d117d44d9714f5e1459c3e272daf5f31052637..HEAD
-git -C /path/to/RawCull diff --stat 02d117d44d9714f5e1459c3e272daf5f31052637..HEAD
+git -C /path/to/RawCull log --oneline 157b91580d61b1ce05cf2d5e058c04cb11f69f9b..HEAD
+git -C /path/to/RawCull diff --stat 157b91580d61b1ce05cf2d5e058c04cb11f69f9b..HEAD
 ```
 
 After reviewing the candidate pages, record the new actual commit, project

@@ -8,11 +8,11 @@ tags = ["sharpness", "focus", "scoring", "vision", "metal", "saliency"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "02d117d44d9714f5e1459c3e272daf5f31052637"
+reviewed_commit = "157b91580d61b1ce05cf2d5e058c04cb11f69f9b"
 reviewed_version = "3.5.4"
-reviewed_build = 482
-reviewed_on = "2026-12-14"
-review_scope = "Updated 15 December 2026 for the 1,024 px scoring size at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478."
+reviewed_build = 483
+reviewed_on = "2026-12-15"
+review_scope = "Checked against 3.5.4 build 483 at 157b9158: the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478."
 +++
 
 # Detailed Sharpness Scoring

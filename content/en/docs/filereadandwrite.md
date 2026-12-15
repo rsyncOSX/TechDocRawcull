@@ -5,11 +5,11 @@ weight: 70
 mermaid: true
 lastmod: 2026-12-15
 
-reviewed_commit: "02d117d44d9714f5e1459c3e272daf5f31052637"
+reviewed_commit: "157b91580d61b1ce05cf2d5e058c04cb11f69f9b"
 reviewed_version: "3.5.4"
-reviewed_build: 482
-reviewed_on: "2026-12-14"
-review_scope: "Updated 15 December 2026 for review marks at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b."
+reviewed_build: 483
+reviewed_on: "2026-12-15"
+review_scope: "Checked against 3.5.4 build 483 at 157b9158: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b."
 ---
 
 # File Read and Write Reference
@@ -319,8 +319,8 @@ membership signatures, omits `.none`, filters missing file references and
 restores compatible decisions onto current group IDs. Groups without a valid
 signature cannot restore state. The stored schema is unchanged.
 
-`BurstReviewSessionModel` owns live decisions; the burst workflow and coordinator
-retain persistence orchestration. Thumbnail preload now also owns its saves
+`BurstReviewSessionModel` owns live decisions. Since build 483 the burst workflow
+saves them through `CullingModel` with the ratings; the snapshot keeps a copy. Thumbnail preload now also owns its saves
 through completion: each worker awaits saving before returning its slot. The
 interactive save path is unchanged.
 

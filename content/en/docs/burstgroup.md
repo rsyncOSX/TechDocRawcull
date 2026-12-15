@@ -8,11 +8,11 @@ tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "02d117d44d9714f5e1459c3e272daf5f31052637"
+reviewed_commit = "157b91580d61b1ce05cf2d5e058c04cb11f69f9b"
 reviewed_version = "3.5.4"
-reviewed_build = 482
-reviewed_on = "2026-12-14"
-review_scope = "Updated 15 December 2026 for review marks and one-click ratings at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
+reviewed_build = 483
+reviewed_on = "2026-12-15"
+review_scope = "Checked against 3.5.4 build 483 at 157b9158: review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
 +++
 
 # Burst Groups
@@ -472,7 +472,7 @@ the most recent burst action is retained for undo.
 
 ## Review Marks
 
-Reviewed, deferred and decision-applied marks are decisions, so since [5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48) they are
+Reviewed, deferred and decision-applied marks are decisions, so since build 483 ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)) they are
 stored with the ratings in `savedfiles.json`, not only in the burst snapshot.
 `SavedFiles.burstReviewStates` holds one `BurstReviewStateSnapshot` per marked
 burst, keyed by the burst's member paths.
@@ -540,7 +540,8 @@ more. A file with an old name is still read, and is removed after the next save.
   selection/fallback behavior.
 - Update the sharpness scoring signature when score meaning changes.
 - Keep review-state decoding backward compatible and preserve signature-based
-  restoration across regrouping.
+  restoration across regrouping. Save marks through `CullingModel`, never only in
+  the burst snapshot.
 - Keep manual winner overrides durable across cache invalidation and UUID
   remapping.
 - Treat high confidence plus available sharpness scores as the one-click culling

@@ -4,16 +4,16 @@ title = "Code Complexity Assessment"
 linkTitle = "Code Complexity"
 description = "Where RawCull's source is large, dense, or hard to follow, and what to refactor first."
 date = "2026-11-30"
-lastmod = "2026-12-14"
+lastmod = "2026-12-15"
 tags = ["complexity", "refactoring", "swift", "swiftui"]
 categories = ["technical details"]
 weight = 90
 
-reviewed_commit = "02d117d44d9714f5e1459c3e272daf5f31052637"
+reviewed_commit = "157b91580d61b1ce05cf2d5e058c04cb11f69f9b"
 reviewed_version = "3.5.4"
-reviewed_build = 482
-reviewed_on = "2026-12-14"
-review_scope = "Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Remeasured at 3.5.4 build 481 (aae5c498, after the SimilarityScoringModel refactor) with a rewritten heuristic script; the most connected nodes come from the graphify graph rebuilt on 2026-12-14 just before that refactor."
+reviewed_build = 483
+reviewed_on = "2026-12-15"
+review_scope = "Checked against 3.5.4 build 483 at 157b9158: BurstWorkflowController size remeasured. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Remeasured at 3.5.4 build 481 (aae5c498, after the SimilarityScoringModel refactor) with a rewritten heuristic script; the most connected nodes come from the graphify graph rebuilt on 2026-12-14 just before that refactor."
 +++
 
 # Code Complexity Assessment
@@ -42,7 +42,7 @@ This is the main structural problem. Several types are split across `+Something.
 | `MCPAnalysisController` | ~1,430 | 4 | Setup, analysis and follow-ups in one controller. |
 | `CombinedReviewFeature` | ~1,310 | 5 | The whole AI review pipeline: planning, segmentation, synthesis, manifest. |
 | `CatalogController` | ~1,000 | 7 | Spread over Loading, AIAnalysis, Sharpness, Similarity and more. Acts as a coordinator for most features. |
-| `BurstWorkflowController` | ~920 | 2 | `BurstWorkflowController+Grouping.swift` alone has about 54 functions: analysis lifecycle, re-grouping, user actions, review queue, undo and persistence. |
+| `BurstWorkflowController` | ~950 | 2 | `BurstWorkflowController+Grouping.swift` alone has about 54 functions: analysis lifecycle, re-grouping, user actions, review queue, undo and persistence. |
 | `AnalysisJobStore` | ~830 | 2 | MCP job state and follow-ups, in the `RawCullMCP` tool rather than the app target. |
 | `SimilarityScoringModel` | ~730 | 1 | Embeddings and indexing, and similarity ranking. Down from about 1,050 lines: build 481 moved burst grouping into `SimilarityBurstGroupingModel` (about 260 lines) and removed the forwarding layer into `RawCullSemanticSearchModel`. |
 | `BurstCullingWorkspaceView` | ~710 | 1 | A single view holding a lot of state. It has grown by about 120 lines since this page was first written. |

@@ -8,11 +8,11 @@ tags = ["API"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "02d117d44d9714f5e1459c3e272daf5f31052637"
+reviewed_commit = "157b91580d61b1ce05cf2d5e058c04cb11f69f9b"
 reviewed_version = "3.5.4"
-reviewed_build = 482
-reviewed_on = "2026-12-14"
-review_scope = "Updated 15 December 2026 for review marks, one-click ratings and the smoke count at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number."
+reviewed_build = 483
+reviewed_on = "2026-12-15"
+review_scope = "Checked against 3.5.4 build 483 at 157b9158: review marks, one-click ratings and the smoke count. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number."
 +++
 
 
@@ -286,7 +286,7 @@ Read exact direct and transitive pins in [Package.resolved](https://github.com/r
 
 | Command | What it verifies |
 | --- | --- |
-| `make test-smoke` | Enumerates the smoke manifest before running the selected critical paths. It expects 386 unique test identifiers at 5fe2e055, after build 482 (385 in build 481, 382 in build 478, 384 in build 472). |
+| `make test-smoke` | Enumerates the smoke manifest before running the selected critical paths. It expects 386 unique test identifiers in build 483 (385 in build 481, 382 in build 478, 384 in build 472). |
 | `make test-full` | Copies the app version and build number into the README (`make sync-readme-version`), then runs the RawCull plan serially with Thread Sanitizer. It can therefore leave `README.md` modified. |
 | `make sync-readme-version` | Runs `Scripts/SyncReadmeVersion.sh`. With `--check` the script changes nothing and fails when the README is out of date. |
 | `make test-performance` | Verifies the performance selection and runs that plan. |
@@ -294,7 +294,7 @@ Read exact direct and transitive pins in [Package.resolved](https://github.com/r
 
 Since build 481 the opt-in tests that need real photos or installed models live in the separate [RawCull-test](https://github.com/rsyncOSX/RawCull-test/tree/66b104c7a911989742f242f6573d5d9890c5b659) repository: `make combinedreviewtest`, `make combinedinputstest`, `make combinedselectiontest`, `make releasesharpnesstest`, `make releaseafcomparison`, `make catalog-performance`, `make qwentest` and the eye-state calibration (`make eyestatetest`, `make eyestatecheck`). RawCull-test copies the RawCull sources those tests need and pins the same packages; `make check-drift` there reports copies that differ from RawCull. RawCull keeps the `RawCull`, `Smoke` and `Performance` test plans.
 
-For a release candidate, tag the clean commit `v<marketing version>-<build number>`, for example `v3.5.4-481`, and run `make release-check`. Since build 481 there is one tag per build, because several builds can share a marketing version. It runs preflight (including tag-on-HEAD and model provenance), the AI import boundary, MCP helper and Release store tests, then smoke tests. Confirm app and downloader build numbers match. Upload with `make upload-app-store`, which since build 481 uses the project's build number so App Store Connect shows the same build as the tag (`BUILD_NUMBER=N` overrides it; `make upload-internal` keeps Xcode-managed numbers). Install the processed build through TestFlight, verify its model downloads and workflows, then submit that tested build in App Store Connect. Upload and submission are separate steps. Releases go through the App Store only, because the model asset downloads rule out a DMG release. The Makefile still has a Developer ID DMG path (`make build`), but since 3.5.1 the release metadata tests no longer check a DMG name in the README. [Make targets](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/Makefile) · [Release checklist](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/README.md)
+For a release candidate, tag the clean commit `v<marketing version>-<build number>`, for example `v3.5.4-483`, and run `make release-check`. Since build 481 there is one tag per build, because several builds can share a marketing version. It runs preflight (including tag-on-HEAD and model provenance), the AI import boundary, MCP helper and Release store tests, then smoke tests. Confirm app and downloader build numbers match. Upload with `make upload-app-store`, which since build 481 uses the project's build number so App Store Connect shows the same build as the tag (`BUILD_NUMBER=N` overrides it; `make upload-internal` keeps Xcode-managed numbers). Install the processed build through TestFlight, verify its model downloads and workflows, then submit that tested build in App Store Connect. Upload and submission are separate steps. Releases go through the App Store only, because the model asset downloads rule out a DMG release. The Makefile still has a Developer ID DMG path (`make build`), but since 3.5.1 the release metadata tests no longer check a DMG name in the README. [Make targets](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/Makefile) · [Release checklist](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/README.md)
 
 ## Architecture and ownership
 
@@ -624,7 +624,7 @@ worker slot and catalog grant through completion. See
 [Performance Measurement]({{< relref "../performance.md" >}}) for the
 cache-preserved recordings and the unproven backlog-performance benefit.
 
-The smoke manifest expects 386 unique identifiers after build 482 (385 at build 481, 382 at build 478); parameterized invocations
+The smoke manifest expects 386 unique identifiers at build 483 (385 at build 481, 382 at build 478); parameterized invocations
 are separate from identifier counts. `make releaseafcomparison`, in RawCull-test since build 481, is an additional
 opt-in real-photo export/comparison workflow, not a production scoring change.
 
