@@ -2,7 +2,7 @@
 author = "Thomas Evensen"
 title = "RawCull Developer Guide"
 date = "2026-10-15"
-lastmod = "2026-12-13"
+lastmod = "2026-12-15"
 weight = 20
 tags = ["API"]
 categories = ["technical details"]
@@ -12,7 +12,7 @@ reviewed_commit = "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version = "3.5.4"
 reviewed_build = 482
 reviewed_on = "2026-12-14"
-review_scope = "Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number."
+review_scope = "Updated 15 December 2026 for review marks, one-click ratings and the smoke count at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number."
 +++
 
 
@@ -286,7 +286,7 @@ Read exact direct and transitive pins in [Package.resolved](https://github.com/r
 
 | Command | What it verifies |
 | --- | --- |
-| `make test-smoke` | Enumerates the smoke manifest before running the selected critical paths. Build 481 expects 385 unique test identifiers (382 in build 478, 384 in build 472). |
+| `make test-smoke` | Enumerates the smoke manifest before running the selected critical paths. It expects 386 unique test identifiers at 5fe2e055, after build 482 (385 in build 481, 382 in build 478, 384 in build 472). |
 | `make test-full` | Copies the app version and build number into the README (`make sync-readme-version`), then runs the RawCull plan serially with Thread Sanitizer. It can therefore leave `README.md` modified. |
 | `make sync-readme-version` | Runs `Scripts/SyncReadmeVersion.sh`. With `--check` the script changes nothing and fails when the README is out of date. |
 | `make test-performance` | Verifies the performance selection and runs that plan. |
@@ -409,7 +409,7 @@ RawCull helps you choose photographs to keep. A catalog is a folder of photograp
 1. **Open a folder.** Choose a small RAW catalog first and allow scanning to finish. RawCull is focused on Sony ARW workflows; support for a camera's metadata and previews depends on its format.
 2. **Review photographs.** Browse thumbnails, enlarge a frame, and compare detail. Focus points and sharpness overlays are evidence to inspect, not a replacement for your judgment.
 3. **Record decisions.** Use the rating/tag/reject controls. A rejection records a culling decision; it does not delete the original photograph.
-4. **Compare related frames.** Open burst comparison and inspect recommended candidates. Applying Keep Best or Keep Top Two changes the group's ratings; undo is available for the last captured burst action.
+4. **Compare related frames.** Open burst comparison and inspect recommended candidates. Keep Best rates the recommended frame 3 stars, and Keep Top Two adds 2 stars for the second; the other frames keep their ratings. Undo is available for the last captured burst action.
 5. **Try optional local AI.** Install the required models through AI settings and complete their licence prompts. CLIP supports search, SAM 3 supports subject masks, and Qwen provides photo assessments. These features run locally; downloading model assets requires connectivity.
 6. **Check the input scope.** Review can use selected or tagged photos. Semantic search also narrows the active working set; clear it when you want the ordinary catalog again.
 7. **Export keepers.** Export JPEGs or copy RAWs to a chosen folder. Use copy dry run to inspect the planned operation. Check final completion and any per-file errors, then verify destination files.
@@ -487,7 +487,7 @@ Maintenance: change comments in the same review as their function contract. DocC
 | Combined Review shows observations only | Synthesis failed or evidence was insufficient | Read retained observations and coverage limits; do not relabel them as a completed recommendation. |
 | JPEG export partially fails | Per-file decode/write messages and destination access | Retain successful output, fix the named cause and retry affected files. |
 | Copy failed, but the details table is empty or short | The table drops the last 11 output records, including failure diagnostics | Read the summary and the copy outcome. See [open source findings]({{< relref "/docs/update.md" >}}#open-source-findings). |
-| Reviewed or deferred marks are gone | **Delete Cache** was used, or the catalog path is very long | Marks live in the burst snapshot. Ratings are stored separately. |
+| Reviewed or deferred marks are gone | In build 482 and earlier, **Delete Cache**, a reindex or a very long catalog path could remove them. Later, the burst may have different members | Later versions save marks with the ratings. A mark belongs to one exact set of frames, so a burst that gained or lost a frame is open again. |
 | RAW copy does not start | Typed `CopyStartupFailure` | Check active scope, rsync configuration, source/destination access and writable include-list storage. |
 | Dry run completes but destination is empty | `CopyOperation.dryRun` | Run an actual copy after reviewing the preview. A dry run is not an export. |
 | Test manifest verification fails | Changed suite names/selectors or counts | Update the source, response file and expected enumeration inventory together when the change is intentional. |
@@ -624,7 +624,7 @@ worker slot and catalog grant through completion. See
 [Performance Measurement]({{< relref "../performance.md" >}}) for the
 cache-preserved recordings and the unproven backlog-performance benefit.
 
-The smoke manifest expects 385 unique identifiers at build 481 (382 at build 478); parameterized invocations
+The smoke manifest expects 386 unique identifiers after build 482 (385 at build 481, 382 at build 478); parameterized invocations
 are separate from identifier counts. `make releaseafcomparison`, in RawCull-test since build 481, is an additional
 opt-in real-photo export/comparison workflow, not a production scoring change.
 

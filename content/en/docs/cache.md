@@ -2,7 +2,7 @@
 author = "Thomas Evensen"
 title = "Memory Cache"
 date = "2026-05-19"
-lastmod = "2026-12-14"
+lastmod = "2026-12-15"
 weight = 20
 tags = ["memory", "cache", "evictions", "thumbnails"]
 categories = ["technical details"]
@@ -12,7 +12,7 @@ reviewed_commit = "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version = "3.5.4"
 reviewed_build = 482
 reviewed_on = "2026-12-14"
-review_scope = "Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors and cache-named cleanup; the rest as reviewed at 2c0c483b."
+review_scope = "Updated 15 December 2026 for review marks at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors and cache-named cleanup; the rest as reviewed at 2c0c483b."
 +++
 
 # Cache System
@@ -222,7 +222,7 @@ records are ignored or removed individually.
 - sharpness scores and saliency info,
 - burst groups and boundary evidence,
 - ranking results,
-- review states,
+- a copy of the review marks (the saved ones are in `savedfiles.json`),
 - a digest of the descriptor-and-payload artifact set.
 
 A snapshot is accepted only when the catalog, file count, every file's
@@ -271,8 +271,10 @@ Saved Combined reports, masks, retained inputs and history are user-visible
 evidence, even though this action groups them under cache cleanup. They are
 deleted by the confirmed action. Do not describe every Settings cache entry as
 losslessly regenerable: rerunning inference need not reproduce the same report.
-The burst snapshots cleared by the same action also hold reviewed and deferred
-marks, which no analysis can recreate.
+Reviewed and deferred marks are kept: they are saved with the ratings in
+`savedfiles.json`, and marks that exist only in a burst snapshot are moved there
+before the snapshots are cleared. See
+[Burst Groups]({{< relref "burstgroup.md" >}}#review-marks).
 Original photos, settings and downloaded model packs are outside this purge.
 
 Saved Files has its own confirmed deletion action and size accounting. Read

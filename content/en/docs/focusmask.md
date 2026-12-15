@@ -2,7 +2,7 @@
 author = "Thomas Evensen"
 title = "Focus Mask and Sharpness"
 date = "2026-08-21"
-lastmod = "2026-12-09"
+lastmod = "2026-12-15"
 weight = 40
 tags = ["sharpness", "focus", "vision", "metal"]
 categories = ["technical details"]
@@ -12,7 +12,7 @@ reviewed_commit = "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version = "3.5.4"
 reviewed_build = 482
 reviewed_on = "2026-12-14"
-review_scope = "Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478."
+review_scope = "Updated 15 December 2026 for the 1,024 px scoring size at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478."
 +++
 
 # Focus Mask And Sharpness
@@ -92,20 +92,17 @@ Birds and Wildlife preset.
 The selected thumbnail setting is normalized before decode:
 
 ```text
-effective size = min(max(user value, quality minimum), 2048)
-
-quality minimum:
-  Fast           512
-  Balanced       768
-  High Precision 1024
+effective size = min(max(user value, 1024), 2048)
 ```
 
-The UI currently offers 1024, 1536, and 2048 px choices. The quality minimum
-still matters for old settings and programmatic values. Embedded previews use
+1024 px is the default and the minimum at every quality ([c7944f78](https://github.com/rsyncOSX/RawCull/commit/c7944f78082c06371aaac473b077f29dca82d680)), and the UI offers
+1024, 1536, and 2048 px. A smaller size saved by an earlier version is raised when
+settings load, so those catalogs are scored again. The reason is measured in
+[Detailed Sharpness Scoring]({{< relref "detailsharpnessscoring.md" >}}#preset-and-quality). Embedded previews use
 RawParserKit's thumbnail loader. RAW demosaic uses `RawScoringDemosaic`: a
 `CIRAWFilter` with added sharpness off, detail 0.6, contrast 1.0 and exposure 0,
 scaled to the effective size and written as 8-bit sRGB. The size applies when
-scoring. A `SharpnessScoringModel` starts at 512 px and Fast quality until stored
+scoring. A `SharpnessScoringModel` starts at 1024 px and Fast quality until stored
 settings are applied.
 
 ## Analysis Descriptor And Cache Identity

@@ -2,13 +2,13 @@
 title: RawCull Tech Documentation
 linkTitle: Documentation
 menu: { main: { weight: 20 } }
-lastmod: 2026-12-14
+lastmod: 2026-12-15
 
 reviewed_commit: "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version: "3.5.4"
 reviewed_build: 482
 reviewed_on: "2026-12-14"
-review_scope: "Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new and the baseline moved to build 482; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b."
+review_scope: "Updated 15 December 2026 for the three changes listed under What is new at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new and the baseline moved to build 482; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b."
 ---
 
 ## RawCull Developer Notes
@@ -184,6 +184,9 @@ provides the application tour; its detailed method reference is separate.
 | Review | A report-selection retry now names the single-ID rule, so Qwen no longer repeats the allowed-ID list in every report key; a report that failed synthesis keeps its coverage limitations | [Full Review Execution]({{< relref "ai/full-review.md" >}}) |
 | Fixes | Memory-pressure warnings stop at 50 MiB (preview) and 16 MiB (grid) instead of shrinking toward 0, which `NSCache` treats as unlimited; file discovery skips hidden AppleDouble files; a new thumbnail preload waits for the old one to drain; disk cache cleanup deletes only cache-named files; Review no longer marks a previous finished run as cancelled and redoes a stage whose subject mask could not be saved | [Memory Pressure]({{< relref "memorypressure.md" >}}), [Thumbnails]({{< relref "thumbnail.md" >}}), [Full Review Execution]({{< relref "ai/full-review.md" >}}) |
 | Code structure | Burst grouping moved out of `SimilarityScoringModel` into `SimilarityBurstGroupingModel`, and the semantic-search forwarding layer was removed; no visible change | [Code Complexity]({{< relref "code-complexity.md" >}}), [Burst Groups]({{< relref "burstgroup.md" >}}) |
+| Sharpness size | After build 482: sharpness is scored at 1,024 px or more instead of 512 px, because burst picks changed too easily at the smaller size. Catalogs scored before need scoring once more ([c7944f78](https://github.com/rsyncOSX/RawCull/commit/c7944f78082c06371aaac473b077f29dca82d680)) | [Detailed Sharpness Scoring]({{< relref "detailsharpnessscoring.md" >}}#preset-and-quality) |
+| Keep Best and Keep Top Two | After build 482: they rate their picks and leave every other frame unchanged; before, they rejected the rest of the burst ([f035eb92](https://github.com/rsyncOSX/RawCull/commit/f035eb92d2000e66927657d273bd94d941eda7a0)) | [Burst Groups]({{< relref "burstgroup.md" >}}#user-actions) |
+| Review marks | After build 482: reviewed and deferred marks are saved with the ratings, so Delete Cache, reindexing and long catalog paths no longer lose them ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)) | [Burst Groups]({{< relref "burstgroup.md" >}}#review-marks) |
 | Packages and tests | Nine pins updated, among them PhotoAnalysisKit 1.4.3; still 25 pins. Opt-in performance, installed-model and release tests and their scripts moved to the separate RawCull-test repository; the smoke manifest expects 385 identifiers. Release tags now name the build (`v3.5.4-481`) | [Packages]({{< relref "packages/_index.md" >}}), [Developer guide]({{< relref "apidocs/rawcullapidoc.md" >}}#tests-and-release-checks) |
 
 ## What is new in 3.5.3
@@ -246,7 +249,7 @@ each file's grid gate before the save. See
 October 25 catalog reference, coalesced progress, cache-state limits and deferred
 validation. The phase 3–6 encoder, grid and source-load candidates were deferred; reduced
 sampled main-thread work does not establish faster loading or smoother frames.
-The build 481 smoke manifest expects 385 unique test identifiers; build 478 expected 382 and build 472 384. [Test targets](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/Makefile)
+The smoke manifest expects 386 unique test identifiers at 5fe2e055, after build 482; build 481 expected 385, build 478 expected 382 and build 472 384. [Test targets](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/Makefile)
 
 ## RAW previews in ZoomView
 

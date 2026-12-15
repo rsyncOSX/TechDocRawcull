@@ -2,12 +2,12 @@
 title: Open Tasks
 description: Every task from the former RawCull Docs folder that is not done yet, grouped by area, with what "done" means for each.
 weight: 96
-lastmod: 2026-12-14
+lastmod: 2026-12-15
 reviewed_commit: "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version: "3.5.4"
 reviewed_build: 482
 reviewed_on: "2026-12-14"
-review_scope: "Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: full Thread Sanitizer run recorded, SimilarityScoringModel split partly done; the rest as reviewed at 2c0c483b."
+review_scope: "Updated 15 December 2026 for RC-02, which is fixed at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: full Thread Sanitizer run recorded, SimilarityScoringModel split partly done; the rest as reviewed at 2c0c483b."
 ---
 
 This page replaces the `Docs` folder of the RawCull repository. It keeps only work that has **not** been done. It was written for version 3.5.1 (build 472) and rechecked against 3.5.3 build 478 ([108c4fa5](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3)); the only task finished since is the `periphery` run. Finished plans, test logs and decisions are left out. The full original documents are in git history at commit [`e32a93fa`](https://github.com/rsyncOSX/RawCull/tree/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs).
@@ -32,14 +32,13 @@ The user-facing MCP setup and tool reference is on the [MCP page]({{< relref "mc
 
 1. Quick bug fixes from the 3.4.9 review: RC-05, RC-07, RC-01, then the minimal RC-04 fix.
 2. SAM 3 pack: confirm the prompt length, then export and qualify a SAM 3-only pack. It can ship without a new app build.
-3. RC-02, together with the decision on whether **Clear caches** may erase review decisions.
-4. Lint baseline (step 1), then CI (steps 2–3) and the Vision regression test (step 4).
-5. RC-03 + RC-04 full fix, then RC-06 after measuring.
-6. Review follow-ups, lint pay-down, coverage and the remaining MCP TestFlight gates as time allows.
+3. Lint baseline (step 1), then CI (steps 2–3) and the Vision regression test (step 4).
+4. RC-03 + RC-04 full fix, then RC-06 after measuring.
+5. Review follow-ups, lint pay-down, coverage and the remaining MCP TestFlight gates as time allows.
 
 ## Bugs from the 3.4.9 review
 
-Reviewed against commit `0513a30e`. None of the findings is fixed at 3.5.3 build 478. RC-06 is narrower: 3.5.3 removed the burst map's catalog-wide dictionary, but `bestFrameFiles` still builds one. None of them modifies original photographs.
+Reviewed against commit `0513a30e`. RC-02 was fixed after build 482 ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)) and is no longer in the table; none of the others is fixed at 3.5.3 build 478. RC-06 is narrower: 3.5.3 removed the burst map's catalog-wide dictionary, but `bestFrameFiles` still builds one. None of them modifies original photographs.
 
 | Order | ID | Severity | Problem | Fix |
 |---|---|---|---|---|
@@ -47,11 +46,10 @@ Reviewed against commit `0513a30e`. None of the findings is fixed at 3.5.3 build
 | 2 | RC-07 | Nit/Low | The similarity sort comparator in `CatalogController+Loading.swift` returns `true` when comparing the anchor with itself, which breaks strict ordering. | `if lhs.id == anchorID { return rhs.id != anchorID }`. Test anchor vs. itself, anchor on each side, and tied distances. |
 | 3 | RC-01 | Nit (API hazard) | `ThumbnailLoader` checks `targetSize <= 200` before resolving a `0` request to the preview size, so a warm 200 px grid image can answer a preview request. No caller passes `0` today. | Compute `resolvedTargetSize(targetSize)` before the grid-cache branch and use it for admission and decoding. Test a `0` request with a warm 200 px cache and a 1,024 px setting. |
 | 4 | RC-04 | Medium | A late focus result can replace the image states of a newer group: `loadImages` never bumps `imageMutationRevision`. Trigger: a focus-setting change, then a group switch before regeneration finishes. | Minimal: at the top of `loadImages`, cancel `focusRegenerationTask` and bump the revision. Full: return focus results keyed by file and merge only focus fields (with RC-03). Also: the `.onChange(of: effectiveFocusConfig)` starts an unstructured `Task {}`. |
-| 5 | RC-02 | Medium | The burst cache filename is the base64 of the whole catalog path. Paths of about 188 bytes or more exceed the 255-byte limit (macOS error 63). The manual review-state save (`BurstAnalysisCoordinator.swift`, `save(_:catalog:)`) discards the failure, so reviewed/deferred decisions are lost silently. | Use a SHA-256 digest of `standardizedFileURL.absoluteString`, as `FaceEvidenceCache.recordURL` does. On a miss, read the legacy name only if it is ≤ 255 bytes, and delete it only after the new write succeeds. Return the save result and show a non-blocking "Couldn't save review state" notice plus a log line. Tests: deep-path round trip, legacy migration, failing writer then retry. |
 | 6 | RC-03 | Medium, narrow trigger | Reloading one comparison pane bumps the session-wide revision, so an in-flight bulk load is discarded and the other panes keep spinning. The policy test never checks panes B and C. | Keep a `Set<FileItem.ID>` of files reloaded since the bulk load started; if the generation still matches, publish the bulk result for every other file. Also clear `bulkLoadTask` / `bulkLoadGeneration` on rejection. Test both completion orders through the injected image service. |
 | 7 | RC-06 | Low | `BurstCullingWorkspaceView.bestFrameFiles` builds a catalog-wide dictionary on every evaluation, and `files`, `selectedFile` and `closeUpFiles` each evaluate it again. | Measure first. Then filter the catalog once by `Set(rankedIDs)` and order by rank, or reuse an existing ID lookup. Count builds while navigating a small burst in a large catalog. |
 
-**Open product question.** Should **Clear caches** or a model-driven reindex erase reviewed and deferred decisions? Today they live in the same snapshot as derived scores, and the purge clears it. If they should survive, store manual decisions apart from derived scores, as ratings are in `CullingModel`. Then extract decision persistence from `BurstWorkflowController`. Decide this together with RC-02.
+**Decided with RC-02.** Clearing caches or reindexing no longer erases reviewed and deferred decisions: `CullingModel` stores them with the ratings in `savedfiles.json`. See [Burst Groups]({{< relref "burstgroup.md" >}}#review-marks). One gap is left: after **Delete Saved Files**, a burst snapshot that still exists can restore its copy of the marks.
 
 **Not covered by that review** (it was a partial pass): actor reentrancy in `ScanAndCreateThumbnails`, `SharedMemoryCache` and `DiskCacheManager`, the 16 `Task.detached` uses, MCP job lifecycle and grant scope, and the large SwiftUI views. A full Thread Sanitizer run has since passed (`make test-full`, 830 tests, 3.5.4 build 481 at `aae5c498`), and build 481 makes a superseded thumbnail preload stop and wait for the old one to drain. Still unverified: frame-time measurements, a VoiceOver walkthrough, and entitlement and network audits of a packaged release.
 

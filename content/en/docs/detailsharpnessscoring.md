@@ -2,7 +2,7 @@
 author = "Thomas Evensen"
 title = "Detailed Sharpness Scoring"
 date = "2026-08-21"
-lastmod = "2026-12-13"
+lastmod = "2026-12-15"
 weight = 41
 tags = ["sharpness", "focus", "scoring", "vision", "metal", "saliency"]
 categories = ["technical details"]
@@ -12,7 +12,7 @@ reviewed_commit = "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version = "3.5.4"
 reviewed_build = 482
 reviewed_on = "2026-12-14"
-review_scope = "Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478."
+review_scope = "Updated 15 December 2026 for the 1,024 px scoring size at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478."
 +++
 
 # Detailed Sharpness Scoring
@@ -140,13 +140,20 @@ so the f/8 aperture fallback can reduce Auto's subject weight to 0.55.
 
 | Quality        |               Package fine-detail weight | RawCull minimum size | Requested concurrency |
 | -------------- | ---------------------------------------: | -------------------: | ------------------: |
-| Fast           |                                        0 |                  512 |                   6 |
-| Balanced       |                            at least 0.25 |                  768 |                   4 |
+| Fast           |                                        0 |                 1024 |                   6 |
+| Balanced       |                            at least 0.25 |                 1024 |                   4 |
 | High Precision | at least 0.45 and classification enabled |                 1024 |                   3 |
 
-The effective maximum pixel size is clamped between the quality minimum
-and 2048; a nonpositive setting resolves to 2048. RAW demosaic further caps
+The effective maximum pixel size is clamped between 1024, the default and minimum
+for every quality, and 2048; a nonpositive setting resolves to 2048. RAW demosaic further caps
 concurrency at two. Embedded-preview scoring uses the quality limit in the table. The shared Vision gate serializes blocking request bodies across these jobs. [SharpnessScoringModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift)
+
+**Why not smaller.** Up to build 482, Fast used 512 px and Balanced 768 px. The
+same 336 bursts (2,123 photos, default settings) were scored at three sizes. Of the
+high-confidence picks made at 512 px, 49 % were still the pick at 2048 px; at
+1024 px, 97 % were. A full run, grouping included, took 88 s at 512 px, 109 s at
+1024 px and 155 s at 2048 px on one Mac. 2048 px is more detailed, not a proven
+truth, so this shows stable picks rather than correct ones. Changed in [c7944f78](https://github.com/rsyncOSX/RawCull/commit/c7944f78082c06371aaac473b077f29dca82d680).
 
 Protected by: [RawCullTests/SharpnessScoringTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/SharpnessScoringTests.swift) preset, quality, size,
 and concurrency assertions; package policy also has

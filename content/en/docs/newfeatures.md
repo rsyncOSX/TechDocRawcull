@@ -3,7 +3,7 @@ author = "Thomas Evensen"
 title = "RawCull Features and Competition"
 linkTitle = "Features and Competition"
 date = "2026-09-01"
-lastmod = "2026-12-14"
+lastmod = "2026-12-15"
 description = "What RawCull 3.5.4 does today, how it compares with the most popular culling applications, and which features to build next, ranked and explained."
 tags = ["roadmap", "features", "culling", "ai", "competition", "xmp", "faces", "mcp"]
 categories = ["technical details"]
@@ -14,7 +14,7 @@ reviewed_commit = "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version = "3.5.4"
 reviewed_build = 482
 reviewed_on = "2026-12-14"
-review_scope = "Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups; eye state as reviewed at build 481 (aae5c498); the rest as reviewed at 2c0c483b."
+review_scope = "Updated 15 December 2026 at 5fe2e055, after build 482: measured burst-pick agreement and a new ranking; the reviewed baseline is unchanged. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups; eye state as reviewed at build 481 (aae5c498); the rest as reviewed at 2c0c483b."
 +++
 
 # RawCull Features and Competition
@@ -26,23 +26,27 @@ face and animal close-ups with an eye state per face, semantic search, a single 
 presets, and an MCP server for desktop AI clients. Ratings and rejects reach
 editors through XMP sidecars.
 
-The largest gap of the last review, **eye state per face**, which Capture One,
-Lightroom Classic, Narrative, Aftershoot and FilterPixel all report, has a first
-version in **3.5.4 build 481**: every detected face gets an open, closed or
-unclear badge, and People Ranking moves closed-eye frames last. **Build 482**
-extends People Ranking to group frames, where one blink or one soft face now
-spoils the frame. Eye state is
-conservative: with Qwen it called no open face closed on a labelled set, but found only
-about half of the closed faces. Rank 1 is therefore now to qualify and widen eye
-state. The second and third features come from where RawCull already leads
-(inspectable burst evidence) and from the automation photographers expect
-(a conservative whole-shoot first pass). See the [ranked list](#ranked-next-features).
+**What to do next changed on 15 December 2026.** RawCull's burst picks were compared
+with the photographer's own choices for the first time, and they matched no more
+often than chance. Sharpness finds technically good frames; it does not predict the
+favourite among them. The next headline is therefore a **guided burst cull** that
+sets soft frames aside and lets the photographer choose the moment, not more
+automatic picking and not a longer feature list. See
+[Measured burst-pick agreement](#measured-burst-pick-agreement) and the
+[ranked list](#ranked-next-features).
+
+**Eye state per face**, the largest gap of the previous review, has a first version
+since build 481, and build 482 extends People Ranking to groups. It called no open
+face closed on a labelled set with Qwen, but found only about half of the closed
+faces. Improving it moves to rank 3, because it matters most for portraits, where
+Capture One, Lightroom Classic and Narrative are strongest, and least for the
+wildlife and action bursts where RawCull's AF evidence counts.
 
 ## Baseline and evidence
 
 | Item | Value |
 | --- | --- |
-| Application source | [`02d117d4`](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637), **3.5.4 build 482**, tagged `v3.5.4-482`, on `main` (same source on `version-3.5.4`). Build 482 adds People Ranking for groups. Build 481 ([`aae5c498`](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc)) added eye state, review fixes and a `SimilarityScoringModel` refactor that changes nothing visible; the rest of this page was reviewed at 3.5.3 build 480 ([`40a6dbf0`](https://github.com/rsyncOSX/RawCull/commit/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c)). Changes per release are in the [documentation index]({{< relref "_index.md" >}}#what-is-new-in-354) |
+| Application source | [`02d117d4`](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637), **3.5.4 build 482**, tagged `v3.5.4-482`, on `main` (same source on `version-3.5.4`). Build 482 adds People Ranking for groups. Build 481 ([`aae5c498`](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc)) added eye state, review fixes and a `SimilarityScoringModel` refactor that changes nothing visible; the rest of this page was reviewed at 3.5.3 build 480 ([`40a6dbf0`](https://github.com/rsyncOSX/RawCull/commit/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c)). Three later changes are included, at 5fe2e055 on `version-3.5.4`: sharpness at 1,024 px ([c7944f78](https://github.com/rsyncOSX/RawCull/commit/c7944f78082c06371aaac473b077f29dca82d680)), one-click actions that no longer reject ([f035eb92](https://github.com/rsyncOSX/RawCull/commit/f035eb92d2000e66927657d273bd94d941eda7a0)) and saved review marks ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)). Changes per release are in the [documentation index]({{< relref "_index.md" >}}#what-is-new-in-354) |
 | Distribution | App Store only. App Store availability was outside this source review |
 | Platform | Apple silicon, macOS 27 |
 | Competitor evidence | Vendor pages checked **12 December 2026** for Aftershoot, Capture One, Narrative and FilterPixel. Adobe's and Capture One's support pages refused automated reading; those rows rest on the **5 November 2026** check plus the vendors' release pages |
@@ -60,7 +64,7 @@ platform and release. Check prices and minimum OS versions before purchase.
 | RAW browsing | Dedicated ARW, NEF and DNG paths, embedded previews, cached thumbnails, viewport-sized and full-resolution developed-RAW display | Generic formats use macOS decoding; extension recognition is not a tested camera-support guarantee |
 | Broader format admission | Canon CR2/CR3/CRW, Fujifilm RAF, Olympus ORF, Panasonic RW2, Pentax PEF and other registered RAW extensions | Camera, compression and OS support still need qualification; generic admission adds no vendor AF parsing |
 | Focus inspection | Sony and Nikon AF points rotated into the upright frame, focus masks, full-frame, salient-subject and AF-region sharpness. Ranking uses the gain-invariant focus ratio, compared within each burst | A recorded AF location is not proof that the intended subject is sharp; scores depend on the analyzed render and do not compare across bursts |
-| Burst review | Similarity grouping, ranked candidates with confidence and cautions, comparison, review/defer state, a bar that names the measured, ranked and AI best frames when they differ. **Previous/Next Burst** visit only open bursts, **Mark Reviewed** moves on, and the **Burst Map** shows every burst's state and AI assessment | Grouping and ranking assist the photographer; they do not establish a universally best photograph. Reviewed and deferred marks share the burst cache (RC-02) |
+| Burst review | Similarity grouping, ranked candidates with confidence and cautions, comparison, review/defer state, a bar that names the measured, ranked and AI best frames when they differ. **Previous/Next Burst** visit only open bursts, **Mark Reviewed** moves on, and the **Burst Map** shows every burst's state and AI assessment | Grouping and ranking assist the photographer; they do not establish a universally best photograph. Reviewed and deferred marks are saved with the ratings since 5fe2e055. High confidence means clearly sharpest by the score, not best photograph |
 | Close Up | Manual crop comparison across frames with pinned references, saved regions, linked pan/zoom, JPG or developed-RAW source and **Use AF point**. In a burst, each card shows the burst evidence (sharpness, burst rank, Best Frame score, AF point, score source) and the recommended frame explains itself; values that do not compare are withheld with a reason | Linked pan/zoom copies inspection state; it does not track the same subject across frames. Sharpness is measured around the AF point or on the main subject, never on the card's manual region |
 | Faces and animals | Automatic strip with human face crops and a local preview detail value, plus animal head and eye crops from Vision landmarks. Since build 481 each face shows **Eyes open / closed / unclear**, from eye-contour aperture and, when installed, a one-word Qwen check of the eye line. **People Ranking** reorders a burst by face evidence and moves frames where any face has closed eyes last. Since build 482 it also ranks groups: faces are matched frame to frame by overlap and each frame scores by its least detailed face | Eye state is conservative: with Qwen, on 75 labelled faces, it found 10 of 19 closed faces and called no open face closed (contours alone: 9 found, 1 open face called closed). It affects People Ranking only, not Best Frame ranking, the burst AI assessment, Review, MCP or XMP. Group matching uses an experimental overlap tolerance, not yet measured on labelled group bursts, and a face seen in only some frames (a passer-by, a missed profile) stops the ranking. Apple documents cat and dog support; birds and other wildlife are unvalidated |
 | Similarity and search | Optional DataComp CLIP similarity and natural-language search; Vision similarity fallback | Text search requires CLIP; the Vision fallback is not semantic search |
@@ -269,10 +273,10 @@ RawCull stands on each:
 
 | What reviewers weigh | What the reviews report | RawCull today | Verdict |
 | --- | --- | --- | --- |
-| **Agreement with the photographer's own picks** | Imagen 90 %, Narrative 79 %, Lightroom 65 % on one portrait shoot [V1]. Excire scored Lightroom 2.5/5 and itself 4/5 for accuracy [V2]. Creative and posed closed-eye frames are the common misses [V1][V5] | Makes no automatic picks; recommends a frame per burst with confidence, cautions and a Why. Agreement has never been measured | **Unknown.** Measure preferred-frame agreement before claiming quality ([test plan](#how-to-test-the-comparison)) |
+| **Agreement with the photographer's own picks** | Imagen 90 %, Narrative 79 %, Lightroom 65 % on one portrait shoot [V1]. Excire scored Lightroom 2.5/5 and itself 4/5 for accuracy [V2]. Creative and posed closed-eye frames are the common misses [V1][V5] | Makes no automatic picks; recommends a frame per burst with confidence, cautions and a Why. First measurement: the pick matched an exported frame in 36 % of 133 bursts, 38 % by chance, on an archive whose rejects were mostly gone | **No better than chance among good frames.** Do not claim pick quality; test finding soft frames instead → rank 1 ([measurement](#measured-burst-pick-agreement)) |
 | **Time from import to finished cull** | Manual 15 min vs 3–5 min with AI for 589 images [V1]; Lightroom about 13–15 min per 1,000 images to analyse, Excire about 4 min per 1,000 after setup [V2]; fast preview rendering is the first wish in wedding work [V5] | Embedded previews and cached thumbnails make browsing fast; analysis is opt-in. No published per-1,000-image timing | **Likely strong on browsing, unproven end to end** → rank 6 |
-| **Closed eyes and expressions** | Expected for portraits and weddings [V4][V5]; Lightroom's eye-open detection called inconsistent [V2] | Eye state per face (build 481) on the face strip, with closed-eye frames moved last in People Ranking, groups included since build 482. No false closed on the labelled set, but about half of closed faces missed; no expression check | **Partial** → rank 1 |
-| **Control: count, overrides, nothing decided for me** | Lightroom criticised for no control over the number of selects (265 of 589 kept) [V1] and scored 2/5 on control [V2]; reviewers lose confidence when AI rejects creative shots [V5] | Strong: nothing is rated automatically, disagreement is shown, every value is inspectable. No target count | **Strength**, with target count missing → rank 3 |
+| **Closed eyes and expressions** | Expected for portraits and weddings [V4][V5]; Lightroom's eye-open detection called inconsistent [V2] | Eye state per face (build 481) on the face strip, with closed-eye frames moved last in People Ranking, groups included since build 482. No false closed on the labelled set, but about half of closed faces missed; no expression check | **Partial** → rank 3 |
+| **Control: count, overrides, nothing decided for me** | Lightroom criticised for no control over the number of selects (265 of 589 kept) [V1] and scored 2/5 on control [V2]; reviewers lose confidence when AI rejects creative shots [V5] | Strong: nothing is rated automatically, disagreement is shown, every value is inspectable. No target count | **Strength**, with target count missing → rank 1 |
 | **Burst and duplicate grouping** | Lightroom criticised for lacking burst grouping [V3]; equally sharp frames scored identically, "effectively a coin toss" [V3] | Similarity bursts, ranked frames, confidence that flags close calls, Assess Closest Calls, burst map | **Strength**: RawCull says when a burst is a close call instead of hiding it |
 | **Local vs cloud, privacy, offline** | A central criterion in [V3] and [V4]; FilterPixel needs a good connection [V4] | All analysis local, models optional | **Strength** |
 | **Genre fit, especially wildlife** | Lightroom found no bird eyes and rejected sharp bird frames [V2]; bird cullers sell on bird-eye detection [B] | AF point, subject mask and burst ranking; no bird-eye detection, but **Use AF point** shows the eye when the camera locked on it | **Partial** → rank 2; rank 4 deferred until the AF-miss rate is measured |
@@ -283,16 +287,46 @@ RawCull stands on each:
 What this means: reviewers reward a culler that **agrees with them, saves
 measurable time and leaves them in control**. RawCull already scores on control,
 privacy, burst handling and safe handoff, which the reviews treat as
-differentiators. It cannot yet show the two numbers every review leads with,
-agreement and time per shoot. Its new eye-state check, which portrait reviewers
-test first, needs higher recall and qualification before it can be compared.
+differentiators. Of the two numbers every review leads with, agreement is now
+measured and does not support a claim, and time per shoot is still missing. Its
+new eye-state check, which portrait reviewers test first, needs higher recall and qualification before it can be compared.
+
+## Measured burst-pick agreement
+
+RawCull-test's `make burst-agreement` runs RawCull's own scoring, grouping and ranking
+with the default settings and compares the picks with frames the photographer had
+already chosen in DxO PhotoLab: exported from DxO, or tagged with the keyword *web*.
+Only bursts where some frames were chosen and others were not can be compared. One
+photographer's archive, 163 folders and 2,123 photos, 15 December 2026,
+scored at the 512 px default of that time:
+
+| Choice | Bursts | RawCull's pick was a chosen frame | 95 % range | By chance |
+| --- | ---: | ---: | ---: | ---: |
+| Exported from DxO | 133 | 36 % | 28–45 % | 38 % |
+| Exported, high confidence only | 11 | 36 % | 15–65 % | 31 % |
+| Tagged *web* | 29 | 38 % | 23–56 % | 28 % |
+
+At 1,024 px the exported agreement was 33 %, and at 2,048 px 38 %: more resolution
+makes the pick stable, not closer to the photographer's taste.
+
+- **What it shows.** Among good frames, sharpness does not predict the favourite. In
+  the high-confidence misses that were looked at, the choice followed pose and whether
+  the head was visible.
+- **What it does not show.** Most rejects seem to have been deleted before the test, so
+  it says nothing about how well RawCull finds *soft* frames. That needs a full card
+  with the rejects still there.
+- **Confidence was too generous.** At 512 px, only 49 % of the high-confidence picks
+  were still the pick at 2,048 px. At 1,024 px, now the default, 97 % were. Even then
+  18 of 29 led the next frame by less than 5 %. See
+  [Detailed Sharpness Scoring]({{< relref "/docs/detailsharpnessscoring.md" >}}#preset-and-quality).
 
 ## Ranked next features
 
 These are recommendations, not release commitments. The order weighs four
 things: how many photographers the gap turns away (measured by how many popular
 competitors already ship it), what the [public reviews](#what-reviewers-say-matters-most)
-weigh most, how much RawCull already has to build on, and qualification risk. Effort is relative and includes qualification, not only
+weigh most, what RawCull's own [measurement](#measured-burst-pick-agreement)
+supports, how much RawCull already has to build on, and qualification risk. Effort is relative and includes qualification, not only
 implementation.
 
 ### Gate before new features: make decisions dependable
@@ -304,9 +338,8 @@ qualification debt:
 - **A real Capture One XMP round trip** replacing the reconstructed fixture.
   Capture One is where Assisted Review users are; without it, eye state cannot
   win them.
-- **RC-02**: reviewed and deferred marks can be lost silently on long catalog
-  paths and by **Delete Cache**. A culler that forgets decisions loses trust
-  faster than one that lacks a feature.
+- ✅ **RC-02**: fixed after build 482 ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)). Reviewed and deferred marks are saved with
+  the ratings and survive long catalog paths, **Delete Cache** and reindexing.
 - **CI and the lint baseline** (no workflow and no `lint` target exist at build
   481), the Vision regression test, and a photographic check of the three
   Review presets on 20 real photos.
@@ -318,18 +351,21 @@ Details: [Open Tasks]({{< relref "/docs/open-tasks.md" >}}) and
 
 | Rank | Feature | Why this rank | Who already ships it | Effort | Done when |
 | --- | --- | --- | --- | --- | --- |
-| **1** | **Finish eye state**: raise closed-eye recall, qualify it, and use it beyond People Ranking (Best Frame cautions, a closed-eye filter, the burst AI assessment and Review) | The first version shipped in build 481 ([below](#shipped-eye-state)). Every major competitor reports closed eyes, and a check that finds only about half of them still lets blinks through to the editor. The labelled set, the calibration script and an opt-in Qwen accuracy check now exist in RawCull-test, so improving it is measurable. Build 482 brought groups into People Ranking, and `EvaluatePeopleRanking.py --group` in RawCull-test now measures its automatic face matching against labelled tracks | [Capture One per face](https://www.captureone.com/en/explore-features/whats-new/16-9) [C], [Lightroom eye-open criterion](https://helpx.adobe.com/lightroom-classic/desktop/organize-photos-in-lightroom-classic/assisted-culling.html) [L], [Narrative Close-Ups](https://narrative.so/blog/narrative-review) [N], [Aftershoot closed-eye check](https://support.aftershoot.com/en/articles/5223473-get-started-with-aftershoot-culling) [A], [FilterPixel blink](https://filterpixel.com/deepcull) [F] | Small–medium | Closed-eye recall and false-closed rate reported per condition (glasses, profiles, small faces, low light, groups) on a larger labelled set; a closed face cautions the burst recommendation; `unknown` still shown rather than guessed |
+| **1** | **Guided burst cull**: prepare a shoot in one step, set soft frames aside for a glance, walk the remaining bursts one at a time with AF crops side by side, then XMP and copy. A whole-shoot Keep / Review / Likely Reject summary follows; **Cull to Target** only if the soft-frame test supports it | Whole-shoot help is the headline of Aftershoot, FilterPixel and Imagen, and almost every part exists: ranking, burst map, Close Up, AF evidence, XMP. The [measurement](#measured-burst-pick-agreement) says RawCull must not choose the favourite, so the photographer picks and RawCull removes the work around it. Wildlife and action bursts come first, where the AF point beside measured sharpness is rare among cullers | [Aftershoot Cull to Target](https://aftershoot.com/changelog/) [A], [FilterPixel exact keeper count](https://filterpixel.com/deepcull) [F], [Imagen requested count](https://support.imagen-ai.com/hc/en-us/articles/17225669268253-Get-started-with-AI-culling) [I], [Lightroom Assisted Culling](https://helpx.adobe.com/lightroom-classic/desktop/organize-photos-in-lightroom-classic/assisted-culling.html) [L] | Medium–large | **First:** on a full card with the rejects still there, soft frames are found with few good frames among them. **Then:** a real shoot takes less total time with the guided cull than without it; nothing is rejected without the photographer; labels say *sharpest*, not *best* |
 | **2** | **Finish the explained burst decision**: subject region proposals in Close Up, a Close Up shortlist sent to Review with frozen inputs, and the bird-burst trial | This is where RawCull already leads (AF point, masks, explained recommendation). Steps 1–2 are done; steps 3–4 turn evidence into a faster decision on the hardest bursts. Narrative's key-element focus and FilterPixel's wildlife criteria mean the lead must be shown, not assumed | [Narrative key-element focus](https://narrative.so/blog/narrative-review) [N], [FilterPixel genre criteria](https://filterpixel.com/deepcull) [F]; none shows the camera AF point beside the measurement | Medium | A bird burst with a sharp background and a soft bird is decided faster in a photographer trial, with the measured region visible; see [scope](#scope-for-rank-2-unified-burst-evidence) |
-| **3** | **Conservative Keep / Review / Likely Reject queues**, then **Cull to Target** | Whole-shoot automation is the second gap and the headline feature of Aftershoot, FilterPixel and Imagen. The inputs exist: burst ranking, Assess Closest Calls and a resumable burst assessment. Doing it locally contrasts with FilterPixel (no offline mode) and Imagen (uploads). Ranked below 1 because a first pass that misses half the blinks would keep the wrong portraits | [Aftershoot Cull to Target](https://aftershoot.com/changelog/) [A], [FilterPixel exact keeper count](https://filterpixel.com/deepcull) [F], [Imagen requested count](https://support.imagen-ai.com/hc/en-us/articles/17225669268253-Get-started-with-AI-culling) [I], [Lightroom Assisted Culling](https://helpx.adobe.com/lightroom-classic/desktop/organize-photos-in-lightroom-classic/assisted-culling.html) [L] | Medium–large | Lower total review time; every Likely Reject audited in a labelled sample; manual decisions never overwritten; a target count never silently drops a unique moment |
+| **3** | **Finish eye state**: raise closed-eye recall, qualify it, and use it beyond People Ranking (Best Frame cautions, a closed-eye filter, the burst AI assessment and Review) | Moved from rank 1: it matters most for portraits and little for wildlife bursts. The first version shipped in build 481 ([below](#shipped-eye-state)). Every major competitor reports closed eyes, and a check that finds only about half of them still lets blinks through to the editor. The labelled set, the calibration script and an opt-in Qwen accuracy check now exist in RawCull-test, so improving it is measurable. Build 482 brought groups into People Ranking, and `EvaluatePeopleRanking.py --group` in RawCull-test now measures its automatic face matching against labelled tracks | [Capture One per face](https://www.captureone.com/en/explore-features/whats-new/16-9) [C], [Lightroom eye-open criterion](https://helpx.adobe.com/lightroom-classic/desktop/organize-photos-in-lightroom-classic/assisted-culling.html) [L], [Narrative Close-Ups](https://narrative.so/blog/narrative-review) [N], [Aftershoot closed-eye check](https://support.aftershoot.com/en/articles/5223473-get-started-with-aftershoot-culling) [A], [FilterPixel blink](https://filterpixel.com/deepcull) [F] | Small–medium | Closed-eye recall and false-closed rate reported per condition (glasses, profiles, small faces, low light, groups) on a larger labelled set; a closed face cautions the burst recommendation; `unknown` still shown rather than guessed |
 | 4 | **Bird and wildlife eye detection**: *deferred*; first measure how often the AF point misses the eye (birds, deer) | Apple's animal body pose covers cats and dogs only, so RawCull finds no bird eyes today. In practice **Close Up › Use AF point** already covers most of the need: bodies with bird-eye AF put the AF point on the eye, RawCull crops and measures sharpness there, and the photographer sees the eye. A bird-eye detector adds value only where the AF point is not on the eye (locked on wing, body or branch, where a sharp AF region can hide a soft eye), where no AF point is available, or for unattended ranking, which RawCull does not aim for. Bird cullers sell on it and a review found Lightroom detected no bird eyes, but that is a competitive argument, not a measured gap in RawCull's workflow. Lowered to deferred from active rank 4 in this review | [BurstPick bird-eye model](https://burstpick.com/) [B], [Excire bird test of Lightroom](https://excire.com/en/lightroom-classic-ai-culling-vs-excire-search-plugin/) [V2], [Narrative animal faces](https://narrative.so/blog/narrative-review) [N], [FilterPixel wildlife criteria](https://filterpixel.com/deepcull) [F] | Small to measure; medium to build (a Create ML head and eye detector run on the AF or subject crop) | Decided by a count on real bird bursts: the share of keepable frames whose AF point is not on the eye. If rare, close this item. If common, first add a cheaper "AF point not on the head" caution, and build eye detection only if that is not enough |
 | 5 | **XMP follow-ups**: pick flags and colour labels where editors agree, import of the `rdf:parseType="Resource"` rating form, state-file pruning for moved folders | Narrows the remaining handoff differences at low risk; colour labels are how many Lightroom and Photo Mechanic users mark selects | [Photo Mechanic metadata workflows](https://home.camerabits.com/tour-photo-mechanic/) [P], [FilterPixel Lightroom export](https://filterpixel.com/deepcull) [F] | Small–medium | Each addition has real editor fixtures and a round trip |
 | 6 | **Camera qualification table and performance baseline** | Time per shoot is the second number every review leads with; Photo Mechanic and FastRawViewer win on trust and speed, not AI | [Photo Mechanic](https://home.camerabits.com/tour-photo-mechanic/) [P], [FastRawViewer](https://www.fastrawviewer.com/) [R], [review timings](https://excire.com/en/lightroom-classic-ai-culling-vs-excire-search-plugin/) [V2] | Ongoing, start small | Published per-camera matrix; cold/warm latency and peak memory for 500, 2,000 and 10,000 images; minutes per 1,000 images reported the way reviewers report them |
 | 7 | **Review presets over MCP**; shared MCP IPC module | Extends the one capability no competitor documents, once the in-app presets are qualified. Niche audience, so last | None documented | Small–medium | MCP clients can request Focus check; one shared module replaces duplicated helper sources |
 
-**Recommended scope for the next version:** the gate items and the rest of
-rank 1, with the rest of rank 2 alongside. Ranks 5–6 are small enough to run in parallel. Rank 4 is deferred: its only next step is counting, in the bird bursts of the rank 2 trial, how often the AF point misses the eye. Rank 3
-follows once eye state finds most closed eyes, because a first pass must not
-keep portraits on blinks it cannot see.
+**Recommended scope for the next version:** the remaining gate items and rank 1, starting
+with the soft-frame test on one full card, because its result decides how much the
+guided cull may set aside on its own. Watch two or three photographers cull a real card
+before building the full flow. Rename *Best* and *High confidence* in the same version.
+The rest of rank 2 fits alongside, since the guided cull shows the same evidence. Rank 4
+is deferred: its only next step is counting, in the bird bursts of the rank 2 trial, how
+often the AF point misses the eye. Ranks 3 and 5–7 wait unless users ask for them.
 
 ### Scope for rank 2: unified burst evidence
 

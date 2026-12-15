@@ -2,15 +2,37 @@
 title: Documentation Review Record
 description: The 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
 weight: 95
-lastmod: 2026-12-14
+lastmod: 2026-12-15
 reviewed_commit: "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version: "3.5.4"
 reviewed_build: 482
 reviewed_on: "2026-12-14"
-review_scope: "Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
+review_scope: "Updated 15 December 2026 for the changes made after build 482 at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
 ---
 
 # Documentation Review Record
+
+## Changes after 3.5.4 build 482
+
+On **15 December 2026** the pages below were updated for three commits on `version-3.5.4` that come after build 482 and have no build number of their own yet. This is **not a full review**: the recorded baseline in `data/documentation-review.json` stays at build 482, 02d117d4, and the next review must cover this delta for every page.
+
+| Change | Main paths |
+| --- | --- |
+| Sharpness is scored at 1,024 px or more; smaller saved sizes are raised when settings load ([c7944f78](https://github.com/rsyncOSX/RawCull/commit/c7944f78082c06371aaac473b077f29dca82d680)) | `SharpnessScoringOptions.swift`, `SettingsViewModel.swift`, `ScoringParametersSheetView.swift` |
+| Keep Best and Keep Top Two no longer reject the other frames ([f035eb92](https://github.com/rsyncOSX/RawCull/commit/f035eb92d2000e66927657d273bd94d941eda7a0)) | `BurstWorkflowController+Grouping.swift` |
+| RC-02: review marks saved with the ratings; burst cache files named by digest ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)) | `CullingModel.swift`, `SavedFiles.swift`, `BurstAnalysisCache.swift`, `CacheSettingsTab.swift` |
+
+`make test-full` passed at 5fe2e055: 843 tests with Thread Sanitizer. The smoke manifest expects 386 identifiers. The changes were not tried in the running app. The measurements come from RawCull-test's `make burst-agreement`.
+
+| Page | Outcome |
+| --- | --- |
+| [burstgroup.md]({{< relref "/docs/burstgroup.md" >}}) | New *Review Marks* section, one-click actions, what high confidence means, cache file names |
+| [detailsharpnessscoring.md]({{< relref "/docs/detailsharpnessscoring.md" >}}), [focusmask.md]({{< relref "/docs/focusmask.md" >}}) | 1,024 px default and minimum, with the measurement |
+| [cache.md]({{< relref "/docs/cache.md" >}}), [filereadandwrite.md]({{< relref "/docs/filereadandwrite.md" >}}) | Marks survive Delete Cache |
+| [internal API]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}), [developer guide]({{< relref "/docs/apidocs/rawcullapidoc.md" >}}) | Keep Best, Keep Top Two, troubleshooting, smoke count |
+| [open-tasks.md]({{< relref "/docs/open-tasks.md" >}}) | RC-02 and its product question closed |
+| [newfeatures.md]({{< relref "/docs/newfeatures.md" >}}) | Measured agreement added; the guided burst cull moved to rank 1 and eye state to rank 3 |
+| [_index.md]({{< relref "/docs/_index.md" >}}) | The three changes listed under *What is new in 3.5.4* |
 
 ## 3.5.4 build 482 review
 
@@ -330,11 +352,10 @@ The site has 39 technical pages and four site pages. The new page is [Code Compl
 
 ## Open source findings
 
-These are limits in the application source. They were recorded at commit 6f2fc03e, build 472, and rechecked at 3.5.3 build 478, where all remain open; RC-06 is narrower, see the 3.5.3 section above. They are listed so that the guides do not describe intended behavior as actual behavior. RC numbers refer to the app's own [3.4.9 engineering review](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/Docs/review349.md). Every item was checked by reading the source. DOC-01 was also reproduced by a failing test before it was fixed; the others were not reproduced at run time.
+These are limits in the application source. They were recorded at commit 6f2fc03e, build 472, and rechecked at 3.5.3 build 478, where all remained open; RC-02 has been fixed since, see below; RC-06 is narrower, see the 3.5.3 section above. They are listed so that the guides do not describe intended behavior as actual behavior. RC numbers refer to the app's own [3.4.9 engineering review](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/Docs/review349.md). Every item was checked by reading the source. DOC-01 was also reproduced by a failing test before it was fixed; the others were not reproduced at run time.
 
 | ID | What happens | Where | The rule it breaks |
 | --- | --- | --- | --- |
-| RC-02 | Reviewed and deferred marks share the burst snapshot. Its filename is the Base64 of the catalog path, which is too long for paths of about 188 bytes or more. The failed save of a mark is discarded, and Delete Cache removes the marks. | [BurstAnalysisCache](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Persistence/BurstAnalysisCache.swift), [BurstAnalysisCoordinator](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift) | Keep decisions apart from derived data, and report failed saves |
 | RC-03 | Reloading one comparison pane can discard a bulk load that other panes still need. | [ComparisonSessionModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/ComparisonSessionModel.swift) | Match the unit of invalidation to the unit of publication |
 | RC-04 | A late focus result can restore the previous group's images. | [ComparisonSessionModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/ComparisonSessionModel.swift) | Publish only the fields the work produced |
 | RC-05 | The rsync details table drops its last 11 records, including failure diagnostics. | [DetailsView](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/OutputViews/DetailsView.swift) | Filter by meaning, not by count |
@@ -346,6 +367,8 @@ These are limits in the application source. They were recorded at commit 6f2fc03
 | DOC-04 | Several labels still say “Deep Review” or “Combined Review”, for example in AI settings and the subject-outline help. | [AISettingsTab](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/Settings/AISettingsTab.swift), [SubjectOutlineControlsView](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/FocusPeek/SubjectOutlineControlsView.swift) | Rename visible text together with the feature |
 
 ### Fixed after the main review
+
+**RC-02.** Reviewed and deferred marks shared the burst snapshot. Its file name was the Base64 of the catalog path, too long for paths of about 188 bytes or more, the failed save was discarded, and Delete Cache and reindexing removed the marks. The rule it broke: keep decisions apart from derived data, and report failed saves. Commit [5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48) stores the marks with the ratings. See [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#review-marks).
 
 **DOC-01.** If Qwen had no identity yet, `BurstBatchAssessment.run` and the MCP follow-up refreshed the models while holding the AI lease. The refresh invalidated the lease owner, which was the caller, so the preparation cancelled itself. The rule it broke: do not wait for a resource you hold. Commit [328b570b](https://github.com/rsyncOSX/RawCull/commit/328b570bf14d44bcf33efc58dc23da94bfadf439) lets a run refresh the models for itself, with regression tests for both callers. See [AI Runtime]({{< relref "/docs/ai/airuntime.md" >}}#shared-inference-the-lease-and-the-generation-gate). [CombinedReviewLease](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Storage/CombinedReviewLease.swift) · [BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [MCPAnalysisController+FollowUp](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Main/MCPAnalysisController+FollowUp.swift) · [BurstBatchAssessmentTests](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/BurstBatchAssessmentTests.swift) · [MCPAnalysisControllerTests](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/MCPAnalysisControllerTests.swift)
 

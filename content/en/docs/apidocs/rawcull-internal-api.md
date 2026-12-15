@@ -2,7 +2,7 @@
 author = "Thomas Evensen"
 title = "RawCull Internal Swift API"
 date = "2026-10-22"
-lastmod = "2026-12-14"
+lastmod = "2026-12-15"
 description = "Application-internal catalog, culling, preview, scoring, similarity, AI, persistence and copy method contracts."
 weight = 25
 mermaid = true
@@ -11,7 +11,7 @@ reviewed_commit = "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version = "3.5.4"
 reviewed_build = 482
 reviewed_on = "2026-12-14"
-review_scope = "Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
+review_scope = "Updated 15 December 2026 for review marks and one-click ratings at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
 +++
 
 # RawCull Internal Swift API
@@ -181,15 +181,15 @@ Source: [BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/Raw
 
 | Function | Request | Response and effects |
 |---|---|---|
-| `reindexBurstAnalysis() async` | Current catalog scope | Rebuilds burst analysis through the coordinator. |
+| `reindexBurstAnalysis() async` | Current catalog scope | Rebuilds burst analysis through the coordinator. Review marks are kept. |
 | `reGroupBursts() async` | Current state and grouping configuration | Recomputes grouping using the application's current analysis context. |
 | `burstAnalysisOrderedFiles() -> [FileItem]` | Selection, star filter and active scope | Returns the analysis target sorted by capture date, then filename. |
 | `restoreExistingFullCatalogBurstAnalysis() async -> Bool` | Current catalog | Attempts to restore full-catalog analysis; inspect returned success. |
-| `keepBestInGroup(from:)` | Group files | When admitted, rates the winner 3 and others -1, captures undo and marks a decision applied. Winner preference is manual override, recommendation, sharpest file, then first file. |
-| `keepTopTwoInGroup(from:)` | Group files | When admitted, rates first 3, second 2 and remaining frames -1, with undo capture. |
+| `keepBestInGroup(from:)` | Group files | When admitted, rates the winner 3 and leaves the others unchanged, captures undo and marks a decision applied. Winner preference is manual override, recommendation, sharpest file, then first file. |
+| `keepTopTwoInGroup(from:)` | Group files | When admitted, rates first 3 and second 2 and leaves the others unchanged, with undo capture. |
 | `compareBurstGroup(_:startingAt:)` | Group files, optional member ID | Opens group comparison, at the given frame when it belongs to the group. |
 | `undoLastBurstAction()` | None | Restores the most recently captured burst action. |
-| `markBurstGroupReviewed(groupID:)` / `deferBurstGroup(groupID:)` | Group ID | Updates review-queue state. |
+| `markBurstGroupReviewed(groupID:)` / `deferBurstGroup(groupID:)` | Group ID | Updates review-queue state and saves the mark with the ratings. |
 | `adjacentOpenBurstGroupID(from:by:) -> Int?` | Current group ID, direction (negative or positive) | The nearest burst in the active scope with two or more frames that is not reviewed, decision-applied, manually overridden or deferred. Nil when there is none or `by` is 0. |
 | `openAdjacentOpenBurstGroup(from:by:) -> Bool` | Current group ID, direction | Activates that burst; false means no activation was made. The review state is not changed. Replaces `advanceToNextBurstGroup(after:)`, removed in 3.5.3, which deferred an unrated burst. |
 | `openBurstGroupIDs: [Int]` | Active scope | Open bursts in order; Burst review shows the position among them. |

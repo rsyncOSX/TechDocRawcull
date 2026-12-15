@@ -2,7 +2,7 @@
 author = "Thomas Evensen"
 title = "Burst Groups"
 date = "2026-07-15"
-lastmod = "2026-12-14"
+lastmod = "2026-12-15"
 weight = 45
 tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
@@ -12,7 +12,7 @@ reviewed_commit = "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version = "3.5.4"
 reviewed_build = 482
 reviewed_on = "2026-12-14"
-review_scope = "Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
+review_scope = "Updated 15 December 2026 for review marks and one-click ratings at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
 +++
 
 # Burst Groups
@@ -70,7 +70,7 @@ flowchart TD
     L --> M
     M --> N["Rank multi-frame groups"]
     N --> O["Apply manual winner overrides"]
-    O --> P["Save derived snapshot and review states"]
+    O --> P["Save derived snapshot; review marks go to savedfiles.json"]
     P --> Q["Show dashboard, queues, and workspace"]
 ```
 
@@ -229,6 +229,14 @@ Ties in overall score retain original shot order.
 `isSafeForOneClickCulling` is true only for high-confidence results.
 `keepBestInGroup` and `keepTopTwoInGroup` also require the current sharpness
 score table to be non-empty; otherwise they return without changing ratings.
+
+High confidence means that one frame is clearly the *sharpest by the score*, not
+that it is the best photograph. The score stretches each burst so that its
+sharpest frame gets 1 and its softest 0, so a small lead can reach the 0.12 gap:
+in a measurement of 336 bursts at 1,024 px, 18 of 29 high-confidence picks led the
+next frame's raw sharpness by less than 5 %. That is why the one-click actions
+rate their picks and never reject the other frames ([f035eb92](https://github.com/rsyncOSX/RawCull/commit/f035eb92d2000e66927657d273bd94d941eda7a0)). See
+[Features and Competition]({{< relref "/docs/newfeatures.md" >}}#measured-burst-pick-agreement).
 
 ## Home Dashboard And Review Queues
 
@@ -451,21 +459,41 @@ selected file, recalculates second place, and sets `.manualWinnerOverride`.
 
 | Action                   | Method                                                 | Effect                                                                                |
 | ------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| Keep best                | `keepBestInGroup`                                      | On a safe result, rate the stored manual winner or the recommendation 3 stars and reject the rest |
-| Keep top two             | `keepTopTwoInGroup`                                    | On a safe result, rate first ranked candidate 3 stars, second 2 stars, and reject the rest |
+| Keep best                | `keepBestInGroup`                                      | On a safe result, rate the stored manual winner or the recommendation 3 stars; every other rating is left unchanged |
+| Keep top two             | `keepTopTwoInGroup`                                    | On a safe result, rate first ranked candidate 3 stars and second 2 stars; every other rating is left unchanged |
 | Open group               | `compareBurstGroup`                                    | Open the workspace with up to four ranked comparison IDs                              |
 | Previous/next open burst | `openAdjacentOpenBurstGroup(from:by:)`                 | Open the nearest burst in the active scope that is not reviewed or deferred; review state unchanged |
 | Toggle reviewed/deferred | `toggleBurstGroupReviewed`, `toggleBurstGroupDeferred` | Persist or clear the explicit review state                                            |
 | Undo last burst action   | `undoLastBurstAction`                                  | Restore the previous ratings captured for the last one-click action                   |
-| Reindex                  | `reindexBurstAnalysis`                                 | Clear loaded analysis, delete the catalog cache, and recompute                        |
+| Reindex                  | `reindexBurstAnalysis`                                 | Clear loaded analysis, delete the catalog cache, and recompute; review marks are kept |
 
 One-click rating actions capture a `BurstUndoEntry` before writing ratings. Only
 the most recent burst action is retained for undo.
 
+## Review Marks
+
+Reviewed, deferred and decision-applied marks are decisions, so since [5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48) they are
+stored with the ratings in `savedfiles.json`, not only in the burst snapshot.
+`SavedFiles.burstReviewStates` holds one `BurstReviewStateSnapshot` per marked
+burst, keyed by the burst's member paths.
+
+- [CullingModel](https://github.com/rsyncOSX/RawCull/blob/5fe2e055175885cb57bd5b0ca54bdf229540ce48/RawCull/Model/ViewModels/CullingModel.swift) owns them. `updateBurstReviewStates(_:in:)` sets or removes marks
+  for the given bursts and keeps the others, so marks return when a changed
+  grouping sensitivity is changed back.
+- A failed save uses the ratings' error, retry and quit handling.
+- Saved marks win over the snapshot's copy, including a mark that was removed.
+- `nil` means that nothing was saved yet. Marks from earlier versions are then read
+  from the snapshot and saved when the analysis is restored or run, before a reindex
+  deletes the snapshot, and for every catalog before **Delete Cache** clears the cache.
+- **Delete Saved Files** removes the saved marks, but a remaining snapshot can
+  restore its copy. Use **Delete Cache** as well to remove both.
+
+Protected by [BurstReviewMarkPersistenceTests](https://github.com/rsyncOSX/RawCull/blob/5fe2e055175885cb57bd5b0ca54bdf229540ce48/RawCullTests/BurstReviewMarkPersistenceTests.swift).
+
 ## Cache Validity
 
 `BurstAnalysisCache` stores similarity artifacts, scores, saliency, groups,
-boundary evidence, ranked results, and review-state snapshots. It is a derived
+boundary evidence, ranked results, and a copy of the review marks. It is a derived
 catalog snapshot; `PerFileAnalysisArtifactStore` is the reusable per-image
 artifact layer. The current burst-cache schema is 9. A snapshot is accepted only
 when all of these still match:
@@ -496,6 +524,10 @@ similarity signature so stale asynchronous work cannot overwrite a newer result.
 Schema 8 can be read only as a migration candidate; individually valid artifacts
 and stable review-state signatures may be imported, but the old snapshot is not
 treated as a current cache hit.
+
+The file name is a SHA-256 digest of the catalog path. Earlier versions used the
+Base64 of the path, which was too long to write for paths of about 188 bytes or
+more. A file with an old name is still read, and is removed after the next save.
 
 ## What To Check When Changing This Area
 

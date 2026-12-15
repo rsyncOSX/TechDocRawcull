@@ -3,13 +3,13 @@ title: File Read and Write Reference
 description: Files, folders, and persistent data touched by RawCull
 weight: 70
 mermaid: true
-lastmod: 2026-12-14
+lastmod: 2026-12-15
 
 reviewed_commit: "02d117d44d9714f5e1459c3e272daf5f31052637"
 reviewed_version: "3.5.4"
 reviewed_build: 482
 reviewed_on: "2026-12-14"
-review_scope: "Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b."
+review_scope: "Updated 15 December 2026 for review marks at 5fe2e055, after build 482; the reviewed baseline is unchanged. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b."
 ---
 
 # File Read and Write Reference
@@ -70,13 +70,13 @@ Important files:
 
 | File                                  | Purpose                                                                              |
 | ------------------------------------- | ------------------------------------------------------------------------------------ |
-| `savedfiles.json`                     | Ratings, sharpness/saliency persistence, and manual burst winner overrides           |
+| `savedfiles.json`                     | Ratings, burst review marks, sharpness/saliency persistence, and manual burst winner overrides |
 | `savedfiles.backup.json`              | Atomic backup of the previous valid saved-file store before replacement              |
 | `savedfiles-corrupt-<timestamp>.json` | User-approved archive of a store that failed decoding                                |
 | `settings.json`                       | Thumbnail, cache, scoring, and focus-mask settings                                   |
 | `AnalysisArtifacts/Similarity/`       | Per-file, descriptor-valid Vision/CLIP similarity artifacts                          |
 | `AnalysisArtifacts/CombinedReview/`   | Review runs, stage artifacts and retained inputs                                     |
-| `BurstAnalysis/`                      | Derived catalog snapshots containing grouping, ranking, artifacts, and review states |
+| `BurstAnalysis/`                      | Derived catalog snapshots containing grouping, ranking, artifacts, and a copy of the review marks |
 | `Models/`                             | Installed AI model bundles grouped by model identity                                 |
 | `ModelLicenceAcceptances.json`        | Recorded model-licence acceptance state                                              |
 | `CopyLists/`                          | Operation-unique NUL-separated rsync include lists, removed during cleanup           |
@@ -104,8 +104,8 @@ identifier. They are performance data, not source-of-truth data.
 
 Deleting these directories should only make RawCull slower until they are rebuilt.
 The **Delete Cache** action in Settings is wider than that. It also clears burst
-snapshots and saved reviews in Application Support, and burst snapshots hold
-reviewed and deferred marks. Ratings are in `savedfiles.json` and survive.
+snapshots and saved reviews in Application Support. Ratings and reviewed or
+deferred marks are in `savedfiles.json` and survive.
 
 ## Exported JPEGs
 
@@ -295,12 +295,15 @@ Delete Saved Files action calls `clearAllCullingState()`, awaits
 `flushPersistence()` and refreshes the size. Persistence errors retain their
 existing failure/dirty-state contract; a refreshed byte count is not proof of
 a successful write. This operation resets culling records, not source photos.
+A burst snapshot that still exists can restore its copy of the review marks.
 
 Delete Cache is a different confirmed operation: it removes saved Combined
 Reviews before clearing thumbnail, full-size, similarity and burst caches.
 The confirmation includes report history, masks and retained inputs. The button
 is disabled while the Combined lease is held. If review deletion throws, the
-later purge steps are not executed and the error is surfaced. See
+later purge steps are not executed and the error is surfaced. Before the burst
+cache is cleared, `CullingModel.importBurstReviewStates(from:)` saves marks that
+exist only there; if that fails, the burst cache is kept and the error is shown. See
 [Cache System]({{< relref "cache.md" >}}) for the category boundary.
 
 Temporary exposure inspection writes neither a RAW editing sidecar nor an
