@@ -293,7 +293,7 @@ new eye-state check, which portrait reviewers test first, needs higher recall an
 
 ## Measured burst-pick agreement
 
-RawCull-test's `make burst-agreement` runs RawCull's own scoring, grouping and ranking
+RawCull-test's `make burst-agreement` ([guide](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/BurstMeasurements.md)) runs RawCull's own scoring, grouping and ranking
 with the default settings and compares the picks with frames the photographer had
 already chosen in DxO PhotoLab: exported from DxO, or tagged with the keyword *web*.
 Only bursts where some frames were chosen and others were not can be compared. One
@@ -313,8 +313,9 @@ makes the pick stable, not closer to the photographer's taste.
   the high-confidence misses that were looked at, the choice followed pose and whether
   the head was visible.
 - **What it does not show.** Most rejects seem to have been deleted before the test, so
-  it says nothing about how well RawCull finds *soft* frames. That needs a full card
-  with the rejects still there.
+  it says nothing about how well RawCull finds *soft* frames. `make soft-frames` in
+  RawCull-test measures that on a full card with the rejects still there; the
+  [guide](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/BurstMeasurements.md#find-soft-frames) explains how to prepare one.
 - **Confidence was too generous.** At 512 px, only 49 % of the high-confidence picks
   were still the pick at 2,048 px. At 1,024 px, now the default, 97 % were. Even then
   18 of 29 led the next frame by less than 5 %. See
