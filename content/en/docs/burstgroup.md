@@ -8,11 +8,11 @@ tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "157b91580d61b1ce05cf2d5e058c04cb11f69f9b"
+reviewed_commit = "ea6a14dbc8503a2a4872335c68d6d29846cde760"
 reviewed_version = "3.5.4"
 reviewed_build = 483
 reviewed_on = "2026-12-15"
-review_scope = "Checked against 3.5.4 build 483 at 157b9158: review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
+review_scope = "Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
 +++
 
 # Burst Groups
@@ -230,6 +230,20 @@ Ties in overall score retain original shot order.
 `keepBestInGroup` and `keepTopTwoInGroup` also require the current sharpness
 score table to be non-empty; otherwise they return without changing ratings.
 
+The app names these levels for what was measured ([ea6a14db](https://github.com/rsyncOSX/RawCull/commit/ea6a14dbc8503a2a4872335c68d6d29846cde760)):
+
+| Confidence | Level shown | Badge on the recommended frame |
+| ---------- | ----------- | ------------------------------ |
+| High       | **Clearly sharpest** | **Sharpest** |
+| High, but another frame measured sharper | **Clear lead** | **Suggested** |
+| Medium     | **Review recommended**, or **Medium confidence** in the burst header and on Close Up cards | **Suggested** |
+| Low        | **Low confidence** | **Check frame** |
+
+The second row is a safeguard: the ranking also weighs focus point, subject and
+exposure. In 336 measured bursts every high- and medium-confidence pick was the
+sharpest frame, and 17 of 173 low-confidence picks were not. A saved AI assessment
+stores only the confidence, so it shows **Clearly sharpest** for every high level.
+
 High confidence means that one frame is clearly the *sharpest by the score*, not
 that it is the best photograph. The score stretches each burst so that its
 sharpest frame gets 1 and its softest 0, so a small lead can reach the 0.12 gap:
@@ -370,11 +384,11 @@ When results exist, **View Results** becomes the primary button, unless a run ca
 
 ### Three opinions on the best frame
 
-A burst can now have three different "best" frames. RawCull shows all of them and merges none of them.
+A burst can have three different leading frames. RawCull shows all of them and merges none of them.
 
 | Mark | Source | Shown when |
 | --- | --- | --- |
-| **Best Frame** | `BurstAnalysisResult.recommendedFileID`, the weighted ranking above | The group has a ranked result |
+| **Ranked first** | `BurstAnalysisResult.recommendedFileID`, the weighted ranking above | The group has a ranked result |
 | **Sharpest** | Highest finite measured sharpness score | At least two frames have scores and one is strictly highest |
 | **AI top** | Highest mean of the AI rubric scores (1–5) | At least two frames were assessed and one is strictly highest |
 
@@ -661,8 +675,8 @@ PhotoEvidenceKit's `CloseUpFrameEvidence`:
 | Step | Type | What it does |
 | --- | --- | --- |
 | Build | `BurstFrameEvidenceBuilder` | Reads the frame's `BurstCandidateScore`, the stored and current `SharpnessScoringSignature`, and `BurstAnalysisProgress`. Marks values loading (scoring or ranking running), stale (the signature fields that differ are named), or missing (not scored, no AF point, burst not analysed) |
-| Compare | `BurstEvidenceComparability` | Withholds sharpness, burst-relative sharpness, the Best Frame score and the rank when the selected frames span bursts, when a pinned reference is outside the burst (that card only), or when frames were scored under different signatures. A `changedFileIDs` rule exists, but no per-file scoring revision is recorded yet, so the workspace passes none |
-| Explain | `BurstRecommendationExplanation` | Lead over the runner-up, one result caution with the confidence, and the region limit on the recommended card; a one-line contrast on the second-best card; *Your pick* and *Ranked first* lines under a manual winner override |
+| Compare | `BurstEvidenceComparability` | Withholds sharpness, burst-relative sharpness, the ranking score and the rank when the selected frames span bursts, when a pinned reference is outside the burst (that card only), or when frames were scored under different signatures. A `changedFileIDs` rule exists, but no per-file scoring revision is recorded yet, so the workspace passes none |
+| Explain | `BurstRecommendationExplanation` | Lead over the runner-up, one result caution with the confidence, and the region limit on the recommended card; a one-line contrast on the second-ranked card; *Your pick* and *Ranked first* lines under a manual winner override |
 | Present | `BurstCloseUpEvidencePresenter` | Badge, four rows, provenance and Why; full reasons and the measured region go in help text |
 
 The wording follows the scorer: sharpness is measured around the AF point when
@@ -688,7 +702,7 @@ membership. See
 **Apply People Ranking** checks a group of at least two frames using face
 evidence. Use it with a consistent subject. It changes the comparison order
 while the candidate order matches the current group and its source frames.
-**Restore Best Frame Order** clears that order. A successful check also marks the
+**Restore Ranked Order** clears that order. A successful check also marks the
 frame with most face detail. If the faces differ too much in size, no order is
 applied and the filmstrip says that face detail is unavailable. Persisted burst
 recommendations and ratings remain independent.

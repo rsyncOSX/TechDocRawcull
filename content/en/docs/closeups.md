@@ -3,12 +3,12 @@ title = "Close Up"
 linkTitle = "Close Up"
 description = "Compare detail across frames using manual regions, pinned references, recorded autofocus points and detected crops."
 weight = 42
-reviewed_commit = "157b91580d61b1ce05cf2d5e058c04cb11f69f9b"
+reviewed_commit = "ea6a14dbc8503a2a4872335c68d6d29846cde760"
 reviewed_version = "3.5.4"
 reviewed_build = 483
 reviewed_on = "2026-12-15"
-review_scope = "Delta-verified against 3.5.4 build 483 at 157b9158 (scoring size, review marks, one-click burst actions): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: eye-state cache tied to the face detector revision; the rest as reviewed at 2c0c483b."
-lastmod = "2026-12-14"
+review_scope = "Checked against 3.5.4 build 483 at ea6a14db: burst badge and ranking-score labels. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: eye-state cache tied to the face detector revision; the rest as reviewed at 2c0c483b."
+lastmod = "2026-12-15"
 +++
 
 Close Up is the inspection panel in the burst and Single Images workspace.
@@ -49,8 +49,9 @@ recommendation under the file name. Single Images shows none, because there
 is no burst to compare against. Nothing on the card changes a rating or the
 ranking.
 
-- **Badge** beside *Current*: **★ Recommended** with the burst confidence,
-  **Second best**, **Your pick** after a manual winner override (the frame the
+- **Badge** beside *Current*: **★ Recommended** with **Clearly sharpest**,
+  **Medium confidence** or **Low confidence** (a clear leader that did not
+  measure sharpest reads **Clear lead**), **Ranked second**, **Your pick** after a manual winner override (the frame the
   ranking put first then reads **Ranked first**), or **Other burst** for a
   pinned reference from another burst.
 - **Sharpness**: the frame's focus ratio as a percentage of the sharpest frame
@@ -61,7 +62,7 @@ ranking.
   sharpest (100 %) scored frames, with its sharpness rank, for example
   `#1 of 3`. When fewer than two frames are scored, or the scores are too
   close to spread, the row says so instead.
-- **Best Frame score**: the ranking score, its place in the Best Frame order
+- **Ranking score**: the weighted burst score, its place in the ranked order
   and the lead over the runner-up (`#1 · +9 pts`) or the gap to the leader
   (`#2 · −9 pts`).
 - **AF point**: *Recorded · scored around it* or *Not recorded*. A recorded
@@ -80,7 +81,7 @@ region. A sharp crop and a high score can disagree, so check the crop itself.
 
 The recommended and second-best cards add a short **Why**:
 
-- the lead, for example *Sharpest frame; Best Frame score 9 points ahead of
+- the lead, for example *Sharpest frame; ranking score 9 points ahead of
   DSC07119.ARW*, or the frame that measures sharper when the leader is not the
   sharpest;
 - one caution with the burst confidence, for example *Review recommended: top
@@ -98,7 +99,7 @@ by how much. Other cards have no Why.
 | --- | --- |
 | *Measuring…* | Sharpness scoring or burst ranking is running |
 | *Out of date* | The scores were made with different scoring settings (source, size, algorithm or input pipeline) than the current ones. Rescore to refresh them |
-| *Not scored* | This frame has no sharpness score. Its Best Frame score is still shown, ranked on the other evidence |
+| *Not scored* | This frame has no sharpness score. Its ranking score is still shown, ranked on the other evidence |
 | *Burst not analysed* | The frame is not in an analysed burst |
 | *Not comparable* | The value cannot be compared with the other cards shown. The card states the reason under **Why** |
 

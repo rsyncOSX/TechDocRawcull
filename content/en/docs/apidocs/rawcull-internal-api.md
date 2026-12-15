@@ -7,11 +7,11 @@ description = "Application-internal catalog, culling, preview, scoring, similari
 weight = 25
 mermaid = true
 
-reviewed_commit = "157b91580d61b1ce05cf2d5e058c04cb11f69f9b"
+reviewed_commit = "ea6a14dbc8503a2a4872335c68d6d29846cde760"
 reviewed_version = "3.5.4"
 reviewed_build = 483
 reviewed_on = "2026-12-15"
-review_scope = "Checked against 3.5.4 build 483 at 157b9158: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
+review_scope = "Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
 +++
 
 # RawCull Internal Swift API

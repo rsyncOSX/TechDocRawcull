@@ -4,11 +4,11 @@ linkTitle: Documentation
 menu: { main: { weight: 20 } }
 lastmod: 2026-12-15
 
-reviewed_commit: "157b91580d61b1ce05cf2d5e058c04cb11f69f9b"
+reviewed_commit: "ea6a14dbc8503a2a4872335c68d6d29846cde760"
 reviewed_version: "3.5.4"
 reviewed_build: 483
 reviewed_on: "2026-12-15"
-review_scope: "Checked against 3.5.4 build 483 at 157b9158: the three changes listed under What is new. Before that: Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new and the baseline moved to build 482; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b."
+review_scope: "Checked against 3.5.4 build 483 at ea6a14db: burst labels; the three changes listed under What is new. Before that: Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new and the baseline moved to build 482; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b."
 ---
 
 ## RawCull Developer Notes
@@ -146,7 +146,7 @@ because it shows both ownership and the complete lifetime of the operation.
 ## Reviewed source baseline
 
 Reviewed on **15 December 2026** against **RawCull 3.5.4 build 483**,
-commit [157b9158](https://github.com/rsyncOSX/RawCull/commit/157b91580d61b1ce05cf2d5e058c04cb11f69f9b) on `version-3.5.4`, tagged `v3.5.4-483`;
+commit [ea6a14db](https://github.com/rsyncOSX/RawCull/commit/ea6a14dbc8503a2a4872335c68d6d29846cde760) on `version-3.5.4`, tagged `v3.5.4-483`;
 `main` holds the same source. Build 482 was [02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637). Build 481 was [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), tagged `v3.5.4-481`, where the tag moved from
 2c0c483b after the review fixes and the `SimilarityScoringModel` refactor were
 merged. The Xcode workspace resolves
@@ -161,7 +161,7 @@ deltas to builds 480, 481, 482 and 483; see the
 [full-site review]({{< relref "/docs/update.md" >}}#353-build-478-full-site-review). The previous full-site
 baseline was 3.5.1 build 472. Historical measurements retain their original source revisions.
 
-Build 483 changes sharpness size, review marks and the one-click burst actions; the
+Build 483 changes sharpness size, review marks, the one-click burst actions and the burst labels; the
 [build 483 review]({{< relref "/docs/update.md" >}}#354-build-483-review) lists the pages updated for it.
 Build 482 changed only People Ranking, which now ranks groups. The pages
 that describe it, [Burst Groups]({{< relref "burstgroup.md" >}}#people-ranking-in-the-comparison-workspace),
@@ -177,7 +177,7 @@ provides the application tour; its detailed method reference is separate.
 
 ## What is new in 3.5.4
 
-3.5.4 build 483, commit [157b9158](https://github.com/rsyncOSX/RawCull/commit/157b91580d61b1ce05cf2d5e058c04cb11f69f9b), tagged `v3.5.4-483`, on `version-3.5.4`, with the same source on `main`. Build 483 scores sharpness at 1,024 px, keeps review marks with the ratings and stops the one-click actions from rejecting frames; see the [build 483 review]({{< relref "/docs/update.md" >}}#354-build-483-review). Build 482, commit [02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637), added People Ranking for groups. Build 481 was commit [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), tagged `v3.5.4-481`. See the [build 481 review]({{< relref "/docs/update.md" >}}#354-build-481-review) and the [retag review]({{< relref "/docs/update.md" >}}#354-build-481-retag-review).
+3.5.4 build 483, commit [ea6a14db](https://github.com/rsyncOSX/RawCull/commit/ea6a14dbc8503a2a4872335c68d6d29846cde760), tagged `v3.5.4-483`, on `version-3.5.4`, with the same source on `main`. Build 483 scores sharpness at 1,024 px, keeps review marks with the ratings, stops the one-click actions from rejecting frames and says *sharpest* instead of *best*; see the [build 483 review]({{< relref "/docs/update.md" >}}#354-build-483-review). Build 482, commit [02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637), added People Ranking for groups. Build 481 was commit [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), tagged `v3.5.4-481`. See the [build 481 review]({{< relref "/docs/update.md" >}}#354-build-481-review) and the [retag review]({{< relref "/docs/update.md" >}}#354-build-481-retag-review).
 
 | Area | Change | Guide |
 | --- | --- | --- |
@@ -189,6 +189,7 @@ provides the application tour; its detailed method reference is separate.
 | Code structure | Burst grouping moved out of `SimilarityScoringModel` into `SimilarityBurstGroupingModel`, and the semantic-search forwarding layer was removed; no visible change | [Code Complexity]({{< relref "code-complexity.md" >}}), [Burst Groups]({{< relref "burstgroup.md" >}}) |
 | Sharpness size | Build 483: sharpness is scored at 1,024 px or more instead of 512 px, because burst picks changed too easily at the smaller size. Catalogs scored before need scoring once more ([c7944f78](https://github.com/rsyncOSX/RawCull/commit/c7944f78082c06371aaac473b077f29dca82d680)) | [Detailed Sharpness Scoring]({{< relref "detailsharpnessscoring.md" >}}#preset-and-quality) |
 | Keep Best and Keep Top Two | Build 483: they rate their picks and leave every other frame unchanged; before, they rejected the rest of the burst ([f035eb92](https://github.com/rsyncOSX/RawCull/commit/f035eb92d2000e66927657d273bd94d941eda7a0)) | [Burst Groups]({{< relref "burstgroup.md" >}}#user-actions) |
+| Burst labels | Build 483: **Sharpest** and **Clearly sharpest** replace *Best* and *High confidence*, and the weighted *Best Frame* score is called the ranking, because it measures sharpness and not which photograph is best ([ea6a14db](https://github.com/rsyncOSX/RawCull/commit/ea6a14dbc8503a2a4872335c68d6d29846cde760)) | [Burst Groups]({{< relref "burstgroup.md" >}}#confidence-and-one-click-safety) |
 | Review marks | Build 483: reviewed and deferred marks are saved with the ratings, so Delete Cache, reindexing and long catalog paths no longer lose them ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)) | [Burst Groups]({{< relref "burstgroup.md" >}}#review-marks) |
 | Packages and tests | Nine pins updated, among them PhotoAnalysisKit 1.4.3; still 25 pins. Opt-in performance, installed-model and release tests and their scripts moved to the separate RawCull-test repository; the smoke manifest expects 385 identifiers. Release tags now name the build (`v3.5.4-481`) | [Packages]({{< relref "packages/_index.md" >}}), [Developer guide]({{< relref "apidocs/rawcullapidoc.md" >}}#tests-and-release-checks) |
 
@@ -231,7 +232,7 @@ provides the application tour; its detailed method reference is separate.
 | --- | --- | --- |
 | Review controls | Focus check is preselected, and choosing a type is separate from running it | [AI Models]({{< relref "ai/aiinrawcull.md" >}}) |
 | Review photo | Focus point, focus mask and magnifier layers | [AI Models]({{< relref "ai/aiinrawcull.md" >}}#read-a-result), [Viewer Architecture]({{< relref "viewer-architecture.md" >}}) |
-| Burst frames | AI top, Sharpest and Best Frame marks, with a bar when they differ | [Burst Groups]({{< relref "burstgroup.md" >}}#three-opinions-on-the-best-frame) |
+| Burst frames | AI top, Sharpest and Ranked first marks, with a bar when they differ | [Burst Groups]({{< relref "burstgroup.md" >}}#three-opinions-on-the-best-frame) |
 | Burst assessment | Starting a new run over existing results asks first, and the toolbar and maintenance actions are disabled during a run | [Burst Groups]({{< relref "burstgroup.md" >}}) |
 | Developer tools | `make test-full` syncs version and build into the README | [Developer guide]({{< relref "apidocs/rawcullapidoc.md" >}}) |
 

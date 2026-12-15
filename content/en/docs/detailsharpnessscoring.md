@@ -8,11 +8,11 @@ tags = ["sharpness", "focus", "scoring", "vision", "metal", "saliency"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "157b91580d61b1ce05cf2d5e058c04cb11f69f9b"
+reviewed_commit = "ea6a14dbc8503a2a4872335c68d6d29846cde760"
 reviewed_version = "3.5.4"
 reviewed_build = 483
 reviewed_on = "2026-12-15"
-review_scope = "Checked against 3.5.4 build 483 at 157b9158: the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478."
+review_scope = "Checked against 3.5.4 build 483 at ea6a14db: burst labels; the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478."
 +++
 
 # Detailed Sharpness Scoring
@@ -524,7 +524,7 @@ How RawCull uses the ratio since 3.5.2:
 | Ranking key | `rankingScore(for:)` stores the clamped `focusRatio` in `SharpnessScoringModel.scores`. A breakdown without a ratio had no measurable detail and ranks as 0; no breakdown means unscored | `RawCullPhotoAnalysisAdapter` |
 | Burst ranking | `SharpnessScoringModel.rankBursts` ranks each burst with `maxScore` set to that burst's own best score | `SharpnessScoringModel` |
 | Burst order | `sortedBySharpness` orders frames by score within each burst; bursts keep their catalog place and unscored frames go last | `SharpnessScoringModel` |
-| Info panel | `burstRelativeScore` divides by the burst's best score when the burst has at least two scored frames, shown as "78 % of burst best" | `ZoomCullingMetadata` |
+| Info panel | `burstRelativeScore` divides by the burst's best score when the burst has at least two scored frames, shown as "78 % of burst’s sharpest" | `ZoomCullingMetadata` |
 | Labels | `SharpnessLabel` maps the burst-relative value: Sharp from 0.85, Good from 0.65, Check from 0.35, else Soft | `ImageItemView.swift` |
 
 3.5.2 removed the grid and loupe sharpness sort, the AF-center sort key and its
