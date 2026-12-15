@@ -297,7 +297,7 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "3d36d2538b33bc2bf4a5acb82bdd49d58bc6abc9a56c168c2126d598f14fc05b"
+      "sha256": "72455297ef4c4877bd761c2d885450e2f85977183d66068a5d385a07232199be"
     },
     {
       "path": "content/en/docs/ai/_index.md",
@@ -1251,7 +1251,7 @@
         "xmpsidecarkit",
         "yyjson"
       ],
-      "sha256": "b65836bd133d6d9b193a57fd24d3b9735162cc705071cde6af0737abbfd32938"
+      "sha256": "21508c29850c3e18dc7458086d8c3d606eb0224c7b8f20658ffa845816b16a45"
     },
     {
       "path": "content/en/docs/open-tasks.md",
@@ -1671,7 +1671,7 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "edb5eef6ca9c8708c3f3c5a634104b74e2c5e508afde4426595b1561347cf395"
+      "sha256": "79659b6385f9193052b0258097d5344d60a67bb28227f13bdf1c952f7f5e7a12"
     },
     {
       "path": "content/en/docs/viewer-architecture.md",

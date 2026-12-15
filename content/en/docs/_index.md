@@ -146,8 +146,8 @@ because it shows both ownership and the complete lifetime of the operation.
 ## Reviewed source baseline
 
 Reviewed on **15 December 2026** against **RawCull 3.5.4 build 483**,
-commit [ea6a14db](https://github.com/rsyncOSX/RawCull/commit/ea6a14dbc8503a2a4872335c68d6d29846cde760) on `version-3.5.4`, tagged `v3.5.4-483`;
-`main` holds the same source. Build 482 was [02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637). Build 481 was [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), tagged `v3.5.4-481`, where the tag moved from
+commit [ea6a14db](https://github.com/rsyncOSX/RawCull/commit/ea6a14dbc8503a2a4872335c68d6d29846cde760). The tag `v3.5.4-483` is on its merge to
+`main`, [0f1f206e](https://github.com/rsyncOSX/RawCull/commit/0f1f206e3ff728fc7c5d0308fcf234b2623e967f), with the same source. Build 482 was [02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637). Build 481 was [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), tagged `v3.5.4-481`, where the tag moved from
 2c0c483b after the review fixes and the `SimilarityScoringModel` refactor were
 merged. The Xcode workspace resolves
 25 remote pins. Every page was checked in full against build 478 and against the
@@ -177,7 +177,7 @@ provides the application tour; its detailed method reference is separate.
 
 ## What is new in 3.5.4
 
-3.5.4 build 483, commit [ea6a14db](https://github.com/rsyncOSX/RawCull/commit/ea6a14dbc8503a2a4872335c68d6d29846cde760), tagged `v3.5.4-483`, on `version-3.5.4`, with the same source on `main`. Build 483 scores sharpness at 1,024 px, keeps review marks with the ratings, stops the one-click actions from rejecting frames and says *sharpest* instead of *best*; see the [build 483 review]({{< relref "/docs/update.md" >}}#354-build-483-review). Build 482, commit [02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637), added People Ranking for groups. Build 481 was commit [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), tagged `v3.5.4-481`. See the [build 481 review]({{< relref "/docs/update.md" >}}#354-build-481-review) and the [retag review]({{< relref "/docs/update.md" >}}#354-build-481-retag-review).
+3.5.4 build 483, commit [ea6a14db](https://github.com/rsyncOSX/RawCull/commit/ea6a14dbc8503a2a4872335c68d6d29846cde760); the tag `v3.5.4-483` is on its merge to `main`, [0f1f206e](https://github.com/rsyncOSX/RawCull/commit/0f1f206e3ff728fc7c5d0308fcf234b2623e967f), with the same source. Build 483 scores sharpness at 1,024 px, keeps review marks with the ratings, stops the one-click actions from rejecting frames and says *sharpest* instead of *best*; see the [build 483 review]({{< relref "/docs/update.md" >}}#354-build-483-review). Build 482, commit [02d117d4](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637), added People Ranking for groups. Build 481 was commit [aae5c498](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc), tagged `v3.5.4-481`. See the [build 481 review]({{< relref "/docs/update.md" >}}#354-build-481-review) and the [retag review]({{< relref "/docs/update.md" >}}#354-build-481-retag-review).
 
 | Area | Change | Guide |
 | --- | --- | --- |
