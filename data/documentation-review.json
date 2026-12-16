@@ -297,7 +297,7 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "21d9c1e4d88445b819e2572e5e78c713528f2e83dc69bb081b6d19e9e58cad6b"
+      "sha256": "6298d0d09fcf75130fa8a549cd2f9701dd05e117b48e6299e4d9e6c1c4af8742"
     },
     {
       "path": "content/en/docs/ai/_index.md",
@@ -758,7 +758,7 @@
         "photoevidencekit",
         "rawcullcore"
       ],
-      "sha256": "917212256d7217306becd43e9fbe9fe3967aef36b96ab9d2c0e45063e0fc3e98"
+      "sha256": "0282c07c7ceb337160389ded103256e7eacb39f9791505b20af9e46dd26f4886"
     },
     {
       "path": "content/en/docs/cache-accounting.md",
@@ -1208,8 +1208,11 @@
     },
     {
       "path": "content/en/docs/newfeatures.md",
-      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; measured burst-pick agreement and a new ranking. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups; eye state as reviewed at build 481 (aae5c498); the rest as reviewed at 2c0c483b.",
+      "review_scope": "Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484.",
       "watch_paths": [
+        ".github/*",
+        ".periphery.yml",
+        ".swiftlint.yml",
         "Config/*",
         "Docs/ai-features-decision.md",
         "Docs/visionupdate.md",
@@ -1217,21 +1220,35 @@
         "README.md",
         "RawCull.xcodeproj/*",
         "RawCull.xcodeproj/project.pbxproj",
+        "RawCull.xctestplan",
         "RawCull/*",
         "RawCull/*.entitlements",
+        "RawCull/Actors/ThumbnailLoader.swift",
         "RawCull/Intelligence/BurstAnalysis/*",
+        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift",
+        "RawCull/Intelligence/CombinedReview/*",
         "RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift",
+        "RawCull/Intelligence/Composition/*",
         "RawCull/Intelligence/Contracts/RawCullAIModels.swift",
+        "RawCull/Intelligence/Persistence/BurstAnalysisCache.swift",
+        "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
+        "RawCull/Main/MCPAnalysisController*",
         "RawCull/Model/Handlers/Burst*",
         "RawCull/Model/JSON/WriteSavedFilesJSON.swift",
         "RawCull/Model/ViewModels/*Burst*",
+        "RawCull/Model/ViewModels/CatalogController+Loading.swift",
+        "RawCull/Model/ViewModels/ComparisonSessionModel.swift",
+        "RawCull/Views/AIAnalysis/*",
         "RawCull/Views/ComparisonGridView/*",
+        "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
         "RawCull/Views/CullingGrid/*",
+        "RawCull/Views/OutputViews/*",
         "RawCull/Views/ZoomViews/ImageSourceToggleView.swift",
         "RawCullTests/Burst*",
         "RawCullTests/README*",
         "RawCullTests/Test*",
-        "Scripts/*"
+        "Scripts/*",
+        "Tools/RawCullMCP/*"
       ],
       "watch_packages": [
         "coreai-models",
@@ -1251,38 +1268,7 @@
         "xmpsidecarkit",
         "yyjson"
       ],
-      "sha256": "f04850da64609e0f1f9c3f7c251ac4e040546342f98d16941310a6e190eacf28"
-    },
-    {
-      "path": "content/en/docs/open-tasks.md",
-      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: RC-02, which is fixed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: full Thread Sanitizer run recorded, SimilarityScoringModel split partly done; the rest as reviewed at 2c0c483b.",
-      "watch_paths": [
-        "Makefile",
-        ".swiftlint.yml",
-        ".periphery.yml",
-        ".github/*",
-        "RawCull.xctestplan",
-        "Scripts/*",
-        "Tools/RawCullMCP/*",
-        "RawCull/Views/OutputViews/*",
-        "RawCull/Actors/ThumbnailLoader.swift",
-        "RawCull/Model/ViewModels/ComparisonSessionModel.swift",
-        "RawCull/Model/ViewModels/CatalogController+Loading.swift",
-        "RawCull/Intelligence/Persistence/BurstAnalysisCache.swift",
-        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift",
-        "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
-        "RawCull/Intelligence/CombinedReview/*",
-        "RawCull/Views/AIAnalysis/*",
-        "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
-        "RawCull/Intelligence/Composition/*",
-        "RawCull/Main/MCPAnalysisController*"
-      ],
-      "watch_packages": [
-        "coreai-models",
-        "photoaikit",
-        "photoanalysiskit"
-      ],
-      "sha256": "5eacf8af0647b2a3cf6fda1852e8c739559db954ffc616b3c474f91209075bf2"
+      "sha256": "a4c675f045ff966fc7099179178e1c7429e633896aa2a4e3ca76e82c231b6cde"
     },
     {
       "path": "content/en/docs/packages/_index.md",
@@ -1671,7 +1657,7 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "3657541853c68bb949db2e0dd1386abb3c973fd9321632b7a360ca137ee4127f"
+      "sha256": "021ee092ee39ebd36e35e9ba36a2a50c950e63f89c6ba6f127a115ce26a19b1a"
     },
     {
       "path": "content/en/docs/viewer-architecture.md",

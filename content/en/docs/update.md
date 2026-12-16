@@ -12,6 +12,10 @@ review_scope: "Checked against 3.5.4 build 485 at 61b8a2b9: recorded the build 4
 
 # Documentation Review Record
 
+## Roadmap merge, 16 December 2026
+
+*Open Tasks* was merged into [Roadmap and Competition]({{< relref "/docs/newfeatures.md" >}}), formerly *Features and Competition*. The old Open Tasks address redirects there, and older records below link to the merged page. Finished work is collected in its **Completed** section, the comparison is cut to five applications, and the next features are ranked again. The open RC findings, CI gaps and Review follow-ups were checked against the build 485 source; no app code changed, so the baseline stays at build 485. MCP and TestFlight items were carried over without a new test.
+
 ## 3.5.4 build 485 review
 
 On **16 December 2026** the review compared **RawCull 3.5.4 build 485**, commit [61b8a2b9](https://github.com/rsyncOSX/RawCull/commit/61b8a2b988a0b93b04563c383cb3c7d792b6e435), with build 484 at [562f4350](https://github.com/rsyncOSX/RawCull/commit/562f43507ce57f9fa89abcb019c54e71f85c15c6). The tag `v3.5.4-485` is on its merge to `main`, [ba3d8384](https://github.com/rsyncOSX/RawCull/commit/ba3d8384b69b3816b87c397a58fe9e932d6150c0), with the same source. Both lockfiles are unchanged, so the 25 pins are those of build 484.
@@ -84,7 +88,7 @@ The review read the full source diff from 02d117d4 to 157b9158 (22 paths, 35 can
 | [detailsharpnessscoring.md]({{< relref "/docs/detailsharpnessscoring.md" >}}), [focusmask.md]({{< relref "/docs/focusmask.md" >}}) | 1,024 px default and minimum, with the measurement |
 | [cache.md]({{< relref "/docs/cache.md" >}}), [filereadandwrite.md]({{< relref "/docs/filereadandwrite.md" >}}) | Marks survive Delete Cache |
 | [internal API]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}), [developer guide]({{< relref "/docs/apidocs/rawcullapidoc.md" >}}) | Keep Best, Keep Top Two, troubleshooting, smoke count |
-| [open-tasks.md]({{< relref "/docs/open-tasks.md" >}}) | RC-02 and its product question closed |
+| [open-tasks.md]({{< relref "/docs/newfeatures.md" >}}) | RC-02 and its product question closed |
 | [newfeatures.md]({{< relref "/docs/newfeatures.md" >}}) | Measured agreement added; the guided burst cull moved to rank 1 and eye state to rank 3 |
 | [concurrency.md]({{< relref "/docs/concurrency.md" >}}), [code-complexity.md]({{< relref "/docs/code-complexity.md" >}}) | `CullingModel` also owns review marks; the size of `BurstWorkflowController` |
 | [_index.md]({{< relref "/docs/_index.md" >}}) | The four changes listed under *What is new in 3.5.4*; baseline moved to build 483 |
@@ -132,7 +136,7 @@ The review read the full diff from 2c0c483b to aae5c498. The selector named 29 c
 | [Concurrency]({{< relref "/docs/concurrency.md" >}}) | Ownership table split for the grouping model |
 | [Documentation index]({{< relref "/docs/_index.md" >}}) | Baseline moved to aae5c498; fixes and code structure added to *What is new in 3.5.4* |
 | [AI Models in RawCull]({{< relref "/docs/ai/aiinrawcull.md" >}}), [internal API]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}), [PhotoAIKit]({{< relref "/docs/packages/photoaikit.md" >}}) | Forwarding API removed; grouping model linked |
-| [Open Tasks]({{< relref "/docs/open-tasks.md" >}}) | Thread Sanitizer run done; `SimilarityScoringModel` split partly done |
+| [Open Tasks]({{< relref "/docs/newfeatures.md" >}}) | Thread Sanitizer run done; `SimilarityScoringModel` split partly done |
 | [Memory Pressure]({{< relref "/docs/memorypressure.md" >}}), [Cache]({{< relref "/docs/cache.md" >}}) | Warning floors at 50 MiB and 16 MiB; critical caps the grid too; cleanup deletes only cache-named files |
 | [Thumbnails]({{< relref "/docs/thumbnail.md" >}}), [File Read and Write]({{< relref "/docs/filereadandwrite.md" >}}) | Hidden files skipped by discovery; preload supersession; focus points cleared per scan; settings snapshot waits for the load |
 | [Close Up]({{< relref "/docs/closeups.md" >}}) | Eye-state cache tied to the face detector revision |
@@ -172,7 +176,7 @@ The review read the full source diff from 40a6dbf0 to 2c0c483b. The selector nam
 | [apidocs/rawcullapidoc.md]({{< relref "/docs/apidocs/rawcullapidoc.md" >}}) | Smoke count 385, opt-in tests in RawCull-test, per-build release tag and upload build number |
 | [performance.md]({{< relref "/docs/performance.md" >}}) | The catalog benchmark runs from RawCull-test |
 | [detailsharpnessscoring.md]({{< relref "/docs/detailsharpnessscoring.md" >}}) | `releaseafcomparison` and its guide moved to RawCull-test |
-| [open-tasks.md]({{< relref "/docs/open-tasks.md" >}}) | The SAM 3 qualification probes run in RawCull-test |
+| [open-tasks.md]({{< relref "/docs/newfeatures.md" >}}) | The SAM 3 qualification probes run in RawCull-test |
 | [packages/_index.md]({{< relref "/docs/packages/_index.md" >}}) | Pin table moved to build 481; nine pins changed |
 | [packages/photoanalysiskit.md]({{< relref "/docs/packages/photoanalysiskit.md" >}}) | Noted 1.4.3 and the moved AF comparison |
 
@@ -218,7 +222,7 @@ On **10 December 2026** every page was checked against **RawCull 3.5.3 build 478
 - **Smoke manifest.** Two pages said 384 smoke tests. Build 478 expects 382, after the sharpness sort tests were removed ([67427c37](https://github.com/rsyncOSX/RawCull/commit/67427c378c481d96896eef5f58b1dc15721cc37b)). [Developer guide]({{< relref "/docs/apidocs/rawcullapidoc.md" >}}), [Documentation index]({{< relref "/docs/_index.md" >}})
 - **Copy startup.** With **Copy XMP sidecars** on, copying acquires the source scope before it writes the include list and adds existing sidecar names to it. The file and synchronous-code pages described the 3.5.1 order. [File Read and Write]({{< relref "/docs/filereadandwrite.md" >}}), [Synchronous Code]({{< relref "/docs/heavy.md" >}})
 - **Burst normalization.** The RawCullCore page called the first sharpness term catalog-normalized. RawCull now passes each burst's own best score. [RawCullCore]({{< relref "/docs/packages/rawcullcore.md" >}}#72-score-each-candidate)
-- **Open tasks.** The `periphery` run is done. [Open Tasks]({{< relref "/docs/open-tasks.md" >}})
+- **Open tasks.** The `periphery` run is done. [Open Tasks]({{< relref "/docs/newfeatures.md" >}})
 - **Package layout.** The module guide described PhotoEvidenceKit 1.1.5; 1.1.6 adds the evidence value and its views. [Package Modules]({{< relref "/docs/packages/package-modules.md" >}})
 - **Complexity figures.** `BurstCullingWorkspaceView.swift` grew from about 590 to about 710 lines; the page now says which figures moved. [Code Complexity]({{< relref "/docs/code-complexity.md" >}})
 
@@ -253,7 +257,7 @@ The review read source diffs, not running code. The app tests were not run and t
 | [mcp.md]({{< relref "/docs/mcp.md" >}}) | Delta-verified against 3.5.3 build 478: the tool flow and helper are unchanged; Periphery removed two unused accessors and a follow-up helper that the page does not name. |
 | [memorypressure.md]({{< relref "/docs/memorypressure.md" >}}) | Delta-verified against 3.5.3 build 478: pressure handling is unchanged. |
 | [newfeatures.md]({{< relref "/docs/newfeatures.md" >}}) | Delta-verified against 3.5.3 build 478: the 3.5.3 burst browsing and map do not change a ranked gap; competitor evidence remains dated 5 November. |
-| [open-tasks.md]({{< relref "/docs/open-tasks.md" >}}) | Rechecked every task against 3.5.3 build 478: the Periphery run is done, RC-06 is narrower, and everything else is still open. |
+| [open-tasks.md]({{< relref "/docs/newfeatures.md" >}}) | Rechecked every task against 3.5.3 build 478: the Periphery run is done, RC-06 is narrower, and everything else is still open. |
 | [packages/_index.md]({{< relref "/docs/packages/_index.md" >}}) | Moved the pin table to build 478: 3.5.2 updated three pins and added XMPSidecarKit (25 pins); 3.5.3 builds 477 and 478 changed none. |
 | [packages/package-modules.md]({{< relref "/docs/packages/package-modules.md" >}}) | Rechecked against 3.5.3 build 478: moved the manifest link to PhotoEvidenceKit 1.1.6 (manifest unchanged) and completed the source tree. |
 | [packages/photoaikit.md]({{< relref "/docs/packages/photoaikit.md" >}}) | Delta-verified against 3.5.3 build 478: the 3.1.0 pin is unchanged and the package sources were not reread. |

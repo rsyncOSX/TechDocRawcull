@@ -262,7 +262,7 @@ sharpest frame gets 1 and its softest 0, so a small lead can reach the 0.12 gap:
 in a measurement of 336 bursts at 1,024 px, 18 of 29 high-confidence picks led the
 next frame's raw sharpness by less than 5 %. That is why the one-click actions
 rate their picks and never reject the other frames ([f035eb92](https://github.com/rsyncOSX/RawCull/commit/f035eb92d2000e66927657d273bd94d941eda7a0)). See
-[Features and Competition]({{< relref "/docs/newfeatures.md" >}}#measured-burst-pick-agreement).
+[Roadmap and Competition]({{< relref "/docs/newfeatures.md" >}}#measured-burst-pick-agreement).
 
 With outline scores, a frame below half of its burst's sharpest also gets a gray **Possibly
 soft** badge in the grid and the comparison view, unless it is rejected already. Since build
@@ -716,7 +716,7 @@ a burst card thumbnail opens the workspace at that frame. Navigation follows
 the active frame for single-frame inspection and preserves explicit multi-frame
 membership. See
 [viewer ownership]({{< relref "viewer-architecture.md" >}}) and
-[remaining unified evidence work]({{< relref "/docs/newfeatures.md#scope-for-rank-2-unified-burst-evidence" >}})
+[remaining unified evidence work]({{< relref "/docs/newfeatures.md#explained-burst-evidence" >}})
 (subject region proposals and a Close Up shortlist to Review).
 
 ## People Ranking in the comparison workspace

@@ -1,63 +1,538 @@
 +++
 author = "Thomas Evensen"
-title = "RawCull Features and Competition"
-linkTitle = "Features and Competition"
+title = "RawCull Roadmap and Competition"
+linkTitle = "Roadmap and Competition"
 date = "2026-09-01"
 lastmod = "2026-12-16"
-description = "What RawCull 3.5.4 does today, how it compares with the most popular culling applications, and which features to build next, ranked and explained."
-tags = ["roadmap", "features", "culling", "ai", "competition", "xmp", "faces", "mcp"]
+description = "What to build next in RawCull and why, every open task, how RawCull compares with the five main culling applications, and everything that is completed."
+tags = ["roadmap", "features", "tasks", "culling", "ai", "competition", "xmp", "faces", "mcp"]
 categories = ["technical details"]
 weight = 55
-aliases = ["/docs/newfeatures/newfeatures/"]
+aliases = ["/docs/newfeatures/newfeatures/", "/docs/open-tasks/"]
 
 reviewed_commit = "61b8a2b988a0b93b04563c383cb3c7d792b6e435"
 reviewed_version = "3.5.4"
 reviewed_build = 485
 reviewed_on = "2026-12-16"
-review_scope = "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: measured soft-frame ranking added. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; measured burst-pick agreement and a new ranking. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups; eye state as reviewed at build 481 (aae5c498); the rest as reviewed at 2c0c483b."
+review_scope = "Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484."
 +++
 
-# RawCull Features and Competition
+# RawCull Roadmap and Competition
 
-RawCull's strongest position is **local, evidence-based selection for RAW
-photographers who want to understand and control the decision**. It combines
-fast preview review, camera autofocus evidence, burst ranking with a burst map,
-face and animal close-ups with an eye state per face, semantic search, a single AI **Review** with three
-presets, and an MCP server for desktop AI clients. Ratings and rejects reach
-editors through XMP sidecars.
+This page merges the former *Features and Competition* and *Open Tasks* pages. It says what
+to build next, lists every open task, compares RawCull with the five main culling
+applications, and collects everything finished under [Completed](#completed).
 
-**What to do next changed on 15 December 2026.** RawCull's burst picks were compared
-with the photographer's own choices for the first time, and they matched no more
-often than chance. Sharpness finds technically good frames; it does not predict the
-favourite among them. The next headline is therefore a **guided burst cull** that
-sets soft frames aside and lets the photographer choose the moment, not more
-automatic picking and not a longer feature list. See
-[Measured burst-pick agreement](#measured-burst-pick-agreement) and the
-[ranked list](#ranked-next-features).
+**In short**
 
-**Eye state per face**, the largest gap of the previous review, has a first version
-since build 481, and build 482 extends People Ranking to groups. It called no open
-face closed on a labelled set with Qwen, but found only about half of the closed
-faces. Improving it moves to rank 3, because it matters most for portraits, where
-Capture One, Lightroom Classic and Narrative are strongest, and least for the
-wildlife and action bursts where RawCull's AF evidence counts.
+- **Next:** bring the new outline sharpness out of the settings sheet and into Burst Review,
+  as a [soft-frame check](#next-soft-frame-check-in-burst-review) for one burst or the close
+  calls. It uses functions RawCull already has.
+- **Then stand out:** [Focus Landing](#new-focus-landing) says whether the camera focused on
+  the animal, beside it, or not at all. No such function was found on the competitor pages
+  read for this review.
+- **RawCull's position:** local, inspectable evidence for photographers who want to decide
+  themselves. It should remove work around the decision, not choose the favourite: its
+  burst picks matched the photographer's choice [no more often than chance](#measured-burst-pick-agreement).
 
-## Baseline and evidence
+## What to build next
 
-| Item | Value |
+These are recommendations, not release commitments. A feature qualifies in one of two ways:
+it makes an **existing** function easier to use, or it is **new** and something the main
+competitors do not offer. Matching a competitor's list is not a reason by itself. Effort
+is relative and includes testing on real photos.
+
+| Rank | Feature | Kind | Effort | Done when |
+| --- | --- | --- | --- | --- |
+| **1** | **[Soft-frame check in Burst Review](#next-soft-frame-check-in-burst-review)** | Existing function, easier to use | Small–medium | A burst can be checked from its own screen in well under a minute, and **Possibly soft** shows in the filmstrip |
+| **2** | **[Guided burst cull](#guided-burst-cull)** | Existing functions, joined | Medium | A real shoot takes less total time than without it, and nothing is rejected without the photographer |
+| **3** | **[Focus Landing](#new-focus-landing)** | New, stands out | Medium | On real bursts, the photographer agrees with the *off the subject* label nearly every time it shows |
+| **4** | **[Subject-locked comparison](#new-subject-locked-comparison)** | New, stands out | Medium | A bird burst is decided faster in a photographer trial than with linked pan and zoom |
+| **5** | **[Finish eye state](#finish-eye-state)** | Existing function, better and wider | Small–medium | Closed-eye recall is reported per condition on a larger labelled set, and a closed face cautions the burst recommendation |
+
+### Before new features
+
+Two small jobs come first, because rank 1 to 3 build on them:
+
+1. **Try outline scoring in the running app**, following the
+   [TestFlight plan](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/OutlineTestPlan.md).
+   Part 3, whether the labels are useful, decides how prominent rank 1 may be.
+2. **Fix the quick bugs** RC-05, RC-07, RC-01 and the small RC-04 fix
+   ([details](#bugs-from-the-349-review)).
+
+A **real Capture One XMP round trip**, a check of the three Review presets on 20 real
+photos, and [CI](#build-ci-and-code-quality) also stay open. They do not block rank 1.
+
+### Next: soft-frame check in Burst Review
+
+**Why this one.** Outline sharpness is RawCull's best measured function: it put soft frames
+below good ones 98 % of the time on two sets, against 82 % and 45 % for the standard score
+([numbers and limits](#measured-soft-frame-ranking); the second set has only 12 soft frames). But it is hard to reach:
+
+| Today | Effect |
 | --- | --- |
-| Application source | [`562f4350`](https://github.com/rsyncOSX/RawCull/commit/562f43507ce57f9fa89abcb019c54e71f85c15c6), **3.5.4 build 484**. The tag `v3.5.4-484` is on its merge to `main`, [b1e405da](https://github.com/rsyncOSX/RawCull/commit/b1e405da077bb71c05cacf60c4017492a9591170), with the same source. It adds optional outline sharpness. Build 483 was [`ea6a14db`](https://github.com/rsyncOSX/RawCull/commit/ea6a14dbc8503a2a4872335c68d6d29846cde760). The tag `v3.5.4-483` is on its merge to `main`, [0f1f206e](https://github.com/rsyncOSX/RawCull/commit/0f1f206e3ff728fc7c5d0308fcf234b2623e967f), with the same source. Build 482 ([`02d117d4`](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637)) added People Ranking for groups. Build 481 ([`aae5c498`](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc)) added eye state, review fixes and a `SimilarityScoringModel` refactor that changes nothing visible; the rest of this page was reviewed at 3.5.3 build 480 ([`40a6dbf0`](https://github.com/rsyncOSX/RawCull/commit/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c)). Build 483 adds four changes: burst labels that say *sharpest* instead of *best*, sharpness at 1,024 px ([c7944f78](https://github.com/rsyncOSX/RawCull/commit/c7944f78082c06371aaac473b077f29dca82d680)), one-click actions that no longer reject ([f035eb92](https://github.com/rsyncOSX/RawCull/commit/f035eb92d2000e66927657d273bd94d941eda7a0)) and saved review marks ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)). Changes per release are in the [documentation index]({{< relref "_index.md" >}}#what-is-new-in-354) |
-| Distribution | App Store only. App Store availability was outside this source review |
-| Platform | Apple silicon, macOS 27 |
-| Competitor evidence | Vendor pages checked **12 December 2026** for Aftershoot, Capture One, Narrative and FilterPixel. Adobe's and Capture One's support pages refused automated reading; those rows rest on the **5 November 2026** check plus the vendors' release pages |
+| It is a switch in **Scoring Parameters**, marked experimental | Few will find it, and it must be combined with **Re-score** |
+| It normally runs on the whole catalog at 2–3 seconds per photo | About 45 minutes per 1,000 photos, mostly on frames that were never in doubt |
+| **Possibly soft** shows in the grid and the comparison view, not in the burst filmstrip or the main burst image | The hint is missing on the screen where the burst is decided |
+| Scoring a selection clears all other scores | Checking one burst today costs the scores of the rest |
 
-Competitor facts describe advertised capabilities, not independently measured
-accuracy, latency, market share or customer satisfaction. Recommendations are
-product judgments based on those capabilities and RawCull's implementation. No
-hands-on comparative benchmark was performed. Availability can vary by plan,
-platform and release. Check prices and minimum OS versions before purchase.
+**What to build**
 
-## What RawCull provides
+1. A **Check for Soft Frames** button in the burst header, for the burst on screen. Ten
+   frames take about 20–30 seconds. Avoid the name *Focus check*: a Review preset has it.
+2. The same action in **Burst Groups**, for **Closest Calls** or **All Bursts**, with
+   progress, cancel and continue. The AI assessment card already works this way, so reuse it.
+3. The **Possibly soft** badge in the burst filmstrip and beside the burst image, plus a key
+   that jumps to the next such frame. Frames stay in place and nothing is rejected.
+4. If SAM 3 is missing, the button says so and opens **Settings › AI**.
+
+**How it fits underneath**
+
+Keep the check **beside** the standard scores instead of merging it into them. The app has one
+score set and one `scoresSignature` per catalog, and the burst cache relies on that. A
+separate store leaves scoring, ranking and the burst cache as they are:
+
+- A `SoftFrameCheck` model runs one burst at a time with the existing
+  `SubjectOutlineScoring.scores`, and holds the shared AI lease so it never competes with Review.
+- Results are saved per photo, like eye state, keyed by the file's size and date,
+  `SubjectOutlineDetail.version` and the SAM 3 model. They survive a relaunch, and a new SAM 3
+  pack makes them stale.
+- Each record also keeps the outline's box and whether an outline was found. Scoring discards
+  the outline today, and rank 3 and 4 need it.
+- In a checked burst, **Sharpest** and the **Sharpness** order use the check. The ranking and
+  the recommended frame do not change; a recommended frame can carry **Possibly soft**.
+
+The steps are in the [detailed plan](#detailed-plan-soft-frame-check).
+
+**Done when:** a burst is checked from its own screen without opening a settings sheet;
+other bursts keep their scores and rankings; a relaunch keeps the result; and the TestFlight
+judgement finds the labels helpful.
+
+### Detailed plan: soft-frame check
+
+Written 16 December 2026 against build 485. **Nothing is built yet.** Steps 1 and 2 are useful
+on their own: build them first, try them on real photos, then decide on step 3.
+
+**Decisions**
+
+| Question | Decision | Why |
+| --- | --- | --- |
+| Merge the new scores into the standard ones? | No, keep them in a separate store | Ranking, saved ratings and the burst cache assume one kind of score per catalog |
+| Change the ranking or the recommended frame? | No. The frame can carry **Possibly soft** | The second test set had only 12 soft frames |
+| Rate, hide or move frames? | Never | No single cutoff worked on both test sets |
+| Remove the switch in **Scoring Parameters**? | No | It still serves anyone who wants the whole catalog scored that way |
+
+#### Step 1: the check, without UI
+
+| Part | What to do |
+| --- | --- |
+| Measurement | Let `SubjectOutlineScoring` also return where each photo was measured (outline, AF point or whole frame) and the outline's box. `scores(for:…)` keeps its present result, so catalog scoring does not change |
+| `SoftFrameCache` | One record per photo, built like `EyeStateCache`: score, where measured, box. Stale when the file, `SubjectOutlineDetail.version` or the SAM 3 model identity changes. Records expire after 30 days, also like eye state |
+| `SoftFrameCheck` | An observable main-actor model. Takes a list of bursts, loads saved records, measures only the missing photos, and publishes after each burst. Phases follow `BurstBatchAssessment`: idle, preparing, running, cancelling, finished, cancelled, failed |
+| Model access | Reuse `SubjectOutlineAccess`, which already waits for the first model check and reports a missing SAM 3 |
+| AI lease | Hold `CombinedReviewLease` during a run, so Review, AI assessment and the check never run together. Do not start while scoring, indexing or grouping runs |
+| Stop conditions | Stop when the catalog or the burst analysis generation changes. Keep finished bursts |
+| Labels | Reuse `OutlineSharpnessLabel` and its 0.5 limit, relative to the burst's sharpest checked frame. Label a burst only when all its readable photos are measured |
+
+Tests, with a fake outline finder as in `SubjectOutlineScoringTests`:
+
+- checking one burst leaves `scores`, `scoresSignature`, rankings and the burst cache unchanged;
+- cancelling keeps finished bursts, and a second run measures only the rest;
+- a new instance restores saved results;
+- a changed file, method version or model identity makes a record stale;
+- a held lease, a missing model and repeated model failures each give a clear message;
+- a catalog change during a run publishes nothing into the new catalog.
+
+If a test joins the smoke set, update `TestManifests/SmokeTests.txt` and
+`SMOKE_EXPECTED_TESTS` in the Makefile (392 now).
+
+#### Step 2: the burst screen
+
+| Part | What to do |
+| --- | --- |
+| Header button | **Check for Soft Frames** in `BurstWorkspaceHeader`. Shows *Checking 3 of 10…* with cancel, then *Checked*. Not shown for **Single Images** |
+| Missing SAM 3 | The button explains why and offers a link to **Settings › AI** |
+| Filmstrip | **Possibly soft** at the bottom left of `BurstFilmstripThumbnail`; the other three corners are taken. Add it to `BurstFrameMarks` |
+| Beside the image | A line in `BurstEvidenceShelf`: the label, the share of the burst's sharpest, and where it was measured |
+| No outline found | Say so in the help text, because that frame was measured around the AF point or over the whole frame |
+| **Sharpest** and the **Sharpness** order | In a checked burst, use the check. Otherwise one frame could be both *Sharpest* and *Possibly soft* |
+| Keys | **C** checks the burst and **V** goes to the next possibly soft frame. Both are unused on this screen. Add them to `BurstShortcutGuide` and the key list in `BurstCullingWorkspaceView` |
+| Catalog already scored with outlines | Use those scores and show the burst as checked |
+
+Tests: the marks for checked and unchecked bursts, the order, key handling, and the button's
+state for each phase. Check VoiceOver labels and the narrow-window toolbar by hand.
+
+#### Step 3: many bursts
+
+A card in **Burst Groups**, after the AI assessment card's pattern: **Closest Calls** or **All
+Bursts**, with the number of photos, a time estimate from measured speed, progress, cancel and
+**Continue (N left)**. Choose close calls with `BurstBatchAssessment.isClosestCall`. Skip
+reviewed bursts and bursts already checked.
+
+#### Step 4: try it on real photos
+
+1. `make test-full` passes.
+2. The app's labels match `make soft-frames SOFT_ARGS=--outline` on the puffin card.
+3. Time a burst of ten frames on an M4. Expect 20–30 seconds.
+4. Judge the labels on a card that was not used for measuring, including portrait-orientation
+   photos, which have not been tested.
+5. Update [Burst Groups]({{< relref "/docs/burstgroup.md" >}}),
+   [Detailed Sharpness Scoring]({{< relref "/docs/detailsharpnessscoring.md" >}}) and the
+   review record for the new build.
+
+If the labels mislead more often than they help, stop after step 2 and improve the
+measurement before offering it for many bursts.
+
+### Guided burst cull
+
+Walk a shoot from import to handoff with the functions that exist. Most of it is there:
+**Find Burst Groups**, the burst map, **Mark Reviewed** that moves on to the next open burst,
+Close Up with **Use AF point**, and XMP export and copy. What is missing is the thread
+between them:
+
+- **Keys for the whole loop.** The burst screen has keys for frames, zoom and rating, but
+  none to mark the burst reviewed and go on, or to defer it. Deferring has no button there
+  either.
+- **One meaning per key.** In the burst list **2** rates the top two frames, in the burst
+  screen it gives two stars. **B**, which rates the top frame, is not in the shortcut guide.
+- **A starting view** that remembers the photographer's choice: Close Up open on the AF
+  point, and the soft-frame check on or off.
+- **An end.** When no bursts are open, show what was kept, rejected and left unrated, and
+  offer **Export Ratings to XMP…** and **Copy Tagged Files…**.
+
+Watch two or three photographers cull a real card before building the full flow. A
+whole-shoot Keep / Review / Likely Reject summary or a target count comes later, and only if
+the soft-frame numbers hold on more cards.
+
+### New: Focus Landing
+
+**What it says.** RawCull knows where the camera focused (Sony and Nikon), and with SAM 3 it
+knows where the animal is. Put together, each frame gets one plain line:
+
+| Focus point | Subject | RawCull says |
+| --- | --- | --- |
+| On the animal | Sharp | **Focus on subject** |
+| On the animal | Soft compared with the burst | **On subject, but soft**: look for movement or late focus |
+| Beside the animal | Any | **Focus landed off the subject** |
+| None, or Sony's placeholder in the middle | Any | **No focus lock recorded** |
+
+**Why it stands out.** Competitors judge the picture. RawCull can also use what the camera
+recorded, and explain *why* a frame is soft. The public Narrative and Photo Mechanic pages do
+not mention AF points, and Lightroom users
+[turn to plug-ins or other programs](https://www.lightroomqueen.com/community/threads/do-you-look-at-af-points-while-culling-curious-about-your-workflow.53983/)
+for them. The same discussion names the limit: the point shows where the camera focused, not
+that focus succeeded. That is why it must be shown together with measured sharpness.
+
+**What exists.** The AF point, the outline, outline sharpness, and *Missed focus* and *Motion
+blur* labels that PhotoAnalysisKit already computes. Those labels appear only in the zoom
+metadata, and come from fixed thresholds that have not been checked on labelled photos. The
+burst ranking only rewards that an AF point exists, not where it is.
+
+**How to start.** Count first: on real bursts, how often is the AF point off the animal, and
+how often off the head? This is also the open question behind
+[bird-eye detection](#later). An AF point is a small area with some error, so allow a margin,
+and say *unclear* near the edge of the outline.
+
+**Later:** a **shoot focus report** with the share of frames on the subject per lens and
+shutter speed. It would help photographers improve their settings, not only sort files.
+
+### New: subject-locked comparison
+
+Linked pan and zoom copies the same position to every frame, so a bird that moves leaves the
+view. With the saved outline, or the AF point where there is none, each Close Up can follow
+the **same animal at the same scale** through the burst. Stepping through the frames then
+shows only what changes: pose, head turn and sharpness.
+
+Narrative offers close-ups that find the faces. The opening for RawCull is animals, and a
+crop region that is visible and can be corrected.
+
+This also covers what remains of the [explained burst evidence](#explained-burst-evidence):
+the photographer confirms or corrects the proposed region, and a correction invalidates the
+evidence that depends on it.
+
+### Finish eye state
+
+Eye state matters most for portraits, where Capture One, Lightroom Classic and Narrative are
+strongest. It finds about half of the closed faces today. Raise that number on a larger
+labelled set, reported for glasses, profiles, small faces, low light and groups. Then use it
+outside People Ranking: as a caution on the burst recommendation, a closed-eye filter, the
+burst AI assessment and Review. `unknown` stays visible rather than guessed. The
+[shipped part and the open rows](#shipped-eye-state) are under Completed.
+
+### Explained burst evidence
+
+Steps 1 and 2 are [completed](#finished-tasks). Two steps remain:
+
+3. Offer a subject region from the existing segmentation that the photographer can confirm or
+   correct. Part of [subject-locked comparison](#new-subject-locked-comparison).
+4. Only then send a Close Up shortlist to Review with frozen inputs, and mark the report stale
+   when those inputs change.
+
+Two loose ends: `failed` is defined but unused until the coordinator reports failures per
+burst, and the file-changed-after-scoring rule needs a scoring revision per file.
+
+### Later
+
+| Feature | Next step |
+| --- | --- |
+| **XMP follow-ups**: pick flags and colour labels where editors agree, import of the `rdf:parseType="Resource"` rating form, state-file pruning for moved folders | Build when users ask; each needs real editor fixtures and a round trip |
+| **Camera table and speed numbers** | Publish a per-camera matrix, and time and peak memory for 500, 2,000 and 10,000 images. Reviewers lead with minutes per 1,000 images |
+| **Review presets over MCP**, shared MCP IPC module | Small audience; after the presets are checked on real photos |
+| **Bird and wildlife eye detection** (deferred) | Decided by the count in [Focus Landing](#new-focus-landing). If the AF point is rarely off the head, close this. If it is common, try a caution first |
+
+**Not planned:** RAW editing, retouching, galleries, cloud delivery, a model marketplace, new
+segmentation models without a measured gain, and a Windows or Linux port. Ingest backups,
+renaming and metadata templates remain a later item.
+
+## Open tasks
+
+Engineering work that is not finished. The feature work above is not repeated here.
+The original documents are in git history at
+[`e32a93fa`](https://github.com/rsyncOSX/RawCull/tree/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs).
+
+**Suggested order**
+
+1. Quick bug fixes: RC-05, RC-07, RC-01, then the small RC-04 fix.
+2. SAM 3 pack: confirm the prompt length, then export and qualify a SAM 3-only pack. It can ship without a new app build.
+3. Lint baseline (step 1), then CI (steps 2–3) and the Vision regression test (step 4).
+4. RC-03 with the full RC-04 fix, then RC-06 after measuring.
+5. Review follow-ups, lint pay-down, coverage and the remaining MCP TestFlight gates as time allows.
+
+Open findings from the documentation reviews are in the
+[review record]({{< relref "/docs/update.md" >}}#open-source-findings).
+
+### Bugs from the 3.4.9 review
+
+Reviewed against commit `0513a30e` and checked again in the build 485 source: all six are still open. None of them modifies original photographs. RC-06 is narrower than it was: 3.5.3 removed the burst map's catalog-wide dictionary, but `bestFrameFiles` still builds one.
+
+| Order | ID | Severity | Problem | Fix |
+|---|---|---|---|---|
+| 1 | RC-05 | Medium, most visible | `DetailsView` drops the last 11 lines of rsync output with `dropLast(11)`. A short failed copy shows zero detail rows, and longer failures lose their diagnostics. | Do **not** pass `originalRecords` straight through: `dropLast(11)` hides the `--stats` trailer on success. Keep failure diagnostics apart from rsync output and show them in their own section. Detect the start of the stats block (for example `Number of files:`) instead of counting lines, because openrsync and GNU rsync 3.x print different counts. Extend the real-rsync completion test with a short failure. |
+| 2 | RC-07 | Nit/Low | The similarity sort comparator in `CatalogController+Loading.swift` returns `true` when comparing the anchor with itself, which breaks strict ordering. | `if lhs.id == anchorID { return rhs.id != anchorID }`. Test anchor vs. itself, anchor on each side, and tied distances. |
+| 3 | RC-01 | Nit (API hazard) | `ThumbnailLoader` checks `targetSize <= 200` before resolving a `0` request to the preview size, so a warm 200 px grid image can answer a preview request. No caller passes `0` today. | Compute `resolvedTargetSize(targetSize)` before the grid-cache branch and use it for admission and decoding. Test a `0` request with a warm 200 px cache and a 1,024 px setting. |
+| 4 | RC-04 | Medium | A late focus result can replace the image states of a newer group: `loadImages` never bumps `imageMutationRevision`. Trigger: a focus-setting change, then a group switch before regeneration finishes. | Minimal: at the top of `loadImages`, cancel `focusRegenerationTask` and bump the revision. Full: return focus results keyed by file and merge only focus fields (with RC-03). Also: the `.onChange(of: effectiveFocusConfig)` starts an unstructured `Task {}`. |
+| 5 | RC-03 | Medium, narrow trigger | Reloading one comparison pane bumps the session-wide revision, so an in-flight bulk load is discarded and the other panes keep spinning. The policy test never checks panes B and C. | Keep a `Set<FileItem.ID>` of files reloaded since the bulk load started; if the generation still matches, publish the bulk result for every other file. Also clear `bulkLoadTask` / `bulkLoadGeneration` on rejection. Test both completion orders through the injected image service. |
+| 6 | RC-06 | Low | `BurstCullingWorkspaceView.bestFrameFiles` builds a catalog-wide dictionary on every evaluation, and `files`, `selectedFile` and `closeUpFiles` each evaluate it again. | Measure first. Then filter the catalog once by `Set(rankedIDs)` and order by rank, or reuse an existing ID lookup. Count builds while navigating a small burst in a large catalog. |
+
+**Gap left by RC-02.** After **Delete Saved Files**, a burst snapshot that still exists can restore its copy of the review marks.
+
+**Not covered by that review** (it was a partial pass): actor reentrancy in `ScanAndCreateThumbnails`, `SharedMemoryCache` and `DiskCacheManager`, the 16 `Task.detached` uses, MCP job lifecycle and grant scope, and the large SwiftUI views. Also unverified: frame-time measurements, a VoiceOver walkthrough, and entitlement and network audits of a packaged release.
+
+**Refactoring candidates from the same review:** split decision persistence out of `BurstWorkflowController` first; then index supersession, waiters and completion out of `SimilarityScoringModel`. See [Code Complexity]({{< relref "code-complexity.md" >}}).
+
+### SAM 3 pack and Core AI runtime
+
+From the 3.5.2 model review (December 2, 2026). Nothing has been built. CLIP and Qwen packs need **no** rebuild; only SAM 3 does.
+
+**The problem.** PhotoAIKit's `Tools/export_sam3.py` exports with `processor.tokenizer(["dummy"])`, so the model has 3 prompt slots (`<sot> word <eot>`). Every prompt of two or more words is cut: `bird head` loses its end token, `bird of prey` loses `prey`, `white-tailed eagle` becomes `white -`. Qwen proposes 1–3-word SAM 3 queries in combined review, so this affects real use. Outline scoring does not: it asks only for `bird` and `animal`. Apple fixed the same bug in coreai-models PR #385.
+
+Tasks, in order:
+
+1. **Confirm the prompt length.** Log the `input_ids` shape the engine reports when the shipped SAM 3 model loads. The 3-slot length is inferred from the exporter code only.
+2. **Optional interim workaround.** Ask Qwen for a single-word `query` per concept until the new pack ships (`great egret` → `egret`).
+3. **Change the export** in PhotoAIKit `Tools/export_sam3.py`:
+   - pad the example prompt: `padding="max_length", max_length=32`;
+   - wrap the model so it computes `attention_mask` from `input_ids` (mark end tokens, cumulative sum, keep every slot up to and including the first end token) and pass it to `transformers.Sam3Model`;
+   - keep inputs (`pixel_values`, `input_ids`) and outputs (`pred_masks`, `pred_boxes`, `pred_logits`, `presence_logits`, `semantic_seg`) unchanged;
+   - run `Tools/select_sam3_asset.py` to refresh the bundle fingerprint.
+   Do **not** copy Apple's separate `attention_mask` input: the coreai-models 1.0.0 engine never fills it, so current app builds would fail.
+4. **Qualify the pack:**
+   - `input_ids` is `[1, 32]`, input and output names unchanged;
+   - one-word prompts (`bird`, `head`, `subject`) are at least as good as today;
+   - multi-word prompts (`bird head`, `great egret`, `bird of prey`, `white-tailed eagle`) improve on the same images;
+   - `make combinedinputstest` and `make combinedselectiontest` (in RawCull-test since build 481) pass with the candidate installed;
+   - outline scoring keeps its order: `make soft-frames SOFT_ARGS=--outline` gives the same result or better on the measured cards;
+   - record archive SHA-256, source revision, exporter commit and notices as described on the [AI models page]({{< relref "/docs/ai/rawcullai.md" >}}).
+5. **Ship** a new version of the `rawcull-sam3` asset pack.
+
+Open questions:
+
+- **Delivery:** confirm in App Store Connect that a new version of an Apple-hosted asset pack reaches existing app builds, and whether it needs App Review.
+- **Export:** the in-model cumulative-sum mask must survive Apple's converter and run on the Neural Engine. Only a real export will tell.
+- **Next app build:** update `expectedArchiveSHA256` and the provenance links in `RawCullAIModelDownloadCatalog.swift` (the conversion link still points at coreai-models `bffc38fe`), or `ReleaseMetadataTests` fail.
+- **Cached masks:** confirm on a test machine that masks saved with the old model are discarded after the fingerprint changes.
+- **Exporter packages:** the AI models recipe pins `coreai-core 1.0.0b2` / `coreai-torch 0.4.1`; coreai-models `main` uses `1.0.0b3` / `0.4.3` / `coreai-opt 0.4.0`. Recheck exporter options before any re-export.
+
+**Later, when Apple tags the next coreai-models release** (`main` is 137 commits past the pinned `1.0.0`):
+
+1. Raise the pin in PhotoAIKit (it pins `exact: "1.0.0"`), then in RawCull.
+2. Check Qwen engine selection after PR #388 (vision-language bundles now reject engine variants they cannot run). Confirm the stop-token change (PR #530) and the JSON grammar fixes (PRs #359, #368, #532).
+3. Consider moving SAM 3 to Apple's exporter with a separate `attention_mask` input. This needs a matching app build.
+
+Possible new model families (each a new model with its own export and qualification, not a drop-in update): SAM 3.1, Qwen3.5/3.6 vision-language, MobileCLIP2 or SigLIP2 as a CLIP replacement.
+
+### Build, CI and code quality
+
+The 2026-11-21 review scored RawCull about 6.9 / 10, held down by build/CI (4.0), process and history (4.5) and missing coverage. These steps should bring it to about 8. Checked at build 485: there is still no CI workflow, `lint` target, lint baseline, changelog or Vision regression test.
+
+| Step | Task | Size | Done when |
+|---|---|---|---|
+| 1 | **Lint and format baseline.** Add `lint` (`swiftlint lint --strict --baseline .swiftlint-baseline.json`), `lint-baseline`, `format-check` (`swiftformat --lint .`) and `format` to the Makefile. Commit a baseline of today's violations (304 errors, 2,584 warnings on 2026-11-21). Run `swiftformat .` once on its own commit when no other branch is open (157 files) and add it to `.git-blame-ignore-revs`. Optional: an Xcode build phase that lints changed files. | S | `make lint` and `make format-check` pass on a clean tree and fail on a new violation. |
+| 2 | **CI for RawCull.** Self-hosted runner on your Mac (label `xcode-27`, separate macOS user, own repositories only, no fork PRs). `ci.yml` on every PR and push to `main`: `lint`, `verify-ai-import-boundary`, `verify-model-provenance`, `test-scripts`, `test-mcp`, `test-smoke`. `nightly.yml`: `test-full` (Thread Sanitizer), the `RawCull` test plan in parallel 3× in a row, `test-performance` with results stored as an artifact. Require `ci.yml` on `main`. Find out whether the test host runs with `CODE_SIGNING_ALLOWED=NO` (the app uses a team-prefixed app group). Keep release, sharpness, combined-review and MCP-release targets manual. | M | A PR with a deliberate lint error fails, the same PR without it passes, and one nightly run is green. |
+| 3 | **CI for the five packages** (PhotoAIKit, PhotoAnalysisKit, PhotoEvidenceKit, RawCullCore, RawParserKit): `swift build` and `swift test`; PhotoAnalysisKit also with `--sanitize=thread`. A package release needs a green run on its tag. | S | Each package shows a green run on `main`. |
+| 4 | **Vision regression test.** Add `VisionConcurrencyRegressionTests` to `RawCullTests`: `activeProcessorCount × 3` concurrent feature prints through the shared `VisionFeaturePrintBackend` from `RawCullAIModelRuntime` plus the same number of `SharpnessScoringModel` scorings, with `.timeLimit(.minutes(1))`. If it fails on a loaded runner, capture a `sample` before raising the limit. | S | Passes 3 runs in a row in the nightly job. |
+| 7 | **Pay down the baseline**, one PR each: `identifier_name` (281 errors, 209 in tests; rename or add a looser nested `.swiftlint.yml` for `RawCullTests/`, pick one way); `force_unwrapping` in app code first (`CombinedReviewResponse.swift` 6, `ReviewImageSource.swift` 4); `SimilarityScoringModel` is about 780 lines; keep indexing and ranking together. Run `make lint-baseline` after each PR so the baseline only shrinks, and track the error count. | M | 0 errors in `RawCull/`, no app type body over 600 lines. |
+| 8 | **Commit and release hygiene**: imperative commit titles that name the area, and no more "update"; a `commit-msg` hook in `Scripts/hooks/` installed by `make install-hooks`; squash-merge feature branches, one commit per plan step; a `CHANGELOG.md` section per tagged version; write these rules down for contributors. | XS | No "update" commits on `main` since the change; every shipped build has a tag and a changelog entry. |
+| 9 | **Coverage.** Enable code coverage in `RawCull.xctestplan` for the `RawCull` target (keep `test-smoke` without it), collect it nightly. Add `Scripts/CoverageReport.py` (`xcrun xccov view --report --json`, line coverage per `Intelligence/`, `Main/`, `Model/`, `Actors/`, `Views/`) with a `Test*.py`. Measure a week, then set minimums 2 points below for `Intelligence/`, `Main/` and `Model/`. Packages: `swift test --enable-code-coverage`, print the total, no minimum yet. | S | The nightly job publishes per-folder coverage and enforces the three minimums. |
+
+Order: step 1 before step 2, because CI needs a lint command that passes. Step 4 before CI turns on parallel tests. Steps 8 and 9 can be done any time.
+
+Optional, not started: a shared MCP IPC module (`RawCullMCPShared` in `Tools/RawCullMCP/Package.swift`).
+
+Out of scope: notarization and App Store upload in CI (they need signing secrets), an architecture overview and a dependency audit.
+
+### Review feature follow-ups
+
+Open items from the code review after Review replaced the older AI screens in 3.4.9. `periphery` also still reports the phantom `Kind` type parameter in `ReviewID`, which is kept on purpose.
+
+- **Masks from saved runs.** The subject outline (S key) and mask badges come only from the run on screen (`displayedResults`; 3.5.3 indexes it but reads nothing else). A new run, or a relaunch before Review is opened, hides masks of photos reviewed earlier. Look masks up in saved runs.
+- **Rating-key test.** The Review rating keys (X, P/0, 1–5, T) have no test; the key handler is private to `CombinedReviewView`.
+- **Silent rating key on a changed file.** A rating key does nothing, with no message, when the photo changed on disk after the review. Check `isUnchanged` in `unavailableReason`.
+- **Leftover names and store.** Rename `isDeepAIReviewBlockedByOtherWork` (it gates MCP), `CatalogController+AIAnalysis.swift`, and move `ObjectInstanceDeduplicator` out of `Intelligence/ObjectAnalysis/`. The `SAM3Masks` store is still created and shown in AI settings, but nothing writes to it: remove the store and its settings row.
+
+### Vision gate
+
+Every Vision request now goes through `VisionRequestGate.shared` (PhotoAnalysisKit 1.4.0, PhotoAIKit 3.1.0). Still open:
+
+- **End-to-end burst analysis through the installed app** (`Scripts/PrepareBursts.py` over MCP). Needs a build of the current branch installed as the app; it replaces the app's shared analysis result.
+- Optional: time similarity indexing on a 500-image catalog. The 275-photo check showed 1.0 s alone and 1.8 s next to sharpness scoring.
+- Known risk of the same kind: `FocusMaskEngine.runCancellableWorker` runs Core Image rendering synchronously on the cooperative pool. Watch it if it ever needs a pool thread to complete.
+
+### MCP
+
+The MCP release verdict (TestFlight 3.4.6 build 452, helper 0.7.0) is "ready for release", and photo assessments for explicit photos and `burstId` are in the app. The signed TestFlight gates for assessment steps 3–5 are still open. Use a disposable macOS profile and copied RAWs for these checks: RawCull stores one saved catalog grant and one current burst result. Record build, helper version, approval choice, backend, job and request IDs, and exact outcomes.
+
+#### Release follow-ups and deferred TestFlight tests
+
+- The **last-window-close** variant of quit-and-resume a pending setup request.
+- **Automated** quit-versus-deny coverage for setup requests.
+- Test 7: worker-exit recovery after a force-quit was not retested on 452.
+- Test 9: the burst-cursor rejection check and the Settings grant-replacement UI are unverified.
+- Test 10: the full clear-then-revoke sequence on 452, including the Settings display after each action.
+- Test 12: setup expiry after 10 minutes at each screen.
+- Test 13: a 513-character `catalogHint` is rejected.
+- Test 14: ambiguous (same-name) and unavailable catalog hints.
+- The MCP folder picker kept **Open** disabled for a disposable folder. **File → Add Catalog** is a working workaround; fix the picker.
+- The helper reports `appBuild: null`. Accepted for release, but not fixed.
+
+#### Step 3 gate: assessments of explicit photos
+
+- **Missing model:** in a profile without Qwen, a valid assessment returns `modelUnavailable`, no findings, and readable source rankings.
+- **Fresh Approve and Remember** and **live Revoke during inference** on a disposable profile: the grant disappears, source and assessment become inaccessible, and a fresh assessment returns `permissionRequired`.
+- **Diagnostic file-capture suppression:** run with `RAWCULL_AI_CAPTURE_DIR` pointing at a destination the app can verifiably write to, and confirm MCP assessments write nothing there. Give the folder and filenames unique markers and check that neither appears in the structured response, along with no image bytes, paths, raw model output or unrequested findings.
+- **Process activity** during a no-polling run was not observed independently.
+- **Limits are provisional:** confirm the four-photo cap and the 180-second timeout with retry-heavy inputs.
+
+#### Step 4 gate: target a burst directly
+
+In one fresh chat on a signed TestFlight build, run the "Analyze a new catalog" prompt, then "Compare the recommendation and alternate". Confirm the client carries the source IDs across turns and reports the saved picks, original ranks and burst frame count.
+
+#### Step 5 gate: release workflow
+
+| Check | Expected result |
+|---|---|
+| Upgrade with an existing grant and result | The candidate's bundled helper reads the previous build's grant, job, coverage and first ranked pair before a new job, also after a full quit. |
+| Previous app process after in-place upgrade | A `burstId` request to an old running process returns `incompatibleApp` before admission; baseline reads still work. After relaunch, the retry succeeds. |
+| Previous helper against the updated app | Tool discovery, metadata and ranking reads work. The old helper rejects `burstId` with `invalidRequest`; explicit-photo assessment still works. |
+| Both backends and both selectors | Fresh Vision and CLIP runs, each with a burst comparison and an explicit-photo assessment. Include multiple burst pages and a confidence tie. |
+| Cold launch and one-time approval | **Approve This Job**, quit, start a follow-up: RawCull relaunches, authorization is unchanged, and the result is readable again after another quit. |
+| Disable switch | With **Settings → MCP** open before the request, turning off **Enable MCP photo assessments** gives `photoAssessmentsEnabled: false` and `assessmentDisabled`; rankings and grant stay readable; after re-enabling, the old assessment stays unavailable. |
+| Cancel, quit and process death | Separate requests: cancel gives `cancelled` with no result; normal quit the same; force-quit gives `interrupted`; the source is still readable and a new request runs after relaunch. |
+| Clear and revoke | Clearing an assessment gives `resultCleared` with rankings readable; clearing the burst removes dependent assessments; revoking during inference removes the grant and gives `permissionRequired`. |
+| Missing Qwen and diagnostic privacy | As in the step 3 gate. |
+
+#### Prompt library
+
+The MCP prompts were last revised on 18 November 2026. Recheck them against the 3.5.x MCP tools and move the prompt library to the [MCP page]({{< relref "mcp.md" >}}) or a page of its own.
+
+## How RawCull compares
+
+Only five applications are compared: the two editors many photographers already own, the
+established manual culler, and two dedicated AI cullers. **No independent usage figures were
+found**, so this choice is a judgment, based on which products recur in public roundups and
+reviews. Imagen, FilterPixel, FastRawViewer, Excire, digiKam, darktable and the small bird
+cullers were removed in this review; the earlier text is in git history.
+
+| Application | Why photographers choose it | What it means for RawCull |
+| --- | --- | --- |
+| **Lightroom Classic** | Assisted Culling inside the catalog, with subject and eye criteria, face scores and reasons [L] | RawCull must save time or show more than a first pass the customer already owns |
+| **Photo Mechanic** | Fast manual review, multi-card ingest, renaming and metadata; no AI culling on its tour page [P] | Speed and dependable handoff can matter more than another AI score |
+| **Capture One** | Cull view with Assisted Review (Beta): closed eyes and sharpness per face, also while tethering [C] | Hard to displace for portraits; complement it on difficult bursts |
+| **Aftershoot** | Automatic, assisted and manual culling, duplicates, blur and closed-eye checks, **Cull to Target**, and now editing and retouching [A] | Strongest on the automatic first pass; do not follow it into editing |
+| **Narrative** | Close-ups of every face with eye and focus assessment, and focus on the key element when there is no face [N] | The model for fewer zoom actions; it contests animals too |
+
+| Capability | RawCull | Lightroom Classic | Photo Mechanic | Capture One | Aftershoot | Narrative |
+| --- | --- | --- | --- | --- | --- | --- |
+| Closed-eye check | Partial, about half found | Yes | Not documented | Yes, per face | Yes | Yes |
+| Subject sharpness | Yes, measured region visible | Yes | Not documented | Yes, per face | Blur check | Yes |
+| Automatic first pass | No; AI assessment of two frames per burst | Yes | No | Flags problems | Yes, with a target count | Ranking and assessments |
+| Camera AF point beside measured sharpness | **Yes** (Sony, Nikon) | Not found; plug-ins exist | Not found | Not checked | Not checked | Not found |
+| Region, mask and reason behind a result | **Yes** | Reasons | Not documented | Marks in the Viewer | Not checked | Face and focus assessments |
+| Access for desktop AI clients (MCP) | **Yes** | None found | None found | None found | None found | None found |
+| Ingest, renaming, metadata templates | rsync copy only | Not compared | **Yes** | Not compared | Not compared | Not compared |
+| Windows version | No | Yes | Yes | Yes | Yes | Yes |
+
+RawCull leads on evidence that can be inspected and on local AI-client access. It trails on an
+automatic first pass, closed eyes and ingest. The plan above builds on the lead instead of
+chasing the automatic first pass. The macOS 27 and Apple silicon requirement limits who can
+use it at all; say so clearly.
+
+These are advertised functions, not measured quality. *Not found* means not mentioned on the
+pages read, which is not proof that it is missing.
+
+**Sources.** [L] [Adobe Assisted Culling](https://helpx.adobe.com/lightroom-classic/desktop/organize-photos-in-lightroom-classic/assisted-culling.html), last read 5 November 2026 because Adobe refuses automated reading.
+[P] [Photo Mechanic tour](https://home.camerabits.com/tour-photo-mechanic/), 16 December.
+[C] [Capture One releases](https://www.captureone.com/en/explore-features/whats-new), 16 December: no culling change in the November or December release; [October release](https://www.captureone.com/en/explore-features/whats-new/16-9) and [cull workflow](https://learn.captureone.com/page/17/) as read earlier.
+[A] [Aftershoot changelog](https://aftershoot.com/changelog/), 16 December: newest entry 2.25.0 of 29 October, retouching only; [culling guide](https://support.aftershoot.com/en/articles/5223473-get-started-with-aftershoot-culling), 12 December.
+[N] [Narrative features](https://narrative.so/blog/narrative-review), 16 December; [Narrative Select](https://narrative.so/select), 12 December.
+
+### What reviewers say matters most
+
+Public reviews were read on 12 December 2026. Most have affiliate links, and Excire sells a
+competing product, so treat them as signals. Each number comes from one reviewer's shoot.
+
+| What reviewers weigh | What they report | RawCull today |
+| --- | --- | --- |
+| **Agreement with their own picks** | On one portrait shoot, Narrative 79 % and Lightroom 65 % [V1] | Not better than chance among good frames. Do not claim pick quality |
+| **Time to a finished cull** | 15 minutes by hand against 3–5 with AI for 589 images [V1] | Fast browsing, but no published timing |
+| **Closed eyes and expressions** | Expected for portraits and weddings [V4][V5]; Lightroom called inconsistent [V2] | Partial; no expression check |
+| **Control** | Lightroom criticised for no control over the number kept [V1] | **Strength**: nothing is rated automatically |
+| **Bursts and duplicates** | Lightroom criticised for lacking burst grouping [V3] | **Strength**: says when a burst is a close call |
+| **Local analysis and privacy** | A central criterion [V3][V4] | **Strength** |
+| **Wildlife** | Lightroom found no bird eyes and rejected sharp bird frames [V2] | AF point, outline and burst ranking; no bird-eye detection |
+| **Ingest, rename, backup** | Missed in Narrative by wedding photographers [V5] | Gap, lower priority |
+
+[V1] [The M Frames](https://themframes.com/features/the-best-photo-culling-software/),
+[V2] [Excire](https://excire.com/en/lightroom-classic-ai-culling-vs-excire-search-plugin/),
+[V3] [PhotoWorkout](https://www.photoworkout.com/best-ai-culling-software/),
+[V4] [The Photo Testers](https://www.thephototesters.com/best-photo-culling-software),
+[V5] [Adventure Wedding Academy](https://adventureweddingacademy.com/culling-software-for-photographers/).
+
+## Completed
+
+Everything finished, in one place. Changes per release are in the
+[documentation index]({{< relref "_index.md" >}}#what-is-new-in-354).
+
+### Finished tasks
+
+| Done in | What |
+| --- | --- |
+| Build 485 | A grid **Re-score** ranks analysed bursts again, and **Possibly soft** compares current scores ([fbe48962](https://github.com/rsyncOSX/RawCull/commit/fbe48962ab71d7bfb819eabf06f39548b9686e6b)) |
+| Build 484 | Optional sharpness inside the subject's outline, with **Possibly soft** and a fallback notice ([15e66f4b](https://github.com/rsyncOSX/RawCull/commit/15e66f4b92109330d008797a24d6fb7a81c0d1ba)) |
+| Build 483 | **RC-02**: reviewed and deferred marks are saved with the ratings and survive long catalog paths, **Delete Cache** and reindexing ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)) |
+| Build 483 | Sharpness at 1,024 px or more ([c7944f78](https://github.com/rsyncOSX/RawCull/commit/c7944f78082c06371aaac473b077f29dca82d680)), one-click actions that no longer reject ([f035eb92](https://github.com/rsyncOSX/RawCull/commit/f035eb92d2000e66927657d273bd94d941eda7a0)), and labels that say *sharpest* instead of *best* ([ea6a14db](https://github.com/rsyncOSX/RawCull/commit/ea6a14dbc8503a2a4872335c68d6d29846cde760)) |
+| Build 482 | People Ranking for groups |
+| Build 481 | Eye state per face; burst grouping and the search forwarding layer moved out of `SimilarityScoringModel`; a superseded thumbnail preload stops and waits |
+| Build 481 | Full Thread Sanitizer run, 830 tests |
+| 3.5.2 | XMP exchange; explained burst evidence steps 1 and 2: `BurstFrameEvidence` shows measurements with region and state, `BurstEvidenceComparability` withholds values that do not compare, and `BurstRecommendationExplanation` writes the [Why]({{< relref "/docs/closeups.md#read-the-burst-evidence-on-each-card" >}}) |
+| 3.5.2 | `periphery scan` run and unused code removed ([a970a053](https://github.com/rsyncOSX/RawCull/commit/a970a05383f0fa4480bd1952c783539a601b4862)) |
+| 3.5.2, 3.5.3 | Releases tagged |
+| 3.4.9 | Review replaced Deep AI Review, Qwen Vision and Objects as the only in-app AI review |
+| Review plan of 21 November | Vision phases 2–3 (steps 5–6), the release tag check, `make release-check` and `make analyze`; every Vision request goes through one gate |
+| Contributor rule for `try?` | Enforced by `try_optional_empty_data_fallback` in `.swiftlint.yml` |
+| 15–16 December | Burst-pick agreement and soft-frame ranking measured (below) |
+
+### What RawCull provides
 
 | Area | Capability | Boundary that matters |
 | --- | --- | --- |
@@ -92,206 +567,14 @@ boundaries:
 [eye state](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/RawCull/Intelligence/EyeState)
 and [build settings](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull.xcodeproj/project.pbxproj).
 
-## Where RawCull stands
+RawCull is distributed on the App Store only and needs Apple silicon and macOS 27. Details:
+[RAW Formats and Exposure Inspection]({{< relref "/docs/raw-inspection.md" >}}),
+[Close Up]({{< relref "/docs/closeups.md" >}}),
+[Burst Groups]({{< relref "/docs/burstgroup.md" >}}),
+[RawCull MCP]({{< relref "/docs/mcp.md" >}}) and
+[AI Models in RawCull]({{< relref "/docs/ai/aiinrawcull.md" >}}).
 
-A condensed view of the capabilities that decide adoption. "Common" means
-several of the products in the [competitive landscape](#competitive-landscape)
-document it.
-
-| Capability | RawCull | Competitors | Assessment |
-| --- | --- | --- | --- |
-| Closed-eye / eye-sharpness assessment | Partial (eye state per face on the face strip and in People Ranking since build 481; conservative, about half of closed faces found; no eye sharpness) | Lightroom Classic, Capture One (per face since October 2026), Narrative, Aftershoot, FilterPixel | **Gap narrowed**: shown where competitors show it, but recall and reach still trail |
-| Whole-shoot first pass / target count | Partial (burst AI assessment of two frames, for every burst or only the close calls, now resumable) | Aftershoot (Cull to Target, September 2026), FilterPixel, Imagen, Lightroom Classic | **Gap** |
-| Decisions reach the editor (XMP or catalog) | Yes (ratings and reject via XMP sidecars, both directions, with conflict detection) | Common | Parity for DxO PhotoLab and Lightroom Classic; Capture One still to qualify; no pick flags or colour labels |
-| Ingest, renaming, metadata templates | No (rsync copy only) | Photo Mechanic | Gap, lower priority |
-| Windows / Linux | No | Most | Structural; XMP sidecars let mixed-OS users carry ratings to an editor elsewhere |
-| Burst grouping and best-frame ranking | Yes, with confidence, cautions and a burst map | Common | Parity |
-| Subject-mask focus measurement | Yes (Focus check) | Subject sharpness in Lightroom Classic; key-element focus in Narrative | Parity on intent, stronger on inspectability |
-| Local, offline analysis | Yes | Aftershoot, Narrative (culling on local GPU), Excire, digiKam; not FilterPixel ("works offline? No") or Imagen | Shared strength |
-| Natural-language search | Yes (CLIP) | Excire, digiKam | Shared strength |
-| Camera AF point shown with sharpness evidence | Yes (Sony, Nikon) | Rare among cullers; FastRawViewer for inspection | Differentiator |
-| Explained, inspectable AI findings | Yes (Review drill-down with regions and provenance; explained burst recommendation) | Explanations in FilterPixel, reasons in Lightroom | Differentiator in depth, not in kind |
-| AI-agent access (MCP) | Yes | None documented | Unique, niche audience |
-
-In short: RawCull leads on **inspectable evidence** (AF points, masks, regions,
-explained recommendations) and on **local AI-agent access**. It matches the
-field on burst ranking, local analysis, semantic search and editor handoff. It
-trails on **whole-shoot automation**, which every major competitor now offers,
-and its new **eye-state check** still misses about half of closed eyes and is
-used only by People Ranking.
-
-## Competitive landscape
-
-The comparison covers the most popular direct AI cullers, fast manual review
-tools and editors that can absorb the culling step. Linux alternatives show how
-much local functionality is available without a commercial cloud workflow. Do
-not assume that desktop capability exists in a vendor's mobile app.
-
-| Application | Desktop platforms | Main reason to choose it | Implication for RawCull |
-| --- | --- | --- | --- |
-| Aftershoot | macOS, Windows | Automated/assisted/manual culling, duplicate groups, blur and closed-eye checks, Cull to Target, editing, retouching and galleries | Moving to a whole-workflow platform; RawCull should not follow into editing, but must match the automated first pass [A] |
-| Narrative | macOS, Windows | Per-face close-ups with eye and focus assessments, key-element focus when no face is present, local GPU culling | Leads on eye assessment and on fewer zoom actions; contests wildlife too [N] |
-| Lightroom Classic | macOS, Windows | Assisted Culling inside the catalog, with subject/eye criteria and face scores | RawCull must save time or give more evidence than an AI first pass the customer already owns [L] |
-| Capture One | macOS, Windows | Cull view plus Assisted Review: closed eyes and sharpness per face in the Viewer, also while tethering | Studio and portrait displacement is a hard target; complement it on difficult technical comparisons [C] |
-| Imagen | macOS, Windows | Best-of-group or requested-count culling connected to editing | Local analysis is an alternative to its upload-based workflow; its editing integration remains a strength [I] |
-| FilterPixel DeepCull | macOS, Windows | Genre criteria, explanations, best-of-burst, blink detection, exact keeper count | Cloud scoring, no offline mode; RawCull's local, inspectable evidence is the contrast [F] |
-| Photo Mechanic | macOS, Windows | Fast manual review, multi-card ingest, renaming and metadata workflows | Responsiveness and dependable ingest can matter more than another AI score [P] |
-| FastRawViewer | macOS, Windows | RAW rendering, RAW histogram/statistics, exposure and focus inspection | Technical RAW evaluation is established; keep RawCull's render semantics explicit [R] |
-| Excire Foto 2027 | macOS, Windows | Local search, people/content organization, grouping and quality-assisted selection | Local semantic search and privacy are shared strengths, not exclusive advantages [E] |
-| digiKam | macOS, Windows, Linux | Open-source DAM, optional local AI, face recognition, duplicates and quality labels | Free local AI is a credible alternative; a focused, efficient review must earn adoption [D] |
-| darktable | macOS, Windows, Linux | Open-source RAW editor with side-by-side culling and synchronized inspection | Manual culling plus editing is available without buying a specialist culler [T] |
-
-### Direct AI culling competitors
-
-**Aftershoot** offers automatic, assisted and manual modes with blur and
-closed-eye checks, duplicate grouping and key faces. Version 2.23.3
-(21 September 2026) added **Cull to Target**, People Filters and improved
-Highlights; the October release (2.25.0) was retouching only. Aftershoot is
-growing into editing, retouching, tethering and client galleries. RawCull's
-opportunity is a more inspectable technical comparison for difficult bursts;
-its gaps against Aftershoot are the automated first pass and a closed-eye check
-that is not yet as complete.
-[Aftershoot changelog](https://aftershoot.com/changelog/),
-[culling guide](https://support.aftershoot.com/en/articles/5223473-get-started-with-aftershoot-culling),
-[offline/platform FAQ](https://aftershoot.com/culling-faq/),
-[workflow platform (May 2026)](https://www.slrlounge.com/aftershoot-complete-photographer-workflow-platform-from-culling-to-client-galleries/) [A].
-
-**Narrative** reduces close inspection effort with a Close-Ups panel that shows
-every face with eye and focus assessments. Its 2026 updates added Smarter
-Ranking and Key Element Detection, which check focus on the main subject when
-there is no face, so non-portrait subjects are contested too. Culling runs on
-the local GPU; macOS and Windows are supported. RawCull's automatic face and
-animal tiles follow the same design lesson: fewer manual zoom and pan actions.
-[Narrative Select](https://narrative.so/select),
-[2026 review and features](https://narrative.so/blog/narrative-review),
-[platform support](https://help.narrative.so/en/articles/7337410-can-i-use-narrative-on-windows) [N].
-
-**Imagen** selects the best photographs in a group or a requested number, lets
-the user review the choices and continues into editing. Its FAQ describes
-uploading low-resolution files for culling and editing. RawCull can appeal to
-users with unreliable connectivity or who keep analysis on their own machine.
-That does not establish better selection quality.
-[Culling workflow](https://support.imagen-ai.com/hc/en-us/articles/17225669268253-Get-started-with-AI-culling),
-[upload behavior](https://imagen-ai.com/faq/),
-[desktop requirements](https://support.imagen-ai.com/hc/en-us/articles/4445860985361-Minimum-hardware-and-software-requirements-and-supported-file-formats) [I].
-
-**FilterPixel DeepCull** advertises genre-dependent criteria, explanations,
-best-of-burst detection, blink detection and an exact keeper count ("2,345
-photos → 150 selects"), with Lightroom Classic export of star ratings. Its page
-says **cloud AI scoring** while original RAWs stay local, and its FAQ answers
-"Does DeepCull work offline?" with no. RawCull's advantage is local, inspectable
-region evidence.
-[DeepCull specifications](https://filterpixel.com/deepcull) [F].
-
-### Editors that reduce the need for a separate culler
-
-**Lightroom Classic** documents subject sharpness, eye sharpness and eye-open
-criteria, per-face scores, reviewable selection reasons and batch actions.
-Its customers already have an AI first pass in their catalog. RawCull needs a
-demonstrable benefit on difficult shortlists and a reliable return path for
-decisions, which XMP now gives. Adobe's pages could not be read on 12 December;
-this paragraph rests on the 5 November check.
-[Adobe Assisted Culling](https://helpx.adobe.com/lightroom-classic/desktop/organize-photos-in-lightroom-classic/assisted-culling.html) [L].
-
-**Capture One** offers grouped review and Assisted Review for closed eyes,
-missed focus and exposure problems. September 2026 brought it to tethered
-shooting; the **October 2026** release shows "sharpness and closed eyes for each
-face, marked right in the Viewer". The release index still labels Assisted
-Review as Beta. This makes studio and portrait displacement a hard target;
-RawCull can instead complement the editor for difficult technical comparisons,
-which first needs a real Capture One XMP round trip.
-[Cull workflow](https://learn.captureone.com/page/17/),
-[October 2026 release](https://www.captureone.com/en/explore-features/whats-new/16-9),
-[release overview](https://www.captureone.com/en/explore-features/whats-new) [C].
-
-### Manual review, RAW inspection and local library tools
-
-**Photo Mechanic** is the benchmark for working while ingest continues,
-multi-card copying, metadata templates, renaming and fast preview review.
-Measure RawCull's basic browsing and handoff against it before adding analysis
-to every image. **FastRawViewer** emphasizes RAW-based exposure statistics,
-focus inspection and converter handoff. RawCull must keep its temporary
-rendered exposure view distinct from those RAW-data measurements.
-[Photo Mechanic tour](https://home.camerabits.com/tour-photo-mechanic/),
-[platform requirements](https://docs.camerabits.com/support/solutions/articles/48001080502-system-recommendations-compatibility) [P];
-[FastRawViewer features and platforms](https://www.fastrawviewer.com/) [R].
-
-**Excire Foto 2027** combines local semantic search, people and content
-organization, scene grouping and image-quality selection. That overlaps
-directly with RawCull's CLIP search and local AI pitch. RawCull's better
-opportunity is focused selection with camera and region evidence, not a general
-photo library.
-[Excire Foto](https://excire.com/en/excire-foto/),
-[platforms and current products](https://excire.com/en/) [E].
-
-**digiKam** documents optional on-device models, face recognition, similarity
-search and quality-based pick labels. Face recognition identifies people; it is
-not blink or eye-sharpness assessment. **darktable** offers side-by-side culling
-with zoom and pan, integrated with RAW editing. Both are real choices on Linux,
-Mac and Windows, but neither documents the automatic best-of-burst workflow of
-the specialist products.
-[digiKam features](https://www.digikam.org/about/features/),
-[platform documentation](https://www.digikam.org/documentation/faq/) [D];
-[darktable culling](https://docs.darktable.org/usermanual/development/en/lighttable/lighttable-modes/culling/),
-[downloads/platforms](https://www.darktable.org/install/) [T].
-
-### Bird and wildlife cullers
-
-A group of small, local, bird-focused cullers has appeared in RawCull's most
-natural audience. **BurstPick** groups a shoot into bursts and ranks each on
-subject focus and bird-eye visibility, with XMP export and no deletion, and
-admits that small eyes, flight poses and busy backgrounds still challenge
-detection. **Project Kestrel** is free and open source, sorts bird photos by
-quality with a keep-per-scene limit and moves rejects to a folder instead of
-deleting them. **BirdCull** and the open-source **BirdSorter** advertise
-subject-aware sharpness, burst ranking and XMP ratings. These are vendor
-descriptions, not tested results, but they show that **bird-eye detection and
-subject-aware burst ranking** are becoming the entry ticket for wildlife work.
-[BurstPick](https://burstpick.com/),
-[Project Kestrel](https://projectkestrel.org/culling/),
-[BirdCull](https://birdcull.site/),
-[BirdSorter](https://github.com/GreenMashedPotato/BirdSorter) [B].
-
-## What reviewers say matters most
-
-Public reviews were read on 12 December 2026 to learn which functions
-photographers and reviewers weigh most when choosing a culler. Most culling
-"reviews" are published by vendors or carry affiliate links; the table marks
-this. Measured numbers come from one reviewer's shoot each and are not
-comparable with each other.
-
-| Source | Publisher's interest | Shoot and method |
-| --- | --- | --- |
-| [The M Frames, 11 Sep 2026](https://themframes.com/features/the-best-photo-culling-software/) [V1] | Affiliate links, no own product | 589 RAW portraits, agreement with the reviewer's own keepers |
-| [Excire, 25 Nov 2025](https://excire.com/en/lightroom-classic-ai-culling-vs-excire-search-plugin/) [V2] | Sells Excire (competitor) | 879 portraits and 1,986 bird images, Lightroom Classic vs Excire, scored 1–5 |
-| [PhotoWorkout, updated 10 Dec 2026](https://www.photoworkout.com/best-ai-culling-software/) [V3] | Affiliate links, no own product | Seven tools, quality, workflow fit, privacy and real cost |
-| [The Photo Testers, updated 9 Dec 2026](https://www.thephototesters.com/best-photo-culling-software) [V4] | Affiliate links, no own product | Feature and price survey; declines to publish speed rankings |
-| [Adventure Wedding Academy](https://adventureweddingacademy.com/culling-software-for-photographers/) [V5] | Affiliate codes, no own product | Wedding photographer's hands-on tests of FilterPixel, Aftershoot, Narrative, Photo Mechanic |
-
-The criteria that recur across these reviews, most frequent first, and where
-RawCull stands on each:
-
-| What reviewers weigh | What the reviews report | RawCull today | Verdict |
-| --- | --- | --- | --- |
-| **Agreement with the photographer's own picks** | Imagen 90 %, Narrative 79 %, Lightroom 65 % on one portrait shoot [V1]. Excire scored Lightroom 2.5/5 and itself 4/5 for accuracy [V2]. Creative and posed closed-eye frames are the common misses [V1][V5] | Makes no automatic picks; recommends a frame per burst with confidence, cautions and a Why. First measurement: the pick matched an exported frame in 36 % of 133 bursts, 38 % by chance, on an archive whose rejects were mostly gone | **No better than chance among good frames.** Do not claim pick quality; test finding soft frames instead → rank 1 ([measurement](#measured-burst-pick-agreement)) |
-| **Time from import to finished cull** | Manual 15 min vs 3–5 min with AI for 589 images [V1]; Lightroom about 13–15 min per 1,000 images to analyse, Excire about 4 min per 1,000 after setup [V2]; fast preview rendering is the first wish in wedding work [V5] | Embedded previews and cached thumbnails make browsing fast; analysis is opt-in. No published per-1,000-image timing | **Likely strong on browsing, unproven end to end** → rank 6 |
-| **Closed eyes and expressions** | Expected for portraits and weddings [V4][V5]; Lightroom's eye-open detection called inconsistent [V2] | Eye state per face (build 481) on the face strip, with closed-eye frames moved last in People Ranking, groups included since build 482. No false closed on the labelled set, but about half of closed faces missed; no expression check | **Partial** → rank 3 |
-| **Control: count, overrides, nothing decided for me** | Lightroom criticised for no control over the number of selects (265 of 589 kept) [V1] and scored 2/5 on control [V2]; reviewers lose confidence when AI rejects creative shots [V5] | Strong: nothing is rated automatically, disagreement is shown, every value is inspectable. No target count | **Strength**, with target count missing → rank 1 |
-| **Burst and duplicate grouping** | Lightroom criticised for lacking burst grouping [V3]; equally sharp frames scored identically, "effectively a coin toss" [V3] | Similarity bursts, ranked frames, confidence that flags close calls, Assess Closest Calls, burst map | **Strength**: RawCull says when a burst is a close call instead of hiding it |
-| **Local vs cloud, privacy, offline** | A central criterion in [V3] and [V4]; FilterPixel needs a good connection [V4] | All analysis local, models optional | **Strength** |
-| **Genre fit, especially wildlife** | Lightroom found no bird eyes and rejected sharp bird frames [V2]; bird cullers sell on bird-eye detection [B] | AF point, subject mask and burst ranking; no bird-eye detection, but **Use AF point** shows the eye when the camera locked on it | **Partial** → rank 2; rank 4 deferred until the AF-miss rate is measured |
-| **Pricing model and hardware** | "Volume decides" [V3]; per-photo and per-shoot pricing criticised; Aftershoot wants 8 GB, 16 GB more comfortable [V4] | No per-image cloud charge, since analysis is local (App Store price outside this review). Needs Apple silicon and macOS 27; 16 GB for Describe and Full | **Mixed**: cost scales well, hardware gate is narrow |
-| **Safe handoff, never delete** | XMP export without deleting [B]; rejects moved, not deleted [B]; editor export in every roundup | Originals never modified; XMP ratings and reject both ways | **Strength** (Capture One still to qualify) |
-| **Ingest, rename, backup** | Missed in Narrative by wedding shooters [V5]; Photo Mechanic's strength | rsync copy only | **Gap, lower priority** |
-
-What this means: reviewers reward a culler that **agrees with them, saves
-measurable time and leaves them in control**. RawCull already scores on control,
-privacy, burst handling and safe handoff, which the reviews treat as
-differentiators. Of the two numbers every review leads with, agreement is now
-measured and does not support a claim, and time per shoot is still missing. Its
-new eye-state check, which portrait reviewers test first, needs higher recall and qualification before it can be compared.
-
-## Measured burst-pick agreement
+### Measured burst-pick agreement
 
 RawCull-test's `make burst-agreement` ([guide](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/BurstMeasurements.md)) runs RawCull's own scoring, grouping and ranking
 with the default settings and compares the picks with frames the photographer had
@@ -321,7 +604,7 @@ makes the pick stable, not closer to the photographer's taste.
   18 of 29 led the next frame by less than 5 %. See
   [Detailed Sharpness Scoring]({{< relref "/docs/detailsharpnessscoring.md" >}}#preset-and-quality).
 
-## Measured soft-frame ranking
+### Measured soft-frame ranking
 
 On 15 and 16 December 2026 the second question was measured too: does the score put *soft*
 frames below sharp ones? With the focus ratio it often does not. On 408 unseen photos with
@@ -338,72 +621,6 @@ For the guided burst cull this means:
 - the standard score should not be used for it on small subjects;
 - time matters: 2–3 seconds per photo is about 45 minutes for 1,000 photos on an M4.
 
-## Ranked next features
-
-These are recommendations, not release commitments. The order weighs four
-things: how many photographers the gap turns away (measured by how many popular
-competitors already ship it), what the [public reviews](#what-reviewers-say-matters-most)
-weigh most, what RawCull's own [measurement](#measured-burst-pick-agreement)
-supports, how much RawCull already has to build on, and qualification risk. Effort is relative and includes qualification, not only
-implementation.
-
-### Gate before new features: make decisions dependable
-
-Not a feature, but every feature below depends on it. 3.5.2 and 3.5.3 are
-tagged, so the old "release 3.5.2" item is closed; what remains of it is
-qualification debt:
-
-- **A real Capture One XMP round trip** replacing the reconstructed fixture.
-  Capture One is where Assisted Review users are; without it, eye state cannot
-  win them.
-- ✅ **RC-02**: fixed in build 483 ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)). Reviewed and deferred marks are saved with
-  the ratings and survive long catalog paths, **Delete Cache** and reindexing.
-- **CI and the lint baseline** (no workflow and no `lint` target exist at build
-  481), the Vision regression test, and a photographic check of the three
-  Review presets on 20 real photos.
-
-Details: [Open Tasks]({{< relref "/docs/open-tasks.md" >}}) and
-[open source findings]({{< relref "/docs/update.md" >}}#open-source-findings).
-
-### The ranking
-
-| Rank | Feature | Why this rank | Who already ships it | Effort | Done when |
-| --- | --- | --- | --- | --- | --- |
-| **1** | **Guided burst cull**: prepare a shoot in one step, set soft frames aside for a glance, walk the remaining bursts one at a time with AF crops side by side, then XMP and copy. A whole-shoot Keep / Review / Likely Reject summary follows; **Cull to Target** only if the soft-frame test supports it | Whole-shoot help is the headline of Aftershoot, FilterPixel and Imagen, and almost every part exists: ranking, burst map, Close Up, AF evidence, XMP. The [measurement](#measured-burst-pick-agreement) says RawCull must not choose the favourite, so the photographer picks and RawCull removes the work around it. Wildlife and action bursts come first, where the AF point beside measured sharpness is rare among cullers | [Aftershoot Cull to Target](https://aftershoot.com/changelog/) [A], [FilterPixel exact keeper count](https://filterpixel.com/deepcull) [F], [Imagen requested count](https://support.imagen-ai.com/hc/en-us/articles/17225669268253-Get-started-with-AI-culling) [I], [Lightroom Assisted Culling](https://helpx.adobe.com/lightroom-classic/desktop/organize-photos-in-lightroom-classic/assisted-culling.html) [L] | Medium–large | **First:** on a full card with the rejects still there, soft frames are found with few good frames among them. **Then:** a real shoot takes less total time with the guided cull than without it; nothing is rejected without the photographer |
-| **2** | **Finish the explained burst decision**: subject region proposals in Close Up, a Close Up shortlist sent to Review with frozen inputs, and the bird-burst trial | This is where RawCull already leads (AF point, masks, explained recommendation). Steps 1–2 are done; steps 3–4 turn evidence into a faster decision on the hardest bursts. Narrative's key-element focus and FilterPixel's wildlife criteria mean the lead must be shown, not assumed | [Narrative key-element focus](https://narrative.so/blog/narrative-review) [N], [FilterPixel genre criteria](https://filterpixel.com/deepcull) [F]; none shows the camera AF point beside the measurement | Medium | A bird burst with a sharp background and a soft bird is decided faster in a photographer trial, with the measured region visible; see [scope](#scope-for-rank-2-unified-burst-evidence) |
-| **3** | **Finish eye state**: raise closed-eye recall, qualify it, and use it beyond People Ranking (burst-ranking cautions, a closed-eye filter, the burst AI assessment and Review) | Moved from rank 1: it matters most for portraits and little for wildlife bursts. The first version shipped in build 481 ([below](#shipped-eye-state)). Every major competitor reports closed eyes, and a check that finds only about half of them still lets blinks through to the editor. The labelled set, the calibration script and an opt-in Qwen accuracy check now exist in RawCull-test, so improving it is measurable. Build 482 brought groups into People Ranking, and `EvaluatePeopleRanking.py --group` in RawCull-test now measures its automatic face matching against labelled tracks | [Capture One per face](https://www.captureone.com/en/explore-features/whats-new/16-9) [C], [Lightroom eye-open criterion](https://helpx.adobe.com/lightroom-classic/desktop/organize-photos-in-lightroom-classic/assisted-culling.html) [L], [Narrative Close-Ups](https://narrative.so/blog/narrative-review) [N], [Aftershoot closed-eye check](https://support.aftershoot.com/en/articles/5223473-get-started-with-aftershoot-culling) [A], [FilterPixel blink](https://filterpixel.com/deepcull) [F] | Small–medium | Closed-eye recall and false-closed rate reported per condition (glasses, profiles, small faces, low light, groups) on a larger labelled set; a closed face cautions the burst recommendation; `unknown` still shown rather than guessed |
-| 4 | **Bird and wildlife eye detection**: *deferred*; first measure how often the AF point misses the eye (birds, deer) | Apple's animal body pose covers cats and dogs only, so RawCull finds no bird eyes today. In practice **Close Up › Use AF point** already covers most of the need: bodies with bird-eye AF put the AF point on the eye, RawCull crops and measures sharpness there, and the photographer sees the eye. A bird-eye detector adds value only where the AF point is not on the eye (locked on wing, body or branch, where a sharp AF region can hide a soft eye), where no AF point is available, or for unattended ranking, which RawCull does not aim for. Bird cullers sell on it and a review found Lightroom detected no bird eyes, but that is a competitive argument, not a measured gap in RawCull's workflow. Lowered to deferred from active rank 4 in this review | [BurstPick bird-eye model](https://burstpick.com/) [B], [Excire bird test of Lightroom](https://excire.com/en/lightroom-classic-ai-culling-vs-excire-search-plugin/) [V2], [Narrative animal faces](https://narrative.so/blog/narrative-review) [N], [FilterPixel wildlife criteria](https://filterpixel.com/deepcull) [F] | Small to measure; medium to build (a Create ML head and eye detector run on the AF or subject crop) | Decided by a count on real bird bursts: the share of keepable frames whose AF point is not on the eye. If rare, close this item. If common, first add a cheaper "AF point not on the head" caution, and build eye detection only if that is not enough |
-| 5 | **XMP follow-ups**: pick flags and colour labels where editors agree, import of the `rdf:parseType="Resource"` rating form, state-file pruning for moved folders | Narrows the remaining handoff differences at low risk; colour labels are how many Lightroom and Photo Mechanic users mark selects | [Photo Mechanic metadata workflows](https://home.camerabits.com/tour-photo-mechanic/) [P], [FilterPixel Lightroom export](https://filterpixel.com/deepcull) [F] | Small–medium | Each addition has real editor fixtures and a round trip |
-| 6 | **Camera qualification table and performance baseline** | Time per shoot is the second number every review leads with; Photo Mechanic and FastRawViewer win on trust and speed, not AI | [Photo Mechanic](https://home.camerabits.com/tour-photo-mechanic/) [P], [FastRawViewer](https://www.fastrawviewer.com/) [R], [review timings](https://excire.com/en/lightroom-classic-ai-culling-vs-excire-search-plugin/) [V2] | Ongoing, start small | Published per-camera matrix; cold/warm latency and peak memory for 500, 2,000 and 10,000 images; minutes per 1,000 images reported the way reviewers report them |
-| 7 | **Review presets over MCP**; shared MCP IPC module | Extends the one capability no competitor documents, once the in-app presets are qualified. Niche audience, so last | None documented | Small–medium | MCP clients can request Focus check; one shared module replaces duplicated helper sources |
-
-**Recommended scope for the next version:** the remaining gate items and rank 1, starting
-with more soft frames marked by photographers. The first
-[soft-frame test](#measured-soft-frame-ranking) supports pointing them out, not setting them aside. Watch two or three photographers cull a real card
-before building the full flow.
-The rest of rank 2 fits alongside, since the guided cull shows the same evidence. Rank 4
-is deferred: its only next step is counting, in the bird bursts of the rank 2 trial, how
-often the AF point misses the eye. Ranks 3 and 5–7 wait unless users ask for them.
-
-### Scope for rank 2: unified burst evidence
-
-1. ✅ Project existing AF and detail measurements onto the selected Close Up frames
-   with region, render and algorithm revision, and show missing, loading, failed
-   and stale states. Done in 3.5.2: `BurstFrameEvidence` and the
-   PhotoEvidenceKit 1.1.6 evidence slot. `failed` is defined but unused until the
-   coordinator reports per-burst failures.
-2. ✅ Define when two values are comparable (metric version, preprocessing, source
-   class, region). Withhold incomparable values from ranking and say why. Done:
-   `BurstEvidenceComparability` withholds across bursts, for a reference outside
-   the burst and across scoring signatures; `BurstRecommendationExplanation`
-   writes the Why. The file-changed-after-scoring rule needs a per-file scoring
-   revision before it can fire. See [Close Up]({{< relref "/docs/closeups.md#read-the-burst-evidence-on-each-card" >}}).
-3. Offer a subject-derived region from existing segmentation that the
-   photographer can confirm or correct. A correction invalidates dependent
-   evidence.
-4. Only then send a Close Up shortlist to Review with frozen inputs, and mark the
-   report stale when those inputs change.
-
 ### Shipped: eye state
 
 | In 3.5.4 builds 481 and 482 | Still open |
@@ -412,7 +629,7 @@ often the AF point misses the eye. Ranks 3 and 5–7 wait unless users ask for t
 | Eye-contour aperture from Vision landmarks, thresholds calibrated on 150 labelled eyes; small eyes and turned heads are unclear, not guessed | Closed-eye recall: 10 of 19 closed faces found with Qwen on the labelled set, 9 with contours alone |
 | A one-word Qwen check of the eye-line crop when Qwen is installed (**Settings › AI › Check eyes with Qwen**, on by default); paused while another AI task holds the lease | Use in the burst ranking, the burst AI assessment, Review, MCP and XMP |
 | People Ranking moves frames where any face has closed eyes last; since build 482 it also ranks groups (faces matched frame to frame by overlap, each frame scored by its least detailed face) | Group matching measured on labelled group bursts (the evaluation script is ready, the labelled set is not); faces seen in only some frames stop the ranking instead of being set aside |
-| Results cached on disk per file, thresholds, landmarks revision and model | Animal and bird eyes (rank 4, deferred) |
+| Results cached on disk per file, thresholds, landmarks revision and model | Animal and bird eyes (deferred, see [Later](#later)) |
 
 A wink or half blink counts as closed. No rating or reject is set from eye state.
 Details: [Close Up]({{< relref "/docs/closeups.md#eye-state-on-human-faces" >}}) and
@@ -425,7 +642,7 @@ Details: [Close Up]({{< relref "/docs/closeups.md#eye-state-on-human-faces" >}})
 | Export ratings and reject state to XMP sidecars beside the originals, with a preview of every file and value | Writing metadata into RAW files |
 | Read existing sidecars when a catalog opens (banner) or on request, with an import preview | Background two-way sync and folder watching |
 | Preserve unrelated XMP, including editor adjustments, through minimal text patches | RAW development settings exchange |
-| Detect changes since the last exchange and show conflicts; never resolve by newest timestamp | Pick flags and colour labels (rank 5) |
+| Detect changes since the last exchange and show conflicts; never resolve by newest timestamp | Pick flags and colour labels (see [Later](#later)) |
 | Copy RAW plus sidecar together in the rsync handoff, writing changed ratings first | Burst winners, AI findings and caches in XMP |
 | Editor procedures recorded in the RawCullXMP test plan; DxO PhotoLab 9 qualified | Editing editor databases directly |
 
@@ -435,18 +652,6 @@ mean an open editor catalog has re-read it; each editor's read step is
 documented. Editors differ on reject: DxO PhotoLab 9 shows `-1` as 0 stars. The
 package and the app changes are in
 [XMPSidecarKit Architecture]({{< relref "/docs/packages/xmpsidecarkit.md" >}}).
-
-### Not planned now
-
-Full RAW editing, retouching, client galleries, cloud delivery, a model
-marketplace and new or alternative segmentation models. Aftershoot's move into
-editing and galleries is a different product; RawCull's place is the decision
-before the editor. A new model is worth adding only for a measured gain in
-quality, latency or memory over the current SAM 3 and non-model baselines.
-Ingest backups, renaming and metadata templates remain a later
-professional-workflow item. A Windows or Linux port would be far larger than any
-item here because the app depends on Apple frameworks; XMP sidecars already
-serve mixed-OS workflows.
 
 ## How to test the comparison
 
@@ -473,8 +678,3 @@ with the labels. Audit every Likely Reject in the
 labelled sample. For Review, separate valid structured output from visually
 correct observations and useful comparisons. For handoff, check ratings and
 unrelated metadata after a round trip through each target editor.
-
-The commercial hypothesis is that photographers will adopt RawCull when it
-**reduces difficult review time while preserving control and dependable editor
-handoff**. Local processing supports that promise; it does not replace measured
-workflow value.
