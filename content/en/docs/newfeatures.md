@@ -26,8 +26,7 @@ applications, and collects everything finished under [Completed](#completed).
 **In short**
 
 - **Next:** judge the new [soft-frame check](#next-soft-frame-check-in-burst-review) on more
-  photos. It is built for the burst on screen and not yet released; checking many bursts at
-  once waits for that judgement.
+  photos. It is built, for the burst on screen and for many bursts, and not yet released.
 - **Then stand out:** [Focus Landing](#new-focus-landing) says whether the camera focused on
   the animal, beside it, or not at all. No such function was found on the competitor pages
   read for this review.
@@ -44,7 +43,7 @@ is relative and includes testing on real photos.
 
 | Rank | Feature | Kind | Effort | Done when |
 | --- | --- | --- | --- | --- |
-| **1** | **[Soft-frame check in Burst Review](#next-soft-frame-check-in-burst-review)** | Existing function, easier to use | Small–medium | **Built for one burst, not yet released.** Left: the labels are judged helpful on more photos, then the check for many bursts |
+| **1** | **[Soft-frame check in Burst Review](#next-soft-frame-check-in-burst-review)** | Existing function, easier to use | Small–medium | **Built, not yet released.** Left: the labels are judged helpful on more photos |
 | **2** | **[Guided burst cull](#guided-burst-cull)** | Existing functions, joined | Medium | A real shoot takes less total time than without it, and nothing is rejected without the photographer |
 | **3** | **[Focus Landing](#new-focus-landing)** | New, stands out | Medium | On real bursts, the photographer agrees with the *off the subject* label nearly every time it shows |
 | **4** | **[Subject-locked comparison](#new-subject-locked-comparison)** | New, stands out | Medium | A bird burst is decided faster in a photographer trial than with linked pan and zoom |
@@ -76,23 +75,19 @@ below good ones 98 % of the time on two sets, against 82 % and 45 % for the stan
 | **Possibly soft** showed in the grid and the comparison view, not in the burst filmstrip or beside the main burst image | The hint was missing on the screen where the burst is decided |
 | Scoring a selection clears all other scores | Checking one burst cost the scores of the rest |
 
-**What is built.** After build 485 ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b), not yet released) the burst screen has a
-**Check for Soft Frames** button. What it does is described in
-[Burst Groups]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames). Two parts of the
-idea are left:
-
-1. The same action in **Burst Groups**, for **Closest Calls** or **All Bursts**. The AI
-   assessment card already works this way, so reuse it.
-2. A judgement on more photos, which decides whether the first part is built at all.
+**What is built.** After build 485, not yet released: a **Check for Soft Frames** button on the
+burst screen ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)), and a card in **Burst Groups** for the closest calls or all
+bursts ([d449e8ae](https://github.com/rsyncOSX/RawCull/commit/d449e8ae)). What they do is described in
+[Burst Groups]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames).
 
 **Done when:** a burst is checked from its own screen without opening a settings sheet;
 other bursts keep their scores and rankings; a relaunch keeps the result; and the TestFlight
-judgement finds the labels helpful. Only the judgement is open.
+judgement finds the labels helpful. Only the judgement on more cards is open.
 
 ### Detailed plan: soft-frame check
 
-Written 16 December 2026 against build 485. **Steps 1 and 2 are built** ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)).
-Step 4 comes before step 3: judge the labels on real photos, then decide on many bursts.
+Written 16 December 2026 against build 485. **Steps 1 to 3 are built.**
+Step 4, judging the labels on real photos, has started.
 
 **Decisions**
 
@@ -114,7 +109,7 @@ model that runs one check at a time. Three things the plan had missed:
 - **A model error on one photo** gives a fallback measurement. It is saved only when SAM 3
   worked for another photo in the same run. If it never worked, no result is kept.
 - **The smoke list has a second copy** in `SmokeManifestIntegrityTests`, besides
-  `TestManifests/SmokeTests.txt` and `SMOKE_EXPECTED_TESTS` (409 with this work).
+  `TestManifests/SmokeTests.txt` and `SMOKE_EXPECTED_TESTS` (413 after step 3).
 
 #### Step 2: the burst screen (done)
 
@@ -126,32 +121,35 @@ Built as planned, with these choices:
 - While a check runs, the main toolbar, **Re-score** and the maintenance actions are disabled.
 - The link for a missing SAM 3 opens **Settings**, but the **AI** tab must be chosen by hand.
 
-#### Step 3: many bursts
+#### Step 3: many bursts (done)
 
-A card in **Burst Groups**, after the AI assessment card's pattern: **Closest Calls** or **All
-Bursts**, with the number of photos, a time estimate from measured speed, progress, cancel and
-**Continue (N left)**. Choose close calls with `BurstBatchAssessment.isClosestCall`. Skip
-reviewed bursts and bursts already checked. `SoftFrameCheck` already takes a list of bursts.
-The burst screen stops the running check when it closes; a run started from the card must not
-be stopped that way.
+Built as planned ([d449e8ae](https://github.com/rsyncOSX/RawCull/commit/d449e8ae)), with these choices:
+
+- Skipped bursts are those already checked and those with a decision: reviewed, rated with a
+  one-click action, or with a winner chosen by hand. Deferred bursts are included.
+- **Continue** needs no saved plan, because measured frames are saved as they finish. It starts the
+  same scope again with the bursts that are left.
+- Leaving a burst does not stop this run, so bursts can be culled while it goes on. The sidebar in
+  Burst Groups is disabled while AI work or catalog preparation runs.
+- The labels show when a burst is opened. The burst list does not yet say which bursts have them.
 
 #### Step 4: try it on real photos
 
-Status 16 December 2026: the photographer tried the check in the running app on two puffin bursts.
-The button, badges and evidence line worked. 1 of 5 frames was marked in one burst and
-9 of 11 in the other, a bird in flight. Whether all nine are soft has not been judged.
+Status 16 December 2026: the photographer tried both parts in the running app on puffin photos.
+9 of 11 frames were marked in one burst of a bird in flight, and the photographer judged all nine
+to be soft. A later run over two bursts marked 17 frames, all in a burst of 29; those have not been
+judged one by one. These are the same kind of photos by one photographer, so more cards are needed.
 
 | Open | Why |
 | --- | --- |
-| Look at the marked frames of flight bursts at 100 % | Wing position and distance change the visible detail, so the 50 % limit may be too strict |
+| Look at more flight bursts at 100 %, also for soft frames that were not marked | Wing position and distance change the visible detail, so the 50 % limit may not fit every burst |
 | Count bursts where one frame was measured over the whole frame | The score grows with the measured area, so such a frame can become the *sharpest* and make good frames look soft |
 | Compare with `make soft-frames SOFT_ARGS=--outline` on the puffin card | The app's labels should match |
 | Time a burst of ten frames on an M4 | 20–30 seconds expected |
 | Judge a card that was not used for measuring, including portrait-orientation photos | Portrait orientation has not been tested |
-| Try that leaving a burst stops the check | Added after the trial above |
+| Try that leaving a burst stops its check, and that the sidebar lock and the completion message work | Changed after the trials above |
 
-If the labels mislead more often than they help, stop here and improve the measurement before
-offering it for many bursts.
+If the labels mislead more often than they help, improve the measurement before the next release.
 
 ### Guided burst cull
 
@@ -487,7 +485,7 @@ Everything finished, in one place. Changes per release are in the
 
 | Done in | What |
 | --- | --- |
-| After build 485, not released | **Check for Soft Frames** on the burst screen ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)) |
+| After build 485, not released | **Check for Soft Frames** on the burst screen ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)) and for many bursts in **Burst Groups** ([d449e8ae](https://github.com/rsyncOSX/RawCull/commit/d449e8ae)) |
 | Build 485 | A grid **Re-score** ranks analysed bursts again, and **Possibly soft** compares current scores ([fbe48962](https://github.com/rsyncOSX/RawCull/commit/fbe48962ab71d7bfb819eabf06f39548b9686e6b)) |
 | Build 484 | Optional sharpness inside the subject's outline, with **Possibly soft** and a fallback notice ([15e66f4b](https://github.com/rsyncOSX/RawCull/commit/15e66f4b92109330d008797a24d6fb7a81c0d1ba)) |
 | Build 483 | **RC-02**: reviewed and deferred marks are saved with the ratings and survive long catalog paths, **Delete Cache** and reindexing ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)) |

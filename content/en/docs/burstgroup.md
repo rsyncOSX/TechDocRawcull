@@ -449,11 +449,28 @@ outline was found, and it compares less well with the others.
 
 - A burst has labels only when every readable frame is measured, and at least two are.
 - A burst whose frames all have outline scores from the catalog counts as checked.
-- The check belongs to the burst on screen. Going to another burst or back to the list stops
+- A check started in a burst belongs to that burst. Going to another burst or back to the list stops
   it after the current frame. Measured frames are kept, and the next check continues with the rest.
 - It does not start while scoring, indexing or grouping runs, or while Review or an AI
   assessment holds the shared AI lease.
 - Without SAM 3 the button explains what is missing and links to Settings.
+
+**Many bursts.** The **Soft-frame check** card in Burst Groups ([d449e8ae](https://github.com/rsyncOSX/RawCull/commit/d449e8ae)) runs the same check on
+**Check Closest Calls** (low and medium confidence with two distinct top frames, low first) or
+**Check All Bursts**. It shows how many bursts are left, the number of photos and an estimated time, which
+follows the measured speed of the Mac.
+
+- Bursts already checked are skipped, and so are those reviewed, rated with a one-click action or
+  given a manual winner. Deferred bursts are included.
+- After **Cancel**, **Continue (N left)** goes on with the same choice. When the run ends, the card says
+  how many frames may be soft and in how many bursts.
+- Bursts can be opened and rated during the run, and finished ones show their labels. Leaving a
+  burst does not stop it. The main toolbar, **Re-score** and AI assessment wait until it ends.
+- The sidebar in Burst Groups is disabled while a check, an AI assessment, Review or catalog
+  preparation runs.
+
+[SoftFrameBatchBursts](https://github.com/rsyncOSX/RawCull/blob/d449e8ae/RawCull/Intelligence/SoftFrameCheck/SoftFrameBatchBursts.swift) chooses the bursts and
+[SoftFrameBatchCard](https://github.com/rsyncOSX/RawCull/blob/d449e8ae/RawCull/Views/SimilarityGridView/SoftFrameBatchCard.swift) shows the run.
 
 **Storage.** [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/b18c154b/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) keeps its results beside the
 catalog scores, so scoring, ranking and the burst cache never see them. [SoftFrameCache](https://github.com/rsyncOSX/RawCull/blob/b18c154b/RawCull/Intelligence/SoftFrameCheck/SoftFrameCache.swift)
