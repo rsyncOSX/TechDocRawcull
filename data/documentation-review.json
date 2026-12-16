@@ -2,15 +2,15 @@
   "schema_version": 1,
   "reviewed_on": "2026-12-16",
   "application": {
-    "commit": "562f43507ce57f9fa89abcb019c54e71f85c15c6",
+    "commit": "61b8a2b988a0b93b04563c383cb3c7d792b6e435",
     "branch": "version-3.5.4",
     "version": "3.5.4",
-    "build": 484,
+    "build": 485,
     "lockfile": "RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
-    "merge_status": "present on main as b1e405da",
+    "merge_status": "present on main as ba3d8384",
     "local_packages": []
   },
-  "previous_application_commit": "ea6a14dbc8503a2a4872335c68d6d29846cde760",
+  "previous_application_commit": "562f43507ce57f9fa89abcb019c54e71f85c15c6",
   "excluded": [],
   "pins": [
     {
@@ -242,27 +242,27 @@
   "pages": [
     {
       "path": "content/en/_index.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the landing text names no version, feature or source detail that changed.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the landing text names no version, feature or source detail that changed.",
       "watch_paths": [
         "README.md",
         "RawCull.xcodeproj/project.pbxproj"
       ],
       "watch_packages": [],
-      "sha256": "0efcb384c8d0c7624af06714ed09354adf311a9908dd616e060e4a6a339a831d"
+      "sha256": "6fa385875df53dd81ad5caa27be4bd562296250cbb7fb1b369c92e6e4bf051e1"
     },
     {
       "path": "content/en/about/index.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the release workflow statement still holds; the README added where the tests live and its pins, and the Makefile now tags each build.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the release workflow statement still holds; the README added where the tests live and its pins, and the Makefile now tags each build.",
       "watch_paths": [
         "Makefile",
         "README.md"
       ],
       "watch_packages": [],
-      "sha256": "0848026617eb9ed52d8c05d640bf2bb89888a9193fd75510fb1e078cebc69291"
+      "sha256": "2e86bf57e023eb18f6117d1ab26e843559215ed400ef951fd671063f705b9aef"
     },
     {
       "path": "content/en/docs/_index.md",
-      "review_scope": "Checked against 3.5.4 build 483 at ea6a14db: burst labels; the three changes listed under What is new. Before that: Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new and the baseline moved to build 482; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b.",
+      "review_scope": "Checked against 3.5.4 build 485 at 61b8a2b9: baseline, build 485 and what is new. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the three changes listed under What is new. Before that: Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new and the baseline moved to build 482; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "Config/*",
         "Makefile",
@@ -297,11 +297,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "496322851dbc76e1e88342ed77b7fb7f414e3866f79706207a4a1ec0ac50b769"
+      "sha256": "21d9c1e4d88445b819e2572e5e78c713528f2e83dc69bb081b6d19e9e58cad6b"
     },
     {
       "path": "content/en/docs/ai/_index.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the section overview names no behavior that eye state, the Review selection rules or the moved tests changed.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the section overview names no behavior that eye state, the Review selection rules or the moved tests changed.",
       "watch_paths": [
         "Docs/ai-features-decision.md",
         "RawCull.xcodeproj/*",
@@ -332,11 +332,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "0fbcb1677d7629d0c34a8c7b6d1d974f65da3240a57e533b1c940b160da8a0a8"
+      "sha256": "6dc67b4de125f0501f09b26253da5645626e8654c5e8afc368f0fe9165ae84b2"
     },
     {
       "path": "content/en/docs/ai/aiinrawcull.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: grouping state owner and source link added; the rest as reviewed at 2c0c483b.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: grouping state owner and source link added; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "ModelAssets/*",
         "RawCull.xcodeproj/*",
@@ -412,11 +412,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "cd446c7ff9462cb5c8d77a93f02a16ae45e80706d134970593a26eee65b2c267"
+      "sha256": "230ad6a547dd3bb925636ee5900ab06e3a9d81a94e5b4f32a374ce2a155abbb8"
     },
     {
       "path": "content/en/docs/ai/airuntime.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: eye state is a Qwen caller outside the lease that the lease pauses, with its Settings toggle; the rest as reviewed at build 480.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: eye state is a Qwen caller outside the lease that the lease pauses, with its Settings toggle; the rest as reviewed at build 480.",
       "watch_paths": [
         "Docs/visionupdate.md",
         "RawCull/Intelligence/*",
@@ -472,11 +472,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "6391521c7b4c3e15bce5312d907f0235e663b163cb23d6e0cc266f40c1a4de7f"
+      "sha256": "659af2f8a6eb4a2d711c7b47cd7a895484755733d5b143082cb42c05645d1971"
     },
     {
       "path": "content/en/docs/ai/full-review.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: cancellation, required mask writes, fresh file identity, source-unavailable and undecodable-record fixes; the rest as reviewed at 2c0c483b.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: cancellation, required mask writes, fresh file identity, source-unavailable and undecodable-record fixes; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
         "RawCull/Intelligence/CombinedReview/*",
@@ -514,11 +514,11 @@
         "coreai-models",
         "photoaikit"
       ],
-      "sha256": "229276975ff55bb72d0ad578b496eff31b4578b4ef6b871970a6e2a1b170590b"
+      "sha256": "73ea99828322cd7f90550cb1c36cf0e4703f404f6d7e6e22f58cea0eae21e91a"
     },
     {
       "path": "content/en/docs/ai/rawcullai.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: model packs and the provenance catalog are unchanged; the installed-model probes and release test plans moved to RawCull-test.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: model packs and the provenance catalog are unchanged; the installed-model probes and release test plans moved to RawCull-test.",
       "watch_paths": [
         "Makefile",
         "ModelAssets/*",
@@ -540,11 +540,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "2b895474b252fffab4c2b539627309ff75bf341e99f055e69a7bc37bd70cc179"
+      "sha256": "9c775086f8ffd48a2a88ff97dced44ae4c3208e6631988a2b1b55f547df4ae4e"
     },
     {
       "path": "content/en/docs/apidocs/_index.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the reading route is unchanged.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the reading route is unchanged.",
       "watch_paths": [
         "Config/*",
         "Makefile",
@@ -568,11 +568,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "a63cc3abc39a4ae0ceaa6923e629d1c9778f08dbbe29785089babca5bee3e062"
+      "sha256": "6410d1b8c862c042cd442ed96e02eee7418439fc62dbdcabd32a0278d6648a90"
     },
     {
       "path": "content/en/docs/apidocs/rawcull-internal-api.md",
-      "review_scope": "Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b.",
+      "review_scope": "Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after scoring. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull.xcodeproj/*",
         "RawCull/*",
@@ -634,11 +634,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "83c5e166ad661528e74848808a79db609e61cd2da6e4072bd5220e0e6fa3f28f"
+      "sha256": "6f8e99d5759c34edf74004113cfe58a9a1946c7cfe0a8767502bb8d37d1b540d"
     },
     {
       "path": "content/en/docs/apidocs/rawcullapidoc.md",
-      "review_scope": "Checked against 3.5.4 build 483 at ea6a14db: review marks, one-click ratings and the smoke count. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number.",
+      "review_scope": "Checked against 3.5.4 build 485 at 61b8a2b9: smoke count. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks, one-click ratings and the smoke count. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number.",
       "watch_paths": [
         "Docs/contributing.md",
         "Makefile",
@@ -687,11 +687,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "a693cdf1ce0dda5aa9e8ae0cec13effd30ec2e795d191502274f598ffcff414c"
+      "sha256": "c9578a412336beb4f22b8009dc6926a6cc23318bd91803e0902f293e1b5d1445"
     },
     {
       "path": "content/en/docs/burstgroup.md",
-      "review_scope": "Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b.",
+      "review_scope": "Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after Re-score and the Possibly soft comparison. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull/Intelligence/BurstAnalysis/*",
         "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCacheRepository.swift",
@@ -758,11 +758,11 @@
         "photoevidencekit",
         "rawcullcore"
       ],
-      "sha256": "425062c46a74551e5d39360a69d10e462c8e436a400eddce74eb9f17373f5f85"
+      "sha256": "917212256d7217306becd43e9fbe9fe3967aef36b96ab9d2c0e45063e0fc3e98"
     },
     {
       "path": "content/en/docs/cache-accounting.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
       "watch_paths": [
         "RawCull/Actors/SharedMemoryCache.swift",
         "RawCull/Model/Cache/TrackedThumbnailCache.swift",
@@ -770,11 +770,11 @@
         "RawCullTests/CacheAccountingConcurrencyTests.swift"
       ],
       "watch_packages": [],
-      "sha256": "a720789aa775fdc1b2031ccee5ea7b2c8e89665685160e270984f97f324c7a93"
+      "sha256": "6779bd00f10f06be83bcd62562891b9f9cb76f07e23dead9314c08021c1d3c7f"
     },
     {
       "path": "content/en/docs/cache.md",
-      "review_scope": "Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors and cache-named cleanup; the rest as reviewed at 2c0c483b.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors and cache-named cleanup; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull/Actors/*Cache*",
         "RawCull/Actors/*Thumbnail*",
@@ -822,7 +822,7 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "4bb4896a72814b134762c3cf9c49a82aa3251e5ca7dad83c4d0b6d8ce31e3957"
+      "sha256": "8870b03b8602c5b29e5bb17e0f002427db74da2cf229ba20c2438e220b34a83a"
     },
     {
       "path": "content/en/docs/closeups.md",
@@ -839,12 +839,12 @@
         "photoanalysiskit",
         "photoevidencekit"
       ],
-      "review_scope": "Checked against 3.5.4 build 483 at ea6a14db: burst badge and ranking-score labels. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: eye-state cache tied to the face detector revision; the rest as reviewed at 2c0c483b.",
-      "sha256": "17cf30b29e0fd5f1488846cca9ca163e49f73f51fb317ceaf1d06965f98a9a12"
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst badge and ranking-score labels. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: eye-state cache tied to the face detector revision; the rest as reviewed at 2c0c483b.",
+      "sha256": "19177542bc45b96e435dbea9f8659bd21875cf19a3e206ee93e1b505526f423a"
     },
     {
       "path": "content/en/docs/code-complexity.md",
-      "review_scope": "Checked against 3.5.4 build 483 at ea6a14db: BurstWorkflowController size remeasured. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Remeasured at 3.5.4 build 481 (aae5c498, after the SimilarityScoringModel refactor) with a rewritten heuristic script; the most connected nodes come from the graphify graph rebuilt on 2026-12-14 just before that refactor.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: BurstWorkflowController size remeasured. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Remeasured at 3.5.4 build 481 (aae5c498, after the SimilarityScoringModel refactor) with a rewritten heuristic script; the most connected nodes come from the graphify graph rebuilt on 2026-12-14 just before that refactor.",
       "watch_paths": [
         "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
         "RawCull/Intelligence/Similarity/SimilarityBurstGroupingModel.swift",
@@ -860,11 +860,11 @@
         "RawCull/Views/RawCullSidebarMainView/SharedMainToolbarContent.swift"
       ],
       "watch_packages": [],
-      "sha256": "c69b0a42104800be95abbf4068d3b8056564de2a40a3926e0a6b05dbd4d9d73a"
+      "sha256": "c603a1b26b31d066dab2bf3501e526d930f369e61b72e16ced977c718281fbcb"
     },
     {
       "path": "content/en/docs/concurrency.md",
-      "review_scope": "Checked against 3.5.4 build 483 at ea6a14db: review marks added to the CullingModel row. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: ownership table split for SimilarityBurstGroupingModel and the removed forwarding API; the rest as reviewed at 2c0c483b.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks added to the CullingModel row. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: ownership table split for SimilarityBurstGroupingModel and the removed forwarding API; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "Docs/visionupdate.md",
         "RawCull/Actors/*Cache*",
@@ -948,11 +948,11 @@
         "rawcullcore",
         "rawparserkit"
       ],
-      "sha256": "9605d4d89bebb8a8a63d86772fa34d2b00868296d950070b6f319ba36788250b"
+      "sha256": "a78fc44b0230d11b215ac219362b094aed01120abee3de7b5358526cc53ae4e6"
     },
     {
       "path": "content/en/docs/detailsfocusmask.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478.",
       "watch_paths": [
         "RawCull/Model/Handlers/*Analysis*",
         "RawCull/Model/Handlers/*Focus*",
@@ -972,11 +972,11 @@
       "watch_packages": [
         "photoanalysiskit"
       ],
-      "sha256": "50ea48cb13c5505a9a85def604299497c296d7f5782babd0e7d9243513b5b4d9"
+      "sha256": "4d7d5c1b50cb61991d4a3ed67c6b13663807a109b78d4cfa8d8322b2b8170a83"
     },
     {
       "path": "content/en/docs/detailsharpnessscoring.md",
-      "review_scope": "Checked against 3.5.4 build 483 at ea6a14db: burst labels; the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478.",
+      "review_scope": "Checked against 3.5.4 build 485 at 61b8a2b9: current scores behind the Possibly soft badge, and re-ranking after Re-score. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478.",
       "watch_paths": [
         "Docs/visionupdate.md",
         "RawCull/Model/Handlers/*Analysis*",
@@ -1000,11 +1000,11 @@
         "photoanalysiskit",
         "rawparserkit"
       ],
-      "sha256": "092cdc2f24be57f9a67b4ccfde0c39c51aa2e4a4bcbf89c93208eb1e10be726b"
+      "sha256": "bc7b807640cbc7acaf1bf92c11941c8e2f9d257ddaed8e5ce1219fb1d463b03e"
     },
     {
       "path": "content/en/docs/filereadandwrite.md",
-      "review_scope": "Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull/Actors/*Disk*",
         "RawCull/Actors/Extract*",
@@ -1050,11 +1050,11 @@
         "rawparserkit",
         "xmpsidecarkit"
       ],
-      "sha256": "6be7f9cc8e821478038d76b8612cc8a184d53832b880b9c48504fd2d048b972e"
+      "sha256": "4d8d12c65c19f400e668aeaffcfafe1a522ed1a3b281a74848d72488a90907fa"
     },
     {
       "path": "content/en/docs/focusmask.md",
-      "review_scope": "Checked against 3.5.4 build 483 at ea6a14db: the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478.",
       "watch_paths": [
         "RawCull/Model/FullSizePreviewLoader.swift",
         "RawCull/Model/Handlers/*Analysis*",
@@ -1087,11 +1087,11 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "b08c9498a52ccfbca8a2a2bd76a475d04971b9ab2159b3b394fc4234ec4f4efe"
+      "sha256": "267289cb2628c56e72bec08e13205dcbcb9161d05f51cc28f143ee14dff5ed37"
     },
     {
       "path": "content/en/docs/heavy.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the moved scripts were not referenced; the eye-state Vision pass uses the same serial Vision gate; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the moved scripts were not referenced; the eye-state Vision pass uses the same serial Vision gate; content as reviewed at build 478.",
       "watch_paths": [
         "RawCull/Actors/*",
         "RawCull/Actors/*Cache*",
@@ -1145,7 +1145,7 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "ff714ebe5e9efa4d2e09fe9ce1874911cc51e9c03fb10c3891d01125bfc0ca18"
+      "sha256": "88fafd19cd574ce476db1f33e6e8ade9fe5b99a783470e48d9092dc71a63edf6"
     },
     {
       "path": "content/en/docs/mcp.md",
@@ -1176,12 +1176,12 @@
       "watch_packages": [
         "swift-sdk"
       ],
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the tool flow and helper, and the helper lockfile, are unchanged.",
-      "sha256": "ddb9895f0b2c6087b7cc453050cbe72372ee6322af86cb9262f1f7b36b3a1e77"
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the tool flow and helper, and the helper lockfile, are unchanged.",
+      "sha256": "aab5a5cda72c483e9c18789e7ebae35d952d4c1d9d813850805d33aa2932ee11"
     },
     {
       "path": "content/en/docs/memorypressure.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: warning floors (50 MiB preview, 16 MiB grid) and the critical grid cap; the rest as reviewed at 2c0c483b.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: warning floors (50 MiB preview, 16 MiB grid) and the critical grid cap; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull/Actors/*Cache*",
         "RawCull/Actors/SharedMemoryCache.swift",
@@ -1204,11 +1204,11 @@
       "watch_packages": [
         "photoevidencekit"
       ],
-      "sha256": "0017650ffaae74c831434a4bccb70c61e332d1474831b90d7363cff3522b4011"
+      "sha256": "7347838e7692cba56c738eaafd699d44844a491db6c4818a27fba4f3eb637d14"
     },
     {
       "path": "content/en/docs/newfeatures.md",
-      "review_scope": "Checked against 3.5.4 build 483 at ea6a14db: burst labels; measured burst-pick agreement and a new ranking. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups; eye state as reviewed at build 481 (aae5c498); the rest as reviewed at 2c0c483b.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; measured burst-pick agreement and a new ranking. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups; eye state as reviewed at build 481 (aae5c498); the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "Config/*",
         "Docs/ai-features-decision.md",
@@ -1251,11 +1251,11 @@
         "xmpsidecarkit",
         "yyjson"
       ],
-      "sha256": "42a8ea5e66c780864fa0699c4a0a611d8efe8f8b710079e2b21d5dc261430199"
+      "sha256": "f04850da64609e0f1f9c3f7c251ac4e040546342f98d16941310a6e190eacf28"
     },
     {
       "path": "content/en/docs/open-tasks.md",
-      "review_scope": "Checked against 3.5.4 build 483 at ea6a14db: RC-02, which is fixed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: full Thread Sanitizer run recorded, SimilarityScoringModel split partly done; the rest as reviewed at 2c0c483b.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: RC-02, which is fixed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: full Thread Sanitizer run recorded, SimilarityScoringModel split partly done; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "Makefile",
         ".swiftlint.yml",
@@ -1282,7 +1282,7 @@
         "photoaikit",
         "photoanalysiskit"
       ],
-      "sha256": "1bd48bedf1594d5dd7fc152ee1fa74273ec96def2406ae1d572a46f493e2e75e"
+      "sha256": "5eacf8af0647b2a3cf6fda1852e8c739559db954ffc616b3c474f91209075bf2"
     },
     {
       "path": "content/en/docs/packages/_index.md",
@@ -1320,8 +1320,8 @@
         "xmpsidecarkit",
         "yyjson"
       ],
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Moved the pin table to build 481: nine pins changed, among them PhotoAnalysisKit 1.4.3; still 25 pins.",
-      "sha256": "97d72acd00cc782e701488d4070a2ef8c8bd893346716b881a95d861b5937edc"
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Moved the pin table to build 481: nine pins changed, among them PhotoAnalysisKit 1.4.3; still 25 pins.",
+      "sha256": "74f928968e9f4003bbbf0b751cac944ec6b6224b92411112ccca41bc83b649cc"
     },
     {
       "path": "content/en/docs/packages/package-modules.md",
@@ -1331,8 +1331,8 @@
       "watch_packages": [
         "photoevidencekit"
       ],
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoEvidenceKit example and its 1.1.6 pin are unchanged.",
-      "sha256": "8a444b993bdc49a6d4680a80dd9bd17986fe6b14c3f1e66eb38d0e18f08ca34c"
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoEvidenceKit example and its 1.1.6 pin are unchanged.",
+      "sha256": "9c1303f8709d0bec4c0fffdec187742c321dbc023e87133485bb7c5527212f40"
     },
     {
       "path": "content/en/docs/packages/photoaikit.md",
@@ -1346,8 +1346,8 @@
       "watch_packages": [
         "photoaikit"
       ],
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: host semantic-state ownership without the forwarding API; the rest as reviewed at 2c0c483b.",
-      "sha256": "6efe8c7cd2fa80d855d3336c382e66b0893d8bed1a030a514d369124a3c2f41a"
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: host semantic-state ownership without the forwarding API; the rest as reviewed at 2c0c483b.",
+      "sha256": "3afa3465f2cdac0820bdd250714bbd6ec4580567c69eee99a8ae375c1178432b"
     },
     {
       "path": "content/en/docs/packages/photoanalysiskit.md",
@@ -1360,8 +1360,8 @@
       "watch_packages": [
         "photoanalysiskit"
       ],
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: 1.4.3 only adds the catalog evaluation tool; the AF comparison moved to RawCull-test. The 1.4.1 walkthrough was not reread.",
-      "sha256": "26c5c74b516a410b7a55e851b928811cd6ffff73d87dd237ff9c15c89df448db"
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: 1.4.3 only adds the catalog evaluation tool; the AF comparison moved to RawCull-test. The 1.4.1 walkthrough was not reread.",
+      "sha256": "a3cc9b04307c52d6602e5e0caf90797eb175e6002aa934155bd7ac3fef8daa26"
     },
     {
       "path": "content/en/docs/packages/photoevidencekit.md",
@@ -1374,8 +1374,8 @@
       "watch_packages": [
         "photoevidencekit"
       ],
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.1.6 pin is unchanged.",
-      "sha256": "59c7bae98eb29ed6bc0a6f9406d73dd9a8caa7d435fa28684714c5b24cdd8c9f"
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.1.6 pin is unchanged.",
+      "sha256": "662b889340f939017f03ef6a646f9080357e063a7b062f8ded5697dee3b075fe"
     },
     {
       "path": "content/en/docs/packages/rawcullcore.md",
@@ -1388,8 +1388,8 @@
       "watch_packages": [
         "rawcullcore"
       ],
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.1.5 pin is unchanged.",
-      "sha256": "f398bd80ca6bbfca5723659c520b9e52f9d84db64a577e74177e31a3ccc9cd84"
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.1.5 pin is unchanged.",
+      "sha256": "0ece27e00fe8aa568bb8f88e71b0dbc228ec28d17ece9f01213bd44608589708"
     },
     {
       "path": "content/en/docs/packages/rawparserkit.md",
@@ -1402,8 +1402,8 @@
       "watch_packages": [
         "rawparserkit"
       ],
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.3.3 pin is unchanged and the package sources were not reread.",
-      "sha256": "1dcd4a26734637bdd6203147dc34b2b349dc6a4010cb8f6ff45119e7b5ae1cd7"
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.3.3 pin is unchanged and the package sources were not reread.",
+      "sha256": "4a82763baf16f38272ad826ed2e6638fabf5084fa43137bb309d15eecf2655df"
     },
     {
       "path": "content/en/docs/packages/xmpsidecarkit.md",
@@ -1425,7 +1425,7 @@
     },
     {
       "path": "content/en/docs/performance.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: the catalog benchmark and its scripts run from RawCull-test. Recorded measurements are unchanged.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: the catalog benchmark and its scripts run from RawCull-test. Recorded measurements are unchanged.",
       "watch_paths": [
         "Docs/*Performance*",
         "Docs/visionupdate.md",
@@ -1467,18 +1467,18 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "23487c9e766aebe335e8cbee732b14a7cbc6649166fa4a5f0f7934e206208bb8"
+      "sha256": "5fcb47d901a7e247e4e2dd5669753a97294c534c69f1f261bf68d7d95e0762e7"
     },
     {
       "path": "content/en/docs/pushpull.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
       "watch_paths": [],
       "watch_packages": [],
-      "sha256": "6424a96d6c624ff407da725d5cde2841d5d73b04adc17d8f07fbbf80d710b345"
+      "sha256": "34c27240090e0a3b4855d9e90964a437694dd6c6ad288cfd6290591d3fbcd0d0"
     },
     {
       "path": "content/en/docs/raw-inspection.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the comparison-view changes add eye state only; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the comparison-view changes add eye state only; content as reviewed at build 478.",
       "watch_paths": [
         "RawCull/Actors/Extract*",
         "RawCull/Model/*Histogram*",
@@ -1507,11 +1507,11 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "96d235b95e0b61e62facf26f438349c2c057cd824412d2285aa3157bb2663621"
+      "sha256": "d1e98c45a31491f7f1c9847fc589787da58369cadb36b378cb68d00944b325d7"
     },
     {
       "path": "content/en/docs/security.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: eye state retains catalog access the same way as the face loader; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: eye state retains catalog access the same way as the face loader; content as reviewed at build 478.",
       "watch_paths": [
         "RawCull/Actors/Extract*",
         "RawCull/Actors/ExtractAndSaveJPGs.swift",
@@ -1568,11 +1568,11 @@
         "rsyncprocessstreaming",
         "xmpsidecarkit"
       ],
-      "sha256": "9456b0d010f8013bfc982cd8666c5fbd9992e033d808f90a1b04bcf45994f2a5"
+      "sha256": "346c171219ec67238521bfe1b88f9d615bd6060b11c2b26be753634c3907f577"
     },
     {
       "path": "content/en/docs/sonymakernoteparser.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: RawParserKit 1.3.3 is still pinned.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: RawParserKit 1.3.3 is still pinned.",
       "watch_paths": [
         "RawCull/Actors/ScanFiles.swift",
         "RawCull/Model/RawImageLoading.swift"
@@ -1580,11 +1580,11 @@
       "watch_packages": [
         "rawparserkit"
       ],
-      "sha256": "99779e892aa4adbe3624b611a60a703cde9a34ca77e8cd57e7554c50524cc4a0"
+      "sha256": "e720f3b0e36ac9d8d60cbcc45813dd4b90d546b4ad08d23c2f39302b5b9c7926"
     },
     {
       "path": "content/en/docs/thumbnail.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors, hidden files skipped by discovery, preload supersession, focus points cleared per scan; the rest as reviewed at 2c0c483b.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors, hidden files skipped by discovery, preload supersession, focus points cleared per scan; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull/Actors/DiscoverFiles.swift",
         "RawCull/Actors/DiskCacheManager.swift",
@@ -1622,11 +1622,11 @@
         "rawcullcore",
         "rawparserkit"
       ],
-      "sha256": "d287d5df568a7fa837109dc2654e44f726b10e189b0a7cd99ef48d7806dcdd79"
+      "sha256": "714679b59e347d2be3f7f3452f293c709120b911a65863fe3b74be7e9ff8dfae"
     },
     {
       "path": "content/en/docs/update.md",
-      "review_scope": "Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept.",
+      "review_scope": "Checked against 3.5.4 build 485 at 61b8a2b9: recorded the build 485 review and moved the baseline. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept.",
       "watch_paths": [
         "*.entitlements",
         ".gitignore",
@@ -1671,11 +1671,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "322864d3654bbd072c190433d3b7bc76fef73a4150be8eac1820ce9a98e9883e"
+      "sha256": "3657541853c68bb949db2e0dd1386abb3c973fd9321632b7a360ca137ee4127f"
     },
     {
       "path": "content/en/docs/viewer-architecture.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the face strip's eye badge loads in the strip's existing keyed task; sessions and key routing are unchanged.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the face strip's eye badge loads in the strip's existing keyed task; sessions and key routing are unchanged.",
       "watch_paths": [
         "RawCull/Intelligence/BurstAnalysis/*",
         "RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift",
@@ -1736,21 +1736,21 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "77b7848cc5b03871435b766836de613b795a887edbfc8c6ad126511d6d3f83b8"
+      "sha256": "2e04d3d4f157cf52dbf40f29ef6523ccfc3bc56e92ce11e760e8d0dcf59dfaf3"
     },
     {
       "path": "content/en/search.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
       "watch_paths": [],
       "watch_packages": [],
-      "sha256": "f8c959161674bb97b1cacb7c9bce2986bfc346780f035d7935eb5a4ed4cb236c"
+      "sha256": "0607ee1363c190eae7922ff2a5a28936c169304a86f0f06f96f197cc8133285f"
     },
     {
       "path": "content/en/site.md",
-      "review_scope": "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
+      "review_scope": "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
       "watch_paths": [],
       "watch_packages": [],
-      "sha256": "6547ad581dbb055019557a1a158c151b23a1425985cfd908ae07517334d22892"
+      "sha256": "8cd5b665f7a4f01d285bb358947ff32f68668573b758f9c4469e810569a9f97a"
     }
   ]
 }

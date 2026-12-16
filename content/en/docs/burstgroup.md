@@ -8,11 +8,11 @@ tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "562f43507ce57f9fa89abcb019c54e71f85c15c6"
+reviewed_commit = "61b8a2b988a0b93b04563c383cb3c7d792b6e435"
 reviewed_version = "3.5.4"
-reviewed_build = 484
+reviewed_build = 485
 reviewed_on = "2026-12-16"
-review_scope = "Checked against 3.5.4 build 484 at 562f4350: outline scores in the ranking, the Possibly soft badge and the snapshot signature. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
+review_scope = "Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after Re-score and the Possibly soft comparison. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scores in the ranking, the Possibly soft badge and the snapshot signature. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
 +++
 
 # Burst Groups
@@ -171,6 +171,16 @@ adjacent-distance data, rebuilds rankings, and saves a new cache. The current
 home/category presentation is preserved instead of being forced into the grouped
 grid.
 
+Since build 485 new scores also reach analysed bursts. After a grid **Re-score**,
+`CatalogController` calls `refreshBurstRankings(scoredFileIDs:)`, which keeps the groups and
+ranks them again ([fbe48962](https://github.com/rsyncOSX/RawCull/commit/fbe48962ab71d7bfb819eabf06f39548b9686e6b)). Before, the bursts kept their old
+ranking until the next analysis. A scoring run replaces every score, so only a burst whose
+files were all in the run is ranked again; the others keep their ranking. Review states and
+manual winners are kept, and the cache is saved only when the run covered every analysed file.
+A cancelled run leaves no scores and changes no ranking, and nothing happens while a burst
+analysis is running. Protected by
+[BurstRankingRefreshTests](https://github.com/rsyncOSX/RawCull/blob/61b8a2b988a0b93b04563c383cb3c7d792b6e435/RawCullTests/BurstRankingRefreshTests.swift).
+
 Since build 481 the grouping state has its own owner, `SimilarityBurstGroupingModel`,
 which `SimilarityScoringModel` holds as `burstGrouping`. It keeps the groups and
 their lookup, boundary evidence, sensitivity, burst mode, the running grouping
@@ -255,7 +265,8 @@ rate their picks and never reject the other frames ([f035eb92](https://github.co
 [Features and Competition]({{< relref "/docs/newfeatures.md" >}}#measured-burst-pick-agreement).
 
 With outline scores, a frame below half of its burst's sharpest also gets a gray **Possibly
-soft** badge in the grid and the comparison view, unless it is rejected already. Outline
+soft** badge in the grid and the comparison view, unless it is rejected already. Since build
+485 the badge compares the current scores, not the share stored in the ranking. Outline
 scores spread more within a burst, so more bursts can reach high confidence; that has not been
 measured. The one-click actions still only rate their picks.
 

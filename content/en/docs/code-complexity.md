@@ -9,11 +9,11 @@ tags = ["complexity", "refactoring", "swift", "swiftui"]
 categories = ["technical details"]
 weight = 90
 
-reviewed_commit = "562f43507ce57f9fa89abcb019c54e71f85c15c6"
+reviewed_commit = "61b8a2b988a0b93b04563c383cb3c7d792b6e435"
 reviewed_version = "3.5.4"
-reviewed_build = 484
+reviewed_build = 485
 reviewed_on = "2026-12-16"
-review_scope = "Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: BurstWorkflowController size remeasured. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Remeasured at 3.5.4 build 481 (aae5c498, after the SimilarityScoringModel refactor) with a rewritten heuristic script; the most connected nodes come from the graphify graph rebuilt on 2026-12-14 just before that refactor."
+review_scope = "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: BurstWorkflowController size remeasured. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Remeasured at 3.5.4 build 481 (aae5c498, after the SimilarityScoringModel refactor) with a rewritten heuristic script; the most connected nodes come from the graphify graph rebuilt on 2026-12-14 just before that refactor."
 +++
 
 # Code Complexity Assessment

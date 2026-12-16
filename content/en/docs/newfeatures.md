@@ -10,11 +10,11 @@ categories = ["technical details"]
 weight = 55
 aliases = ["/docs/newfeatures/newfeatures/"]
 
-reviewed_commit = "562f43507ce57f9fa89abcb019c54e71f85c15c6"
+reviewed_commit = "61b8a2b988a0b93b04563c383cb3c7d792b6e435"
 reviewed_version = "3.5.4"
-reviewed_build = 484
+reviewed_build = 485
 reviewed_on = "2026-12-16"
-review_scope = "Checked against 3.5.4 build 484 at 562f4350: measured soft-frame ranking added. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; measured burst-pick agreement and a new ranking. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups; eye state as reviewed at build 481 (aae5c498); the rest as reviewed at 2c0c483b."
+review_scope = "Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: measured soft-frame ranking added. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; measured burst-pick agreement and a new ranking. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups; eye state as reviewed at build 481 (aae5c498); the rest as reviewed at 2c0c483b."
 +++
 
 # RawCull Features and Competition

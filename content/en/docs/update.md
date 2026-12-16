@@ -1,16 +1,38 @@
 ---
 title: Documentation Review Record
-description: The 3.5.4 build 484 review, the 3.5.4 build 483 review, the 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
+description: The 3.5.4 build 485 review, the 3.5.4 build 484 review, the 3.5.4 build 483 review, the 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
 weight: 95
 lastmod: 2026-12-16
-reviewed_commit: "562f43507ce57f9fa89abcb019c54e71f85c15c6"
+reviewed_commit: "61b8a2b988a0b93b04563c383cb3c7d792b6e435"
 reviewed_version: "3.5.4"
-reviewed_build: 484
+reviewed_build: 485
 reviewed_on: "2026-12-16"
-review_scope: "Checked against 3.5.4 build 484 at 562f4350: recorded the build 484 review and moved the baseline. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
+review_scope: "Checked against 3.5.4 build 485 at 61b8a2b9: recorded the build 485 review and moved the baseline. Before that: Checked against 3.5.4 build 484 at 562f4350: recorded the build 484 review and moved the baseline. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
 ---
 
 # Documentation Review Record
+
+## 3.5.4 build 485 review
+
+On **16 December 2026** the review compared **RawCull 3.5.4 build 485**, commit [61b8a2b9](https://github.com/rsyncOSX/RawCull/commit/61b8a2b988a0b93b04563c383cb3c7d792b6e435), with build 484 at [562f4350](https://github.com/rsyncOSX/RawCull/commit/562f43507ce57f9fa89abcb019c54e71f85c15c6). The tag `v3.5.4-485` is on its merge to `main`, [ba3d8384](https://github.com/rsyncOSX/RawCull/commit/ba3d8384b69b3816b87c397a58fe9e932d6150c0), with the same source. Both lockfiles are unchanged, so the 25 pins are those of build 484.
+
+| Change | Main paths |
+| --- | --- |
+| A grid **Re-score** ranks the analysed bursts again, and **Possibly soft** compares current scores ([fbe48962](https://github.com/rsyncOSX/RawCull/commit/fbe48962ab71d7bfb819eabf06f39548b9686e6b)) | `BurstWorkflowController+Grouping.swift`, `CatalogController+Sharpness.swift`, `SharpnessScoringModel.swift`, `ImageItemView.swift`, `ComparisonPane.swift` |
+| The help of the burst sort control no longer says that sharpness is always measured around the AF point ([fbe48962](https://github.com/rsyncOSX/RawCull/commit/fbe48962ab71d7bfb819eabf06f39548b9686e6b)) | `BurstWorkspaceHeader.swift` |
+| Build 485 ([61b8a2b9](https://github.com/rsyncOSX/RawCull/commit/61b8a2b988a0b93b04563c383cb3c7d792b6e435)) | `README.md`, `project.pbxproj` |
+
+The review read the full source diff from 562f4350 to 61b8a2b9. The selector named no unmapped paths and no pin changes. Pages were searched for re-scoring, burst ranking, the **Possibly soft** badge and the smoke count; the pages below needed a change.
+
+`make test-full` passed with Thread Sanitizer on this source before it was committed. The two new tests in `BurstRankingRefreshTests` fail without the fix. The smoke manifest still expects 392 identifiers. RawCull-test was synced to this build and now measures outlines with the app's own code. The fix was not tried in the running app.
+
+| Page | Build 485 outcome |
+| --- | --- |
+| [burstgroup.md]({{< relref "/docs/burstgroup.md" >}}), [detailsharpnessscoring.md]({{< relref "/docs/detailsharpnessscoring.md" >}}) | Ranking again after **Re-score**; the badge compares current scores |
+| [internal API]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}), [developer guide]({{< relref "/docs/apidocs/rawcullapidoc.md" >}}) | `refreshBurstRankings(scoredFileIDs:)`, smoke count |
+| [_index.md]({{< relref "/docs/_index.md" >}}) | *What is new in 3.5.4*; baseline moved to build 485 |
+
+**Baseline.** `data/documentation-review.json` now records build 485 at 61b8a2b9, with the previous commit 562f4350, the unchanged 25 pins and a fresh hash for every page. The watch paths are unchanged. Pages not edited for this build are marked delta-verified and keep their content and `lastmod`. XMPSidecarKit keeps its package revision as `reviewed_commit`.
 
 ## 3.5.4 build 484 review
 
@@ -490,8 +512,8 @@ silently requalified by an empty app diff.
 For a manual comparison:
 
 ```sh
-git -C /path/to/RawCull log --oneline 562f43507ce57f9fa89abcb019c54e71f85c15c6..HEAD
-git -C /path/to/RawCull diff --stat 562f43507ce57f9fa89abcb019c54e71f85c15c6..HEAD
+git -C /path/to/RawCull log --oneline 61b8a2b988a0b93b04563c383cb3c7d792b6e435..HEAD
+git -C /path/to/RawCull diff --stat 61b8a2b988a0b93b04563c383cb3c7d792b6e435..HEAD
 ```
 
 After reviewing the candidate pages, record the new actual commit, project

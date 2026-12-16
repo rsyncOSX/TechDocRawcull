@@ -7,11 +7,11 @@ description = "Application-internal catalog, culling, preview, scoring, similari
 weight = 25
 mermaid = true
 
-reviewed_commit = "562f43507ce57f9fa89abcb019c54e71f85c15c6"
+reviewed_commit = "61b8a2b988a0b93b04563c383cb3c7d792b6e435"
 reviewed_version = "3.5.4"
-reviewed_build = 484
+reviewed_build = 485
 reviewed_on = "2026-12-16"
-review_scope = "Checked against 3.5.4 build 484 at 562f4350: outline scoring properties. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
+review_scope = "Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after scoring. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scoring properties. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
 +++
 
 # RawCull Internal Swift API
@@ -137,6 +137,8 @@ Source: [CatalogController+Sharpness.swift](https://github.com/rsyncOSX/RawCull/
 2. A star filter narrows scoring to that rating.
 3. Otherwise, scoring uses the active catalog scope, including semantic-search selection when active.
 
+Since build 485 a non-cancelled run also ranks the analysed bursts again through `refreshBurstRankings(scoredFileIDs:)`.
+
 Since 3.5.2 there is no grid sharpness sort; the re-sort applies the current name or similarity order. Read `sharpnessModel.scores` (the focus ratio, comparable only within a burst; see `SharpnessScoringModel.burstRelativeScore(for:scores:burstGroupLookup:)`) and `saliencyInfo` for results; these are measurements, not guaranteed judgments of photographic quality.
 
 Since build 484 `sharpnessModel.usesOutline` asks for the [outline score]({{< relref "/docs/detailsharpnessscoring.md" >}}#11-optional-outline-score). `scoresInsideOutline` tells whether the next run can honour it, `currentScoresUseOutline` which kind `scores` holds, and `outlineNotice` why a run used standard scores instead. Check `currentScoresUseOutline` before showing a raw value: an outline score can exceed 1.
@@ -185,6 +187,7 @@ Source: [BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/Raw
 |---|---|---|
 | `reindexBurstAnalysis() async` | Current catalog scope | Rebuilds burst analysis through the coordinator. Review marks are kept. |
 | `reGroupBursts() async` | Current state and grouping configuration | Recomputes grouping using the application's current analysis context. |
+| `refreshBurstRankings(scoredFileIDs:) async` | IDs of the files just scored | Since build 485. Ranks the bursts whose files were all scored again, without regrouping; keeps review states and manual winners, and saves the cache when every analysed file was scored. Does nothing during a burst analysis. |
 | `burstAnalysisOrderedFiles() -> [FileItem]` | Selection, star filter and active scope | Returns the analysis target sorted by capture date, then filename. |
 | `restoreExistingFullCatalogBurstAnalysis() async -> Bool` | Current catalog | Attempts to restore full-catalog analysis; inspect returned success. |
 | `keepBestInGroup(from:)` | Group files | When admitted, rates the winner 3 and leaves the others unchanged, captures undo and marks a decision applied. Winner preference is manual override, recommendation, sharpest file, then first file. |

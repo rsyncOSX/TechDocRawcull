@@ -8,11 +8,11 @@ tags = ["sharpness", "focus", "scoring", "vision", "metal", "saliency"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "562f43507ce57f9fa89abcb019c54e71f85c15c6"
+reviewed_commit = "61b8a2b988a0b93b04563c383cb3c7d792b6e435"
 reviewed_version = "3.5.4"
-reviewed_build = 484
+reviewed_build = 485
 reviewed_on = "2026-12-16"
-review_scope = "Checked against 3.5.4 build 484 at 562f4350: new section on the optional outline score. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478."
+review_scope = "Checked against 3.5.4 build 485 at 61b8a2b9: current scores behind the Possibly soft badge, and re-ranking after Re-score. Before that: Checked against 3.5.4 build 484 at 562f4350: new section on the optional outline score. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478."
 +++
 
 # Detailed Sharpness Scoring
@@ -586,7 +586,9 @@ focus ratio and for every score saved before build 484, and `SubjectOutlineDetai
 **Labels.** Pose and distance change the visible detail, so sharp frames spread more than with
 the focus ratio. `OutlineSharpnessLabel` uses Sharp from 0.75 and Good from 0.5 of the burst's
 sharpest; below that the frame gets a **Possibly soft** badge. The badge is a hint to look:
-nothing is rejected.
+nothing is rejected. `outlineBurstRelative(for:in:)` compares the current scores of the burst's
+frames, so since build 485 the badge is right even where the ranking is older. A grid
+**Re-score** also [ranks analysed bursts again]({{< relref "/docs/burstgroup.md" >}}#grouping-rules).
 
 **What was measured.** RawCull-test's `make soft-frames` compares scores with frames marked as
 soft. "Order" is how often a soft frame scores below a good one in the same burst; 50 % is
@@ -600,8 +602,9 @@ chance.
 Read this with care. The second set has only 12 comparable soft frames and its marks were made
 by an AI assistant; 20 borderline frames are left out, and counting them as good gives 87 %.
 No single cutoff works on both sets, which is why the score ranks and hints but does not
-reject. The first row was measured with the app's code, the second with the same method in
-RawCull-test. Portrait-orientation photos and the option inside the running app were not
+reject. The first row was measured with the app's code, and again with the same result after
+RawCull-test took over that code for build 485. The second was measured with the same method
+in RawCull-test's earlier version of it. Portrait-orientation photos and the option inside the running app were not
 tested at this review.
 
 Protected by [SubjectOutlineScoringTests](https://github.com/rsyncOSX/RawCull/blob/562f43507ce57f9fa89abcb019c54e71f85c15c6/RawCullTests/SubjectOutlineScoringTests.swift).
