@@ -14,7 +14,7 @@ review_scope: "Checked against 3.5.4 build 486 at fff584d1: recorded the build 4
 
 ## 3.5.4 build 486 review
 
-On **16 December 2026** the review compared **RawCull 3.5.4 build 486**, commit [fff584d1](https://github.com/rsyncOSX/RawCull/commit/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5), with build 485 at [61b8a2b9](https://github.com/rsyncOSX/RawCull/commit/61b8a2b988a0b93b04563c383cb3c7d792b6e435). The tag `v3.5.4-486` is on its merge to `main`, [ff05e519](https://github.com/rsyncOSX/RawCull/commit/ff05e51936534b25e15bc49d290e1db7400dd2a7), with the same source. Both lockfiles are unchanged, so the 25 pins are those of build 485.
+On **16 December 2026** the review compared **RawCull 3.5.4 build 486**, commit [fff584d1](https://github.com/rsyncOSX/RawCull/commit/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5), with build 485 at [61b8a2b9](https://github.com/rsyncOSX/RawCull/commit/61b8a2b988a0b93b04563c383cb3c7d792b6e435). It was merged to `main` as [ff05e519](https://github.com/rsyncOSX/RawCull/commit/ff05e51936534b25e15bc49d290e1db7400dd2a7), where the tag `v3.5.4-486` first pointed. The tag was then moved to [5c514bc6](https://github.com/rsyncOSX/RawCull/commit/5c514bc6d6702f40a49fefbaacf1f4e0424c6581), which adds a formatting pass ([59dae14a](https://github.com/rsyncOSX/RawCull/commit/59dae14ac6e41df73e494edb5685dafcf5452f03)), a fix so that the test target compiles after it, and the removal of an unused initializer. The app behaves the same, so the reviewed commit is unchanged. Both lockfiles are unchanged, so the 25 pins are those of build 485.
 
 | Change | Main paths |
 | --- | --- |

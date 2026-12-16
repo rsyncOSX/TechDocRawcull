@@ -297,7 +297,7 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "8b5b665193a170878f4c41330b6f702964be7a7b5e3369033e3c5207ab006153"
+      "sha256": "bd24b4fcce8b3c2a0735a5a1454fcdd754f8a2769ce1f397c6d3fbadb3fbbbaa"
     },
     {
       "path": "content/en/docs/ai/_index.md",
@@ -1657,7 +1657,7 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "6dcf6bc76e453ee7661d99bd11ee6fba433c013f8524beeee08eced92ccd0463"
+      "sha256": "82d244fefb2f633467dc934a8f24cb9a280ab2fbb2f885b0a3687028a0596b8b"
     },
     {
       "path": "content/en/docs/viewer-architecture.md",

@@ -146,8 +146,8 @@ because it shows both ownership and the complete lifetime of the operation.
 ## Reviewed source baseline
 
 Reviewed on **16 December 2026** against **RawCull 3.5.4 build 486**,
-commit [fff584d1](https://github.com/rsyncOSX/RawCull/commit/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5). The tag `v3.5.4-486` is on its merge to
-`main`, [ff05e519](https://github.com/rsyncOSX/RawCull/commit/ff05e51936534b25e15bc49d290e1db7400dd2a7), with the same source. Build 485 was
+commit [fff584d1](https://github.com/rsyncOSX/RawCull/commit/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5). It was merged to `main` as [ff05e519](https://github.com/rsyncOSX/RawCull/commit/ff05e51936534b25e15bc49d290e1db7400dd2a7). The tag `v3.5.4-486` is on
+[5c514bc6](https://github.com/rsyncOSX/RawCull/commit/5c514bc6d6702f40a49fefbaacf1f4e0424c6581), two commits later, with no change in behavior. Build 485 was
 [61b8a2b9](https://github.com/rsyncOSX/RawCull/commit/61b8a2b988a0b93b04563c383cb3c7d792b6e435). The tag `v3.5.4-485` is on its merge to
 `main`, [ba3d8384](https://github.com/rsyncOSX/RawCull/commit/ba3d8384b69b3816b87c397a58fe9e932d6150c0), with the same source. Build 484 was
 [562f4350](https://github.com/rsyncOSX/RawCull/commit/562f43507ce57f9fa89abcb019c54e71f85c15c6). The tag `v3.5.4-484` is on its merge to
@@ -192,7 +192,7 @@ provides the application tour; its detailed method reference is separate.
 
 ## What is new in 3.5.4
 
-3.5.4 build 486, commit [fff584d1](https://github.com/rsyncOSX/RawCull/commit/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5); the tag `v3.5.4-486` is on its merge to `main`, [ff05e519](https://github.com/rsyncOSX/RawCull/commit/ff05e51936534b25e15bc49d290e1db7400dd2a7), with the same source. Build 486 checks one burst or many for soft frames; see the [build 486 review]({{< relref "/docs/update.md" >}}#354-build-486-review).
+3.5.4 build 486, commit [fff584d1](https://github.com/rsyncOSX/RawCull/commit/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5); it was merged to `main` as [ff05e519](https://github.com/rsyncOSX/RawCull/commit/ff05e51936534b25e15bc49d290e1db7400dd2a7), and the tag `v3.5.4-486` is on [5c514bc6](https://github.com/rsyncOSX/RawCull/commit/5c514bc6d6702f40a49fefbaacf1f4e0424c6581), two commits later, with no change in behavior. Build 486 checks one burst or many for soft frames; see the [build 486 review]({{< relref "/docs/update.md" >}}#354-build-486-review).
 
 Build 485 was commit [61b8a2b9](https://github.com/rsyncOSX/RawCull/commit/61b8a2b988a0b93b04563c383cb3c7d792b6e435); the tag `v3.5.4-485` is on its merge to `main`, [ba3d8384](https://github.com/rsyncOSX/RawCull/commit/ba3d8384b69b3816b87c397a58fe9e932d6150c0), with the same source. Build 485 ranks analysed bursts again after a grid **Re-score**; see the [build 485 review]({{< relref "/docs/update.md" >}}#354-build-485-review).
 
