@@ -8,11 +8,11 @@ tags = ["sharpness", "focus", "scoring", "vision", "metal", "saliency"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "61b8a2b988a0b93b04563c383cb3c7d792b6e435"
+reviewed_commit = "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
 reviewed_version = "3.5.4"
-reviewed_build = 485
+reviewed_build = 486
 reviewed_on = "2026-12-16"
-review_scope = "Checked against 3.5.4 build 485 at 61b8a2b9: current scores behind the Possibly soft badge, and re-ranking after Re-score. Before that: Checked against 3.5.4 build 484 at 562f4350: new section on the optional outline score. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478."
+review_scope = "Checked against 3.5.4 build 486 at fff584d1: the outline measurement for one burst. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: current scores behind the Possibly soft badge, and re-ranking after Re-score. Before that: Checked against 3.5.4 build 484 at 562f4350: new section on the optional outline score. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478."
 +++
 
 # Detailed Sharpness Scoring
@@ -590,7 +590,7 @@ nothing is rejected. `outlineBurstRelative(for:in:)` compares the current scores
 frames, so since build 485 the badge is right even where the ranking is older. A grid
 **Re-score** also [ranks analysed bursts again]({{< relref "/docs/burstgroup.md" >}}#grouping-rules).
 
-**One burst at a time.** After build 485 ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b), not yet released) the same measurement
+**One burst at a time.** Since build 486 ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)) the same measurement
 can also run on the burst on screen, without replacing the catalog's scores and whatever the
 setting above says. See [Check a burst for soft frames]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames).
 There `SubjectOutlineMeasurement` also records the measured region and the outline's box. The

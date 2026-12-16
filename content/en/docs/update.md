@@ -1,16 +1,42 @@
 ---
 title: Documentation Review Record
-description: The 3.5.4 build 485 review, the 3.5.4 build 484 review, the 3.5.4 build 483 review, the 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
+description: The 3.5.4 build 486 review, the 3.5.4 build 485 review, the 3.5.4 build 484 review, the 3.5.4 build 483 review, the 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
 weight: 95
 lastmod: 2026-12-16
-reviewed_commit: "61b8a2b988a0b93b04563c383cb3c7d792b6e435"
+reviewed_commit: "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
 reviewed_version: "3.5.4"
-reviewed_build: 485
+reviewed_build: 486
 reviewed_on: "2026-12-16"
-review_scope: "Checked against 3.5.4 build 485 at 61b8a2b9: recorded the build 485 review and moved the baseline. Before that: Checked against 3.5.4 build 484 at 562f4350: recorded the build 484 review and moved the baseline. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
+review_scope: "Checked against 3.5.4 build 486 at fff584d1: recorded the build 486 review and moved the baseline. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: recorded the build 485 review and moved the baseline. Before that: Checked against 3.5.4 build 484 at 562f4350: recorded the build 484 review and moved the baseline. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
 ---
 
 # Documentation Review Record
+
+## 3.5.4 build 486 review
+
+On **16 December 2026** the review compared **RawCull 3.5.4 build 486**, commit [fff584d1](https://github.com/rsyncOSX/RawCull/commit/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5), with build 485 at [61b8a2b9](https://github.com/rsyncOSX/RawCull/commit/61b8a2b988a0b93b04563c383cb3c7d792b6e435). The tag `v3.5.4-486` is on its merge to `main`, [ff05e519](https://github.com/rsyncOSX/RawCull/commit/ff05e51936534b25e15bc49d290e1db7400dd2a7), with the same source. Both lockfiles are unchanged, so the 25 pins are those of build 485.
+
+| Change | Main paths |
+| --- | --- |
+| **Check for Soft Frames** on the burst screen, with badges, an evidence line and the keys C and V ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)) | `SoftFrameCheck.swift`, `SoftFrameCache.swift`, `SubjectOutlineMeasurement.swift`, `BurstSoftFrames.swift`, `SoftFrameCheckButton.swift`, `BurstCullingWorkspaceView.swift` |
+| The same check for the closest calls or all bursts, and the Burst Groups sidebar disabled during AI work ([d449e8ae](https://github.com/rsyncOSX/RawCull/commit/d449e8ae)) | `SoftFrameBatchBursts.swift`, `SoftFrameBatchCard.swift`, `BurstGroupsHomeView.swift` |
+| The AI assessment card says what a run completed instead of offering **Dismiss** ([9e4a5adb](https://github.com/rsyncOSX/RawCull/commit/9e4a5adbdfaf1a9a7e7e18084849345e5b93230a)) | `BurstBatchAssessment.swift`, `BurstBatchAssessmentCard.swift` |
+| Build 486 ([fff584d1](https://github.com/rsyncOSX/RawCull/commit/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5)); `SyncReadmeVersion.sh` also keeps the build number in the README's tag commands ([3e617984](https://github.com/rsyncOSX/RawCull/commit/3e617984d782ab22517dcdec31a309f017b41b78)) | `README.md`, `project.pbxproj`, `SyncReadmeVersion.sh` |
+
+The source was written and documented in the same session, so this is not an independent review. The selector named no unmapped paths and no pin changes. Pages were searched for the AI lease, SAM 3 users, the disk caches, burst keys, the disabled toolbar and the smoke count; the pages below needed a change.
+
+`make test-full` passed with Thread Sanitizer (875 tests) before the build number was raised, and `make release-check` passed on the tagged merge. The smoke manifest expects 413 identifiers. The photographer tried the check for one burst and for many in the running app. The final completion messages, the sidebar lock and the stop when a burst is left were not seen in the app at this review.
+
+| Page | Build 486 outcome |
+| --- | --- |
+| [burstgroup.md]({{< relref "/docs/burstgroup.md" >}}), [detailsharpnessscoring.md]({{< relref "/docs/detailsharpnessscoring.md" >}}), [newfeatures.md]({{< relref "/docs/newfeatures.md" >}}) | The soft-frame check; the AI assessment card's closing message; the roadmap |
+| [airuntime.md]({{< relref "/docs/ai/airuntime.md" >}}) | A third user of SAM 3 that holds the lease |
+| [cache.md]({{< relref "/docs/cache.md" >}}), [filereadandwrite.md]({{< relref "/docs/filereadandwrite.md" >}}) | The soft-frame cache |
+| [viewer-architecture.md]({{< relref "/docs/viewer-architecture.md" >}}) | The keys C and V |
+| [internal API]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}), [developer guide]({{< relref "/docs/apidocs/rawcullapidoc.md" >}}) | `SoftFrameCheck`, startup, smoke count |
+| [_index.md]({{< relref "/docs/_index.md" >}}) | *What is new in 3.5.4*; baseline moved to build 486 |
+
+**Baseline.** `data/documentation-review.json` now records build 486 at fff584d1, with the previous commit 61b8a2b9, the unchanged 25 pins and a fresh hash for every page. The watch paths are unchanged. Pages not edited for this build are marked delta-verified and keep their content and `lastmod`. XMPSidecarKit keeps its package revision as `reviewed_commit`.
 
 ## Roadmap merge, 16 December 2026
 
@@ -516,8 +542,8 @@ silently requalified by an empty app diff.
 For a manual comparison:
 
 ```sh
-git -C /path/to/RawCull log --oneline 61b8a2b988a0b93b04563c383cb3c7d792b6e435..HEAD
-git -C /path/to/RawCull diff --stat 61b8a2b988a0b93b04563c383cb3c7d792b6e435..HEAD
+git -C /path/to/RawCull log --oneline fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5..HEAD
+git -C /path/to/RawCull diff --stat fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5..HEAD
 ```
 
 After reviewing the candidate pages, record the new actual commit, project

@@ -10,11 +10,11 @@ categories = ["technical details"]
 weight = 55
 aliases = ["/docs/newfeatures/newfeatures/", "/docs/open-tasks/"]
 
-reviewed_commit = "61b8a2b988a0b93b04563c383cb3c7d792b6e435"
+reviewed_commit = "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
 reviewed_version = "3.5.4"
-reviewed_build = 485
+reviewed_build = 486
 reviewed_on = "2026-12-16"
-review_scope = "Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484."
+review_scope = "Checked against 3.5.4 build 486 at fff584d1: the soft-frame check moved to done. Before that: Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484."
 +++
 
 # RawCull Roadmap and Competition
@@ -26,7 +26,7 @@ applications, and collects everything finished under [Completed](#completed).
 **In short**
 
 - **Next:** judge the new [soft-frame check](#next-soft-frame-check-in-burst-review) on more
-  photos. It is built, for the burst on screen and for many bursts, and not yet released.
+  photos. It is in build 486, for the burst on screen and for many bursts.
 - **Then stand out:** [Focus Landing](#new-focus-landing) says whether the camera focused on
   the animal, beside it, or not at all. No such function was found on the competitor pages
   read for this review.
@@ -43,7 +43,7 @@ is relative and includes testing on real photos.
 
 | Rank | Feature | Kind | Effort | Done when |
 | --- | --- | --- | --- | --- |
-| **1** | **[Soft-frame check in Burst Review](#next-soft-frame-check-in-burst-review)** | Existing function, easier to use | Small–medium | **Built, not yet released.** Left: the labels are judged helpful on more photos |
+| **1** | **[Soft-frame check in Burst Review](#next-soft-frame-check-in-burst-review)** | Existing function, easier to use | Small–medium | **Built in build 486.** Left: the labels are judged helpful on more photos |
 | **2** | **[Guided burst cull](#guided-burst-cull)** | Existing functions, joined | Medium | A real shoot takes less total time than without it, and nothing is rejected without the photographer |
 | **3** | **[Focus Landing](#new-focus-landing)** | New, stands out | Medium | On real bursts, the photographer agrees with the *off the subject* label nearly every time it shows |
 | **4** | **[Subject-locked comparison](#new-subject-locked-comparison)** | New, stands out | Medium | A bird burst is decided faster in a photographer trial than with linked pan and zoom |
@@ -75,7 +75,7 @@ below good ones 98 % of the time on two sets, against 82 % and 45 % for the stan
 | **Possibly soft** showed in the grid and the comparison view, not in the burst filmstrip or beside the main burst image | The hint was missing on the screen where the burst is decided |
 | Scoring a selection clears all other scores | Checking one burst cost the scores of the rest |
 
-**What is built.** After build 485, not yet released: a **Check for Soft Frames** button on the
+**What is built.** Build 486 has a **Check for Soft Frames** button on the
 burst screen ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)), and a card in **Burst Groups** for the closest calls or all
 bursts ([d449e8ae](https://github.com/rsyncOSX/RawCull/commit/d449e8ae)). What they do is described in
 [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames).
@@ -149,7 +149,7 @@ judged one by one. These are the same kind of photos by one photographer, so mor
 | Judge a card that was not used for measuring, including portrait-orientation photos | Portrait orientation has not been tested |
 | Try that leaving a burst stops its check, and that the sidebar lock and the completion message work | Changed after the trials above |
 
-If the labels mislead more often than they help, improve the measurement before the next release.
+If the labels mislead more often than they help, improve the measurement before 3.5.4 is released.
 
 ### Guided burst cull
 
@@ -485,7 +485,8 @@ Everything finished, in one place. Changes per release are in the
 
 | Done in | What |
 | --- | --- |
-| After build 485, not released | **Check for Soft Frames** on the burst screen ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)) and for many bursts in **Burst Groups** ([d449e8ae](https://github.com/rsyncOSX/RawCull/commit/d449e8ae)) |
+| Build 486 | **Check for Soft Frames** on the burst screen ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)) and for many bursts in **Burst Groups** ([d449e8ae](https://github.com/rsyncOSX/RawCull/commit/d449e8ae)) |
+| Build 486 | The AI assessment card says what a run completed instead of offering **Dismiss** ([9e4a5adb](https://github.com/rsyncOSX/RawCull/commit/9e4a5adbdfaf1a9a7e7e18084849345e5b93230a)) |
 | Build 485 | A grid **Re-score** ranks analysed bursts again, and **Possibly soft** compares current scores ([fbe48962](https://github.com/rsyncOSX/RawCull/commit/fbe48962ab71d7bfb819eabf06f39548b9686e6b)) |
 | Build 484 | Optional sharpness inside the subject's outline, with **Possibly soft** and a fallback notice ([15e66f4b](https://github.com/rsyncOSX/RawCull/commit/15e66f4b92109330d008797a24d6fb7a81c0d1ba)) |
 | Build 483 | **RC-02**: reviewed and deferred marks are saved with the ratings and survive long catalog paths, **Delete Cache** and reindexing ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)) |

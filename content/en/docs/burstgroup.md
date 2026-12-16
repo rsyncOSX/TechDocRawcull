@@ -8,11 +8,11 @@ tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "61b8a2b988a0b93b04563c383cb3c7d792b6e435"
+reviewed_commit = "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
 reviewed_version = "3.5.4"
-reviewed_build = 485
+reviewed_build = 486
 reviewed_on = "2026-12-16"
-review_scope = "Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after Re-score and the Possibly soft comparison. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scores in the ranking, the Possibly soft badge and the snapshot signature. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
+review_scope = "Checked against 3.5.4 build 486 at fff584d1: the soft-frame check and the AI assessment card's closing message. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after Re-score and the Possibly soft comparison. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scores in the ranking, the Possibly soft badge and the snapshot signature. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
 +++
 
 # Burst Groups
@@ -387,7 +387,9 @@ Both runs need an open catalog, at least 16 GB of unified memory, an available Q
 
 The plan snapshots the active catalog and burst-analysis generation. It skips Single Images, groups without matching analysis membership and groups with missing files. A closest-calls plan also skips every burst that is not a close call and puts the low-confidence ones first. For each eligible group, it takes the recommendation and distinct alternate when available. The worker reads previews up to 2048 pixels and asks Qwen about composition, exposure and subject visibility. It counts unreadable photos and failed assessments separately from successful findings. If Qwen is not ready yet, the batch refreshes the models itself before the first photo and keeps its AI lease while it does. A model change started elsewhere stops the run. Since build 480, opening the Cache or AI tab in Settings does not: a Settings refresh whose model locations are unchanged only rescans saved burst evidence while the run holds the lease.
 
-The progress line counts bursts, or close calls for a closest-calls run (*Assessing close call 3 of 12*). An empty closest-calls plan fails with *No close calls to assess: every burst has a clear pick.* **Cancel** stops further work after the current photo. Between bursts the worker checks that the catalog and analysis generation still match. A completed burst with at least one successful assessment gets an entry in **AI Assessments**. While the batch runs, the main toolbar and the catalog maintenance actions are disabled.
+The progress line counts bursts, or close calls for a closest-calls run (*Assessing close call 3 of 12*). An empty closest-calls plan fails with *No close calls to assess: every burst has a clear pick.* **Cancel** stops further work after the current photo. Between bursts the worker checks that the catalog and analysis generation still match. A completed burst with at least one successful assessment gets an entry in **AI Assessments**. While the batch runs, the main toolbar and the catalog maintenance actions are disabled, and since build 486 also the sidebar in Burst Groups.
+
+When a run ends, the card says what it completed, for example *Assessment completed for 3 close calls. 5 photos were assessed. 1 photo could not be assessed. Choose View Results to read the findings.* Since build 486 ([9e4a5adb](https://github.com/rsyncOSX/RawCull/commit/9e4a5adbdfaf1a9a7e7e18084849345e5b93230a)) this replaces a **Dismiss** link. The status goes away when the catalog or the burst analysis changes (`runContext`).
 
 ### Continue a cancelled run
 
@@ -427,7 +429,7 @@ Read the AI score with care. It is the mean of at most three rubric scores from 
 
 ## Check a burst for soft frames
 
-Added after build 485 ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)) and not yet released. It needs the SAM 3 model.
+Since build 486 ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)). It needs the SAM 3 model.
 
 **Check for Soft Frames** in the burst toolbar, or **C**, measures every frame of the burst on
 screen inside the subject's outline, with the same measurement as the
@@ -463,7 +465,7 @@ follows the measured speed of the Mac.
 - Bursts already checked are skipped, and so are those reviewed, rated with a one-click action or
   given a manual winner. Deferred bursts are included.
 - After **Cancel**, **Continue (N left)** goes on with the same choice. When the run ends, the card says
-  how many frames may be soft and in how many bursts.
+  how many frames may be soft and in how many bursts. With nothing left to check it shows **Completed** instead of the buttons.
 - Bursts can be opened and rated during the run, and finished ones show their labels. Leaving a
   burst does not stop it. The main toolbar, **Re-score** and AI assessment wait until it ends.
 - The sidebar in Burst Groups is disabled while a check, an AI assessment, Review or catalog
@@ -478,8 +480,8 @@ saves one record per photo in the caches folder, with the score, the measured re
 outline's box. A record is stale when the photo's size or date, `SubjectOutlineDetail.version`
 or the SAM 3 pack changes, and it is removed after 30 days. Saved results return when the burst is opened.
 
-Protected by [SoftFrameCheckTests](https://github.com/rsyncOSX/RawCull/blob/b18c154b/RawCullTests/SoftFrameCheckTests.swift). Stopping the check when the
-burst is left has no test.
+Protected by [SoftFrameCheckTests](https://github.com/rsyncOSX/RawCull/blob/b18c154b/RawCullTests/SoftFrameCheckTests.swift). They cover the rule that
+leaving a burst stops only its own check, but not that the view applies it.
 
 ## Review States
 
