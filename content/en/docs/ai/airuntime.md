@@ -3,18 +3,18 @@ author = "Thomas Evensen"
 title = "The RawCull AI Runtime"
 linkTitle = "AI Runtime"
 date = "2026-09-03"
-lastmod = "2026-12-13"
+lastmod = "2026-12-16"
 description = "Runtime ownership, model activation, preset admission, inference sharing and Vision scheduling in RawCull."
 weight = 59
 tags = ["ai", "architecture", "runtime", "swift", "dependency-injection", "review"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "ea6a14dbc8503a2a4872335c68d6d29846cde760"
+reviewed_commit = "562f43507ce57f9fa89abcb019c54e71f85c15c6"
 reviewed_version = "3.5.4"
-reviewed_build = 483
-reviewed_on = "2026-12-15"
-review_scope = "Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: eye state is a Qwen caller outside the lease that the lease pauses, with its Settings toggle; the rest as reviewed at build 480."
+reviewed_build = 484
+reviewed_on = "2026-12-16"
+review_scope = "Checked against 3.5.4 build 484 at 562f4350: sharpness scoring as a second user of SAM 3. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: eye state is a Qwen caller outside the lease that the lease pauses, with its Settings toggle; the rest as reviewed at build 480."
 +++
 
 # The RawCull AI runtime
@@ -72,6 +72,8 @@ flowchart TD
 Solid arrows mix ownership and use. The dashed arrow is a weak reference. Similarity, semantic search and the view model refer to the *same* scoring model and feature instances. Debug assertions in `RawCullApplicationState.make` check this, because a second instance would have its own tasks, progress, artifacts and observation.
 
 Two things in the model runtime look more active than they are. The subject-mask stores, `subjectMaskRepository` and `sam3Segmentation` are rebuilt when the SAM provider changes, but no feature reads them at this revision. Review builds its own `ObjectSegmentationService` through `combinedSegmentationService()` with an empty store list and an eight-instance limit, and keeps masks in its own artifact store. From that older pipeline Review uses only `sam3Configuration.modelIdentity`, which becomes part of the saved SAM snapshot.
+
+Sharpness scoring is a second user of SAM 3 since build 484. `subjectOutlineFinder()` wraps the same provider in its own `ObjectSegmentationService` (2,048 px, four instances, no stores) as a [SAM3SubjectOutlineFinder](https://github.com/rsyncOSX/RawCull/blob/562f43507ce57f9fa89abcb019c54e71f85c15c6/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift). `RawCullApplicationState.make` hands it to `SharpnessScoringModel` as a `SubjectOutlineAccess` with two closures: whether the model is known to be missing, and the finder itself, which refreshes the model check first if it has not finished. Outline scoring does not take `CombinedReviewLease`; the provider actor serializes it with Review, so running both at once is slower but safe. [The outline score]({{< relref "/docs/detailsharpnessscoring.md" >}}#11-optional-outline-score)
 
 ## Construction, step by step
 

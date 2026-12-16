@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "RawCull Developer Guide"
 date = "2026-10-15"
-lastmod = "2026-12-15"
+lastmod = "2026-12-16"
 weight = 20
 tags = ["API"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "ea6a14dbc8503a2a4872335c68d6d29846cde760"
+reviewed_commit = "562f43507ce57f9fa89abcb019c54e71f85c15c6"
 reviewed_version = "3.5.4"
-reviewed_build = 483
-reviewed_on = "2026-12-15"
-review_scope = "Checked against 3.5.4 build 483 at ea6a14db: review marks, one-click ratings and the smoke count. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number."
+reviewed_build = 484
+reviewed_on = "2026-12-16"
+review_scope = "Checked against 3.5.4 build 484 at 562f4350: smoke manifest count. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks, one-click ratings and the smoke count. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number."
 +++
 
 
@@ -286,7 +286,7 @@ Read exact direct and transitive pins in [Package.resolved](https://github.com/r
 
 | Command | What it verifies |
 | --- | --- |
-| `make test-smoke` | Enumerates the smoke manifest before running the selected critical paths. It expects 386 unique test identifiers in build 483 (385 in build 481, 382 in build 478, 384 in build 472). |
+| `make test-smoke` | Enumerates the smoke manifest before running the selected critical paths. It expects 392 unique test identifiers in build 484 (386 in build 483, 385 in build 481, 382 in build 478, 384 in build 472). |
 | `make test-full` | Copies the app version and build number into the README (`make sync-readme-version`), then runs the RawCull plan serially with Thread Sanitizer. It can therefore leave `README.md` modified. |
 | `make sync-readme-version` | Runs `Scripts/SyncReadmeVersion.sh`. With `--check` the script changes nothing and fails when the README is out of date. |
 | `make test-performance` | Verifies the performance selection and runs that plan. |
@@ -624,7 +624,7 @@ worker slot and catalog grant through completion. See
 [Performance Measurement]({{< relref "../performance.md" >}}) for the
 cache-preserved recordings and the unproven backlog-performance benefit.
 
-The smoke manifest expects 386 unique identifiers at build 483 (385 at build 481, 382 at build 478); parameterized invocations
+The smoke manifest expects 392 unique identifiers at build 484 (386 at build 483, 385 at build 481, 382 at build 478); parameterized invocations
 are separate from identifier counts. `make releaseafcomparison`, in RawCull-test since build 481, is an additional
 opt-in real-photo export/comparison workflow, not a production scoring change.
 

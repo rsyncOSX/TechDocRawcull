@@ -3,18 +3,18 @@ author = "Thomas Evensen"
 title = "RawCull Features and Competition"
 linkTitle = "Features and Competition"
 date = "2026-09-01"
-lastmod = "2026-12-15"
+lastmod = "2026-12-16"
 description = "What RawCull 3.5.4 does today, how it compares with the most popular culling applications, and which features to build next, ranked and explained."
 tags = ["roadmap", "features", "culling", "ai", "competition", "xmp", "faces", "mcp"]
 categories = ["technical details"]
 weight = 55
 aliases = ["/docs/newfeatures/newfeatures/"]
 
-reviewed_commit = "ea6a14dbc8503a2a4872335c68d6d29846cde760"
+reviewed_commit = "562f43507ce57f9fa89abcb019c54e71f85c15c6"
 reviewed_version = "3.5.4"
-reviewed_build = 483
-reviewed_on = "2026-12-15"
-review_scope = "Checked against 3.5.4 build 483 at ea6a14db: burst labels; measured burst-pick agreement and a new ranking. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups; eye state as reviewed at build 481 (aae5c498); the rest as reviewed at 2c0c483b."
+reviewed_build = 484
+reviewed_on = "2026-12-16"
+review_scope = "Checked against 3.5.4 build 484 at 562f4350: measured soft-frame ranking added. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; measured burst-pick agreement and a new ranking. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups; eye state as reviewed at build 481 (aae5c498); the rest as reviewed at 2c0c483b."
 +++
 
 # RawCull Features and Competition
@@ -46,7 +46,7 @@ wildlife and action bursts where RawCull's AF evidence counts.
 
 | Item | Value |
 | --- | --- |
-| Application source | [`ea6a14db`](https://github.com/rsyncOSX/RawCull/commit/ea6a14dbc8503a2a4872335c68d6d29846cde760), **3.5.4 build 483**. The tag `v3.5.4-483` is on its merge to `main`, [0f1f206e](https://github.com/rsyncOSX/RawCull/commit/0f1f206e3ff728fc7c5d0308fcf234b2623e967f), with the same source. Build 482 ([`02d117d4`](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637)) added People Ranking for groups. Build 481 ([`aae5c498`](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc)) added eye state, review fixes and a `SimilarityScoringModel` refactor that changes nothing visible; the rest of this page was reviewed at 3.5.3 build 480 ([`40a6dbf0`](https://github.com/rsyncOSX/RawCull/commit/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c)). Build 483 adds four changes: burst labels that say *sharpest* instead of *best*, sharpness at 1,024 px ([c7944f78](https://github.com/rsyncOSX/RawCull/commit/c7944f78082c06371aaac473b077f29dca82d680)), one-click actions that no longer reject ([f035eb92](https://github.com/rsyncOSX/RawCull/commit/f035eb92d2000e66927657d273bd94d941eda7a0)) and saved review marks ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)). Changes per release are in the [documentation index]({{< relref "_index.md" >}}#what-is-new-in-354) |
+| Application source | [`562f4350`](https://github.com/rsyncOSX/RawCull/commit/562f43507ce57f9fa89abcb019c54e71f85c15c6), **3.5.4 build 484**. The tag `v3.5.4-484` is on its merge to `main`, [b1e405da](https://github.com/rsyncOSX/RawCull/commit/b1e405da077bb71c05cacf60c4017492a9591170), with the same source. It adds optional outline sharpness. Build 483 was [`ea6a14db`](https://github.com/rsyncOSX/RawCull/commit/ea6a14dbc8503a2a4872335c68d6d29846cde760). The tag `v3.5.4-483` is on its merge to `main`, [0f1f206e](https://github.com/rsyncOSX/RawCull/commit/0f1f206e3ff728fc7c5d0308fcf234b2623e967f), with the same source. Build 482 ([`02d117d4`](https://github.com/rsyncOSX/RawCull/commit/02d117d44d9714f5e1459c3e272daf5f31052637)) added People Ranking for groups. Build 481 ([`aae5c498`](https://github.com/rsyncOSX/RawCull/commit/aae5c4984f588307ccf343646d443260034a54fc)) added eye state, review fixes and a `SimilarityScoringModel` refactor that changes nothing visible; the rest of this page was reviewed at 3.5.3 build 480 ([`40a6dbf0`](https://github.com/rsyncOSX/RawCull/commit/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c)). Build 483 adds four changes: burst labels that say *sharpest* instead of *best*, sharpness at 1,024 px ([c7944f78](https://github.com/rsyncOSX/RawCull/commit/c7944f78082c06371aaac473b077f29dca82d680)), one-click actions that no longer reject ([f035eb92](https://github.com/rsyncOSX/RawCull/commit/f035eb92d2000e66927657d273bd94d941eda7a0)) and saved review marks ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)). Changes per release are in the [documentation index]({{< relref "_index.md" >}}#what-is-new-in-354) |
 | Distribution | App Store only. App Store availability was outside this source review |
 | Platform | Apple silicon, macOS 27 |
 | Competitor evidence | Vendor pages checked **12 December 2026** for Aftershoot, Capture One, Narrative and FilterPixel. Adobe's and Capture One's support pages refused automated reading; those rows rest on the **5 November 2026** check plus the vendors' release pages |
@@ -63,7 +63,7 @@ platform and release. Check prices and minimum OS versions before purchase.
 | --- | --- | --- |
 | RAW browsing | Dedicated ARW, NEF and DNG paths, embedded previews, cached thumbnails, viewport-sized and full-resolution developed-RAW display | Generic formats use macOS decoding; extension recognition is not a tested camera-support guarantee |
 | Broader format admission | Canon CR2/CR3/CRW, Fujifilm RAF, Olympus ORF, Panasonic RW2, Pentax PEF and other registered RAW extensions | Camera, compression and OS support still need qualification; generic admission adds no vendor AF parsing |
-| Focus inspection | Sony and Nikon AF points rotated into the upright frame, focus masks, full-frame, salient-subject and AF-region sharpness. Ranking uses the gain-invariant focus ratio, compared within each burst | A recorded AF location is not proof that the intended subject is sharp; scores depend on the analyzed render and do not compare across bursts |
+| Focus inspection | Sony and Nikon AF points rotated into the upright frame, focus masks, full-frame, salient-subject and AF-region sharpness. Ranking uses the gain-invariant focus ratio, compared within each burst, or since build 484 optionally the detail inside the subject's outline (SAM 3) | A recorded AF location is not proof that the intended subject is sharp; scores depend on the analyzed render and do not compare across bursts |
 | Burst review | Similarity grouping, ranked candidates with confidence and cautions, comparison, review/defer state, a bar that names the measured, ranked and AI best frames when they differ. **Previous/Next Burst** visit only open bursts, **Mark Reviewed** moves on, and the **Burst Map** shows every burst's state and AI assessment | Grouping and ranking assist the photographer; they do not establish a universally best photograph. Reviewed and deferred marks are saved with the ratings since build 483. High confidence is shown as **Clearly sharpest**, because it does not mean best photograph |
 | Close Up | Manual crop comparison across frames with pinned references, saved regions, linked pan/zoom, JPG or developed-RAW source and **Use AF point**. In a burst, each card shows the burst evidence (sharpness, burst rank, ranking score, AF point, score source) and the recommended frame explains itself; values that do not compare are withheld with a reason | Linked pan/zoom copies inspection state; it does not track the same subject across frames. Sharpness is measured around the AF point or on the main subject, never on the card's manual region |
 | Faces and animals | Automatic strip with human face crops and a local preview detail value, plus animal head and eye crops from Vision landmarks. Since build 481 each face shows **Eyes open / closed / unclear**, from eye-contour aperture and, when installed, a one-word Qwen check of the eye line. **People Ranking** reorders a burst by face evidence and moves frames where any face has closed eyes last. Since build 482 it also ranks groups: faces are matched frame to frame by overlap and each frame scores by its least detailed face | Eye state is conservative: with Qwen, on 75 labelled faces, it found 10 of 19 closed faces and called no open face closed (contours alone: 9 found, 1 open face called closed). It affects People Ranking only, not the burst ranking, the burst AI assessment, Review, MCP or XMP. Group matching uses an experimental overlap tolerance, not yet measured on labelled group bursts, and a face seen in only some frames (a passer-by, a missed profile) stops the ranking. Apple documents cat and dog support; birds and other wildlife are unvalidated |
@@ -321,6 +321,23 @@ makes the pick stable, not closer to the photographer's taste.
   18 of 29 led the next frame by less than 5 %. See
   [Detailed Sharpness Scoring]({{< relref "/docs/detailsharpnessscoring.md" >}}#preset-and-quality).
 
+## Measured soft-frame ranking
+
+On 15 and 16 December 2026 the second question was measured too: does the score put *soft*
+frames below sharp ones? With the focus ratio it often does not. On 408 unseen photos with
+small birds and detailed backgrounds the order was right 45 % of the time, no better than
+chance; on one puffin card it was 82 %. Measured inside the subject's outline at full size it
+was 98 % on both. The numbers, and why they are still thin, are in
+[Detailed Sharpness Scoring]({{< relref "/docs/detailsharpnessscoring.md" >}}#11-optional-outline-score).
+
+For the guided burst cull this means:
+
+- soft frames can be **pointed out** for a glance, which build 484 does with **Possibly soft**;
+- they should **not be set aside automatically** yet. A cutoff that loses no good frame found
+  most soft frames on one card and few on the other;
+- the standard score should not be used for it on small subjects;
+- time matters: 2–3 seconds per photo is about 45 minutes for 1,000 photos on an M4.
+
 ## Ranked next features
 
 These are recommendations, not release commitments. The order weighs four
@@ -361,8 +378,8 @@ Details: [Open Tasks]({{< relref "/docs/open-tasks.md" >}}) and
 | 7 | **Review presets over MCP**; shared MCP IPC module | Extends the one capability no competitor documents, once the in-app presets are qualified. Niche audience, so last | None documented | Small–medium | MCP clients can request Focus check; one shared module replaces duplicated helper sources |
 
 **Recommended scope for the next version:** the remaining gate items and rank 1, starting
-with the soft-frame test on one full card, because its result decides how much the
-guided cull may set aside on its own. Watch two or three photographers cull a real card
+with more soft frames marked by photographers. The first
+[soft-frame test](#measured-soft-frame-ranking) supports pointing them out, not setting them aside. Watch two or three photographers cull a real card
 before building the full flow.
 The rest of rank 2 fits alongside, since the guided cull shows the same evidence. Rank 4
 is deferred: its only next step is counting, in the bird bursts of the rank 2 trial, how

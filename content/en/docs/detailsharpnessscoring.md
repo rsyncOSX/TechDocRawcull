@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Detailed Sharpness Scoring"
 date = "2026-08-21"
-lastmod = "2026-12-15"
+lastmod = "2026-12-16"
 weight = 41
 tags = ["sharpness", "focus", "scoring", "vision", "metal", "saliency"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "ea6a14dbc8503a2a4872335c68d6d29846cde760"
+reviewed_commit = "562f43507ce57f9fa89abcb019c54e71f85c15c6"
 reviewed_version = "3.5.4"
-reviewed_build = 483
-reviewed_on = "2026-12-15"
-review_scope = "Checked against 3.5.4 build 483 at ea6a14db: burst labels; the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478."
+reviewed_build = 484
+reviewed_on = "2026-12-16"
+review_scope = "Checked against 3.5.4 build 484 at 562f4350: new section on the optional outline score. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478."
 +++
 
 # Detailed Sharpness Scoring
@@ -25,7 +25,8 @@ is listed at the end ([since algorithm 7](#what-changed-since-algorithm-7),
 
 The package returns two kinds of value. Sections 2–8 describe `finalScore`, the
 blended detail score. Section 10 describes `focusRatio`, which RawCull has used as
-its only ranking key since 3.5.2. RawCull chooses files and image sources, maps UI
+its ranking key since 3.5.2. Section 11 describes the optional outline score that can
+replace it since build 484. RawCull chooses files and image sources, maps UI
 settings, bounds work, publishes progress, compares scores within bursts, and
 persists results. PhotoAnalysisKit owns the analysis formulas.
 
@@ -539,6 +540,71 @@ stability) and [RawCullTests/SharpnessScoringTests.swift](https://github.com/rsy
 [FocusMaskEngine+Scoring.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/0f8f047bacbcbef2e0ba4e0a07277f9870d71705/Sources/PhotoAnalysisKit/FocusMaskEngine+Scoring.swift),
 [SharpnessScoringModel.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift),
 [RawCullPhotoAnalysisAdapter.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/ViewModels/FocusandSharpness/RawCullPhotoAnalysisAdapter.swift).
+
+## 11. Optional Outline Score
+
+Build 484 adds a second ranking key that RawCull owns itself ([15e66f4b](https://github.com/rsyncOSX/RawCull/commit/15e66f4b92109330d008797a24d6fb7a81c0d1ba)). **Scoring
+Parameters › Measure only inside the bird or animal** is off by default and needs SAM 3.
+
+**Why.** The focus ratio is measured in a box of 15 % of the frame's width and height, in a
+preview of 1024–2048 px. For a small or distant animal that box is mostly background, so a
+sharp background hides a soft subject. Slight blur disappears in the reduction. A Sony camera
+without focus lock also records the middle of the frame, which looks like a real AF point.
+
+**How.** [SubjectOutlineDetail](https://github.com/rsyncOSX/RawCull/blob/562f43507ce57f9fa89abcb019c54e71f85c15c6/RawCull/Model/ViewModels/FocusandSharpness/SubjectOutlineDetail.swift) measures, per photo:
+
+```text
+image   = upright full-size embedded preview, in gray 0...1
+outline = best SAM 3 mask for "bird", else "animal", score >= 0.5, found at 2048 px
+inside  = outline without its border, so the background cannot leak in through the blur
+detail  = 99.5th percentile of |Laplacian| inside, after a Gaussian blur of 2 px
+score   = detail * (pixels inside)^(1/4)
+```
+
+The last factor evens out bursts where the animal comes closer and shows less detail per
+pixel. The image is read in strips and the percentile comes from a histogram, so a
+60-megapixel frame does not need several full-size float copies. The score is not a ratio and
+can exceed 1. Unlike the focus ratio it rises with contrast, so it too compares only within a
+burst.
+
+| Case | Result |
+| --- | --- |
+| No outline | Same measure in the 15 % box around the AF point, moved inside the frame at an edge |
+| No AF point, or Sony's placeholder in the middle | Same measure over the frame without its outer 4 % |
+| Preview unreadable | No score, as in standard scoring |
+| SAM 3 missing, or three failures before the first success | The whole run uses the focus ratio; a **Standard scores** notice gives the reason |
+
+[SharpnessScoringModel+Outline](https://github.com/rsyncOSX/RawCull/blob/562f43507ce57f9fa89abcb019c54e71f85c15c6/RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel+Outline.swift) runs after the standard pass, which still supplies the
+subject label and the breakdown. It handles one photo at a time, because the model does;
+expect 2–3 seconds per photo on an M4. The source, size, quality and weighting settings do
+not change this score.
+
+**The two keys are never mixed.** `SharpnessScoringSignature.outlineVersion` is nil for the
+focus ratio and for every score saved before build 484, and `SubjectOutlineDetail.version`
+(1) for outline scores. A run that falls back is stored under the standard signature.
+
+**Labels.** Pose and distance change the visible detail, so sharp frames spread more than with
+the focus ratio. `OutlineSharpnessLabel` uses Sharp from 0.75 and Good from 0.5 of the burst's
+sharpest; below that the frame gets a **Possibly soft** badge. The badge is a hint to look:
+nothing is rejected.
+
+**What was measured.** RawCull-test's `make soft-frames` compares scores with frames marked as
+soft. "Order" is how often a soft frame scores below a good one in the same burst; 50 % is
+chance.
+
+| Photos | Order, focus ratio | Order, outline | Below 50 %, outline |
+| --- | ---: | ---: | --- |
+| One puffin card, marked by the photographer, also used for tuning | 82 % | 98 % | 18 of 21 soft, 5 of 61 good |
+| 408 new photos of owl, puffin, grouse and others, settings fixed first | 45 % | 98 % | 3 of 12 soft, 0 of 373 good |
+
+Read this with care. The second set has only 12 comparable soft frames and its marks were made
+by an AI assistant; 20 borderline frames are left out, and counting them as good gives 87 %.
+No single cutoff works on both sets, which is why the score ranks and hints but does not
+reject. The first row was measured with the app's code, the second with the same method in
+RawCull-test. Portrait-orientation photos and the option inside the running app were not
+tested at this review.
+
+Protected by [SubjectOutlineScoringTests](https://github.com/rsyncOSX/RawCull/blob/562f43507ce57f9fa89abcb019c54e71f85c15c6/RawCullTests/SubjectOutlineScoringTests.swift).
 
 ## Assessment And Validation Priorities
 

@@ -3,11 +3,11 @@ title: Open Tasks
 description: Every task from the former RawCull Docs folder that is not done yet, grouped by area, with what "done" means for each.
 weight: 96
 lastmod: 2026-12-15
-reviewed_commit: "ea6a14dbc8503a2a4872335c68d6d29846cde760"
+reviewed_commit: "562f43507ce57f9fa89abcb019c54e71f85c15c6"
 reviewed_version: "3.5.4"
-reviewed_build: 483
-reviewed_on: "2026-12-15"
-review_scope: "Checked against 3.5.4 build 483 at ea6a14db: RC-02, which is fixed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: full Thread Sanitizer run recorded, SimilarityScoringModel split partly done; the rest as reviewed at 2c0c483b."
+reviewed_build: 484
+reviewed_on: "2026-12-16"
+review_scope: "Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: RC-02, which is fixed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: full Thread Sanitizer run recorded, SimilarityScoringModel split partly done; the rest as reviewed at 2c0c483b."
 ---
 
 This page replaces the `Docs` folder of the RawCull repository. It keeps only work that has **not** been done. It was written for version 3.5.1 (build 472) and rechecked against 3.5.3 build 478 ([108c4fa5](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3)); the only task finished since is the `periphery` run. Finished plans, test logs and decisions are left out. The full original documents are in git history at commit [`e32a93fa`](https://github.com/rsyncOSX/RawCull/tree/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs).

@@ -2,16 +2,16 @@
 author = "Thomas Evensen"
 title = "RawCull Internal Swift API"
 date = "2026-10-22"
-lastmod = "2026-12-15"
+lastmod = "2026-12-16"
 description = "Application-internal catalog, culling, preview, scoring, similarity, AI, persistence and copy method contracts."
 weight = 25
 mermaid = true
 
-reviewed_commit = "ea6a14dbc8503a2a4872335c68d6d29846cde760"
+reviewed_commit = "562f43507ce57f9fa89abcb019c54e71f85c15c6"
 reviewed_version = "3.5.4"
-reviewed_build = 483
-reviewed_on = "2026-12-15"
-review_scope = "Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
+reviewed_build = 484
+reviewed_on = "2026-12-16"
+review_scope = "Checked against 3.5.4 build 484 at 562f4350: outline scoring properties. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
 +++
 
 # RawCull Internal Swift API
@@ -138,6 +138,8 @@ Source: [CatalogController+Sharpness.swift](https://github.com/rsyncOSX/RawCull/
 3. Otherwise, scoring uses the active catalog scope, including semantic-search selection when active.
 
 Since 3.5.2 there is no grid sharpness sort; the re-sort applies the current name or similarity order. Read `sharpnessModel.scores` (the focus ratio, comparable only within a burst; see `SharpnessScoringModel.burstRelativeScore(for:scores:burstGroupLookup:)`) and `saliencyInfo` for results; these are measurements, not guaranteed judgments of photographic quality.
+
+Since build 484 `sharpnessModel.usesOutline` asks for the [outline score]({{< relref "/docs/detailsharpnessscoring.md" >}}#11-optional-outline-score). `scoresInsideOutline` tells whether the next run can honour it, `currentScoresUseOutline` which kind `scores` holds, and `outlineNotice` why a run used standard scores instead. Check `currentScoresUseOutline` before showing a raw value: an outline score can exceed 1.
 
 ```swift
 await catalogController.calibrateAndScoreCurrentCatalog()

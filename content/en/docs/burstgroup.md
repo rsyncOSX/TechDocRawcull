@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Burst Groups"
 date = "2026-07-15"
-lastmod = "2026-12-15"
+lastmod = "2026-12-16"
 weight = 45
 tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "ea6a14dbc8503a2a4872335c68d6d29846cde760"
+reviewed_commit = "562f43507ce57f9fa89abcb019c54e71f85c15c6"
 reviewed_version = "3.5.4"
-reviewed_build = 483
-reviewed_on = "2026-12-15"
-review_scope = "Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
+reviewed_build = 484
+reviewed_on = "2026-12-16"
+review_scope = "Checked against 3.5.4 build 484 at 562f4350: outline scores in the ranking, the Possibly soft badge and the snapshot signature. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
 +++
 
 # Burst Groups
@@ -196,7 +196,9 @@ Sharpness is normalized by the burst's own sharpest score:
 so a recommendation never depends on other scenes in the catalog and no
 sharpness value compares across bursts. The score itself is PhotoAnalysisKit's
 focus ratio, measured around the recorded AF point, else the winning salient
-region, else the inner frame. When at least two group members have scores and
+region, else the inner frame. With
+[outline scoring]({{< relref "/docs/detailsharpnessscoring.md" >}}#11-optional-outline-score) on, it is the
+detail inside the subject's outline. The formula is the same for both. When at least two group members have scores and
 their normalized spread is at least 0.03, normalized and burst-relative
 (min–max) sharpness are blended:
 
@@ -251,6 +253,11 @@ in a measurement of 336 bursts at 1,024 px, 18 of 29 high-confidence picks led t
 next frame's raw sharpness by less than 5 %. That is why the one-click actions
 rate their picks and never reject the other frames ([f035eb92](https://github.com/rsyncOSX/RawCull/commit/f035eb92d2000e66927657d273bd94d941eda7a0)). See
 [Features and Competition]({{< relref "/docs/newfeatures.md" >}}#measured-burst-pick-agreement).
+
+With outline scores, a frame below half of its burst's sharpest also gets a gray **Possibly
+soft** badge in the grid and the comparison view, unless it is rejected already. Outline
+scores spread more within a burst, so more bursts can reach high confidence; that has not been
+measured. The one-click actions still only rate their picks.
 
 ## Home Dashboard And Review Queues
 
@@ -528,7 +535,11 @@ when all of these still match:
 The sharpness signature also carries `inputPipelineVersion`. Version 1 means AF
 points were rotated into the upright image and RAW renders were encoded to sRGB
 before scoring. A missing value decodes as 0, so older scores are not reused as
-if they were measured the new way.
+if they were measured the new way. `outlineVersion` is set only for outline scores, so switching
+the option makes a saved burst analysis stale. A snapshot saved after a review decision is
+stamped with the signature the scores were made with (`scoresSignature`), not with the current
+setting, and an analysis whose scoring fell back to standard scores is not saved under the
+outline signature.
 
 On load, every embedded artifact is revalidated against its source and allowed
 backend descriptors. Cached UUIDs are then remapped to the current scan's UUIDs

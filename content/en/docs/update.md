@@ -1,16 +1,43 @@
 ---
 title: Documentation Review Record
-description: The 3.5.4 build 483 review, the 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
+description: The 3.5.4 build 484 review, the 3.5.4 build 483 review, the 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
 weight: 95
-lastmod: 2026-12-15
-reviewed_commit: "ea6a14dbc8503a2a4872335c68d6d29846cde760"
+lastmod: 2026-12-16
+reviewed_commit: "562f43507ce57f9fa89abcb019c54e71f85c15c6"
 reviewed_version: "3.5.4"
-reviewed_build: 483
-reviewed_on: "2026-12-15"
-review_scope: "Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
+reviewed_build: 484
+reviewed_on: "2026-12-16"
+review_scope: "Checked against 3.5.4 build 484 at 562f4350: recorded the build 484 review and moved the baseline. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
 ---
 
 # Documentation Review Record
+
+## 3.5.4 build 484 review
+
+On **16 December 2026** the review compared **RawCull 3.5.4 build 484**, commit [562f4350](https://github.com/rsyncOSX/RawCull/commit/562f43507ce57f9fa89abcb019c54e71f85c15c6), with build 483 at [ea6a14db](https://github.com/rsyncOSX/RawCull/commit/ea6a14dbc8503a2a4872335c68d6d29846cde760). The tag `v3.5.4-484` is on its merge to `main`, [b1e405da](https://github.com/rsyncOSX/RawCull/commit/b1e405da077bb71c05cacf60c4017492a9591170), with the same source. The tag first pointed to [7401f5d7](https://github.com/rsyncOSX/RawCull/commit/7401f5d7868aee6e5f123433c2f1b60746696902) and was moved the same day, when this review found that the burst evidence still described outline scores as measured around the AF point. Both lockfiles are unchanged, so the 25 pins are those of build 483.
+
+| Change | Main paths |
+| --- | --- |
+| Optional sharpness scoring inside the subject's outline, with its own signature, fallback, notice and **Possibly soft** label ([15e66f4b](https://github.com/rsyncOSX/RawCull/commit/15e66f4b92109330d008797a24d6fb7a81c0d1ba)) | `SubjectOutlineDetail.swift`, `SharpnessScoringModel.swift`, `SharpnessScoringModel+Outline.swift`, `RawCullAIModelRuntime.swift`, `RawCullIntelligenceRuntime.swift`, `ScoringParametersSheetView.swift`, `ImageItemView.swift` |
+| A burst snapshot saved after a review decision carries the signature its scores were made with, not the current setting ([15e66f4b](https://github.com/rsyncOSX/RawCull/commit/15e66f4b92109330d008797a24d6fb7a81c0d1ba)) | `BurstWorkflowController+Grouping.swift`, `BurstAnalysisCoordinator.swift` |
+| Build 484 ([76a9d864](https://github.com/rsyncOSX/RawCull/commit/76a9d86412d873a6a0570750c918b498aa24cd6a)) | `README.md`, `project.pbxproj` |
+| Close Up cards, the recommendation text and the scan statistics name the outline, and a switched option marks older scores as out of date ([562f4350](https://github.com/rsyncOSX/RawCull/commit/562f43507ce57f9fa89abcb019c54e71f85c15c6)) | `BurstFrameEvidence.swift`, `BurstEvidenceComparability.swift`, `BurstCloseUpEvidence.swift`, `BurstRecommendationExplanation.swift`, `ScanStatsSheetView.swift` |
+
+The review read the full source diff from ea6a14db to 562f4350. The selector named no unmapped paths and no pin changes. Pages were searched for the sharpness score and its region, the scoring signature, the burst snapshot, the users of SAM 3 and the smoke count; the pages below needed a change.
+
+`make test-full` passed with Thread Sanitizer on 76a9d864. After the evidence fix the full RawCull test plan passed on 562f4350 without it. The smoke manifest expects 392 identifiers. The app's scoring code was run on 92 real photos through RawCull-test; the option was not tried in the running app. RawCull-test's copied sources were not synced to build 484.
+
+| Page | Build 484 outcome |
+| --- | --- |
+| [detailsharpnessscoring.md]({{< relref "/docs/detailsharpnessscoring.md" >}}) | New section 11: the outline score, its fallback, signature, labels and measurement |
+| [focusmask.md]({{< relref "/docs/focusmask.md" >}}), [concurrency.md]({{< relref "/docs/concurrency.md" >}}) | The outline pass, its signature field and publication |
+| [burstgroup.md]({{< relref "/docs/burstgroup.md" >}}), [closeups.md]({{< relref "/docs/closeups.md" >}}) | Ranking input, **Possibly soft**, snapshot signature, card wording |
+| [AI Runtime]({{< relref "/docs/ai/airuntime.md" >}}), [PhotoAIKit]({{< relref "/docs/packages/photoaikit.md" >}}) | Sharpness scoring as a second user of SAM 3 |
+| [internal API]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}), [developer guide]({{< relref "/docs/apidocs/rawcullapidoc.md" >}}) | Outline properties, smoke count |
+| [newfeatures.md]({{< relref "/docs/newfeatures.md" >}}) | Measured soft-frame ranking, and what it means for the guided burst cull |
+| [_index.md]({{< relref "/docs/_index.md" >}}) | *What is new in 3.5.4*; baseline moved to build 484 |
+
+**Baseline.** `data/documentation-review.json` now records build 484 at 562f4350, with the previous commit ea6a14db, the unchanged 25 pins and a fresh hash for every page. The watch paths are unchanged. Pages not edited for this build are marked delta-verified and keep their content and `lastmod`. XMPSidecarKit keeps its package revision as `reviewed_commit`.
 
 ## 3.5.4 build 483 review
 
@@ -463,8 +490,8 @@ silently requalified by an empty app diff.
 For a manual comparison:
 
 ```sh
-git -C /path/to/RawCull log --oneline ea6a14dbc8503a2a4872335c68d6d29846cde760..HEAD
-git -C /path/to/RawCull diff --stat ea6a14dbc8503a2a4872335c68d6d29846cde760..HEAD
+git -C /path/to/RawCull log --oneline 562f43507ce57f9fa89abcb019c54e71f85c15c6..HEAD
+git -C /path/to/RawCull diff --stat 562f43507ce57f9fa89abcb019c54e71f85c15c6..HEAD
 ```
 
 After reviewing the candidate pages, record the new actual commit, project

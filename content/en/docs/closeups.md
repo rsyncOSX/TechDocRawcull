@@ -3,12 +3,12 @@ title = "Close Up"
 linkTitle = "Close Up"
 description = "Compare detail across frames using manual regions, pinned references, recorded autofocus points and detected crops."
 weight = 42
-reviewed_commit = "ea6a14dbc8503a2a4872335c68d6d29846cde760"
+reviewed_commit = "562f43507ce57f9fa89abcb019c54e71f85c15c6"
 reviewed_version = "3.5.4"
-reviewed_build = 483
-reviewed_on = "2026-12-15"
-review_scope = "Checked against 3.5.4 build 483 at ea6a14db: burst badge and ranking-score labels. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: eye-state cache tied to the face detector revision; the rest as reviewed at 2c0c483b."
-lastmod = "2026-12-15"
+reviewed_build = 484
+reviewed_on = "2026-12-16"
+review_scope = "Checked against 3.5.4 build 484 at 562f4350: card wording for outline scores. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst badge and ranking-score labels. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: eye-state cache tied to the face detector revision; the rest as reviewed at 2c0c483b."
+lastmod = "2026-12-16"
 +++
 
 Close Up is the inspection panel in the burst and Single Images workspace.
@@ -73,6 +73,11 @@ ranking.
   card shows a different render than the one scored, it says so: *Scored on
   embedded preview; shown as developed RAW*.
 
+With [outline scoring]({{< relref "detailsharpnessscoring.md" >}}#11-optional-outline-score) the sharpness row says *outline*, the AF
+point row says *Recorded · not used*, and the provenance reads *Scored on Full-size embedded
+preview · subject outline v1*. After the option is switched, older scores show as *Out of
+date*.
+
 Hover over a row for the measured region, the source and the full reason
 behind a missing value. None of the values is measured on the card's manual
 region. A sharp crop and a high score can disagree, so check the crop itself.
@@ -87,7 +92,7 @@ The recommended and second-best cards add a short **Why**:
 - one caution with the burst confidence, for example *Review recommended: top
   two are close*;
 - the limit: *Sharpness is measured around the AF point, not on this Close-up
-  region*.
+  region*, or *inside the subject's outline* with outline scores.
 
 The second-best card gives a one-line contrast instead of a lead. After a
 manual winner override, your pick says which frame the ranking put first and
