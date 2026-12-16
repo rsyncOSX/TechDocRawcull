@@ -25,9 +25,9 @@ applications, and collects everything finished under [Completed](#completed).
 
 **In short**
 
-- **Next:** bring the new outline sharpness out of the settings sheet and into Burst Review,
-  as a [soft-frame check](#next-soft-frame-check-in-burst-review) for one burst or the close
-  calls. It uses functions RawCull already has.
+- **Next:** judge the new [soft-frame check](#next-soft-frame-check-in-burst-review) on more
+  photos. It is built for the burst on screen and not yet released; checking many bursts at
+  once waits for that judgement.
 - **Then stand out:** [Focus Landing](#new-focus-landing) says whether the camera focused on
   the animal, beside it, or not at all. No such function was found on the competitor pages
   read for this review.
@@ -44,7 +44,7 @@ is relative and includes testing on real photos.
 
 | Rank | Feature | Kind | Effort | Done when |
 | --- | --- | --- | --- | --- |
-| **1** | **[Soft-frame check in Burst Review](#next-soft-frame-check-in-burst-review)** | Existing function, easier to use | Small–medium | A burst can be checked from its own screen in well under a minute, and **Possibly soft** shows in the filmstrip |
+| **1** | **[Soft-frame check in Burst Review](#next-soft-frame-check-in-burst-review)** | Existing function, easier to use | Small–medium | **Built for one burst, not yet released.** Left: the labels are judged helpful on more photos, then the check for many bursts |
 | **2** | **[Guided burst cull](#guided-burst-cull)** | Existing functions, joined | Medium | A real shoot takes less total time than without it, and nothing is rejected without the photographer |
 | **3** | **[Focus Landing](#new-focus-landing)** | New, stands out | Medium | On real bursts, the photographer agrees with the *off the subject* label nearly every time it shows |
 | **4** | **[Subject-locked comparison](#new-subject-locked-comparison)** | New, stands out | Medium | A bird burst is decided faster in a photographer trial than with linked pan and zoom |
@@ -67,121 +67,91 @@ photos, and [CI](#build-ci-and-code-quality) also stay open. They do not block r
 
 **Why this one.** Outline sharpness is RawCull's best measured function: it put soft frames
 below good ones 98 % of the time on two sets, against 82 % and 45 % for the standard score
-([numbers and limits](#measured-soft-frame-ranking); the second set has only 12 soft frames). But it is hard to reach:
+([numbers and limits](#measured-soft-frame-ranking); the second set has only 12 soft frames). But it was hard to reach:
 
-| Today | Effect |
+| Before the check | Effect |
 | --- | --- |
-| It is a switch in **Scoring Parameters**, marked experimental | Few will find it, and it must be combined with **Re-score** |
-| It normally runs on the whole catalog at 2–3 seconds per photo | About 45 minutes per 1,000 photos, mostly on frames that were never in doubt |
-| **Possibly soft** shows in the grid and the comparison view, not in the burst filmstrip or the main burst image | The hint is missing on the screen where the burst is decided |
-| Scoring a selection clears all other scores | Checking one burst today costs the scores of the rest |
+| It was only a switch in **Scoring Parameters**, marked experimental | Few would find it, and it must be combined with **Re-score** |
+| It normally ran on the whole catalog at 2–3 seconds per photo | About 45 minutes per 1,000 photos, mostly on frames that were never in doubt |
+| **Possibly soft** showed in the grid and the comparison view, not in the burst filmstrip or beside the main burst image | The hint was missing on the screen where the burst is decided |
+| Scoring a selection clears all other scores | Checking one burst cost the scores of the rest |
 
-**What to build**
+**What is built.** After build 485 ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b), not yet released) the burst screen has a
+**Check for Soft Frames** button. What it does is described in
+[Burst Groups]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames). Two parts of the
+idea are left:
 
-1. A **Check for Soft Frames** button in the burst header, for the burst on screen. Ten
-   frames take about 20–30 seconds. Avoid the name *Focus check*: a Review preset has it.
-2. The same action in **Burst Groups**, for **Closest Calls** or **All Bursts**, with
-   progress, cancel and continue. The AI assessment card already works this way, so reuse it.
-3. The **Possibly soft** badge in the burst filmstrip and beside the burst image, plus a key
-   that jumps to the next such frame. Frames stay in place and nothing is rejected.
-4. If SAM 3 is missing, the button says so and opens **Settings › AI**.
-
-**How it fits underneath**
-
-Keep the check **beside** the standard scores instead of merging it into them. The app has one
-score set and one `scoresSignature` per catalog, and the burst cache relies on that. A
-separate store leaves scoring, ranking and the burst cache as they are:
-
-- A `SoftFrameCheck` model runs one burst at a time with the existing
-  `SubjectOutlineScoring.scores`, and holds the shared AI lease so it never competes with Review.
-- Results are saved per photo, like eye state, keyed by the file's size and date,
-  `SubjectOutlineDetail.version` and the SAM 3 model. They survive a relaunch, and a new SAM 3
-  pack makes them stale.
-- Each record also keeps the outline's box and whether an outline was found. Scoring discards
-  the outline today, and rank 3 and 4 need it.
-- In a checked burst, **Sharpest** and the **Sharpness** order use the check. The ranking and
-  the recommended frame do not change; a recommended frame can carry **Possibly soft**.
-
-The steps are in the [detailed plan](#detailed-plan-soft-frame-check).
+1. The same action in **Burst Groups**, for **Closest Calls** or **All Bursts**. The AI
+   assessment card already works this way, so reuse it.
+2. A judgement on more photos, which decides whether the first part is built at all.
 
 **Done when:** a burst is checked from its own screen without opening a settings sheet;
 other bursts keep their scores and rankings; a relaunch keeps the result; and the TestFlight
-judgement finds the labels helpful.
+judgement finds the labels helpful. Only the judgement is open.
 
 ### Detailed plan: soft-frame check
 
-Written 16 December 2026 against build 485. **Nothing is built yet.** Steps 1 and 2 are useful
-on their own: build them first, try them on real photos, then decide on step 3.
+Written 16 December 2026 against build 485. **Steps 1 and 2 are built** ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)).
+Step 4 comes before step 3: judge the labels on real photos, then decide on many bursts.
 
 **Decisions**
 
 | Question | Decision | Why |
 | --- | --- | --- |
-| Merge the new scores into the standard ones? | No, keep them in a separate store | Ranking, saved ratings and the burst cache assume one kind of score per catalog |
+| Merge the new scores into the standard ones? | No, they have a separate store | Ranking, saved ratings and the burst cache assume one kind of score per catalog |
 | Change the ranking or the recommended frame? | No. The frame can carry **Possibly soft** | The second test set had only 12 soft frames |
 | Rate, hide or move frames? | Never | No single cutoff worked on both test sets |
 | Remove the switch in **Scoring Parameters**? | No | It still serves anyone who wants the whole catalog scored that way |
 
-#### Step 1: the check, without UI
+#### Step 1: the check, without UI (done)
 
-| Part | What to do |
-| --- | --- |
-| Measurement | Let `SubjectOutlineScoring` also return where each photo was measured (outline, AF point or whole frame) and the outline's box. `scores(for:…)` keeps its present result, so catalog scoring does not change |
-| `SoftFrameCache` | One record per photo, built like `EyeStateCache`: score, where measured, box. Stale when the file, `SubjectOutlineDetail.version` or the SAM 3 model identity changes. Records expire after 30 days, also like eye state |
-| `SoftFrameCheck` | An observable main-actor model. Takes a list of bursts, loads saved records, measures only the missing photos, and publishes after each burst. Phases follow `BurstBatchAssessment`: idle, preparing, running, cancelling, finished, cancelled, failed |
-| Model access | Reuse `SubjectOutlineAccess`, which already waits for the first model check and reports a missing SAM 3 |
-| AI lease | Hold `CombinedReviewLease` during a run, so Review, AI assessment and the check never run together. Do not start while scoring, indexing or grouping runs |
-| Stop conditions | Stop when the catalog or the burst analysis generation changes. Keep finished bursts |
-| Labels | Reuse `OutlineSharpnessLabel` and its 0.5 limit, relative to the burst's sharpest checked frame. Label a burst only when all its readable photos are measured |
+Built as planned: a measurement that says where it was made, a saved record per photo and a
+model that runs one check at a time. Three things the plan had missed:
 
-Tests, with a fake outline finder as in `SubjectOutlineScoringTests`:
+- **The check could stop itself.** Asking for SAM 3 before the first model check has finished
+  refreshes the models, and a refresh stops whoever holds the AI lease. The check refreshes
+  on its own behalf, as the burst AI assessment does.
+- **A model error on one photo** gives a fallback measurement. It is saved only when SAM 3
+  worked for another photo in the same run. If it never worked, no result is kept.
+- **The smoke list has a second copy** in `SmokeManifestIntegrityTests`, besides
+  `TestManifests/SmokeTests.txt` and `SMOKE_EXPECTED_TESTS` (409 with this work).
 
-- checking one burst leaves `scores`, `scoresSignature`, rankings and the burst cache unchanged;
-- cancelling keeps finished bursts, and a second run measures only the rest;
-- a new instance restores saved results;
-- a changed file, method version or model identity makes a record stale;
-- a held lease, a missing model and repeated model failures each give a clear message;
-- a catalog change during a run publishes nothing into the new catalog.
+#### Step 2: the burst screen (done)
 
-If a test joins the smoke set, update `TestManifests/SmokeTests.txt` and
-`SMOKE_EXPECTED_TESTS` in the Makefile (392 now).
+Built as planned, with these choices:
 
-#### Step 2: the burst screen
-
-| Part | What to do |
-| --- | --- |
-| Header button | **Check for Soft Frames** in `BurstWorkspaceHeader`. Shows *Checking 3 of 10…* with cancel, then *Checked*. Not shown for **Single Images** |
-| Missing SAM 3 | The button explains why and offers a link to **Settings › AI** |
-| Filmstrip | **Possibly soft** at the bottom left of `BurstFilmstripThumbnail`; the other three corners are taken. Add it to `BurstFrameMarks` |
-| Beside the image | A line in `BurstEvidenceShelf`: the label, the share of the burst's sharpest, and where it was measured |
-| No outline found | Say so in the help text, because that frame was measured around the AF point or over the whole frame |
-| **Sharpest** and the **Sharpness** order | In a checked burst, use the check. Otherwise one frame could be both *Sharpest* and *Possibly soft* |
-| Keys | **C** checks the burst and **V** goes to the next possibly soft frame. Both are unused on this screen. Add them to `BurstShortcutGuide` and the key list in `BurstCullingWorkspaceView` |
-| Catalog already scored with outlines | Use those scores and show the burst as checked |
-
-Tests: the marks for checked and unchecked bursts, the order, key handling, and the button's
-state for each phase. Check VoiceOver labels and the narrow-window toolbar by hand.
+- The button sits next to the header, where **Apply People Ranking** already is. Below about
+  1,620 points the toolbar is compact and the button shows a symbol.
+- The check belongs to the burst on screen. Leaving the burst stops it; measured frames are kept.
+- While a check runs, the main toolbar, **Re-score** and the maintenance actions are disabled.
+- The link for a missing SAM 3 opens **Settings**, but the **AI** tab must be chosen by hand.
 
 #### Step 3: many bursts
 
 A card in **Burst Groups**, after the AI assessment card's pattern: **Closest Calls** or **All
 Bursts**, with the number of photos, a time estimate from measured speed, progress, cancel and
 **Continue (N left)**. Choose close calls with `BurstBatchAssessment.isClosestCall`. Skip
-reviewed bursts and bursts already checked.
+reviewed bursts and bursts already checked. `SoftFrameCheck` already takes a list of bursts.
+The burst screen stops the running check when it closes; a run started from the card must not
+be stopped that way.
 
 #### Step 4: try it on real photos
 
-1. `make test-full` passes.
-2. The app's labels match `make soft-frames SOFT_ARGS=--outline` on the puffin card.
-3. Time a burst of ten frames on an M4. Expect 20–30 seconds.
-4. Judge the labels on a card that was not used for measuring, including portrait-orientation
-   photos, which have not been tested.
-5. Update [Burst Groups]({{< relref "/docs/burstgroup.md" >}}),
-   [Detailed Sharpness Scoring]({{< relref "/docs/detailsharpnessscoring.md" >}}) and the
-   review record for the new build.
+Status 16 December 2026: the photographer tried the check in the running app on two puffin bursts.
+The button, badges and evidence line worked. 1 of 5 frames was marked in one burst and
+9 of 11 in the other, a bird in flight. Whether all nine are soft has not been judged.
 
-If the labels mislead more often than they help, stop after step 2 and improve the
-measurement before offering it for many bursts.
+| Open | Why |
+| --- | --- |
+| Look at the marked frames of flight bursts at 100 % | Wing position and distance change the visible detail, so the 50 % limit may be too strict |
+| Count bursts where one frame was measured over the whole frame | The score grows with the measured area, so such a frame can become the *sharpest* and make good frames look soft |
+| Compare with `make soft-frames SOFT_ARGS=--outline` on the puffin card | The app's labels should match |
+| Time a burst of ten frames on an M4 | 20–30 seconds expected |
+| Judge a card that was not used for measuring, including portrait-orientation photos | Portrait orientation has not been tested |
+| Try that leaving a burst stops the check | Added after the trial above |
+
+If the labels mislead more often than they help, stop here and improve the measurement before
+offering it for many bursts.
 
 ### Guided burst cull
 
@@ -517,6 +487,7 @@ Everything finished, in one place. Changes per release are in the
 
 | Done in | What |
 | --- | --- |
+| After build 485, not released | **Check for Soft Frames** on the burst screen ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)) |
 | Build 485 | A grid **Re-score** ranks analysed bursts again, and **Possibly soft** compares current scores ([fbe48962](https://github.com/rsyncOSX/RawCull/commit/fbe48962ab71d7bfb819eabf06f39548b9686e6b)) |
 | Build 484 | Optional sharpness inside the subject's outline, with **Possibly soft** and a fallback notice ([15e66f4b](https://github.com/rsyncOSX/RawCull/commit/15e66f4b92109330d008797a24d6fb7a81c0d1ba)) |
 | Build 483 | **RC-02**: reviewed and deferred marks are saved with the ratings and survive long catalog paths, **Delete Cache** and reindexing ([5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48)) |

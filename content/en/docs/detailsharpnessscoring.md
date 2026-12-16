@@ -590,6 +590,14 @@ nothing is rejected. `outlineBurstRelative(for:in:)` compares the current scores
 frames, so since build 485 the badge is right even where the ranking is older. A grid
 **Re-score** also [ranks analysed bursts again]({{< relref "/docs/burstgroup.md" >}}#grouping-rules).
 
+**One burst at a time.** After build 485 ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b), not yet released) the same measurement
+can also run on the burst on screen, without replacing the catalog's scores and whatever the
+setting above says. See [Check a burst for soft frames]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames).
+There `SubjectOutlineMeasurement` also records the measured region and the outline's box. The
+fourth-root factor has a cost here: a frame without an outline may be measured over the whole frame, and
+the large area can raise its score above sharp frames measured on the subject. How often that
+happens has not been counted.
+
 **What was measured.** RawCull-test's `make soft-frames` compares scores with frames marked as
 soft. "Order" is how often a soft frame scores below a good one in the same burst; 50 % is
 chance.

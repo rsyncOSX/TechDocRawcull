@@ -313,7 +313,8 @@ loupe. Use `0` to pick a keeper. The workspace
 also exposes zoom, source selection (thumbnail, embedded JPEG with `J`, developed
 RAW from the picker), focus evidence, rating, pick/reject, reviewed state, and the
 detailed comparison grid. A separate toggle sorts the filmstrip by sharpness,
-the focus ratio compared within the burst (since 3.5.2). It is a display order only. Escape
+the focus ratio compared within the burst (since 3.5.2), or by the
+[soft-frame check](#check-a-burst-for-soft-frames) in a checked burst. It is a display order only. Escape
 returns to the active burst list.
 
 Focus check and Full can produce a subject outline. Press **S** on a reviewed frame to show it. RawCull looks up a retained mask in the displayed Review results by standardized file URL and checks the fingerprint before loading it. [Review presets and subject masks]({{< relref "/docs/ai/aiinrawcull.md" >}})
@@ -407,7 +408,7 @@ A burst can have three different leading frames. RawCull shows all of them and m
 | Mark | Source | Shown when |
 | --- | --- | --- |
 | **Ranked first** | `BurstAnalysisResult.recommendedFileID`, the weighted ranking above | The group has a ranked result |
-| **Sharpest** | Highest finite measured sharpness score | At least two frames have scores and one is strictly highest |
+| **Sharpest** | Highest finite measured sharpness score; in a checked burst, the highest [soft-frame](#check-a-burst-for-soft-frames) measurement | At least two frames have scores and one is strictly highest |
 | **AI top** | Highest mean of the AI rubric scores (1–5) | At least two frames were assessed and one is strictly highest |
 
 `BurstFrameMarks.leader` holds the shared rule: fewer than two values, or a tie for first place, means *no leader*. A single assessed frame cannot be called the best of anything.
@@ -423,6 +424,45 @@ static func leader<ID>(_ values: [(id: ID, value: Double)]) -> ID? {
 The burst workspace and the AI Assessment window fill in the same `BurstFrameMarks` values, so each filmstrip shows what the other concluded. In the AI Assessment window the filmstrip keeps the frame shown in the left pane before the one in the right pane. Only those two frames swap places; the rest keep their order. The rank toggle still sorts the strip by rank. An assessed frame has an `AI 4.3` chip. `BurstFramePicksBar` shows the picks only when the AI has a clear leader *and* the methods name different files. Clicking a pick selects that frame. It changes no rating. Since 3.5.3 the bar also carries the burst map, so while **Show Burst Map** is on the bar is always shown, with or without picks.
 
 Read the AI score with care. It is the mean of at most three rubric scores from one 2048-pixel preview. Only the ranked pair is normally assessed, so **AI top** usually compares two frames, while **Sharpest** compares the whole burst. [BurstFrameMarks](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstFrameMarks.swift) · [BurstFramePicksBar](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstFramePicksBar.swift) · [BurstFrameMarksTests](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/BurstFrameMarksTests.swift)
+
+## Check a burst for soft frames
+
+Added after build 485 ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)) and not yet released. It needs the SAM 3 model.
+
+**Check for Soft Frames** in the burst toolbar, or **C**, measures every frame of the burst on
+screen inside the subject's outline, with the same measurement as the
+[optional outline score]({{< relref "/docs/detailsharpnessscoring.md" >}}#11-optional-outline-score).
+Expect 2–3 seconds per frame on an M4. It points frames out; it never rates, hides or moves
+one, and the ranking and the recommended frame stay as they are.
+
+| Where | What it shows |
+| --- | --- |
+| Button | Progress with cancel, then **Checked** and the number of possibly soft frames. Click it, or press **V**, to go to the next one; it starts over at the end |
+| Filmstrip | **Possibly soft** on frames below half of the burst's sharpest, or **Soft?** when the frame also has an AI score |
+| Beside the image | The label, the share of the burst's sharpest, and where the frame was measured: on the subject, around the focus point, or over the whole frame |
+| **Sharpest** and the **Sharpness** order | Use the check, so one frame is never both *Sharpest* and *Possibly soft* |
+
+Read a frame measured around the focus point or over the whole frame with care: no usable
+outline was found, and it compares less well with the others.
+
+**Rules**
+
+- A burst has labels only when every readable frame is measured, and at least two are.
+- A burst whose frames all have outline scores from the catalog counts as checked.
+- The check belongs to the burst on screen. Going to another burst or back to the list stops
+  it after the current frame. Measured frames are kept, and the next check continues with the rest.
+- It does not start while scoring, indexing or grouping runs, or while Review or an AI
+  assessment holds the shared AI lease.
+- Without SAM 3 the button explains what is missing and links to Settings.
+
+**Storage.** [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/b18c154b/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) keeps its results beside the
+catalog scores, so scoring, ranking and the burst cache never see them. [SoftFrameCache](https://github.com/rsyncOSX/RawCull/blob/b18c154b/RawCull/Intelligence/SoftFrameCheck/SoftFrameCache.swift)
+saves one record per photo in the caches folder, with the score, the measured region and the
+outline's box. A record is stale when the photo's size or date, `SubjectOutlineDetail.version`
+or the SAM 3 pack changes, and it is removed after 30 days. Saved results return when the burst is opened.
+
+Protected by [SoftFrameCheckTests](https://github.com/rsyncOSX/RawCull/blob/b18c154b/RawCullTests/SoftFrameCheckTests.swift). Stopping the check when the
+burst is left has no test.
 
 ## Review States
 
