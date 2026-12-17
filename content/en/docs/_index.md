@@ -2,13 +2,13 @@
 title: RawCull Tech Documentation
 linkTitle: Documentation
 menu: { main: { weight: 20 } }
-lastmod: 2026-12-16
+lastmod: 2026-12-17
 
-reviewed_commit: "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
+reviewed_commit: "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
 reviewed_version: "3.5.4"
-reviewed_build: 486
-reviewed_on: "2026-12-16"
-review_scope: "Checked against 3.5.4 build 486 at fff584d1: baseline, build 486 and what is new. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: baseline, build 485 and what is new. Before that: Checked against 3.5.4 build 484 at 562f4350: outline sharpness added to What is new and the baseline moved. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the three changes listed under What is new. Before that: Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new and the baseline moved to build 482; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b."
+reviewed_build: 487
+reviewed_on: "2026-12-17"
+review_scope: "Checked against 3.5.4 build 487 at 55f630d6: baseline, build 487 and what is new. Before that: Checked against 3.5.4 build 486 at fff584d1: baseline, build 486 and what is new. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: baseline, build 485 and what is new. Before that: Checked against 3.5.4 build 484 at 562f4350: outline sharpness added to What is new and the baseline moved. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the three changes listed under What is new. Before that: Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new and the baseline moved to build 482; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b."
 ---
 
 ## RawCull Developer Notes
@@ -145,8 +145,9 @@ because it shows both ownership and the complete lifetime of the operation.
 
 ## Reviewed source baseline
 
-Reviewed on **16 December 2026** against **RawCull 3.5.4 build 486**,
-commit [fff584d1](https://github.com/rsyncOSX/RawCull/commit/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5). It was merged to `main` as [ff05e519](https://github.com/rsyncOSX/RawCull/commit/ff05e51936534b25e15bc49d290e1db7400dd2a7). The tag `v3.5.4-486` is on
+Reviewed on **17 December 2026** against **RawCull 3.5.4 build 487**,
+commit [55f630d6](https://github.com/rsyncOSX/RawCull/commit/55f630d67314f9a40aa209b6aae8f0d46a38fb1b), on `main` and tagged `v3.5.4-487`. Build 486 was
+[fff584d1](https://github.com/rsyncOSX/RawCull/commit/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5). It was merged to `main` as [ff05e519](https://github.com/rsyncOSX/RawCull/commit/ff05e51936534b25e15bc49d290e1db7400dd2a7). The tag `v3.5.4-486` is on
 [5c514bc6](https://github.com/rsyncOSX/RawCull/commit/5c514bc6d6702f40a49fefbaacf1f4e0424c6581), two commits later, with no change in behavior. Build 485 was
 [61b8a2b9](https://github.com/rsyncOSX/RawCull/commit/61b8a2b988a0b93b04563c383cb3c7d792b6e435). The tag `v3.5.4-485` is on its merge to
 `main`, [ba3d8384](https://github.com/rsyncOSX/RawCull/commit/ba3d8384b69b3816b87c397a58fe9e932d6150c0), with the same source. Build 484 was
@@ -157,7 +158,8 @@ commit [fff584d1](https://github.com/rsyncOSX/RawCull/commit/fff584d1ab5e8ecaf1d
 2c0c483b after the review fixes and the `SimilarityScoringModel` refactor were
 merged. The Xcode workspace resolves
 25 remote pins. Every page was checked in full against build 478 and against the
-deltas to builds 480, 481, 482, 483, 484, 485 and 486; see the
+deltas to builds 480, 481, 482, 483, 484, 485, 486 and 487; see the
+[build 487 review]({{< relref "/docs/update.md" >}}#354-build-487-review),
 [build 486 review]({{< relref "/docs/update.md" >}}#354-build-486-review),
 [build 485 review]({{< relref "/docs/update.md" >}}#354-build-485-review),
 [build 484 review]({{< relref "/docs/update.md" >}}#354-build-484-review),
@@ -170,7 +172,9 @@ deltas to builds 480, 481, 482, 483, 484, 485 and 486; see the
 [full-site review]({{< relref "/docs/update.md" >}}#353-build-478-full-site-review). The previous full-site
 baseline was 3.5.1 build 472. Historical measurements retain their original source revisions.
 
-Build 486 adds the soft-frame check for one burst or many; the
+Build 487 fixes the findings of a code review; the
+[build 487 review]({{< relref "/docs/update.md" >}}#354-build-487-review) lists the pages updated for it.
+Build 486 added the soft-frame check for one burst or many; the
 [build 486 review]({{< relref "/docs/update.md" >}}#354-build-486-review) lists the pages updated for it.
 Build 485 ranks analysed bursts again after a grid **Re-score**; the
 [build 485 review]({{< relref "/docs/update.md" >}}#354-build-485-review) lists the pages updated for it.
@@ -181,7 +185,7 @@ Build 483 changed sharpness size, review marks, the one-click burst actions and 
 Build 482 changed only People Ranking, which now ranks groups. The pages
 that describe it, [Burst Groups]({{< relref "burstgroup.md" >}}#people-ranking-in-the-comparison-workspace),
 [Roadmap and Competition]({{< relref "newfeatures.md" >}}) and
-[What is new in 3.5.4](#what-is-new-in-354), were updated for it. Pages not updated for build 486 are delta-verified against it.
+[What is new in 3.5.4](#what-is-new-in-354), were updated for it. Pages not updated for build 487 are delta-verified against it.
 
 Read [Viewer Architecture and Keyboard Ownership]({{< relref "viewer-architecture.md" >}})
 for screen sessions, task identity and key routing, and
@@ -192,7 +196,9 @@ provides the application tour; its detailed method reference is separate.
 
 ## What is new in 3.5.4
 
-3.5.4 build 486, commit [fff584d1](https://github.com/rsyncOSX/RawCull/commit/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5); it was merged to `main` as [ff05e519](https://github.com/rsyncOSX/RawCull/commit/ff05e51936534b25e15bc49d290e1db7400dd2a7), and the tag `v3.5.4-486` is on [5c514bc6](https://github.com/rsyncOSX/RawCull/commit/5c514bc6d6702f40a49fefbaacf1f4e0424c6581), two commits later, with no change in behavior. Build 486 checks one burst or many for soft frames; see the [build 486 review]({{< relref "/docs/update.md" >}}#354-build-486-review).
+3.5.4 build 487, commit [55f630d6](https://github.com/rsyncOSX/RawCull/commit/55f630d67314f9a40aa209b6aae8f0d46a38fb1b), is on `main` and tagged `v3.5.4-487`. It adds no new features and fixes the confirmed findings of a code review; see the [build 487 review]({{< relref "/docs/update.md" >}}#354-build-487-review).
+
+Build 486 was commit [fff584d1](https://github.com/rsyncOSX/RawCull/commit/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5); it was merged to `main` as [ff05e519](https://github.com/rsyncOSX/RawCull/commit/ff05e51936534b25e15bc49d290e1db7400dd2a7), and the tag `v3.5.4-486` is on [5c514bc6](https://github.com/rsyncOSX/RawCull/commit/5c514bc6d6702f40a49fefbaacf1f4e0424c6581), two commits later, with no change in behavior. It checks one burst or many for soft frames; see the [build 486 review]({{< relref "/docs/update.md" >}}#354-build-486-review).
 
 Build 485 was commit [61b8a2b9](https://github.com/rsyncOSX/RawCull/commit/61b8a2b988a0b93b04563c383cb3c7d792b6e435); the tag `v3.5.4-485` is on its merge to `main`, [ba3d8384](https://github.com/rsyncOSX/RawCull/commit/ba3d8384b69b3816b87c397a58fe9e932d6150c0), with the same source. Build 485 ranks analysed bursts again after a grid **Re-score**; see the [build 485 review]({{< relref "/docs/update.md" >}}#354-build-485-review).
 
@@ -216,6 +222,11 @@ Build 483 was commit [ea6a14db](https://github.com/rsyncOSX/RawCull/commit/ea6a1
 | Outline sharpness | Build 484: **Scoring Parameters › Measure only inside the bird or animal** measures detail inside the subject's outline, found with SAM 3, in the full-size preview. Off by default, 2–3 seconds per photo. Frames below half of their burst's sharpest get a **Possibly soft** badge; nothing is rejected ([15e66f4b](https://github.com/rsyncOSX/RawCull/commit/15e66f4b92109330d008797a24d6fb7a81c0d1ba)) | [Detailed Sharpness Scoring]({{< relref "detailsharpnessscoring.md" >}}#11-optional-outline-score) |
 | Soft-frame check | Build 486: **Check for Soft Frames** on the burst screen, and a card in Burst Groups for the closest calls or all bursts, mark **Possibly soft** frames with the outline measurement without replacing the catalog's scores. Nothing is rated or rejected ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b), [d449e8ae](https://github.com/rsyncOSX/RawCull/commit/d449e8ae)) | [Burst Groups]({{< relref "burstgroup.md" >}}#check-a-burst-for-soft-frames) |
 | AI assessment card | Build 486: says what a run completed instead of offering **Dismiss**, and the Burst Groups sidebar is disabled while AI work or catalog preparation runs ([9e4a5adb](https://github.com/rsyncOSX/RawCull/commit/9e4a5adbdfaf1a9a7e7e18084849345e5b93230a)) | [Burst Groups]({{< relref "burstgroup.md" >}}#assess-the-ranked-pair-in-each-burst) |
+| Recovery | Build 487: a damaged ratings file offers **Restore Backup**, and a reset keeps a copy of the backup ([2a9ab979](https://github.com/rsyncOSX/RawCull/commit/2a9ab979cf20ce4138cebbbc094853a0c6a7fc65)). Unreadable settings are copied before they are replaced ([7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e)) | [File Read and Write]({{< relref "filereadandwrite.md" >}}#persistence-initialization-and-recovery) |
+| Copying | Build 487: a copy stops when ratings cannot be written to sidecars, with **Copy Anyway** to go on ([2a9ab979](https://github.com/rsyncOSX/RawCull/commit/2a9ab979cf20ce4138cebbbc094853a0c6a7fc65)). Folder access is kept until rsync has ended ([7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e)) | [XMPSidecarKit]({{< relref "packages/xmpsidecarkit.md" >}}#copy-with-sidecars) |
+| Burst state | Build 487: rating a frame keeps a decision, chosen winner or deferral ([72b0126a](https://github.com/rsyncOSX/RawCull/commit/72b0126a2b76a394a8808a60875601852ad993df)), and a chosen winner comes first in Keep Top Two ([2a9ab979](https://github.com/rsyncOSX/RawCull/commit/2a9ab979cf20ce4138cebbbc094853a0c6a7fc65)) | [Burst Groups]({{< relref "burstgroup.md" >}}#review-states) |
+| Indexing and caches | Build 487: similarity results are saved 64 photos at a time, and disk cache entries unused for 30 days are removed ([82e45033](https://github.com/rsyncOSX/RawCull/commit/82e45033c48cbb8a393f0042263f5f6e08ee2e3c)) | [Cache System]({{< relref "cache.md" >}}#disk-caches) |
+| AI models | Build 487: downloaded files are checked against pinned hashes ([82e45033](https://github.com/rsyncOSX/RawCull/commit/82e45033c48cbb8a393f0042263f5f6e08ee2e3c)); an idle Qwen model is unloaded, and an unchanged one is kept ([7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e)) | [AI Models]({{< relref "ai/aiinrawcull.md" >}}), [AI Runtime]({{< relref "ai/airuntime.md" >}}#qwen-model-lifetime) |
 | Packages and tests | Nine pins updated, among them PhotoAnalysisKit 1.4.3; still 25 pins. Opt-in performance, installed-model and release tests and their scripts moved to the separate RawCull-test repository; the smoke manifest expects 385 identifiers. Release tags now name the build (`v3.5.4-481`) | [Packages]({{< relref "packages/_index.md" >}}), [Developer guide]({{< relref "apidocs/rawcullapidoc.md" >}}#tests-and-release-checks) |
 
 ## What is new in 3.5.3
@@ -278,7 +289,7 @@ each file's grid gate before the save. See
 October 25 catalog reference, coalesced progress, cache-state limits and deferred
 validation. The phase 3–6 encoder, grid and source-load candidates were deferred; reduced
 sampled main-thread work does not establish faster loading or smoother frames.
-The smoke manifest expects 413 unique test identifiers at build 486; builds 484 and 485 expected 392, build 483 expected 386, build 481 expected 385, build 478 expected 382 and build 472 384. [Test targets](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/Makefile)
+The smoke manifest expects 419 unique test identifiers at build 487; build 486 expected 413, builds 484 and 485 expected 392, build 483 expected 386, build 481 expected 385, build 478 expected 382 and build 472 384. [Test targets](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/Makefile)
 
 ## RAW previews in ZoomView
 

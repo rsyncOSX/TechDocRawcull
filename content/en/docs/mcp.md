@@ -4,16 +4,16 @@ title = "Model Context Protocol (MCP)"
 linkTitle = "MCP"
 description = "The RawCull MCP architecture, Swift source map, and a walkthrough from a Codex prompt to ranked burst results."
 date = "2026-11-13"
-lastmod = "2026-11-30"
+lastmod = "2026-12-17"
 weight = 46
 tags = ["mcp", "burst analysis", "photo assessment", "sandbox"]
 categories = ["technical details"]
 mermaid = true
-reviewed_commit = "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
+reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
 reviewed_version = "3.5.4"
-reviewed_build = 486
-reviewed_on = "2026-12-16"
-review_scope = "Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the tool flow and helper, and the helper lockfile, are unchanged."
+reviewed_build = 487
+reviewed_on = "2026-12-17"
+review_scope = "Checked against 3.5.4 build 487 at 55f630d6: follow-up records, file sizes and request IDs. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the tool flow and helper, and the helper lockfile, are unchanged."
 +++
 
 RawCull's Model Context Protocol (MCP) integration lets a client such as Codex read an authorized catalog, request burst analysis, and review the resulting recommendations. You can follow up in the same chat to compare a burst's recommended frame and alternate, or ask for a Qwen assessment of specific photos. RawCull runs the image processing on your Mac. Codex uses the returned data to explain the results.
@@ -203,6 +203,10 @@ setup, analysis and assessment with token-checked transitions. The controller
 extensions implement [setup and approval](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Main/MCPAnalysisController+Setup.swift),
 [burst analysis](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Main/MCPAnalysisController+Analysis.swift) and
 [photo assessment](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Main/MCPAnalysisController+FollowUp.swift).
+Since build 487 one damaged follow-up record no longer blocks other requests, and a
+record written by a newer version is left alone. Result and source files are checked
+for size before they are read. Used request IDs are remembered when the catalog
+changes, so an old request is not accepted again.
 `CatalogSetupStore` holds setup records. `AnalysisJobStore` handles jobs and
 its `+FollowUps` extension handles assessment records and publication. The app
 and helper compile the shared store sources into their respective targets.

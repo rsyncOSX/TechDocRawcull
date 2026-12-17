@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Memory Cache"
 date = "2026-05-19"
-lastmod = "2026-12-15"
+lastmod = "2026-12-17"
 weight = 20
 tags = ["memory", "cache", "evictions", "thumbnails"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
+reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
 reviewed_version = "3.5.4"
-reviewed_build = 486
-reviewed_on = "2026-12-16"
-review_scope = "Checked against 3.5.4 build 486 at fff584d1: the soft-frame cache. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors and cache-named cleanup; the rest as reviewed at 2c0c483b."
+reviewed_build = 487
+reviewed_on = "2026-12-17"
+review_scope = "Checked against 3.5.4 build 487 at 55f630d6: pruning of unused disk cache entries. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame cache. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors and cache-named cleanup; the rest as reviewed at 2c0c483b."
 +++
 
 # Cache System
@@ -196,6 +196,12 @@ Cleanup, both of expired entries and of the legacy flat directory, deletes only
 files named the way the cache names them (32 lowercase hex characters and
 `.jpg`), so it never removes other files from a directory the cache points at.
 `FullSizeJPGDiskCache` uses the same name check when it prunes.
+
+Since build 487 both caches are pruned in the background, once per launch, when
+`SharedMemoryCache` is set up. Entries not used for 30 days are removed. Reading an entry
+restarts its age through `DiskCacheManager.markUsed`, which writes the file date at most once a
+day ([82e45033](https://github.com/rsyncOSX/RawCull/commit/82e45033c48cbb8a393f0042263f5f6e08ee2e3c)). Before, only **Delete Cache** called `pruneCache`, so the caches grew until then.
+
 Callers encode to Sendable `Data` before crossing the actor/task boundary.
 
 `FullSizeJPGDiskCache` stores larger embedded previews for the zoom overlay. It

@@ -3,18 +3,18 @@ author = "Thomas Evensen"
 title = "The RawCull AI Runtime"
 linkTitle = "AI Runtime"
 date = "2026-09-03"
-lastmod = "2026-12-16"
+lastmod = "2026-12-17"
 description = "Runtime ownership, model activation, preset admission, inference sharing and Vision scheduling in RawCull."
 weight = 59
 tags = ["ai", "architecture", "runtime", "swift", "dependency-injection", "review"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
+reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
 reviewed_version = "3.5.4"
-reviewed_build = 486
-reviewed_on = "2026-12-16"
-review_scope = "Checked against 3.5.4 build 486 at fff584d1: the soft-frame check as a user of SAM 3 and the lease. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: sharpness scoring as a second user of SAM 3. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: eye state is a Qwen caller outside the lease that the lease pauses, with its Settings toggle; the rest as reviewed at build 480."
+reviewed_build = 487
+reviewed_on = "2026-12-17"
+review_scope = "Checked against 3.5.4 build 487 at 55f630d6: Qwen lifetime, the generation queue and provider retry. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check as a user of SAM 3 and the lease. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: sharpness scoring as a second user of SAM 3. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: eye state is a Qwen caller outside the lease that the lease pauses, with its Settings toggle; the rest as reviewed at build 480."
 +++
 
 # The RawCull AI runtime
@@ -204,7 +204,8 @@ so an obsolete refresh cannot hide the current refresh's progress indicator.
 `RawCullAIModelRuntime.refreshCapabilities()` starts SAM 3, DataComp CLIP, and
 OpenAI CLIP loads with `async let`. Each resource-manager actor computes a
 lightweight recursive metadata snapshot. When unchanged, the previous validated
-capability/provider result is reused. When changed, PhotoAIKit validates the
+capability/provider result is reused. Since build 487 a provider that failed to
+initialize is tried again, without validating the unchanged bundle once more. When changed, PhotoAIKit validates the
 bundle and constructs a provider.
 
 After all three complete, the main-actor runtime atomically replaces its
@@ -324,6 +325,17 @@ The backend also stores a runtime-version string containing historical abbreviat
 
 Validation cancels active generation, advances the model generation, checks vision modality and retains a provider. The first request lazily constructs the vision-language model. Subsequent requests can reuse that model, each with a fresh session. A generation gate limits responses to one at a time. A request waiting for its turn rechecks its captured generation after admission. After model loading and response generation the actor checks cancellation and generation again before publishing text. [QwenInferenceRuntime](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift)
 
+Build 487 changed two things ([7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e)):
+
+- **Unchanged files keep the model.** `validate(url:)` compares a metadata snapshot of the
+  bundle. If nothing changed, it returns at once and leaves the loaded model and any running
+  generation alone.
+- **An idle model is unloaded.** The loaded model takes several gigabytes. It is released ten
+  minutes after the last generation. On a memory-pressure event it is released if it has been
+  idle for at least 30 seconds. The provider stays, so the next request only loads the model again.
+
+[QwenInferenceRuntime at build 487](https://github.com/rsyncOSX/RawCull/blob/55f630d67314f9a40aa209b6aae8f0d46a38fb1b/RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift)
+
 ## Shared inference: the lease and the generation gate
 
 Two mechanisms protect different scopes. They are easy to confuse.
@@ -335,8 +347,10 @@ Two mechanisms protect different scopes. They are easy to confuse.
 
 The gate is needed even though `QwenInferenceRuntime` is an actor. An actor
 method that awaits gives up the actor, so a second `respond(to:)` call could
-enter while the first is waiting for the model. `acquire()` waits with short
-cancellable sleeps until the gate is free.
+enter while the first is waiting for the model. Since build 487 `acquire()` parks
+the caller on a continuation, and `release()` hands the gate to the one that has waited
+longest. A cancelled caller leaves the queue. Before, waiting callers polled with short
+sleeps, so the order was not fixed.
 
 Cancelling the owner does not release the lease. The worker releases it in its
 `defer`, when it has really stopped. `invalidateAndWait()` suspends on that

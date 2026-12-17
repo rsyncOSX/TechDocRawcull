@@ -3,18 +3,18 @@ author = "Thomas Evensen"
 title = "AI Models in RawCull"
 linkTitle = "AI Models in RawCull"
 date = "2026-09-20"
-lastmod = "2026-12-14"
+lastmod = "2026-12-17"
 description = "Review presets, model requirements, findings, saved evidence, decision controls and CLIP indexing in RawCull."
 weight = 58
 tags = ["ai", "clip", "sam3", "qwen", "review", "architecture", "core-ai"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
+reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
 reviewed_version = "3.5.4"
-reviewed_build = 486
-reviewed_on = "2026-12-16"
-review_scope = "Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: grouping state owner and source link added; the rest as reviewed at 2c0c483b."
+reviewed_build = 487
+reviewed_on = "2026-12-17"
+review_scope = "Checked against 3.5.4 build 487 at 55f630d6: model file check and protected Review inputs. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: grouping state owner and source link added; the rest as reviewed at 2c0c483b."
 +++
 
 # AI models in RawCull
@@ -95,7 +95,7 @@ The snapshot freezes the preset, files, source preference, criteria, depth, mode
 
 An interrupted run can retain completed evidence. Resume revalidates the saved source fingerprints, model snapshots, pipeline contract and stored artifacts. A historical run without a preset decodes as Full and uses the earlier Full compatibility keys. After relaunch, RawCull restores the latest manifest and task history. The photo picker draws from results held in memory. **Resume** reconstructs results for a compatible run and reuses valid stage artifacts. If the original photo has changed, the saved task history remains available. When there is no displayed photo result, open **Run history & diagnostics** in the Review workspace. **Clear retained inputs** removes stored images. **Clear rejected responses** removes optional response diagnostics. [CombinedReviewFeature+Manifest](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/CombinedReviewFeature+Manifest.swift) · [CombinedReviewExecution](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift) · [ReviewRunContract](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Execution/ReviewRunContract.swift)
 
-When resuming, the store checks the stage’s compatibility and that any mask inputs referenced by a segmentation artifact still exist. Evicting a referenced mask makes that stage ineligible for reuse. The historical report can still explain what the earlier run observed. [ReviewArtifactStore](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Storage/ReviewArtifactStore.swift) · [ReviewRunContractTests](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/ReviewRunContractTests.swift)
+When resuming, the store checks the stage’s compatibility and that any mask inputs referenced by a segmentation artifact still exist. Evicting a referenced mask makes that stage ineligible for reuse. Since build 487 inputs written or reused by the active run are not evicted, even when they exceed the storage limit; a later run can evict them. The historical report can still explain what the earlier run observed. [ReviewArtifactStore](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/Storage/ReviewArtifactStore.swift) · [ReviewRunContractTests](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/ReviewRunContractTests.swift)
 
 ## How CLIP Works in RawCull
 
@@ -227,6 +227,8 @@ The catalog in code is the authority. `RawCullAIModelDownloadCatalog.prepared` l
 | Qwen3-VL-2B-Instruct | Review text, burst and MCP assessments, eye state per face | `rawcull-qwen3-vl-2b`, `Models/Qwen/qwen3_vl_2b` | 3,754,599,603 bytes | 5,395,195,663 bytes |
 
 SAM 3 requires explicit acceptance of its bundled, hash-verified licence before download. The other two do not. OpenAI CLIP has an enum case, a resource manager and a path, but `includeOpenAICLIP` is `false`, so no production pack offers it. Vision needs no download and is always available for similarity. [RawCullAIModelDownloadCatalog](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/ModelManagement/RawCullAIModelDownloadCatalog.swift)
+
+Since build 487 RawCull checks each downloaded file against the SHA-256 values in `RawCullAIModelFileHashes`. If a file is missing or differs, the pack is removed and the download fails with a message ([82e45033](https://github.com/rsyncOSX/RawCull/commit/82e45033c48cbb8a393f0042263f5f6e08ee2e3c)). Only new downloads are checked, not models already installed. The app therefore accepts only the pack versions it was built for. [RawCullAIModelFileHashes](https://github.com/rsyncOSX/RawCull/blob/55f630d67314f9a40aa209b6aae8f0d46a38fb1b/RawCull/Intelligence/ModelManagement/RawCullAIModelFileHashes.swift)
 
 ## Source catalog: `RawCull/Intelligence`
 

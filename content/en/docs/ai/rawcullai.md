@@ -2,16 +2,16 @@
 author = "Thomas Evensen"
 title = "RawCull AI models"
 date = "2026-09-26"
-lastmod = "2026-12-13"
+lastmod = "2026-12-17"
 weight = 25
 tags = ["ai", "models", "hugging-face", "core-ai", "background-assets", "release"]
 categories = ["technical details"]
 
-reviewed_commit = "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
+reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
 reviewed_version = "3.5.4"
-reviewed_build = 486
-reviewed_on = "2026-12-16"
-review_scope = "Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: model packs and the provenance catalog are unchanged; the installed-model probes and release test plans moved to RawCull-test."
+reviewed_build = 487
+reviewed_on = "2026-12-17"
+review_scope = "Checked against 3.5.4 build 487 at 55f630d6: file hashes when a pack is replaced. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: model packs and the provenance catalog are unchanged; the installed-model probes and release test plans moved to RawCull-test."
 +++
 
 # Download and prepare the three AI model packs
@@ -647,6 +647,10 @@ candidate. The files are at:
    tests, and release preflight **after** updating its manifest template,
    Swift catalog, and checked-in provenance to the new archive values. Never
    leave the old archive SHA-256 in the app catalog for new `.aar` files.
+   Since build 487 also update the hash of each file in
+   `RawCullAIModelFileHashes.swift`. Build 487 and later remove a downloaded pack whose
+   files do not match, so **a new pack needs a new app build**, and builds with the old
+   hashes cannot install it.
 4. If uploading, use the existing `rawcull-clip-datacomp`, `rawcull-sam3`, and
    `rawcull-qwen3-vl-2b` App Store Connect records. Follow
    [`RawCull/Docs/newmodels.md`](https://github.com/rsyncOSX/RawCull/blob/4a09c93d4ab9806c5a00d0b928c16158c82cb8d7/Docs/newmodels.md)
@@ -664,7 +668,8 @@ candidate. The files are at:
 | SAM export leaves source asset | Package only the optimized asset selected by [select_sam3_asset.py](https://github.com/rsyncOSX/PhotoAIKit/blob/4b85056e6c2603b5e382987710ca2f16f4c5c155/Tools/select_sam3_asset.py). |
 | Qwen bundle lacks `vision.aimodel` | Rebuild with a converter that supports Qwen VLM and without `--skip-vision`. |
 | `ba-package evaluate` lists extra files | Correct its `fileSelectors`; evaluate again before packaging. |
-| Archive hash differs from the old release | Expected for a new conversion; update catalog and provenance before upload. |
+| Archive hash differs from the old release | Expected for a new conversion; update catalog, file hashes and provenance before upload. |
+| Download ends with "do not match the version RawCull expects" | The pack and `RawCullAIModelFileHashes` differ. Ship an app build with the new file hashes. |
 
 The source commands and pack layout come from [PhotoAIKit's export tools](https://github.com/rsyncOSX/PhotoAIKit/tree/main/Tools),
 [Apple's Core AI model recipes](https://github.com/apple/coreai-models),

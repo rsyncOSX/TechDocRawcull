@@ -1,16 +1,48 @@
 ---
 title: Documentation Review Record
-description: The 3.5.4 build 486 review, the 3.5.4 build 485 review, the 3.5.4 build 484 review, the 3.5.4 build 483 review, the 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
+description: The 3.5.4 build 487 review, the 3.5.4 build 486 review, the 3.5.4 build 485 review, the 3.5.4 build 484 review, the 3.5.4 build 483 review, the 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
 weight: 95
-lastmod: 2026-12-16
-reviewed_commit: "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
+lastmod: 2026-12-17
+reviewed_commit: "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
 reviewed_version: "3.5.4"
-reviewed_build: 486
-reviewed_on: "2026-12-16"
-review_scope: "Checked against 3.5.4 build 486 at fff584d1: recorded the build 486 review and moved the baseline. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: recorded the build 485 review and moved the baseline. Before that: Checked against 3.5.4 build 484 at 562f4350: recorded the build 484 review and moved the baseline. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
+reviewed_build: 487
+reviewed_on: "2026-12-17"
+review_scope: "Checked against 3.5.4 build 487 at 55f630d6: recorded the build 487 review and moved the baseline. Before that: Checked against 3.5.4 build 486 at fff584d1: recorded the build 486 review and moved the baseline. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: recorded the build 485 review and moved the baseline. Before that: Checked against 3.5.4 build 484 at 562f4350: recorded the build 484 review and moved the baseline. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
 ---
 
 # Documentation Review Record
+
+## 3.5.4 build 487 review
+
+On **17 December 2026** the review compared **RawCull 3.5.4 build 487**, commit [55f630d6](https://github.com/rsyncOSX/RawCull/commit/55f630d67314f9a40aa209b6aae8f0d46a38fb1b), with build 486 at [fff584d1](https://github.com/rsyncOSX/RawCull/commit/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5). The commit is on `main` and the tag `v3.5.4-487` points to it. Both lockfiles are unchanged, so the 25 pins are those of build 486. The difference also contains the two commits after build 486 that were already recorded [below](#354-build-486-review); they do not change behavior.
+
+| Change | Main paths |
+| --- | --- |
+| Restore ratings from the backup, stop a copy when sidecars cannot be written, damaged licence acceptance, chosen winner in Keep Top Two ([2a9ab979](https://github.com/rsyncOSX/RawCull/commit/2a9ab979cf20ce4138cebbbc094853a0c6a7fc65)) | `CullingModel.swift`, `ReadSavedFilesJSON.swift`, `XMPExchangeController.swift`, `CopyFilesView.swift`, `RawCullAIModelLicenceAcceptance.swift`, `BurstWorkflowController+Grouping.swift` |
+| Burst state kept when a frame is rated, comparison reload (RC-03), early cancel of exports, whole-word check of comparison text, grid thumbnails of extended-range images ([72b0126a](https://github.com/rsyncOSX/RawCull/commit/72b0126a2b76a394a8808a60875601852ad993df)) | `ComparisonSessionModel.swift`, `CullingController+Ratings.swift`, `ExtractAndSaveJPGs.swift`, `ScanAndExtractJPGs.swift`, `ReviewEvidence.swift`, `GridThumbnailResizer.swift` |
+| Indexing in batches, pruning of disk caches, model file hashes, retry of a failed provider, damaged MCP follow-up records ([82e45033](https://github.com/rsyncOSX/RawCull/commit/82e45033c48cbb8a393f0042263f5f6e08ee2e3c)) | `SimilarityScoringModel.swift`, `SharedMemoryCache.swift`, `DiskCacheManager.swift`, `RawCullAIModelFileHashes.swift`, `RawCullAIModelResourceManager.swift`, `AnalysisJobStore+FollowUps.swift` |
+| rsync cleanup and output, scan order, similarity sort (RC-07), settings archive, Review storage, Qwen lifetime and queue, single-eye side, MCP file sizes and replay history ([7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e)) | `ExecuteCopyFiles.swift`, `ArgumentsSynchronize.swift`, `ItemizedOutput.swift`, `ScanFiles.swift`, `CatalogController+Loading.swift`, `SettingsViewModel.swift`, `ReviewArtifactStore.swift`, `QwenInferenceRuntime.swift`, `QwenGenerationGate.swift`, `EyeStateAnalyzer.swift`, `AnalysisJobStore.swift` |
+| Build 487 ([55f630d6](https://github.com/rsyncOSX/RawCull/commit/55f630d67314f9a40aa209b6aae8f0d46a38fb1b)) | `README.md`, `project.pbxproj` |
+
+The fixes were written and documented in the same session, so this is not an independent review. The selector named no unmapped paths and no pin changes. Pages were searched for the changed behavior; the pages below needed a change.
+
+**A consequence to plan for.** The app now removes a downloaded model whose files differ from the pinned hashes. A new SAM 3 pack therefore needs a new app build, and build 487 cannot install it. The roadmap and the model recipe said otherwise and are corrected.
+
+The full `RawCullTests` suite passed on the last fix commit (1,070 tests), as did the 22 MCP helper tests. The smoke manifest expects 419 identifiers. `make release-check` was not run for this review. Not tried in the running app: a real model download in a packaged build, a long indexing run and the idle unload of Qwen, which also has no automated test.
+
+| Page | Build 487 outcome |
+| --- | --- |
+| [filereadandwrite.md]({{< relref "/docs/filereadandwrite.md" >}}), [cache.md]({{< relref "/docs/cache.md" >}}), [security.md]({{< relref "/docs/security.md" >}}) | Recovery files, cache pruning, rsync cleanup |
+| [burstgroup.md]({{< relref "/docs/burstgroup.md" >}}) | States kept when rating; chosen winner in Keep Top Two; removed a known limit that build 483 had fixed |
+| [viewer-architecture.md]({{< relref "/docs/viewer-architecture.md" >}}), [concurrency.md]({{< relref "/docs/concurrency.md" >}}) | RC-03 fixed; RC-04 still open |
+| [aiinrawcull.md]({{< relref "/docs/ai/aiinrawcull.md" >}}), [airuntime.md]({{< relref "/docs/ai/airuntime.md" >}}), [full-review.md]({{< relref "/docs/ai/full-review.md" >}}), [rawcullai.md]({{< relref "/docs/ai/rawcullai.md" >}}) | Model file check, Qwen lifetime and queue, Review inputs, packaging steps |
+| [closeups.md]({{< relref "/docs/closeups.md" >}}), [mcp.md]({{< relref "/docs/mcp.md" >}}), [xmpsidecarkit.md]({{< relref "/docs/packages/xmpsidecarkit.md" >}}) | Single eye; follow-up records; **Copy Anyway** |
+| [internal API]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}), [developer guide]({{< relref "/docs/apidocs/rawcullapidoc.md" >}}) | New recovery entry point, errors, troubleshooting, smoke count |
+| [newfeatures.md]({{< relref "/docs/newfeatures.md" >}}) | Fixes in build 487, RC findings, SAM 3 pack |
+| [code-complexity.md]({{< relref "/docs/code-complexity.md" >}}) | `SimilarityScoringModel` sizes; the other measurements were not repeated |
+| [_index.md]({{< relref "/docs/_index.md" >}}) | *What is new in 3.5.4*; baseline moved to build 487 |
+
+**Baseline.** `data/documentation-review.json` now records build 487 at 55f630d6, with the previous commit fff584d1, the unchanged 25 pins and a fresh hash for every page. The watch paths are unchanged. Pages not edited for this build are marked delta-verified and keep their content and `lastmod`. XMPSidecarKit keeps its package revision as `reviewed_commit`.
 
 ## 3.5.4 build 486 review
 
@@ -439,21 +471,23 @@ The site has 39 technical pages and four site pages. The new page is [Code Compl
 
 ## Open source findings
 
-These are limits in the application source. They were recorded at commit 6f2fc03e, build 472, and rechecked at 3.5.3 build 478, where all remained open; RC-02 has been fixed since, see below; RC-06 is narrower, see the 3.5.3 section above. They are listed so that the guides do not describe intended behavior as actual behavior. RC numbers refer to the app's own [3.4.9 engineering review](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/Docs/review349.md). Every item was checked by reading the source. DOC-01 was also reproduced by a failing test before it was fixed; the others were not reproduced at run time.
+These are limits in the application source. They were recorded at commit 6f2fc03e, build 472, and rechecked at 3.5.3 build 478, where all remained open; RC-02, RC-03 and RC-07 have been fixed since, see below; the other four RC findings were checked again at build 487 and are still open; RC-06 is narrower, see the 3.5.3 section above. They are listed so that the guides do not describe intended behavior as actual behavior. RC numbers refer to the app's own [3.4.9 engineering review](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/Docs/review349.md). Every item was checked by reading the source. DOC-01 was also reproduced by a failing test before it was fixed; the others were not reproduced at run time.
 
 | ID | What happens | Where | The rule it breaks |
 | --- | --- | --- | --- |
-| RC-03 | Reloading one comparison pane can discard a bulk load that other panes still need. | [ComparisonSessionModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/ComparisonSessionModel.swift) | Match the unit of invalidation to the unit of publication |
 | RC-04 | A late focus result can restore the previous group's images. | [ComparisonSessionModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/ComparisonSessionModel.swift) | Publish only the fields the work produced |
 | RC-05 | The rsync details table drops its last 11 records, including failure diagnostics. | [DetailsView](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/OutputViews/DetailsView.swift) | Filter by meaning, not by count |
 | RC-06 | The burst workspace builds a catalog-wide lookup several times per update. The cost is unmeasured. Still open in 3.5.3. | [BurstCullingWorkspaceView](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift) | Derive once, then reuse |
 | RC-01 | A thumbnail request for size 0 could be answered by a cached 200 px image. No caller passes 0. | [ThumbnailLoader](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Actors/ThumbnailLoader.swift) | Resolve defaults before choosing a path |
-| RC-07 | The similarity comparator orders the anchor before itself. | [CatalogController+Loading](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/CatalogController+Loading.swift) | A sort predicate must be a strict weak ordering |
 | DOC-02 | `FocusMaskAnalysisResolutionPolicy.calibrationScaled` is tested but no view calls it. A mask drawn from an image of another size uses a threshold calibrated near 1616 px. | [FocusMaskTypes](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/FocusandSharpness/FocusMaskTypes.swift) | A threshold is valid only at the scale where it was measured |
 | DOC-03 | The subject-mask stores, repository and segmentation service are rebuilt with the SAM provider, and no feature reads them. `upsertBurstWinnerOverride` has no app caller. | [RawCullAIModelRuntime](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift), [CullingModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/CullingModel.swift) | Remove or reconnect what a retired feature left behind |
 | DOC-04 | Several labels still say “Deep Review” or “Combined Review”, for example in AI settings and the subject-outline help. | [AISettingsTab](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/Settings/AISettingsTab.swift), [SubjectOutlineControlsView](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/FocusPeek/SubjectOutlineControlsView.swift) | Rename visible text together with the feature |
 
 ### Fixed after the main review
+
+**RC-03.** Reloading one comparison pane advanced a revision for the whole session, so a running bulk load was discarded for the other panes too. The rule it broke: match the unit of invalidation to the unit of publication. Commit [72b0126a](https://github.com/rsyncOSX/RawCull/commit/72b0126a2b76a394a8808a60875601852ad993df) keeps the bulk result for every file that was not reloaded. See [Viewer Architecture]({{< relref "/docs/viewer-architecture.md" >}}#comparison-publication-has-a-known-gap).
+
+**RC-07.** The similarity comparator ordered the anchor before itself. The rule it broke: a sort predicate must be a strict weak ordering. Fixed in [7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e).
 
 **RC-02.** Reviewed and deferred marks shared the burst snapshot. Its file name was the Base64 of the catalog path, too long for paths of about 188 bytes or more, the failed save was discarded, and Delete Cache and reindexing removed the marks. The rule it broke: keep decisions apart from derived data, and report failed saves. Commit [5fe2e055](https://github.com/rsyncOSX/RawCull/commit/5fe2e055175885cb57bd5b0ca54bdf229540ce48) stores the marks with the ratings. See [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#review-marks).
 

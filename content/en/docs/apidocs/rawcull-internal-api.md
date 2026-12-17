@@ -2,16 +2,16 @@
 author = "Thomas Evensen"
 title = "RawCull Internal Swift API"
 date = "2026-10-22"
-lastmod = "2026-12-16"
+lastmod = "2026-12-17"
 description = "Application-internal catalog, culling, preview, scoring, similarity, AI, persistence and copy method contracts."
 weight = 25
 mermaid = true
 
-reviewed_commit = "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
+reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
 reviewed_version = "3.5.4"
-reviewed_build = 486
-reviewed_on = "2026-12-16"
-review_scope = "Checked against 3.5.4 build 486 at fff584d1: SoftFrameCheck and the burst batch status. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after scoring. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scoring properties. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
+reviewed_build = 487
+reviewed_on = "2026-12-17"
+review_scope = "Checked against 3.5.4 build 487 at 55f630d6: recovery, rating state, batched indexing and the model file check. Before that: Checked against 3.5.4 build 486 at fff584d1: SoftFrameCheck and the burst batch status. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after scoring. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scoring properties. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
 +++
 
 # RawCull Internal Swift API
@@ -69,7 +69,7 @@ Source: [CullingController+Ratings.swift](https://github.com/rsyncOSX/RawCull/bl
 | Function | Request | Response and effects |
 |---|---|---|
 | `updateRating(for:rating:)` | One `FileItem` or an array, integer rating | Updates saved decisions for the selected catalog and refreshes derived UI state. No selected catalog means no mutation. |
-| `updateRatingAndAdvance(for:rating:in:)` | File, rating, explicit ordered list | Rates the file, marks an active comparison group reviewed, and selects the next item when present. |
+| `updateRatingAndAdvance(for:rating:in:)` | File, rating, explicit ordered list | Rates the file, marks an active comparison group reviewed if it is still open (build 487), and selects the next item when present. |
 | `rating(for:) -> Int?` | File | Returns explicit cached rating or nil. |
 | `getRating(for:) -> Int` | File | Returns rating or zero; this collapses unrated and explicit zero for display. |
 | `extractTaggedfilenames() -> [String]` | Current catalog and active scope | Returns stored names rated at least 2 within `activeCatalogFiles`. |
@@ -77,7 +77,8 @@ Source: [CullingController+Ratings.swift](https://github.com/rsyncOSX/RawCull/bl
 | `ensureLoaded() async -> Bool` | None, on `CullingModel` | Loads the store if necessary; false indicates loading did not succeed. |
 | `flushPersistence() async -> Bool` | None, on `CullingModel` | Immediately persists pending changes; true also covers an already clean store. |
 | `retryCullingPersistence() async -> Bool` | None, on `CullingController` | Retries loading or saving and restores presentation after successful load recovery. |
-| `archiveCullingStoreAndReset() async -> Bool` | None, on `CullingController` | Archives a damaged store before resetting; subsequent save can still fail. This is a recovery action, not normal loading. |
+| `archiveCullingStoreAndReset() async -> Bool` | None, on `CullingController` | Archives a damaged store before resetting; subsequent save can still fail. This is a recovery action, not normal loading. Since build 487 it keeps a copy of the backup. |
+| `archiveCullingStoreAndRestoreBackup() async -> Bool` | None, on `CullingController` | Since build 487. Archives a damaged store and continues with the backup. Offer it only when `CullingModel.hasRestorableBackup` is true. |
 | `clearCurrentCatalogCullingState()` / `clearAllCullingState()` | Current catalog / all stored catalogs | Clears saved culling state at the indicated scope; expose through the app's explicit user action. |
 
 Rating conventions: `-1` means rejected; `.keepers` filters explicit `0`; star filters use `2...5`. A nil stored rating is distinct from explicit zero, even though `getRating` displays both as zero. Do not invent a one-star convention.
@@ -159,7 +160,7 @@ Source: [RawCullSimilarityFeature.swift](https://github.com/rsyncOSX/RawCull/blo
 | Function | Request | Response and effects |
 |---|---|---|
 | `hydrateCatalog(_:) async -> Bool` | `RawCullSimilarityCatalogHydrationRequest` | Loads compatible cached artifacts for a catalog identity; false covers rejected or obsolete hydration. |
-| `indexCurrentCatalog(forceRefresh:) async` | Optional refresh flag, default false | Builds similarity artifacts for the current application scope. Read feature indexing progress and capability. |
+| `indexCurrentCatalog(forceRefresh:) async` | Optional refresh flag, default false | Builds similarity artifacts for the current application scope. Read feature indexing progress and capability. Since build 487 results are saved and published in batches of 64 photos, so a cancel loses at most one batch; a backend that needs a homogeneous batch still runs as one. A request with nothing to index leaves a running one alone. |
 | `hasCompleteIndex(for:) -> Bool` | Files | Reports coverage; does not perform indexing. |
 | `search(for:) async` | Natural-language query | Ranks admitted files with compatible cached CLIP artifacts and applies result selection to the application. Blank text clears search. |
 | `resultEvidence(for:)` | File ID | Optional rank and score for CLIP results. Rank is one-based; score is not a calibrated probability. |
@@ -191,7 +192,7 @@ Source: [BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/Raw
 | `burstAnalysisOrderedFiles() -> [FileItem]` | Selection, star filter and active scope | Returns the analysis target sorted by capture date, then filename. |
 | `restoreExistingFullCatalogBurstAnalysis() async -> Bool` | Current catalog | Attempts to restore full-catalog analysis; inspect returned success. |
 | `keepBestInGroup(from:)` | Group files | When admitted, rates the winner 3 and leaves the others unchanged, captures undo and marks a decision applied. Winner preference is manual override, recommendation, sharpest file, then first file. |
-| `keepTopTwoInGroup(from:)` | Group files | When admitted, rates first 3 and second 2 and leaves the others unchanged, with undo capture. |
+| `keepTopTwoInGroup(from:)` | Group files | When admitted, rates first 3 and second 2 and leaves the others unchanged, with undo capture. A manual winner comes first (build 487). |
 | `compareBurstGroup(_:startingAt:)` | Group files, optional member ID | Opens group comparison, at the given frame when it belongs to the group. |
 | `undoLastBurstAction()` | None | Restores the most recently captured burst action. |
 | `markBurstGroupReviewed(groupID:)` / `deferBurstGroup(groupID:)` | Group ID | Updates review-queue state and saves the mark with the ratings. |
@@ -279,7 +280,7 @@ Source: [RawCullAIModelDownloadsModel.swift](https://github.com/rsyncOSX/RawCull
 |---|---|---|
 | `refresh() async` | None, on downloads model | Refreshes installation states and applies managed locations to the configured consumer. |
 | `acceptModelLicence(for:) async` | `RawCullAIModelDownloadID` | Records acceptance through coordinator; errors become failed download state. |
-| `startModelDownload(_:)` | Model ID | Starts only when the current state admits download and no conflicting task/removal exists. Returns before download completes. |
+| `startModelDownload(_:)` | Model ID | Starts only when the current state admits download and no conflicting task/removal exists. Returns before download completes. Since build 487 the files are checked against pinned hashes before the model counts as installed. |
 | `cancelModelDownload(_:)` | Model ID | Requests download cancellation. |
 | `removeManagedModel(_:) async` | Model ID | Removes an idle managed model and refreshes capability state. |
 | `SettingsViewModel.ensureLoaded() async` | None | Ensures settings loading has been attempted. |

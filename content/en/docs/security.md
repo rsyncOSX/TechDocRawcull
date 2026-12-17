@@ -2,16 +2,16 @@
 author = "Thomas Evensen"
 title = "Security-Scoped URLs"
 date = "2026-02-05"
-lastmod = "2026-12-09"
+lastmod = "2026-12-17"
 tags = ["security", "sandbox", "bookmarks"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
+reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
 reviewed_version = "3.5.4"
-reviewed_build = 486
-reviewed_on = "2026-12-16"
-review_scope = "Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: eye state retains catalog access the same way as the face loader; content as reviewed at build 478."
+reviewed_build = 487
+reviewed_on = "2026-12-17"
+review_scope = "Checked against 3.5.4 build 487 at 55f630d6: rsync cleanup after the process has ended. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: eye state retains catalog access the same way as the face loader; content as reviewed at build 478."
 +++
 
 # Security-Scoped URLs
@@ -108,7 +108,7 @@ The owner is the component that records a successful start and is therefore resp
 | Active catalog | `CatalogLifecycleCoordinator` and retained `RawCullCatalogGrant` | `startSecurityScopedAccess(for:)` before catalog work | Final grant release after session and retained workers finish | A failed start is not recorded. Switching first flushes culling persistence; a failed flush retains the old catalog and scope. |
 | Directory scan | `ScanFiles.scanFiles` | Local `startAccessingSecurityScopedResource()` | `defer`, but only when the local start returned `true` | `defer` covers success, thrown filesystem errors, cancellation, and early return. The view model's broader scope is not stopped. |
 | Selected JPG export | `FileOperationsModel.startSelectedJPGExtraction` | Start the chosen destination immediately before creating `ExtractAndSaveJPGs` | On return from `extractAndSavejpgs()`, before publishing completion or failure UI | Failed destination start aborts without a stop. Per-file failures are collected; the operation-level stop still runs after the actor returns. Source reads retain catalog grants for the operation lifetime. |
-| rsync copy | `ExecuteCopyFiles` | Start the selected catalog URL, then resolve and start `destBookmark` | Idempotent `cleanup()` after normal completion, close/cancel, startup failure, launch failure, or deinit | There is no direct-path fallback. If destination setup fails, cleanup stops the already-started source. `didCleanUp` prevents duplicate stops and include-file removal. |
+| rsync copy | `ExecuteCopyFiles` | Start the selected catalog URL, then resolve and start `destBookmark` | Idempotent `cleanup()` after normal completion, close/cancel (since build 487 once rsync has ended), startup failure, launch failure, or deinit | There is no direct-path fallback. If destination setup fails, cleanup stops the already-started source. `didCleanUp` prevents duplicate stops and include-file removal. |
 | AI indexing | Active catalog (`CatalogLifecycleCoordinator`) | No per-file start; indexing borrows the selected directory scope | No per-file stop | Index cancellation stops AI work. Catalog cancellation/change releases the session grant; workers release their retained grants when they exit. |
 | Semantic query | None for ranking; active catalog remains open for follow-on actions | No start; ranking reads hydrated in-memory artifacts | No stop | Query cancellation discards query work. Any subsequent preview/export uses the appropriate catalog or export scope. |
 
@@ -225,7 +225,9 @@ sandbox.
 
 `cleanup()` finishes the progress stream, releases both access values, clears process references, and is guarded by `didCleanUp` so multiple termination paths are safe.
 
-`close()` sets `isClosing`, cancels the process, and calls cleanup. Normal
+`close()` sets `isClosing` and cancels the process. Since build 487 cleanup then waits for the
+process to end, and the object keeps itself and both scopes alive until it does. Without a running process,
+cleanup runs at once. Normal
 termination constructs a `CopyDataResult` containing the output, typed outcome,
 and immutable `CopyOperation` source/destination snapshot, invokes completion,
 and then cleans up. There is no timing-delay dependency in the completion path.

@@ -2,16 +2,16 @@
 author = "Thomas Evensen"
 title = "Viewer Architecture and Keyboard Ownership"
 date = "2026-10-22"
-lastmod = "2026-12-10"
+lastmod = "2026-12-17"
 description = "Trace loupe, zoom, burst, comparison and AI presentation through sessions, task owners, shared geometry and keyboard routing."
 weight = 15
 mermaid = true
 
-reviewed_commit = "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
+reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
 reviewed_version = "3.5.4"
-reviewed_build = 486
-reviewed_on = "2026-12-16"
-review_scope = "Checked against 3.5.4 build 486 at fff584d1: the burst keys C and V. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the face strip's eye badge loads in the strip's existing keyed task; sessions and key routing are unchanged."
+reviewed_build = 487
+reviewed_on = "2026-12-17"
+review_scope = "Checked against 3.5.4 build 487 at 55f630d6: RC-03 fixed. Before that: Checked against 3.5.4 build 486 at fff584d1: the burst keys C and V. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the face strip's eye badge loads in the strip's existing keyed task; sessions and key routing are unchanged."
 +++
 
 # Viewer Architecture and Keyboard Ownership
@@ -145,21 +145,22 @@ lens overlay and nothing else. [CombinedReviewLayouts](https://github.com/rsyncO
 
 ## Comparison publication has a known gap
 
-`ComparisonSessionModel` uses one revision counter, `imageMutationRevision`, for
-three kinds of work. It is worth studying because main-actor isolation does not
-help here. Every step is serialized, and the result can still be wrong.
+`ComparisonSessionModel` is worth studying because main-actor isolation does not
+help here. Every step is serialized, and the result can still be wrong. Two
+cases were known; build 487 fixed the first.
 
-- **Reload against bulk load.** Reloading pane A advances the revision. A bulk
-  load that is still running then fails its revision check and discards images
-  for panes B and C too.
-- **Focus against bulk load.** A bulk load does *not* advance the revision. Focus
-  regeneration captures the whole `imageStates` dictionary at its start and
-  publishes the whole dictionary at its end. If a new group loads in between, a
-  late focus result can put the old group's images back.
+- **Reload against bulk load (fixed).** Reloading pane A used to make a running bulk
+  load fail its revision check and discard the images for panes B and C too. The model
+  now records the files reloaded during the bulk load (`reloadedDuringBulkLoad`). The
+  bulk result is published for every other file ([72b0126a](https://github.com/rsyncOSX/RawCull/commit/72b0126a2b76a394a8808a60875601852ad993df)).
+- **Focus against bulk load (open).** A bulk load does not advance
+  `imageMutationRevision`. Focus regeneration captures the whole `imageStates`
+  dictionary at its start and publishes the whole dictionary at its end. If a new group
+  loads in between, a late focus result can put the old group's images back.
 
 The lesson is that the unit of publication should match the unit of invalidation.
-Per-file revisions, and merging only the fields that the work produced, would
-close both gaps. See [open source findings]({{< relref "update.md" >}}#open-source-findings).
+The fix tracks invalidation per file. Merging only the fields that focus work
+produced would close the second gap. See [open source findings]({{< relref "update.md" >}}#open-source-findings).
 [ComparisonSessionModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/ComparisonSessionModel.swift)
 
 ## Shared geometry keeps overlays registered

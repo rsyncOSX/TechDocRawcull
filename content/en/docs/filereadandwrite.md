@@ -3,13 +3,13 @@ title: File Read and Write Reference
 description: Files, folders, and persistent data touched by RawCull
 weight: 70
 mermaid: true
-lastmod: 2026-12-15
+lastmod: 2026-12-17
 
-reviewed_commit: "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
+reviewed_commit: "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
 reviewed_version: "3.5.4"
-reviewed_build: 486
-reviewed_on: "2026-12-16"
-review_scope: "Checked against 3.5.4 build 486 at fff584d1: the soft-frame cache. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b."
+reviewed_build: 487
+reviewed_on: "2026-12-17"
+review_scope: "Checked against 3.5.4 build 487 at 55f630d6: recovery files, pruning and rsync cleanup. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame cache. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b."
 ---
 
 # File Read and Write Reference
@@ -28,7 +28,7 @@ changing sandbox access, cache locations, persistence, or export behavior.
 | App Support `settings.json`                        | Read/write                               | `SettingsViewModel`, `SettingsFileWriter`                            |
 | App Support analysis artifacts and burst snapshots | Read/write/delete                        | `PerFileAnalysisArtifactStore`, `BurstAnalysisCache`                 |
 | App Support AI models and licence acceptance       | Read/write                               | AI model download/resource and licence services                      |
-| Thumbnail cache directory                          | Read/write/delete                        | `DiskCacheManager`                                                   |
+| Thumbnail cache directory                          | Read/write/prune/delete                  | `DiskCacheManager`                                                   |
 | Full-size JPEG preview cache                       | Read/write/prune                         | `FullSizeJPGDiskCache`, `ZoomPreviewHandler`                         |
 | Subject-mask cache                                 | Created at launch                        | PhotoAIKit stores configured by `RawCullAIModelRuntime`. Review keeps its own masks, and no feature reads this cache at this revision. |
 | Face evidence cache                                | Read/write/prune                         | `FaceEvidenceCache`, used by close-ups and People Ranking            |
@@ -74,19 +74,22 @@ Important files:
 | `savedfiles.json`                     | Ratings, burst review marks, sharpness/saliency persistence, and manual burst winner overrides |
 | `savedfiles.backup.json`              | Atomic backup of the previous valid saved-file store before replacement              |
 | `savedfiles-corrupt-<timestamp>.json` | User-approved archive of a store that failed decoding                                |
+| `savedfiles-backup-<timestamp>.json`  | Copy of the backup, made before a reset (build 487)                                  |
+| `settings-corrupt-<timestamp>.json`   | Copy of settings that could not be loaded, made before the next save (build 487)     |
 | `settings.json`                       | Thumbnail, cache, scoring, and focus-mask settings                                   |
 | `AnalysisArtifacts/Similarity/`       | Per-file, descriptor-valid Vision/CLIP similarity artifacts                          |
 | `AnalysisArtifacts/CombinedReview/`   | Review runs, stage artifacts and retained inputs                                     |
 | `BurstAnalysis/`                      | Derived catalog snapshots containing grouping, ranking, artifacts, and a copy of the review marks |
 | `Models/`                             | Installed AI model bundles grouped by model identity                                 |
-| `ModelLicenceAcceptances.json`        | Recorded model-licence acceptance state                                              |
+| `ModelLicenceAcceptances.json`        | Recorded model-licence acceptance state; since build 487 a damaged file is renamed with `.damaged` and the licence is asked for again |
 | `CopyLists/`                          | Operation-unique NUL-separated rsync include lists, removed during cleanup           |
 
 `savedfiles.json` is written atomically after the old data is copied atomically
 to `savedfiles.backup.json`. A decode failure is surfaced to the UI; rating
 mutations are blocked until the user retries or explicitly archives the damaged
 store. `settings.json`, per-file artifacts, and burst snapshots also use atomic
-replacement. Saving an empty culling store removes the backup first and then the
+replacement. When a readable backup with records exists, the alert also offers
+**Restore Backup** (build 487). Saving an empty culling store removes the backup first and then the
 active file, so a failure in between leaves the active store available for retry.
 Burst-analysis validity is checked against file metadata,
 descriptors, artifact digest, and algorithm/signature versions before reuse.
@@ -102,6 +105,9 @@ identifier. They are performance data, not source-of-truth data.
 | Full-size JPEG disk cache            | Stores larger embedded JPEG previews for zoom                                                                      |
 | Subject-mask cache                   | Segmentation mask store kept ready by the model runtime                                                            |
 | Face evidence                        | Human face geometry and detail for close-ups, pruned after 30 days                                                 |
+
+Since build 487 thumbnail and full-size entries that have not been used for 30 days are
+removed in the background, once per launch. See [Cache System]({{< relref "cache.md" >}}#disk-caches).
 
 Deleting these directories should only make RawCull slower until they are rebuilt.
 The **Delete Cache** action in Settings is wider than that. It also clears burst
@@ -165,7 +171,10 @@ Startup returns a typed `CopyStartupFailure` for unavailable arguments, missing
 model state, an empty selection, Application Support/include-list failures,
 security-scope failures, and process-launch failures. All failure paths call the
 same idempotent cleanup used by completion, cancellation, `close()`, and
-deinitialization. Cleanup finishes the progress stream, stops both acquired
+deinitialization. Since build 487 `close()` only cancels a running rsync; cleanup waits until
+the process has ended, because it may still be reading and writing. Arguments without the two
+expected empty path slots are refused, so rsync never gets a path RawCull did not choose.
+Cleanup finishes the progress stream, stops both acquired
 scopes exactly once, removes only this operation's include-list file, and
 releases process handlers.
 
@@ -258,6 +267,10 @@ recovery, `restoreCullingPresentation()` rebuilds rating lookups, valid scores,
 filters and selection. Archive/reset also refreshes the UI when the subsequent
 write fails, because the in-memory store has already changed. Failed saves remain
 dirty. Rating edits refresh `dateTagged`, including edits of existing records.
+Since build 487 a failed load also checks the backup (`hasRestorableBackup`).
+`archiveCorruptStoreAndRestoreBackup()` archives the damaged store and continues with the backup,
+which may lack the latest changes. A reset first copies the backup, because saving the
+empty store deletes it.
 See [CullingModel.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/CullingModel.swift), [CullingController+Ratings.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/CullingController+Ratings.swift) and
 [RawCullTests/ReviewPersistenceTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/ReviewPersistenceTests.swift).
 
@@ -270,6 +283,7 @@ restored item. See [CatalogController+Sharpness.swift](https://github.com/rsyncO
 Settings failures are represented separately by `SettingsPersistenceFailure`
 with `.load` or `.save`. `SettingsView` exposes the failure and retry/dismiss
 controls; a missing settings file uses defaults without reporting corruption.
+Since build 487 the first save after a failed load copies the unreadable file before replacing it.
 See [RawCullTests/SettingsPersistenceTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/SettingsPersistenceTests.swift).
 
 ## Embedded export is independent of display preview

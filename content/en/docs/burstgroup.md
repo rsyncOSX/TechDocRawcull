@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Burst Groups"
 date = "2026-07-15"
-lastmod = "2026-12-16"
+lastmod = "2026-12-17"
 weight = 45
 tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
+reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
 reviewed_version = "3.5.4"
-reviewed_build = 486
-reviewed_on = "2026-12-16"
-review_scope = "Checked against 3.5.4 build 486 at fff584d1: the soft-frame check and the AI assessment card's closing message. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after Re-score and the Possibly soft comparison. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scores in the ranking, the Possibly soft badge and the snapshot signature. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
+reviewed_build = 487
+reviewed_on = "2026-12-17"
+review_scope = "Checked against 3.5.4 build 487 at 55f630d6: states kept when rating, and the chosen winner in Keep Top Two. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check and the AI assessment card's closing message. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after Re-score and the Possibly soft comparison. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scores in the ranking, the Possibly soft badge and the snapshot signature. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
 +++
 
 # Burst Groups
@@ -518,13 +518,12 @@ persisted using a catalog-and-membership `BurstGroupSignature`, so they can be
 restored after a threshold change even if numeric group IDs change. Unsaved
 marks in memory win over states read from disk, including an unsaved *un*-mark.
 
-> **Known limit.** Review states share the burst snapshot file with derived scores.
-> Deleting cache data therefore also deletes reviewed and deferred marks. The
-> snapshot filename is the Base64 of the whole catalog path, so a path of about
-> 188 bytes or more exceeds the 255-byte filename limit and cannot be saved.
-> `BurstAnalysisCoordinator.save(_:catalog:)` discards that failure. Ratings are
-> stored separately and are not affected. See
-> [open source findings]({{< relref "update.md" >}}#open-source-findings).
+Since build 483 the marks are saved with the ratings, not only in the burst snapshot;
+see [Review Marks](#review-marks).
+
+Rating a frame in an open burst marks it reviewed. Since build 487 a state that the
+photographer chose is kept: an applied decision, a manual winner or a deferral
+(`markBurstGroupReviewedIfOpen`).
 
 ## Manual Winner Overrides
 
@@ -551,7 +550,7 @@ selected file, recalculates second place, and sets `.manualWinnerOverride`.
 | Action                   | Method                                                 | Effect                                                                                |
 | ------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
 | Keep best                | `keepBestInGroup`                                      | On a safe result, rate the stored manual winner or the recommendation 3 stars; every other rating is left unchanged |
-| Keep top two             | `keepTopTwoInGroup`                                    | On a safe result, rate first ranked candidate 3 stars and second 2 stars; every other rating is left unchanged |
+| Keep top two             | `keepTopTwoInGroup`                                    | On a safe result, rate first ranked candidate 3 stars and second 2 stars; a stored manual winner takes first place (build 487). Every other rating is left unchanged |
 | Open group               | `compareBurstGroup`                                    | Open the workspace with up to four ranked comparison IDs                              |
 | Previous/next open burst | `openAdjacentOpenBurstGroup(from:by:)`                 | Open the nearest burst in the active scope that is not reviewed or deferred; review state unchanged |
 | Toggle reviewed/deferred | `toggleBurstGroupReviewed`, `toggleBurstGroupDeferred` | Persist or clear the explicit review state                                            |

@@ -2,18 +2,18 @@
 author = "Thomas Evensen"
 title = "Concurrency"
 date = "2026-08-21"
-lastmod = "2026-12-16"
+lastmod = "2026-12-17"
 tags = ["concurrency", "actors", "swift"]
 categories = ["technical details"]
 mermaid = true
 weight = 35
 slug = "concurrency-revised"
 
-reviewed_commit = "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
+reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
 reviewed_version = "3.5.4"
-reviewed_build = 486
-reviewed_on = "2026-12-16"
-review_scope = "Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: the outline pass of SharpnessScoringModel. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks added to the CullingModel row. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: ownership table split for SimilarityBurstGroupingModel and the removed forwarding API; the rest as reviewed at 2c0c483b."
+reviewed_build = 487
+reviewed_on = "2026-12-17"
+review_scope = "Checked against 3.5.4 build 487 at 55f630d6: the fixed comparison reload. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: the outline pass of SharpnessScoringModel. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks added to the CullingModel row. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: ownership table split for SimilarityBurstGroupingModel and the removed forwarding API; the rest as reviewed at 2c0c483b."
 +++
 
 # Concurrency
@@ -332,8 +332,8 @@ because it would wait for a lease it holds. A task-local owner marks that case. 
 
 Main-actor and actor isolation prevent data races. They do not prevent a *stale
 publication*. `ComparisonSessionModel` is the example to study: all of its methods
-run on the main actor, and two of them can still overwrite each other's results
-after an `await`. The [viewer guide]({{< relref "viewer-architecture.md" >}}#comparison-publication-has-a-known-gap)
+run on the main actor, and a late focus result can still replace the images of a newer
+group after an `await`. Build 487 fixed a second case, a reload that discarded a bulk load. The [viewer guide]({{< relref "viewer-architecture.md" >}}#comparison-publication-has-a-known-gap)
 walks through both cases. Ask two questions at every `await`: what could have
 changed while I was suspended, and does my guard cover exactly that?
 

@@ -3,18 +3,18 @@ author = "Thomas Evensen"
 title = "RawCull Roadmap and Competition"
 linkTitle = "Roadmap and Competition"
 date = "2026-09-01"
-lastmod = "2026-12-16"
+lastmod = "2026-12-17"
 description = "What to build next in RawCull and why, every open task, how RawCull compares with the five main culling applications, and everything that is completed."
 tags = ["roadmap", "features", "tasks", "culling", "ai", "competition", "xmp", "faces", "mcp"]
 categories = ["technical details"]
 weight = 55
 aliases = ["/docs/newfeatures/newfeatures/", "/docs/open-tasks/"]
 
-reviewed_commit = "fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5"
+reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
 reviewed_version = "3.5.4"
-reviewed_build = 486
-reviewed_on = "2026-12-16"
-review_scope = "Checked against 3.5.4 build 486 at fff584d1: the soft-frame check moved to done. Before that: Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484."
+reviewed_build = 487
+reviewed_on = "2026-12-17"
+review_scope = "Checked against 3.5.4 build 487 at 55f630d6: RC-03 and RC-07 moved to done, the other four RC findings checked again, a new SAM 3 pack now needs an app build, and the fixes from the 17 December code review added. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check moved to done. Before that: Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484."
 +++
 
 # RawCull Roadmap and Competition
@@ -26,7 +26,9 @@ applications, and collects everything finished under [Completed](#completed).
 **In short**
 
 - **Next:** judge the new [soft-frame check](#next-soft-frame-check-in-burst-review) on more
-  photos. It is in build 486, for the burst on screen and for many bursts.
+  photos. It came in build 486, for the burst on screen and for many bursts.
+- **Latest build:** 487 adds no new features. It fixes the confirmed findings of a
+  [code review](#fixes-in-build-487), mostly in recovery, copying and caching.
 - **Then stand out:** [Focus Landing](#new-focus-landing) says whether the camera focused on
   the animal, beside it, or not at all. No such function was found on the competitor pages
   read for this review.
@@ -56,7 +58,7 @@ Two small jobs come first, because rank 1 to 3 build on them:
 1. **Try outline scoring in the running app**, following the
    [TestFlight plan](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/OutlineTestPlan.md).
    Part 3, whether the labels are useful, decides how prominent rank 1 may be.
-2. **Fix the quick bugs** RC-05, RC-07, RC-01 and the small RC-04 fix
+2. **Fix the quick bugs** RC-05, RC-01 and the small RC-04 fix
    ([details](#bugs-from-the-349-review)).
 
 A **real Capture One XMP round trip**, a check of the three Review presets on 20 real
@@ -75,7 +77,7 @@ below good ones 98 % of the time on two sets, against 82 % and 45 % for the stan
 | **Possibly soft** showed in the grid and the comparison view, not in the burst filmstrip or beside the main burst image | The hint was missing on the screen where the burst is decided |
 | Scoring a selection clears all other scores | Checking one burst cost the scores of the rest |
 
-**What is built.** Build 486 has a **Check for Soft Frames** button on the
+**What is built.** Since build 486 there is a **Check for Soft Frames** button on the
 burst screen ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)), and a card in **Burst Groups** for the closest calls or all
 bursts ([d449e8ae](https://github.com/rsyncOSX/RawCull/commit/d449e8ae)). What they do is described in
 [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames).
@@ -260,10 +262,10 @@ The original documents are in git history at
 
 **Suggested order**
 
-1. Quick bug fixes: RC-05, RC-07, RC-01, then the small RC-04 fix.
-2. SAM 3 pack: confirm the prompt length, then export and qualify a SAM 3-only pack. It can ship without a new app build.
+1. Quick bug fixes: RC-05, RC-01, then the small RC-04 fix.
+2. SAM 3 pack: confirm the prompt length, then export and qualify a SAM 3-only pack. Since build 487 it needs a new app build, because the app checks the file hashes.
 3. Lint baseline (step 1), then CI (steps 2–3) and the Vision regression test (step 4).
-4. RC-03 with the full RC-04 fix, then RC-06 after measuring.
+4. The full RC-04 fix, then RC-06 after measuring.
 5. Review follow-ups, lint pay-down, coverage and the remaining MCP TestFlight gates as time allows.
 
 Open findings from the documentation reviews are in the
@@ -271,16 +273,17 @@ Open findings from the documentation reviews are in the
 
 ### Bugs from the 3.4.9 review
 
-Reviewed against commit `0513a30e` and checked again in the build 485 source: all six are still open. None of them modifies original photographs. RC-06 is narrower than it was: 3.5.3 removed the burst map's catalog-wide dictionary, but `bestFrameFiles` still builds one.
+Reviewed against commit `0513a30e` and checked again in the build 487 source: RC-03 and RC-07 are [fixed](#fixes-in-build-487), the four below are still open. None of them modifies original photographs. RC-06 is narrower than it was: 3.5.3 removed the burst map's catalog-wide dictionary, but `bestFrameFiles` still builds one.
 
 | Order | ID | Severity | Problem | Fix |
 |---|---|---|---|---|
 | 1 | RC-05 | Medium, most visible | `DetailsView` drops the last 11 lines of rsync output with `dropLast(11)`. A short failed copy shows zero detail rows, and longer failures lose their diagnostics. | Do **not** pass `originalRecords` straight through: `dropLast(11)` hides the `--stats` trailer on success. Keep failure diagnostics apart from rsync output and show them in their own section. Detect the start of the stats block (for example `Number of files:`) instead of counting lines, because openrsync and GNU rsync 3.x print different counts. Extend the real-rsync completion test with a short failure. |
-| 2 | RC-07 | Nit/Low | The similarity sort comparator in `CatalogController+Loading.swift` returns `true` when comparing the anchor with itself, which breaks strict ordering. | `if lhs.id == anchorID { return rhs.id != anchorID }`. Test anchor vs. itself, anchor on each side, and tied distances. |
-| 3 | RC-01 | Nit (API hazard) | `ThumbnailLoader` checks `targetSize <= 200` before resolving a `0` request to the preview size, so a warm 200 px grid image can answer a preview request. No caller passes `0` today. | Compute `resolvedTargetSize(targetSize)` before the grid-cache branch and use it for admission and decoding. Test a `0` request with a warm 200 px cache and a 1,024 px setting. |
-| 4 | RC-04 | Medium | A late focus result can replace the image states of a newer group: `loadImages` never bumps `imageMutationRevision`. Trigger: a focus-setting change, then a group switch before regeneration finishes. | Minimal: at the top of `loadImages`, cancel `focusRegenerationTask` and bump the revision. Full: return focus results keyed by file and merge only focus fields (with RC-03). Also: the `.onChange(of: effectiveFocusConfig)` starts an unstructured `Task {}`. |
-| 5 | RC-03 | Medium, narrow trigger | Reloading one comparison pane bumps the session-wide revision, so an in-flight bulk load is discarded and the other panes keep spinning. The policy test never checks panes B and C. | Keep a `Set<FileItem.ID>` of files reloaded since the bulk load started; if the generation still matches, publish the bulk result for every other file. Also clear `bulkLoadTask` / `bulkLoadGeneration` on rejection. Test both completion orders through the injected image service. |
-| 6 | RC-06 | Low | `BurstCullingWorkspaceView.bestFrameFiles` builds a catalog-wide dictionary on every evaluation, and `files`, `selectedFile` and `closeUpFiles` each evaluate it again. | Measure first. Then filter the catalog once by `Set(rankedIDs)` and order by rank, or reuse an existing ID lookup. Count builds while navigating a small burst in a large catalog. |
+| 2 | RC-01 | Nit (API hazard) | `ThumbnailLoader` checks `targetSize <= 200` before resolving a `0` request to the preview size, so a warm 200 px grid image can answer a preview request. No caller passes `0` today. | Compute `resolvedTargetSize(targetSize)` before the grid-cache branch and use it for admission and decoding. Test a `0` request with a warm 200 px cache and a 1,024 px setting. |
+| 3 | RC-04 | Medium | A late focus result can replace the image states of a newer group: `loadImages` never bumps `imageMutationRevision`. Trigger: a focus-setting change, then a group switch before regeneration finishes. | Minimal: at the top of `loadImages`, cancel `focusRegenerationTask` and bump the revision. Full: return focus results keyed by file and merge only focus fields. Also: the `.onChange(of: effectiveFocusConfig)` starts an unstructured `Task {}`. |
+| 4 | RC-06 | Low | `BurstCullingWorkspaceView.bestFrameFiles` builds a catalog-wide dictionary on every evaluation, and `files`, `selectedFile` and `closeUpFiles` each evaluate it again. | Measure first. Then filter the catalog once by `Set(rankedIDs)` and order by rank, or reuse an existing ID lookup. Count builds while navigating a small burst in a large catalog. |
+
+**To check after build 487.** Unloading an idle Qwen model has no automated test. Not yet tried in the running app: downloading each AI model in a TestFlight build, where
+the new file check runs for real, and cancelling a long similarity indexing run.
 
 **Gap left by RC-02.** After **Delete Saved Files**, a burst snapshot that still exists can restore its copy of the review marks.
 
@@ -311,13 +314,13 @@ Tasks, in order:
    - `make combinedinputstest` and `make combinedselectiontest` (in RawCull-test since build 481) pass with the candidate installed;
    - outline scoring keeps its order: `make soft-frames SOFT_ARGS=--outline` gives the same result or better on the measured cards;
    - record archive SHA-256, source revision, exporter commit and notices as described on the [AI models page]({{< relref "/docs/ai/rawcullai.md" >}}).
-5. **Ship** a new version of the `rawcull-sam3` asset pack.
+5. **Ship** a new version of the `rawcull-sam3` asset pack together with an app build that has its file hashes (`RawCullAIModelFileHashes.swift`). Build 487 removes a downloaded pack whose files differ.
 
 Open questions:
 
-- **Delivery:** confirm in App Store Connect that a new version of an Apple-hosted asset pack reaches existing app builds, and whether it needs App Review.
+- **Delivery:** build 487 cannot install a pack with other files than it was built for. Before a new pack replaces the old one, decide how people on build 487 get the model: a pack under a new name, or an app update first. Confirm in App Store Connect which pack version an existing build receives, and whether a pack needs App Review.
 - **Export:** the in-model cumulative-sum mask must survive Apple's converter and run on the Neural Engine. Only a real export will tell.
-- **Next app build:** update `expectedArchiveSHA256` and the provenance links in `RawCullAIModelDownloadCatalog.swift` (the conversion link still points at coreai-models `bffc38fe`), or `ReleaseMetadataTests` fail.
+- **Next app build:** update `expectedArchiveSHA256`, the hashes in `RawCullAIModelFileHashes.swift` and the provenance links in `RawCullAIModelDownloadCatalog.swift` (the conversion link still points at coreai-models `bffc38fe`), or `ReleaseMetadataTests` fail.
 - **Cached masks:** confirm on a test machine that masks saved with the old model are discarded after the fingerprint changes.
 - **Exporter packages:** the AI models recipe pins `coreai-core 1.0.0b2` / `coreai-torch 0.4.1`; coreai-models `main` uses `1.0.0b3` / `0.4.3` / `coreai-opt 0.4.0`. Recheck exporter options before any re-export.
 
@@ -331,7 +334,7 @@ Possible new model families (each a new model with its own export and qualificat
 
 ### Build, CI and code quality
 
-The 2026-11-21 review scored RawCull about 6.9 / 10, held down by build/CI (4.0), process and history (4.5) and missing coverage. These steps should bring it to about 8. Checked at build 485: there is still no CI workflow, `lint` target, lint baseline, changelog or Vision regression test.
+The 2026-11-21 review scored RawCull about 6.9 / 10, held down by build/CI (4.0), process and history (4.5) and missing coverage. These steps should bring it to about 8. Checked at build 487: there is still no CI workflow, `lint` target, lint baseline, changelog or Vision regression test.
 
 | Step | Task | Size | Done when |
 |---|---|---|---|
@@ -339,7 +342,7 @@ The 2026-11-21 review scored RawCull about 6.9 / 10, held down by build/CI (4.0)
 | 2 | **CI for RawCull.** Self-hosted runner on your Mac (label `xcode-27`, separate macOS user, own repositories only, no fork PRs). `ci.yml` on every PR and push to `main`: `lint`, `verify-ai-import-boundary`, `verify-model-provenance`, `test-scripts`, `test-mcp`, `test-smoke`. `nightly.yml`: `test-full` (Thread Sanitizer), the `RawCull` test plan in parallel 3× in a row, `test-performance` with results stored as an artifact. Require `ci.yml` on `main`. Find out whether the test host runs with `CODE_SIGNING_ALLOWED=NO` (the app uses a team-prefixed app group). Keep release, sharpness, combined-review and MCP-release targets manual. | M | A PR with a deliberate lint error fails, the same PR without it passes, and one nightly run is green. |
 | 3 | **CI for the five packages** (PhotoAIKit, PhotoAnalysisKit, PhotoEvidenceKit, RawCullCore, RawParserKit): `swift build` and `swift test`; PhotoAnalysisKit also with `--sanitize=thread`. A package release needs a green run on its tag. | S | Each package shows a green run on `main`. |
 | 4 | **Vision regression test.** Add `VisionConcurrencyRegressionTests` to `RawCullTests`: `activeProcessorCount × 3` concurrent feature prints through the shared `VisionFeaturePrintBackend` from `RawCullAIModelRuntime` plus the same number of `SharpnessScoringModel` scorings, with `.timeLimit(.minutes(1))`. If it fails on a loaded runner, capture a `sample` before raising the limit. | S | Passes 3 runs in a row in the nightly job. |
-| 7 | **Pay down the baseline**, one PR each: `identifier_name` (281 errors, 209 in tests; rename or add a looser nested `.swiftlint.yml` for `RawCullTests/`, pick one way); `force_unwrapping` in app code first (`CombinedReviewResponse.swift` 6, `ReviewImageSource.swift` 4); `SimilarityScoringModel` is about 780 lines; keep indexing and ranking together. Run `make lint-baseline` after each PR so the baseline only shrinks, and track the error count. | M | 0 errors in `RawCull/`, no app type body over 600 lines. |
+| 7 | **Pay down the baseline**, one PR each: `identifier_name` (281 errors, 209 in tests; rename or add a looser nested `.swiftlint.yml` for `RawCullTests/`, pick one way); `force_unwrapping` in app code first (`CombinedReviewResponse.swift` 6, `ReviewImageSource.swift` 4); `SimilarityScoringModel.swift` is about 810 lines; keep indexing and ranking together. Run `make lint-baseline` after each PR so the baseline only shrinks, and track the error count. | M | 0 errors in `RawCull/`, no app type body over 600 lines. |
 | 8 | **Commit and release hygiene**: imperative commit titles that name the area, and no more "update"; a `commit-msg` hook in `Scripts/hooks/` installed by `make install-hooks`; squash-merge feature branches, one commit per plan step; a `CHANGELOG.md` section per tagged version; write these rules down for contributors. | XS | No "update" commits on `main` since the change; every shipped build has a tag and a changelog entry. |
 | 9 | **Coverage.** Enable code coverage in `RawCull.xctestplan` for the `RawCull` target (keep `test-smoke` without it), collect it nightly. Add `Scripts/CoverageReport.py` (`xcrun xccov view --report --json`, line coverage per `Intelligence/`, `Main/`, `Model/`, `Actors/`, `Views/`) with a `Test*.py`. Measure a week, then set minimums 2 points below for `Intelligence/`, `Main/` and `Model/`. Packages: `swift test --enable-code-coverage`, print the total, no minimum yet. | S | The nightly job publishes per-folder coverage and enforces the three minimums. |
 
@@ -485,6 +488,9 @@ Everything finished, in one place. Changes per release are in the
 
 | Done in | What |
 | --- | --- |
+| Build 487 | Fixes from the 17 December code review, [listed below](#fixes-in-build-487) |
+| Build 487 | **RC-03**: reloading one comparison image no longer discards the load of the others ([72b0126a](https://github.com/rsyncOSX/RawCull/commit/72b0126a2b76a394a8808a60875601852ad993df)) |
+| Build 487 | **RC-07**: the similarity sort no longer orders the anchor before itself ([7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e)) |
 | Build 486 | **Check for Soft Frames** on the burst screen ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)) and for many bursts in **Burst Groups** ([d449e8ae](https://github.com/rsyncOSX/RawCull/commit/d449e8ae)) |
 | Build 486 | The AI assessment card says what a run completed instead of offering **Dismiss** ([9e4a5adb](https://github.com/rsyncOSX/RawCull/commit/9e4a5adbdfaf1a9a7e7e18084849345e5b93230a)) |
 | Build 485 | A grid **Re-score** ranks analysed bursts again, and **Possibly soft** compares current scores ([fbe48962](https://github.com/rsyncOSX/RawCull/commit/fbe48962ab71d7bfb819eabf06f39548b9686e6b)) |
@@ -501,6 +507,25 @@ Everything finished, in one place. Changes per release are in the
 | Review plan of 21 November | Vision phases 2–3 (steps 5–6), the release tag check, `make release-check` and `make analyze`; every Vision request goes through one gate |
 | Contributor rule for `try?` | Enforced by `try_optional_empty_data_fallback` in `.swiftlint.yml` |
 | 15–16 December | Burst-pick agreement and soft-frame ranking measured (below) |
+
+### Fixes in build 487
+
+A code review of the core was checked against the source on 17 December 2026, and the confirmed
+findings were fixed.
+
+| Area | What changed |
+| --- | --- |
+| Saved ratings | When the saved culling data is damaged, RawCull offers **Restore Backup** if a backup exists. Resetting keeps a copy of the backup ([2a9ab979](https://github.com/rsyncOSX/RawCull/commit/2a9ab979cf20ce4138cebbbc094853a0c6a7fc65)). Unreadable settings are set aside before new ones are written ([7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e)) |
+| Copying | If ratings cannot be written to XMP sidecars, nothing is copied until the photographer chooses **Copy Anyway** ([2a9ab979](https://github.com/rsyncOSX/RawCull/commit/2a9ab979cf20ce4138cebbbc094853a0c6a7fc65)). File names with spaces are shown correctly, and folder access is kept until rsync has ended ([7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e)) |
+| Bursts | A winner chosen by hand takes first place in **Keep Top Two** ([2a9ab979](https://github.com/rsyncOSX/RawCull/commit/2a9ab979cf20ce4138cebbbc094853a0c6a7fc65)). Rating a frame no longer clears an applied decision, a chosen winner or a deferral ([72b0126a](https://github.com/rsyncOSX/RawCull/commit/72b0126a2b76a394a8808a60875601852ad993df)) |
+| Indexing | Similarity results are saved 64 photos at a time, so a cancel loses at most one batch ([82e45033](https://github.com/rsyncOSX/RawCull/commit/82e45033c48cbb8a393f0042263f5f6e08ee2e3c)) |
+| Thumbnails and export | Extended-range images get a grid thumbnail, and an early cancel of a JPG export or cache warm-up counts ([72b0126a](https://github.com/rsyncOSX/RawCull/commit/72b0126a2b76a394a8808a60875601852ad993df)) |
+| Disk caches | Entries unused for 30 days are removed, once per launch ([82e45033](https://github.com/rsyncOSX/RawCull/commit/82e45033c48cbb8a393f0042263f5f6e08ee2e3c)) |
+| AI models | Downloaded files are checked against known hashes and removed if they differ, and a model that failed to load can be tried again ([82e45033](https://github.com/rsyncOSX/RawCull/commit/82e45033c48cbb8a393f0042263f5f6e08ee2e3c)). A damaged licence acceptance file leads to a new question ([2a9ab979](https://github.com/rsyncOSX/RawCull/commit/2a9ab979cf20ce4138cebbbc094853a0c6a7fc65)) |
+| Qwen | The model is unloaded after 10 minutes idle, or 30 seconds when memory is short, and requests are served in order ([7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e)) |
+| Review | Comparison text is checked by whole words, so *gazelle* is accepted ([72b0126a](https://github.com/rsyncOSX/RawCull/commit/72b0126a2b76a394a8808a60875601852ad993df)). The active run's inputs are protected from cache removal ([7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e)) |
+| Eye state | A single visible eye is labelled by its side of the face ([7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e)) |
+| MCP | A damaged or newer follow-up record no longer blocks new requests ([82e45033](https://github.com/rsyncOSX/RawCull/commit/82e45033c48cbb8a393f0042263f5f6e08ee2e3c)). File sizes are checked before reading ([7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e)) |
 
 ### What RawCull provides
 

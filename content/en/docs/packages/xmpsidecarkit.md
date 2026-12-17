@@ -3,7 +3,7 @@ author = "Thomas Evensen"
 title = "How XMPSidecarKit Is Constructed"
 linkTitle = "XMPSidecarKit Architecture"
 date = "2026-12-04"
-lastmod = "2026-12-05"
+lastmod = "2026-12-17"
 description = "A detailed guide to XMPSidecarKit's rating values, sidecar naming and format policy, namespace-aware reading, minimal text patching, change detection, atomic apply, exchange state and RawCull integration."
 tags = ["xmp", "ratings", "sidecar", "swift-package", "architecture"]
 categories = ["technical details"]
@@ -12,7 +12,7 @@ weight = 60
 reviewed_commit = "11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3"
 reviewed_version = "1.0.0"
 reviewed_on = "2026-12-13"
-review_scope = "Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: XMPSidecarKit 1.0.0 sources and tests read in full. The integration section describes RawCull at 2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6, the first commit that pins the package, and the banner fix at ee94765614770da0bac0ffa571bef1837f3a5d57. Integration links delta-verified against RawCull 3.5.4 build 481 (2c0c483b): no linked file changed since build 478."
+review_scope = "Checked against 3.5.4 build 487 at 55f630d6: Copy Anyway after a failed sidecar write. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: XMPSidecarKit 1.0.0 sources and tests read in full. The integration section describes RawCull at 2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6, the first commit that pins the package, and the banner fix at ee94765614770da0bac0ffa571bef1837f3a5d57. Integration links delta-verified against RawCull 3.5.4 build 481 (2c0c483b): no linked file changed since build 478."
 +++
 
 # How XMPSidecarKit Is Constructed
@@ -500,6 +500,10 @@ default and remembered (`copyXMPSidecars`, `writeXMPSidecarsBeforeCopy`):
   conflict or a newer sidecar stops before anything is written, and the sheet
   offers **Open Export Ratings to XMP…**, which opens Export once the Copy
   sheet has closed. A dry run never writes sidecars.
+
+  Since build 487 a sidecar that cannot be read or written also stops the copy. The sheet
+  names up to five files and the first error, and **Copy Anyway** copies the photos with the
+  sidecars as they are. The other sidecars were already written ([2a9ab979](https://github.com/rsyncOSX/RawCull/commit/2a9ab979cf20ce4138cebbbc094853a0c6a7fc65)).
 
 ### What stays the same
 
