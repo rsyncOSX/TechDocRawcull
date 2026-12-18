@@ -25,6 +25,7 @@ Use **Review** to inspect selected or tagged photos. Use the burst list to asses
 | --- | --- | --- |
 | Inspect focus, describe a photo or run all Review stages | One to eight selected or tagged images. Focus check is preselected. Review saves a run record and can retain the exact inputs behind a finding. | [Review presets and findings]({{< relref "aiinrawcull.md" >}}) |
 | Compare a burst’s top candidates across the catalog | The recommended and distinct alternate from each eligible ranked group. AI Assessments displays session results. | [Burst groups]({{< relref "/docs/burstgroup.md" >}}) |
+| Assess bursts with Qwen and find soft frames, in the app, from MCP or with the Python scripts | Every frame of a burst checked for soft frames with SAM 3, then the recommended and alternate assessed with Qwen. Which option includes what. | [AI Assessment]({{< relref "aiassessment.md" >}}) |
 | Request an assessment from a desktop AI client | An authorized MCP source job. The consumer reads structured findings under the shared job’s consent and retention rules. | [RawCull MCP]({{< relref "/docs/mcp.md" >}}) |
 | Find similar frames or search by description | Vision or CLIP image artifacts support visual similarity. Text queries require compatible CLIP embeddings. | [CLIP indexing and search]({{< relref "aiinrawcull.md" >}}#how-clip-works-in-rawcull) |
 
