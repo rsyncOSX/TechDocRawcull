@@ -1,16 +1,47 @@
 ---
 title: Documentation Review Record
-description: The 3.5.4 build 491 review, the 3.5.4 build 487 review, the 3.5.4 build 486 review, the 3.5.4 build 485 review, the 3.5.4 build 484 review, the 3.5.4 build 483 review, the 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
+description: The 3.5.4 build 492 review, the 3.5.4 build 491 review, the 3.5.4 build 487 review, the 3.5.4 build 486 review, the 3.5.4 build 485 review, the 3.5.4 build 484 review, the 3.5.4 build 483 review, the 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
 weight: 95
 lastmod: 2026-12-19
-reviewed_commit: "074359db7dd3c30e26c347389a19f332a860d15e"
+reviewed_commit: "09d7be69f080bb6a753d711c67e7b1e62fd7777e"
 reviewed_version: "3.5.4"
-reviewed_build: 491
+reviewed_build: 492
 reviewed_on: "2026-12-19"
-review_scope: "Checked against 3.5.4 build 491 at 074359db: recorded the build 491 review and moved the baseline. Before that: Checked against 3.5.4 build 487 at 55f630d6: recorded the build 487 review and moved the baseline. Before that: Checked against 3.5.4 build 486 at fff584d1: recorded the build 486 review and moved the baseline. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: recorded the build 485 review and moved the baseline. Before that: Checked against 3.5.4 build 484 at 562f4350: recorded the build 484 review and moved the baseline. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
+review_scope: "Checked against 3.5.4 build 492 at 09d7be69: recorded the build 492 review and moved the baseline. Before that: Checked against 3.5.4 build 491 at 074359db: recorded the build 491 review and moved the baseline. Before that: Checked against 3.5.4 build 487 at 55f630d6: recorded the build 487 review and moved the baseline. Before that: Checked against 3.5.4 build 486 at fff584d1: recorded the build 486 review and moved the baseline. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: recorded the build 485 review and moved the baseline. Before that: Checked against 3.5.4 build 484 at 562f4350: recorded the build 484 review and moved the baseline. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
 ---
 
 # Documentation Review Record
+
+## 3.5.4 build 492 review
+
+On **19 December 2026** the review compared **RawCull 3.5.4 build 492**, commit [09d7be69](https://github.com/rsyncOSX/RawCull/commit/09d7be69f080bb6a753d711c67e7b1e62fd7777e), with build 491 at [074359db](https://github.com/rsyncOSX/RawCull/commit/074359db7dd3c30e26c347389a19f332a860d15e). The commit is on `main` and the tag `v3.5.4-492` points to it. The tag first pointed to [93a838f1](https://github.com/rsyncOSX/RawCull/commit/93a838f1670af49b10db9468eb6d0970ae7da458) and was moved here with the build number unchanged; only the Help text differs. The lockfile is unchanged, so the 25 pins are those of build 491.
+
+| Change | Main paths |
+| --- | --- |
+| Soft frames are judged by the animal's head, and frames without an animal are marked **No subject** ([549a07e2](https://github.com/rsyncOSX/RawCull/commit/549a07e248d9d2cae9ee3bba8f62a5e77e47944d)) | `SubjectHeadDetail.swift`, `SubjectOutlineDetail.swift`, `SubjectOutlineMeasurement.swift`, `RawCullAIModelRuntime.swift`, `SoftFrameCheck.swift`, `SoftFrameCache.swift`, `MCPAnalysisController+SoftFrames.swift`, `ImageItemView.swift` |
+| `Z` in the zoom view ([74e4349f](https://github.com/rsyncOSX/RawCull/commit/74e4349fd22d167db8676b31b09d738d0e65e257)) | `ZoomOverlayKeyAction.swift`, `ZoomKeyboardController.swift`, `ZoomOverlayView.swift` |
+| Build 492 ([93a838f1](https://github.com/rsyncOSX/RawCull/commit/93a838f1670af49b10db9468eb6d0970ae7da458)) | `README.md`, `project.pbxproj` |
+
+The review read the full source diff. The selector named no unmapped paths and no pin changes. Pages were searched for the old label rule, the time per photo, the saved record and the smoke count; the pages below needed a change. The others were not read again in full.
+
+**Help text.** At 93a838f1 the in-app Help for **Soft frames** still described build 491. [09d7be69](https://github.com/rsyncOSX/RawCull/commit/09d7be69f080bb6a753d711c67e7b1e62fd7777e) corrected `HelpContent.swift`.
+
+The head limit was chosen on the same 112 tagged photos that the result is reported for; see [what was measured]({{< relref "/docs/detailsharpnessscoring.md" >}}#what-was-measured). The smoke manifest expects 427 identifiers. The `HelpTopicTests` suite passed on the Help change; no other app tests were run for this review, and nothing was tried in the running app. Both documentation sites built with Hugo 0.172.3 and Dart Sass 1.102.0. A check of internal links found 11 broken ones, all relative links on the combined print pages.
+
+| Page | Build 492 outcome |
+| --- | --- |
+| [detailsharpnessscoring.md]({{< relref "/docs/detailsharpnessscoring.md" >}}) | New: the head measurement. Label order, saved fields and the tagged-photo result |
+| [burstgroup.md]({{< relref "/docs/burstgroup.md" >}}), [aiassessment.md]({{< relref "/docs/ai/aiassessment.md" >}}) | How a label is chosen, **No subject**, time per photo. Corrected: the suggested frame can be possibly soft |
+| [mcp.md]({{< relref "/docs/mcp.md" >}}) | Labels from the head, time limit, what the result leaves out |
+| [cache.md]({{< relref "/docs/cache.md" >}}), [filereadandwrite.md]({{< relref "/docs/filereadandwrite.md" >}}) | Fields and version of the soft-frame record |
+| [airuntime.md]({{< relref "/docs/ai/airuntime.md" >}}), [photoaikit.md]({{< relref "/docs/packages/photoaikit.md" >}}) | The extra SAM 3 request for a head |
+| [focusmask.md]({{< relref "/docs/focusmask.md" >}}), [closeups.md]({{< relref "/docs/closeups.md" >}}) | Labels of a checked burst; the head score is not on the cards |
+| [viewer-architecture.md]({{< relref "/docs/viewer-architecture.md" >}}) | `Z` in the zoom view |
+| [internal API]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}), [developer guide]({{< relref "/docs/apidocs/rawcullapidoc.md" >}}) | `softFrameLabel(for:groupID:)`, smoke count |
+| [newfeatures.md]({{< relref "/docs/newfeatures.md" >}}) | Two more decisions on the check, the tests still open, finished tasks |
+| [_index.md]({{< relref "/docs/_index.md" >}}) | *What is new in 3.5.4*; baseline moved to build 492 |
+
+**Baseline.** `data/documentation-review.json` now records build 492 at 09d7be69, with the previous commit 074359db, the unchanged 25 pins and a fresh hash for every page. Pages not edited for this build are marked delta-verified and keep their content and `lastmod`. XMPSidecarKit keeps its package revision as `reviewed_commit`.
 
 ## 3.5.4 build 491 review
 

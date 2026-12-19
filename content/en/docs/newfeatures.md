@@ -10,11 +10,11 @@ categories = ["technical details"]
 weight = 55
 aliases = ["/docs/newfeatures/newfeatures/", "/docs/open-tasks/"]
 
-reviewed_commit = "074359db7dd3c30e26c347389a19f332a860d15e"
+reviewed_commit = "09d7be69f080bb6a753d711c67e7b1e62fd7777e"
 reviewed_version = "3.5.4"
-reviewed_build = 491
+reviewed_build = 492
 reviewed_on = "2026-12-19"
-review_scope = "Checked against 3.5.4 build 491 at 074359db: two soft-frame decisions reversed, guided cull mostly built, finished tasks. Before that: Checked against 3.5.4 build 487 at 55f630d6: RC-03 and RC-07 moved to done, the other four RC findings checked again, a new SAM 3 pack now needs an app build, and the fixes from the 17 December code review added. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check moved to done. Before that: Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484."
+review_scope = "Checked against 3.5.4 build 492 at 09d7be69: the head rule, its open tests and finished tasks. Before that: Checked against 3.5.4 build 491 at 074359db: two soft-frame decisions reversed, guided cull mostly built, finished tasks. Before that: Checked against 3.5.4 build 487 at 55f630d6: RC-03 and RC-07 moved to done, the other four RC findings checked again, a new SAM 3 pack now needs an app build, and the fixes from the 17 December code review added. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check moved to done. Before that: Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484."
 +++
 
 # RawCull Roadmap and Competition
@@ -25,10 +25,10 @@ applications, and collects everything finished under [Completed](#completed).
 
 **In short**
 
-- **Next:** judge the [soft-frame check](#next-soft-frame-check-in-burst-review) on more
-  photos. Since 19 December it also ranks the bursts it has checked, so a wrong measurement costs more
-  than a wrong mark.
-- **Latest build:** 491. Builds 488 to 491 add a next-step bar, cancelling of burst preparation, one
+- **Next:** test the [soft-frame check](#next-soft-frame-check-in-burst-review) on another tagged
+  shoot. Its limit for a soft head was chosen on the same 112 photos that show it working.
+- **Latest build:** 492. The soft-frame check now judges the animal's head, so it can say that a whole
+  burst is soft, and `Z` works in the zoom view. Builds 488 to 491 add a next-step bar, cancelling of burst preparation, one
   **Burst checks** panel, saved AI comments and in-app Help. Catalog scoring inside the outline is removed.
 - **Then stand out:** [Focus Landing](#new-focus-landing) says whether the camera focused on
   the animal, beside it, or not at all. No such function was found on the competitor pages
@@ -46,7 +46,7 @@ is relative and includes testing on real photos.
 
 | Rank | Feature | Kind | Effort | Done when |
 | --- | --- | --- | --- | --- |
-| **1** | **[Soft-frame check in Burst Review](#next-soft-frame-check-in-burst-review)** | Existing function, easier to use | Small–medium | **Built in build 486, ranks bursts since build 491.** Left: the labels and the new suggestions are judged helpful on more photos |
+| **1** | **[Soft-frame check in Burst Review](#next-soft-frame-check-in-burst-review)** | Existing function, easier to use | Small–medium | **Built in build 486, ranks bursts since build 491, judges the head since build 492.** Left: the labels and the new suggestions are judged helpful on another shoot |
 | **2** | **[Guided burst cull](#guided-burst-cull)** | Existing functions, joined | Small, mostly built | A real shoot takes less total time than without it, and nothing is rejected without the photographer |
 | **3** | **[Focus Landing](#new-focus-landing)** | New, stands out | Medium | On real bursts, the photographer agrees with the *off the subject* label nearly every time it shows |
 | **4** | **[Subject-locked comparison](#new-subject-locked-comparison)** | New, stands out | Medium | A bird burst is decided faster in a photographer trial than with linked pan and zoom |
@@ -57,8 +57,8 @@ is relative and includes testing on real photos.
 Two small jobs come first, because rank 1 to 3 build on them:
 
 1. **Try the soft-frame check and its ranking in the running app.** The
-   [TestFlight plan](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/OutlineTestPlan.md) was written for
-   the removed catalog setting, but part 3, whether the labels are useful, still applies.
+   [TestFlight plan](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/OutlineTestPlan.md) covers
+   the check with the head measurement. Part 3, whether the labels are useful, matters most.
 2. **Fix the quick bugs** RC-05, RC-01 and the small RC-04 fix
    ([details](#bugs-from-the-349-review)).
 
@@ -81,7 +81,8 @@ below good ones 98 % of the time on two sets, against 82 % and 45 % for the stan
 **What is built.** Since build 486 there is a **Check for Soft Frames** button on the
 burst screen ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)), and a run over close calls or all bursts in **Burst Groups**
 ([d449e8ae](https://github.com/rsyncOSX/RawCull/commit/d449e8ae)), since build 491 in the **Burst checks** panel. Since [fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b) a checked burst is also
-ranked again. What they do is described in
+ranked again. Since [549a07e2](https://github.com/rsyncOSX/RawCull/commit/549a07e248d9d2cae9ee3bba8f62a5e77e47944d) the animal's head decides **Possibly soft**, and a frame without an
+animal is marked **No subject**. What they do is described in
 [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames).
 
 **Done when:** a burst is checked from its own screen without opening a settings sheet;
@@ -104,7 +105,9 @@ for the first decisions still describe the risk.
 | --- | --- | --- |
 | Merge the new scores into the standard ones? | No, they have a separate store | Ranking, saved ratings and the burst cache assume one kind of score per catalog |
 | Change the ranking or the recommended frame? | First no, **since 19 December yes**, for checked bursts only | First: the second test set had only 12 soft frames. Now: the suggestion and the marks must agree |
-| Rate, hide or move frames? | Never | No single cutoff worked on both test sets |
+| Rate, hide or move frames? | Never | No single cutoff on the outline score worked on both test sets, and the head limit has been tried on one set only |
+| Compare within the burst only? | First yes, **since 19 December the head decides** when it is clear | The burst comparison missed all 12 rejected frames in bursts where every frame was soft |
+| Let the head rank the burst too? | No | The outline score orders frames well within a burst; the head was only tested as a limit |
 | Remove the switch in **Scoring Parameters**? | First no, **since 19 December yes** | About 45 minutes per 1,000 photos, mostly on frames that were never in doubt |
 
 #### Step 1: the check, without UI (done)
@@ -151,10 +154,12 @@ judged one by one. These are the same kind of photos by one photographer, so mor
 
 | Open | Why |
 | --- | --- |
-| Look at more flight bursts at 100 %, also for soft frames that were not marked | Wing position and distance change the visible detail, so the 50 % limit may not fit every burst |
+| Run the check on another tagged shoot | The head limit, 0.042, was chosen on the 112 photos it was measured on |
+| Look at animals facing away, with a wing in front of the head, and at portraits of people | The head measurement has not been tested on them |
+| Look at more flight bursts at 100 %, also for soft frames that were not marked | Without a clear head the 50 % limit still decides, and wing position and distance change the visible detail |
 | Count bursts where one frame was measured over the whole frame | The score grows with the measured area, so such a frame can become the *sharpest*, make good frames look soft and, since the check ranks the burst, be suggested |
-| Compare with `make soft-frames SOFT_ARGS=--outline` on the puffin card | The app's labels should match |
-| Time a burst of ten frames on an M4 | 20–30 seconds expected |
+| Compare with `make soft-frames SOFT_ARGS=--outline` on the 112 tagged photos | The app's labels should match the [test plan's table](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/OutlineTestPlan.md#2-known-photos) |
+| Time a burst of ten frames on an M4 | About 4 seconds per photo was measured on an M3 Pro; an M4 has not been timed with the head measurement |
 | Judge a card that was not used for measuring, including portrait-orientation photos | Portrait orientation has not been tested |
 | Try that leaving a burst stops its check, and that the sidebar lock and the completion message work | Changed after the trials above |
 
@@ -493,6 +498,8 @@ Everything finished, in one place. Changes per release are in the
 
 | Done in | What |
 | --- | --- |
+| Build 492 | The soft-frame check judges the animal's head on a fixed scale and marks frames with **No subject** ([549a07e2](https://github.com/rsyncOSX/RawCull/commit/549a07e248d9d2cae9ee3bba8f62a5e77e47944d)) |
+| Build 492 | `Z` in the zoom view shows the embedded JPG at actual pixels on the AF point ([74e4349f](https://github.com/rsyncOSX/RawCull/commit/74e4349fd22d167db8676b31b09d738d0e65e257)) |
 | Build 491 | The soft-frame check ranks the bursts it has checked, and the **Subject Outline** setting is removed ([fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b)); MCP publishes the same ranking ([074359db](https://github.com/rsyncOSX/RawCull/commit/074359db7dd3c30e26c347389a19f332a860d15e)) |
 | Build 491 | One **Burst checks** panel ([a895e57b](https://github.com/rsyncOSX/RawCull/commit/a895e57b4ede1d94707bb62f3f647381ecf8b6b2)), AI comments saved per catalog ([bd03c7ea](https://github.com/rsyncOSX/RawCull/commit/bd03c7eab6796d86287c72204c5127fdf6700ba3)) and in-app Help ([ec0a43fa](https://github.com/rsyncOSX/RawCull/commit/ec0a43fae7726b95163c34b54e4701df20bb48b2)) |
 | Build 491 | The thumbnail strip no longer stays blank after a long burst ([4c53bb2d](https://github.com/rsyncOSX/RawCull/commit/4c53bb2da38a081913563399084bf71480565d02)) |
@@ -622,10 +629,11 @@ was 98 % on both. The numbers, and why they are still thin, are in
 For the guided burst cull this means:
 
 - soft frames can be **pointed out** for a glance, which the soft-frame check does with **Possibly soft**;
-- they should **not be set aside automatically** yet. A cutoff that loses no good frame found
-  most soft frames on one card and few on the other;
+- they should **not be set aside automatically** yet. A cutoff on the outline score that loses no good frame found
+  most soft frames on one card and few on the other. The [head rule]({{< relref "/docs/detailsharpnessscoring.md" >}}#what-was-measured) found 31 of 35 and marked
+  no good frame, but on the photos its limit was chosen from;
 - the standard score should not be used for it on small subjects. It stays as the quick first ranking;
-- time matters: 2–3 seconds per photo is about 45 minutes for 1,000 photos on an M4.
+- time matters: about 4 seconds per photo is about 70 minutes for 1,000 photos on an M3 Pro.
 
 ### Shipped: eye state
 

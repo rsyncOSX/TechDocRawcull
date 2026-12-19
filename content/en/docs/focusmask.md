@@ -8,11 +8,11 @@ tags = ["sharpness", "focus", "vision", "metal"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "074359db7dd3c30e26c347389a19f332a860d15e"
+reviewed_commit = "09d7be69f080bb6a753d711c67e7b1e62fd7777e"
 reviewed_version = "3.5.4"
-reviewed_build = 491
+reviewed_build = 492
 reviewed_on = "2026-12-19"
-review_scope = "Checked against 3.5.4 build 491 at 074359db: outline scoring removed from catalog scoring. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: the outline pass, its signature field and label. Before that: Checked against 3.5.4 build 483 at ea6a14db: the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478."
+review_scope = "Checked against 3.5.4 build 492 at 09d7be69: labels of a checked burst. Before that: Checked against 3.5.4 build 491 at 074359db: outline scoring removed from catalog scoring. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: the outline pass, its signature field and label. Before that: Checked against 3.5.4 build 483 at ea6a14db: the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478."
 +++
 
 # Focus Mask And Sharpness
@@ -201,7 +201,9 @@ absolute focus quality. See
 
 A burst that was [checked for soft frames]({{< relref "burstgroup.md" >}}#check-a-burst-for-soft-frames) is
 ranked and labelled with the [outline measurement]({{< relref "detailsharpnessscoring.md" >}}#11-optional-outline-score)
-instead, with its own limits and a **Possibly soft** label below half of the burst's sharpest.
+instead, with its own labels. Since build 492 the sharpness of the animal's
+[head]({{< relref "detailsharpnessscoring.md" >}}#the-head-measurement) decides **Possibly soft** on a fixed scale, so there an
+all-soft burst does say so. **No subject** marks a frame without an animal.
 
 ## Focus Mask Presentation
 

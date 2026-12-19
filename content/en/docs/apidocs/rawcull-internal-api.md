@@ -7,11 +7,11 @@ description = "Application-internal catalog, culling, preview, scoring, similari
 weight = 25
 mermaid = true
 
-reviewed_commit = "074359db7dd3c30e26c347389a19f332a860d15e"
+reviewed_commit = "09d7be69f080bb6a753d711c67e7b1e62fd7777e"
 reviewed_version = "3.5.4"
-reviewed_build = 491
+reviewed_build = 492
 reviewed_on = "2026-12-19"
-review_scope = "Checked against 3.5.4 build 491 at 074359db: new and removed calls. Before that: Checked against 3.5.4 build 487 at 55f630d6: recovery, rating state, batched indexing and the model file check. Before that: Checked against 3.5.4 build 486 at fff584d1: SoftFrameCheck and the burst batch status. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after scoring. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scoring properties. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
+review_scope = "Checked against 3.5.4 build 492 at 09d7be69: the soft-frame label call. Before that: Checked against 3.5.4 build 491 at 074359db: new and removed calls. Before that: Checked against 3.5.4 build 487 at 55f630d6: recovery, rating state, batched indexing and the model file check. Before that: Checked against 3.5.4 build 486 at fff584d1: SoftFrameCheck and the burst batch status. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after scoring. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scoring properties. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
 +++
 
 # RawCull Internal Swift API
@@ -191,6 +191,7 @@ Source: [BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/Raw
 | `cancelBurstPreparation() async` | None | Since build 488. Stops preparation, keeps indexed photos and review marks, and puts the groups a re-index was replacing back. |
 | `applySoftFrameResults()` | None | Ranks every burst whose soft-frame check is complete with its measurements, and puts the standard ranking back for bursts that lost their results. Runs after each change to the check, each analysis, regroup and **Re-score**. Does nothing during a burst analysis. |
 | `isRankedByOutline(groupID:)`, `outlineBurstRelative(for:groupID:)` | Group ID, file ID | Whether the check ranks the burst, and a frame's share of its sharpest. |
+| `softFrameLabel(for:groupID:)` | File ID, group ID | The check's label for a frame: sharp, good, possibly soft or no subject. Nil when the burst is not checked. Use it instead of judging the share yourself, because the head can decide (build 492). |
 | `startBurstAnalysis(catalog:files:) async` | Catalog, ordered files | Runs the analysis and returns its result, with the check's ranking for checked bursts. MCP publishes this. |
 | `reGroupBursts() async` | Current state and grouping configuration | Recomputes grouping using the application's current analysis context. |
 | `refreshBurstRankings(scoredFileIDs:) async` | IDs of the files just scored | Since build 485. Ranks the bursts whose files were all scored again, without regrouping; keeps review states and manual winners, and saves the cache when every analysed file was scored. Does nothing during a burst analysis. |
@@ -234,7 +235,7 @@ The Review workspace passes this selection into `CombinedReviewFeature`. The sep
 
 Since build 486 `BurstBatchAssessment.runContext` holds the catalog and analysis generation of the last run, so the panel shows its status only for the present bursts, and `completionMessage(scope:bursts:assessed:failed:)` writes the closing line.
 
-`SoftFrameCheck` (build 486) measures bursts inside the subject's outline and keeps the results beside the catalog scores. See [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames).
+`SoftFrameCheck` (build 486) measures bursts inside the subject's outline, and since build 492 its head, and keeps the results beside the catalog scores. See [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames).
 
 | Call | Use |
 | --- | --- |
@@ -245,7 +246,7 @@ Since build 486 `BurstBatchAssessment.runContext` holds the catalog and analysis
 | `resultsDidChange` | Called after every change to the results; the burst workflow ranks again |
 | `isChecked(_:)`, `frames(in:)` | Whether every frame has a result, and each frame's share of the burst's sharpest with the measured region |
 
-`BurstSoftFrames` presents that for the burst screen, and `SoftFrameBatchBursts` chooses the bursts for a run over many. [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) · [BurstSoftFrames](https://github.com/rsyncOSX/RawCull/blob/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5/RawCull/Views/ComparisonGridView/BurstSoftFrames.swift)
+`BurstSoftFrames` presents that for the burst screen, and `SoftFrameBatchBursts` chooses the bursts for a run over many. [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/93a838f1670af49b10db9468eb6d0970ae7da458/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) · [BurstSoftFrames](https://github.com/rsyncOSX/RawCull/blob/93a838f1670af49b10db9468eb6d0970ae7da458/RawCull/Views/ComparisonGridView/BurstSoftFrames.swift)
 
 `BurstFrameMarks` holds the per-frame marks (sharpest, AI score, AI top, and since build 486 possibly soft). `leader(_:)` returns an ID only when at least two values exist and one is strictly highest, and `sharpestID(in:scores:)` applies it to finite sharpness scores. `AIAssessmentEntry.Frame.aiScore` is the mean of the available rubric scores, and `aiTopFrameID` is their leader. `BurstFramePicksBar.isShown(for:)` is true only when an AI leader exists and the picks name different files. [BurstFrameMarks](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstFrameMarks.swift)
 

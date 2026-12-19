@@ -5,11 +5,11 @@ weight: 70
 mermaid: true
 lastmod: 2026-12-19
 
-reviewed_commit: "074359db7dd3c30e26c347389a19f332a860d15e"
+reviewed_commit: "09d7be69f080bb6a753d711c67e7b1e62fd7777e"
 reviewed_version: "3.5.4"
-reviewed_build: 491
+reviewed_build: 492
 reviewed_on: "2026-12-19"
-review_scope: "Checked against 3.5.4 build 491 at 074359db: AI comments and the next-step record. Before that: Checked against 3.5.4 build 487 at 55f630d6: recovery files, pruning and rsync cleanup. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame cache. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b."
+review_scope: "Checked against 3.5.4 build 492 at 09d7be69: what the soft-frame record holds. Before that: Checked against 3.5.4 build 491 at 074359db: AI comments and the next-step record. Before that: Checked against 3.5.4 build 487 at 55f630d6: recovery files, pruning and rsync cleanup. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame cache. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b."
 ---
 
 # File Read and Write Reference
@@ -107,7 +107,7 @@ identifier. They are performance data, not source-of-truth data.
 | Full-size JPEG disk cache            | Stores larger embedded JPEG previews for zoom                                                                      |
 | Subject-mask cache                   | Segmentation mask store kept ready by the model runtime                                                            |
 | Face evidence, eye states            | Human face geometry, detail and eye state for close-ups and People Ranking, pruned after 30 days                  |
-| Soft frames                          | Outline measurements per photo, which rank the checked bursts                                                     |
+| Soft frames                          | Outline and head measurements per photo, which rank and label the checked bursts                                  |
 
 Since build 487 thumbnail and full-size entries that have not been used for 30 days are
 removed in the background, once per launch. See [Cache System]({{< relref "cache.md" >}}#disk-caches).

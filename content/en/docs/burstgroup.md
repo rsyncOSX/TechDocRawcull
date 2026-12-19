@@ -8,11 +8,11 @@ tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "074359db7dd3c30e26c347389a19f332a860d15e"
+reviewed_commit = "09d7be69f080bb6a753d711c67e7b1e62fd7777e"
 reviewed_version = "3.5.4"
-reviewed_build = 491
+reviewed_build = 492
 reviewed_on = "2026-12-19"
-review_scope = "Checked against 3.5.4 build 491 at 074359db: next-step bar, Burst checks, saved AI comments and the ranking of checked bursts. Before that: Checked against 3.5.4 build 487 at 55f630d6: states kept when rating, and the chosen winner in Keep Top Two. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check and the AI assessment card's closing message. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after Re-score and the Possibly soft comparison. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scores in the ranking, the Possibly soft badge and the snapshot signature. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
+review_scope = "Checked against 3.5.4 build 492 at 09d7be69: labels from the head, No subject and the saved record. Before that: Checked against 3.5.4 build 491 at 074359db: next-step bar, Burst checks, saved AI comments and the ranking of checked bursts. Before that: Checked against 3.5.4 build 487 at 55f630d6: states kept when rating, and the chosen winner in Keep Top Two. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check and the AI assessment card's closing message. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after Re-score and the Possibly soft comparison. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scores in the ranking, the Possibly soft badge and the snapshot signature. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
 +++
 
 # Burst Groups
@@ -440,7 +440,7 @@ Since build 480 a run that was cancelled, or stopped because the Qwen model chan
 
 Continue is refused when the bursts changed since the run: the open catalog or the burst-analysis generation no longer matches the plan, or the burst analysis is not complete. The run that could be continued is then discarded and the status reads *The bursts changed since the run was cancelled. Start a new assessment.* A run that finishes, or that stops because the bursts changed during it, leaves nothing to continue.
 
-**View AI Assessment** also appears for a burst whose saved entry matches its current files. Matching compares relative path, size and modification date for *every* frame, so a regrouped burst or an edited file no longer matches. Opened from the burst viewer, the assessment shows **Back to burst** and, separately, **Burst list**. Opened from the burst list, only **Burst list** is offered. Since build 490 ([3a5bcc87](https://github.com/rsyncOSX/RawCull/commit/3a5bcc8718e8e8aa1553893087b5e5bbd0ef256a)) it shows the **Possibly soft** marks and the sharpness line too.
+**View AI Assessment** also appears for a burst whose saved entry matches its current files. Matching compares relative path, size and modification date for *every* frame, so a regrouped burst or an edited file no longer matches. Opened from the burst viewer, the assessment shows **Back to burst** and, separately, **Burst list**. Opened from the burst list, only **Burst list** is offered. Since build 490 ([3a5bcc87](https://github.com/rsyncOSX/RawCull/commit/3a5bcc8718e8e8aa1553893087b5e5bbd0ef256a)) it shows the **Possibly soft** marks and the sharpness line too, and since build 492 **No subject**.
 
 [BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [AIAssessmentCatalog](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Views/AIAssessments/AIAssessmentCatalog.swift) · [BurstBatchAssessmentTests](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCullTests/BurstBatchAssessmentTests.swift)
 
@@ -474,16 +474,27 @@ Since build 486 ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)
 
 **Check for Soft Frames** in the burst toolbar, or **C**, measures every frame of the burst on
 screen inside the subject's outline, with the
-[outline measurement]({{< relref "/docs/detailsharpnessscoring.md" >}}#11-optional-outline-score).
-Expect 2–3 seconds per frame on an M4. It marks frames and ranks the burst again. It never rates,
+[outline measurement]({{< relref "/docs/detailsharpnessscoring.md" >}}#11-optional-outline-score), and,
+since build 492 ([549a07e2](https://github.com/rsyncOSX/RawCull/commit/549a07e248d9d2cae9ee3bba8f62a5e77e47944d)), its [head]({{< relref "/docs/detailsharpnessscoring.md" >}}#the-head-measurement).
+Expect about 4 seconds per frame on an M3 Pro. It marks frames and ranks the burst again. It never rates,
 hides or rejects one.
 
 | Where | What it shows |
 | --- | --- |
 | Button | Progress with cancel, then **Checked** and the number of possibly soft frames. Click it, or press **V**, to go to the next one; it starts over at the end |
-| Filmstrip | **Possibly soft** on frames below half of the burst's sharpest, or **Soft?** when the frame also has an AI score |
-| Beside the image | The label, the share of the burst's sharpest, and where the frame was measured: on the subject, around the focus point, or over the whole frame |
-| **Sharpest** and the **Sharpness** order | Use the check, so one frame is never both *Sharpest* and *Possibly soft* |
+| Filmstrip | **Possibly soft**, or **Soft?** when the frame also has an AI score; **No subject** when no animal was found |
+| Beside the image | The label, *little fine detail in the head* when the head decided, the share of the burst's sharpest, and where the frame was measured: on the subject, around the focus point, or over the whole frame |
+| **Sharpest** and the **Sharpness** order | Use the check. In a burst that is soft throughout, the *Sharpest* frame is also *Possibly soft* |
+| Grid, comparison view and info panel | The same label, from `softFrameLabel(for:groupID:)` |
+
+**How a label is chosen**
+
+1. No animal and no head: **No subject**.
+2. A clear head decides by itself, on a fixed scale. A soft one is **Possibly soft**, also when every frame in the burst is soft.
+3. Without a clear head, a frame below half of the burst's sharpest is **Possibly soft**.
+
+When SAM 3 fails on a photo, step 1 does not apply, because nothing is known about the subject. **V** and the
+counts include only possibly soft frames, not those without a subject.
 
 Read a frame measured around the focus point or over the whole frame with care: no usable
 outline was found, and it compares less well with the others.
@@ -511,9 +522,9 @@ outline was found, and it compares less well with the others.
 
 ### Ranking a checked burst
 
-Since [fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b) the check decides the ranking of the bursts it has finished, so the suggested frame agrees
-with the marks. Before, the check only added marks, and a burst could suggest a frame that was marked
-**Possibly soft**.
+Since [fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b) the check decides the ranking of the bursts it has finished. Before, it only added marks.
+The ranking uses the outline measurement; the head decides labels only. The suggested frame can therefore be marked
+**Possibly soft**: in a burst that is soft throughout, or when a soft head sits on the frame with the most detail in the body.
 
 1. `SoftFrameCheck.resultsDidChange` calls `BurstWorkflowController.applySoftFrameResults()` after every change.
 2. For each burst with every frame checked, `frames(in:)` gives the share of the sharpest. Those shares go
@@ -537,14 +548,15 @@ records that may be gone. `startBurstAnalysis` returns the final rankings, which
 In the burst screen the **Ranking** order can change at the moment a check finishes, and an applied
 People Ranking is then cleared, because its candidate order no longer matches.
 
-**Storage.** [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) keeps its results beside the
-catalog scores and the burst cache, which never hold them. [SoftFrameCache](https://github.com/rsyncOSX/RawCull/blob/b18c154b/RawCull/Intelligence/SoftFrameCheck/SoftFrameCache.swift)
-saves one record per photo in the caches folder, with the score, the measured region and the
-outline's box. A record is stale when the photo's size or date, `SubjectOutlineDetail.version`
-or the SAM 3 pack changes, and it is removed after 30 days. Saved results return when the analysis is
+**Storage.** [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/93a838f1670af49b10db9468eb6d0970ae7da458/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) keeps its results beside the
+catalog scores and the burst cache, which never hold them. [SoftFrameCache](https://github.com/rsyncOSX/RawCull/blob/93a838f1670af49b10db9468eb6d0970ae7da458/RawCull/Intelligence/SoftFrameCheck/SoftFrameCache.swift)
+saves one record per photo in the caches folder, with the score, the measured region, the
+outline's box, the head score and whether a subject was found. A record is stale when the photo's size or date,
+`Signature.currentMethodVersion` (outline version × 100 + head version) or the SAM 3 pack changes. Records from before
+build 492 have version 1, so those bursts have their standard ranking until they are checked again. Records are removed after 30 days. Saved results return when the analysis is
 restored or finishes, or when the burst is opened if SAM 3 was not yet identified then.
 
-Protected by [SoftFrameCheckTests](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCullTests/SoftFrameCheckTests.swift). They cover the
+Protected by [SoftFrameCheckTests](https://github.com/rsyncOSX/RawCull/blob/93a838f1670af49b10db9468eb6d0970ae7da458/RawCullTests/SoftFrameCheckTests.swift). They cover the
 ranking, its return to the standard one, the saved snapshot, manual winners and the returned result, and
 the rule that leaving a burst stops only its own check, but not that the view applies it.
 

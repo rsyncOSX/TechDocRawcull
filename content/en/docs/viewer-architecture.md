@@ -7,11 +7,11 @@ description = "Trace loupe, zoom, burst, comparison and AI presentation through 
 weight = 15
 mermaid = true
 
-reviewed_commit = "074359db7dd3c30e26c347389a19f332a860d15e"
+reviewed_commit = "09d7be69f080bb6a753d711c67e7b1e62fd7777e"
 reviewed_version = "3.5.4"
-reviewed_build = 491
+reviewed_build = 492
 reviewed_on = "2026-12-19"
-review_scope = "Checked against 3.5.4 build 491 at 074359db: filmstrip identity. Before that: Checked against 3.5.4 build 487 at 55f630d6: RC-03 fixed. Before that: Checked against 3.5.4 build 486 at fff584d1: the burst keys C and V. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the face strip's eye badge loads in the strip's existing keyed task; sessions and key routing are unchanged."
+review_scope = "Checked against 3.5.4 build 492 at 09d7be69: the Z key in the zoom view. Before that: Checked against 3.5.4 build 491 at 074359db: filmstrip identity. Before that: Checked against 3.5.4 build 487 at 55f630d6: RC-03 fixed. Before that: Checked against 3.5.4 build 486 at fff584d1: the burst keys C and V. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the face strip's eye badge loads in the strip's existing keyed task; sessions and key routing are unchanged."
 +++
 
 # Viewer Architecture and Keyboard Ownership
@@ -194,11 +194,17 @@ monitor accepts the focus and outline keys, plus `R` to return to the burst list
 Since build 486 its focused handler also takes `C` to check the burst for
 [soft frames]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames) and `V` for the next possibly
 soft one. Comparison shares `BurstReviewKeyAction` but ignores those two.
-The AI Assessment window's monitor takes `R` and `P`/`N`. Comparison routes events
+The AI Assessment window's monitor takes `R` and `P`/`N`.
+
+Since build 492 ([74e4349f](https://github.com/rsyncOSX/RawCull/commit/74e4349fd22d167db8676b31b09d738d0e65e257)) the zoom view takes `Z`, as Loupe and the grids do. It applies
+`ZoomOverlayLaunchContext.actualPixelsInspection`: the embedded JPG at actual pixels, centered on the AF point, with
+the marker on when there is a point. The context stays, so photos navigated to afterwards open the same way. If
+another source was on screen, its image is cleared first, so the pending zoom is applied to the JPG and not to the
+old image. The burst screen shares the key action and ignores it. Comparison routes events
 through its own controller. Avoid copying one screen's accepted-key list into every screen.
 
 During RAW exposure inspection, `ZoomKeyboardController` consumes recognized
-navigation, rating and source/overlay actions without performing them. Escape
+navigation, rating, `Z` and source/overlay actions without performing them. Escape
 ends inspection; zoom in/out remain available. `ZoomSessionModel.navigate` also
 refuses movement during inspection. See
 [RAW Formats and Exposure Inspection]({{< relref "raw-inspection.md" >}}).
@@ -210,7 +216,7 @@ refuses movement during inspection. See
 | Cancelled focus/outline completions cannot replace newer state | [OverlayPresentationModelTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/OverlayPresentationModelTests.swift) |
 | Section observation and narrow/desktop rendering | [ReviewViewBoundaryTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/ReviewViewBoundaryTests.swift) |
 | Window, sheet and native-control routing | [ReviewKeyboardScopeTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/ReviewKeyboardScopeTests.swift) |
-| Inspection key suppression and outline availability | [ZoomKeyboardControllerTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/ZoomKeyboardControllerTests.swift) |
+| Inspection key suppression and outline availability | [ZoomKeyboardControllerTests.swift](https://github.com/rsyncOSX/RawCull/blob/93a838f1670af49b10db9468eb6d0970ae7da458/RawCullTests/ZoomKeyboardControllerTests.swift) |
 | Inspection snapshot, restore and navigation | [ZoomSessionModelTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/ZoomSessionModelTests.swift) |
 
 These tests document intended behavior. This documentation review read the

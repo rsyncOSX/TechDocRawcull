@@ -8,11 +8,11 @@ tags = ["sharpness", "focus", "scoring", "vision", "metal", "saliency"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "074359db7dd3c30e26c347389a19f332a860d15e"
+reviewed_commit = "09d7be69f080bb6a753d711c67e7b1e62fd7777e"
 reviewed_version = "3.5.4"
-reviewed_build = 491
+reviewed_build = 492
 reviewed_on = "2026-12-19"
-review_scope = "Checked against 3.5.4 build 491 at 074359db: the outline measurement belongs to the soft-frame check. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Checked against 3.5.4 build 486 at fff584d1: the outline measurement for one burst. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: current scores behind the Possibly soft badge, and re-ranking after Re-score. Before that: Checked against 3.5.4 build 484 at 562f4350: new section on the optional outline score. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478."
+review_scope = "Checked against 3.5.4 build 492 at 09d7be69: the head measurement, label order and tagged-photo result. Before that: Checked against 3.5.4 build 491 at 074359db: the outline measurement belongs to the soft-frame check. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Checked against 3.5.4 build 486 at fff584d1: the outline measurement for one burst. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: current scores behind the Possibly soft badge, and re-ranking after Re-score. Before that: Checked against 3.5.4 build 484 at 562f4350: new section on the optional outline score. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478."
 +++
 
 # Detailed Sharpness Scoring
@@ -26,7 +26,7 @@ is listed at the end ([since algorithm 7](#what-changed-since-algorithm-7),
 The package returns two kinds of value. Sections 2–8 describe `finalScore`, the
 blended detail score. Section 10 describes `focusRatio`, which RawCull has used as
 its ranking key since 3.5.2. Section 11 describes the outline measurement, which
-the soft-frame check uses to rank a burst again. RawCull chooses files and image sources, maps UI
+the soft-frame check uses to rank a burst again, and the head measurement, which decides its labels. RawCull chooses files and image sources, maps UI
 settings, bounds work, publishes progress, compares scores within bursts, and
 persists results. PhotoAnalysisKit owns the analysis formulas.
 
@@ -541,15 +541,16 @@ stability) and [RawCullTests/SharpnessScoringTests.swift](https://github.com/rsy
 [SharpnessScoringModel.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift),
 [RawCullPhotoAnalysisAdapter.swift](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/ViewModels/FocusandSharpness/RawCullPhotoAnalysisAdapter.swift).
 
-## 11. Outline Measurement {#11-optional-outline-score}
+## 11. Outline And Head Measurement {#11-optional-outline-score}
 
-RawCull owns a second measurement itself. The
-[soft-frame check]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames) uses it to mark frames
-and, since [fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b), to rank the checked bursts. It needs SAM 3.
+RawCull owns two more measurements itself. The outline measurement compares frames within a burst.
+The [head measurement](#the-head-measurement) has a fixed scale and decides most labels. The
+[soft-frame check]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames) uses the outline measurement to mark frames
+without a clear head and, since [fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b), to rank the checked bursts. It needs SAM 3.
 
 Builds 484 to 490, and build 491 before 19 December 2026, could also score a whole catalog this
 way, with a **Subject Outline** setting in **Scoring Parameters**
-([15e66f4b](https://github.com/rsyncOSX/RawCull/commit/15e66f4b92109330d008797a24d6fb7a81c0d1ba)). The setting is gone: at 2–3 seconds per photo it spent
+([15e66f4b](https://github.com/rsyncOSX/RawCull/commit/15e66f4b92109330d008797a24d6fb7a81c0d1ba)). The setting is gone: at 2–3 seconds per photo on an M4 it spent
 about 45 minutes per 1,000 photos, mostly on frames that were never in doubt. Catalog scoring
 always uses the focus ratio of section 10.
 
@@ -558,7 +559,7 @@ preview of 1024–2048 px. For a small or distant animal that box is mostly back
 sharp background hides a soft subject. Slight blur disappears in the reduction. A Sony camera
 without focus lock also records the middle of the frame, which looks like a real AF point.
 
-**How.** [SubjectOutlineDetail](https://github.com/rsyncOSX/RawCull/blob/562f43507ce57f9fa89abcb019c54e71f85c15c6/RawCull/Model/ViewModels/FocusandSharpness/SubjectOutlineDetail.swift) measures, per photo:
+**How.** [SubjectOutlineDetail](https://github.com/rsyncOSX/RawCull/blob/93a838f1670af49b10db9468eb6d0970ae7da458/RawCull/Model/ViewModels/FocusandSharpness/SubjectOutlineDetail.swift) measures, per photo:
 
 ```text
 image   = upright full-size embedded preview, in gray 0...1
@@ -580,9 +581,11 @@ burst.
 | No AF point, or Sony's placeholder in the middle | Same measure over the frame without its outer 4 % |
 | Preview unreadable | No measurement; the other frames are still compared |
 | SAM 3 missing, or three failures before the first success | The check stops and says why; its results from that run are dropped |
+| SAM 3 answers, and finds neither an animal nor a head | The fallback is still measured and ranked, and the frame is labelled **No subject** |
 
-[SharpnessScoringModel+Outline](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel+Outline.swift) holds `SubjectOutlineScoring.measure`, which handles one photo at a
-time, because the model does; expect 2–3 seconds per photo on an M4. The source, size, quality and
+[SharpnessScoringModel+Outline](https://github.com/rsyncOSX/RawCull/blob/93a838f1670af49b10db9468eb6d0970ae7da458/RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel+Outline.swift) holds `SubjectOutlineScoring.measure`, which handles one photo at a
+time, because the model does; expect about 4 seconds per photo on an M3 Pro, against 2.4 before the
+head was measured. The source, size, quality and
 weighting settings do not change this measurement.
 
 **The two kinds are never mixed within a burst.** A burst is ranked either with the focus ratio
@@ -592,19 +595,59 @@ signature and the catalog is scored again once. `measuredInsideOutline` sets it 
 `SubjectOutlineDetail.version` (1) for the evidence text of checked bursts only.
 
 **Labels.** Pose and distance change the visible detail, so sharp frames spread more than with
-the focus ratio. `OutlineSharpnessLabel` uses Sharp from 0.75 and Good from 0.5 of the burst's
-sharpest; below that the frame gets a **Possibly soft** badge. The badge is a hint to look:
-nothing is rejected. `BurstWorkflowController.outlineBurstRelative(for:groupID:)` gives the share
-for a frame of a checked burst, and nil otherwise.
+the focus ratio. `OutlineSharpnessLabel` decides in this order:
 
-**Where it is kept.** `SubjectOutlineMeasurement` records the score, the measured region and the
-outline's box per photo, beside the catalog's scores. The
+| Case | Label |
+| --- | --- |
+| No animal and no head found | **No subject** |
+| Head score below 0.042 | **Possibly soft**, whatever the share |
+| No head score, and below 0.5 of the burst's sharpest | **Possibly soft** |
+| Otherwise, 0.75 or more of the burst's sharpest | Sharp |
+| Otherwise | Good, also below 0.5 when the head is sharp enough |
+
+The labels are hints to look: nothing is rejected. `BurstWorkflowController.outlineBurstRelative(for:groupID:)`
+gives the share for a frame of a checked burst, `softFrameLabel(for:groupID:)` gives its label, and both
+are nil otherwise.
+
+### The head measurement
+
+Since [549a07e2](https://github.com/rsyncOSX/RawCull/commit/549a07e248d9d2cae9ee3bba8f62a5e77e47944d) (build 492). The outline score compares frames within a burst, so it cannot see that a
+whole burst is soft. The head has eyes, bill and fine feathers in nearly every pose, so one limit can
+work across bursts. [SubjectHeadDetail](https://github.com/rsyncOSX/RawCull/blob/93a838f1670af49b10db9468eb6d0970ae7da458/RawCull/Model/ViewModels/FocusandSharpness/SubjectHeadDetail.swift) measures it:
+
+```text
+head    = best SAM 3 mask for "head", score >= 0.5, found at 2048 px
+detail  = 99.5th percentile of |Laplacian| inside, after a Gaussian blur of 1 px
+score   = detail
+soft    = score < 0.042
+```
+
+It shares the strip reader and the histogram with the outline measurement, and differs in three ways:
+
+| | Outline | Head |
+| --- | --- | --- |
+| Blur | 2 px | 1 px, to keep the finest detail |
+| Border of the mask | Left out | Included |
+| Area factor | Fourth root of the pixel count | None, so the scale is fixed |
+
+A head with fewer than 200 measured pixels has no score, and the burst comparison decides. Nothing links the
+head to the outline: the clearest head in the photo is used, also when no animal was found. The
+head score never enters the ranking. In a burst that is soft throughout, the suggested frame can
+therefore be **Possibly soft** too.
+
+### Storage and fallback cost
+
+**Where it is kept.** `SubjectOutlineMeasurement` records the score, the measured region, the
+outline's box, the head score and `subjectIsMissing` per photo, beside the catalog's scores.
+`subjectIsMissing` is set only when the model answered; a model failure says nothing about the subject. The
 fourth-root factor has a cost here: a frame without an outline may be measured over the whole frame, and
 the large area can raise its score above sharp frames measured on the subject. Since the check now
 ranks the burst, such a frame can also become the suggested frame. How often that
 happens has not been counted.
 
-**What was measured.** RawCull-test's `make soft-frames` compares scores with frames marked as
+### What was measured
+
+RawCull-test's `make soft-frames` compares scores with frames marked as
 soft. "Order" is how often a soft frame scores below a good one in the same burst; 50 % is
 chance.
 
@@ -620,7 +663,21 @@ reject. The first row was measured with the app's code, and again with the same 
 RawCull-test took over that code for build 485. The second was measured with the same method
 in RawCull-test's earlier version of it. Portrait-orientation photos were not tested.
 
-Protected by [SubjectOutlineScoringTests](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCullTests/SubjectOutlineScoringTests.swift) and [SoftFrameCheckTests](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCullTests/SoftFrameCheckTests.swift).
+**The head rule** was compared with 112 hand-tagged photos on 19 December 2026: 35 rejected as soft
+and 77 in focus ([results](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/Results/2026-12-19-soft-frames-tagged.md)).
+
+| | Outline rule only | With the head rule |
+| --- | --- | --- |
+| Rejected frames found | 18 of 35 | 31 of 35: 26 **Possibly soft**, 5 **No subject** |
+| In-focus frames marked | 1 of 77 | 0 of 77 |
+
+- The 12 frames in bursts where every frame was rejected were all missed before. Now 11 are found.
+- Still missed: three frames that are only slightly soft, and one that shows just a wing tip.
+- No head scored between 0.0367 and 0.0472, so any limit in between gives the same result.
+- **The limit was chosen on these same photos**, mostly puffins, from two cameras. It has not been tested on another
+  shoot, on animals facing away, or on portraits of people.
+
+Protected by [SubjectHeadDetailTests](https://github.com/rsyncOSX/RawCull/blob/93a838f1670af49b10db9468eb6d0970ae7da458/RawCullTests/SubjectHeadDetailTests.swift), [SubjectOutlineScoringTests](https://github.com/rsyncOSX/RawCull/blob/93a838f1670af49b10db9468eb6d0970ae7da458/RawCullTests/SubjectOutlineScoringTests.swift) and [SoftFrameCheckTests](https://github.com/rsyncOSX/RawCull/blob/93a838f1670af49b10db9468eb6d0970ae7da458/RawCullTests/SoftFrameCheckTests.swift).
 
 ## Assessment And Validation Priorities
 
