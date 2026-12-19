@@ -3,18 +3,18 @@ author = "Thomas Evensen"
 title = "Artificial Intelligence"
 linkTitle = "AI"
 date = "2026-08-21"
-lastmod = "2026-11-25"
+lastmod = "2026-12-19"
 description = "Review, burst assessments, semantic search and the boundaries between RawCull and its model providers."
 tags = ["ai", "clip", "sam3", "qwen", "photoaikit"]
 categories = ["technical details"]
 mermaid = true
 weight = 60
 
-reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
+reviewed_commit = "074359db7dd3c30e26c347389a19f332a860d15e"
 reviewed_version = "3.5.4"
-reviewed_build = 487
-reviewed_on = "2026-12-17"
-review_scope = "Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the section overview names no behavior that eye state, the Review selection rules or the moved tests changed."
+reviewed_build = 491
+reviewed_on = "2026-12-19"
+review_scope = "Checked against 3.5.4 build 491 at 074359db: where AI Assessments keeps its results. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the section overview names no behavior that eye state, the Review selection rules or the moved tests changed."
 +++
 
 # Artificial intelligence in RawCull
@@ -24,7 +24,7 @@ Use **Review** to inspect selected or tagged photos. Use the burst list to asses
 | Task | Input and result | Guide |
 | --- | --- | --- |
 | Inspect focus, describe a photo or run all Review stages | One to eight selected or tagged images. Focus check is preselected. Review saves a run record and can retain the exact inputs behind a finding. | [Review presets and findings]({{< relref "aiinrawcull.md" >}}) |
-| Compare a burst’s top candidates across the catalog | The recommended and distinct alternate from each eligible ranked group. AI Assessments displays session results. | [Burst groups]({{< relref "/docs/burstgroup.md" >}}) |
+| Compare a burst’s top candidates across the catalog | The recommended and distinct alternate from each eligible ranked group. AI Assessments displays the results, saved per catalog since build 491. | [Burst groups]({{< relref "/docs/burstgroup.md" >}}) |
 | Assess bursts with Qwen and find soft frames, in the app, from MCP or with the Python scripts | Every frame of a burst checked for soft frames with SAM 3, then the recommended and alternate assessed with Qwen. Which option includes what. | [AI Assessment]({{< relref "aiassessment.md" >}}) |
 | Request an assessment from a desktop AI client | An authorized MCP source job. The consumer reads structured findings under the shared job’s consent and retention rules. | [RawCull MCP]({{< relref "/docs/mcp.md" >}}) |
 | Find similar frames or search by description | Vision or CLIP image artifacts support visual similarity. Text queries require compatible CLIP embeddings. | [CLIP indexing and search]({{< relref "aiinrawcull.md" >}}#how-clip-works-in-rawcull) |

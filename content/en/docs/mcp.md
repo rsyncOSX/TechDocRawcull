@@ -4,16 +4,16 @@ title = "Model Context Protocol (MCP)"
 linkTitle = "MCP"
 description = "The RawCull MCP architecture, Swift source map, and a walkthrough from a Codex prompt to ranked burst results."
 date = "2026-11-13"
-lastmod = "2026-12-17"
+lastmod = "2026-12-19"
 weight = 46
 tags = ["mcp", "burst analysis", "photo assessment", "sandbox"]
 categories = ["technical details"]
 mermaid = true
-reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
+reviewed_commit = "074359db7dd3c30e26c347389a19f332a860d15e"
 reviewed_version = "3.5.4"
-reviewed_build = 487
-reviewed_on = "2026-12-17"
-review_scope = "Checked against 3.5.4 build 487 at 55f630d6: follow-up records, file sizes and request IDs. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the tool flow and helper, and the helper lockfile, are unchanged."
+reviewed_build = 491
+reviewed_on = "2026-12-19"
+review_scope = "Checked against 3.5.4 build 491 at 074359db: soft frames in assessments and rankings that match the app. Before that: Checked against 3.5.4 build 487 at 55f630d6: follow-up records, file sizes and request IDs. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the tool flow and helper, and the helper lockfile, are unchanged."
 +++
 
 RawCull's Model Context Protocol (MCP) integration lets a client such as Codex read an authorized catalog, request burst analysis, and review the resulting recommendations. You can follow up in the same chat to compare a burst's recommended frame and alternate, or ask for a Qwen assessment of specific photos. RawCull runs the image processing on your Mac. Codex uses the returned data to explain the results.
@@ -207,8 +207,19 @@ Since build 487 one damaged follow-up record no longer blocks other requests, an
 record written by a newer version is left alone. Result and source files are checked
 for size before they are read. Used request IDs are remembered when the catalog
 changes, so an old request is not accepted again.
+
+Since build 489 ([faed409c](https://github.com/rsyncOSX/RawCull/commit/faed409cef66ced5bd7a73daf260b1a1acb08f00)) an assessment with `burstId` first checks every frame of
+the burst for soft frames with SAM 3, in [MCPAnalysisController+SoftFrames](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Main/MCPAnalysisController+SoftFrames.swift). The result gains `softFrameCheck` and each photo
+its `burstRelativeSharpness`; `checkSoftFrames: false` skips it. See
+[AI Assessment]({{< relref "/docs/ai/aiassessment.md" >}}#what-the-result-contains).
+
+Since [074359db](https://github.com/rsyncOSX/RawCull/commit/074359db7dd3c30e26c347389a19f332a860d15e) the published rankings are the ones the app shows: `startBurstAnalysis`
+applies saved soft-frame results before it returns, so a checked burst has the same suggested frame in
+both. Before, MCP got the standard ranking. A burst first checked *during* an assessment keeps the
+recommendation and alternate of the source job, because the job's snapshot is not rewritten.
+
 `CatalogSetupStore` holds setup records. `AnalysisJobStore` handles jobs and
 its `+FollowUps` extension handles assessment records and publication. The app
 and helper compile the shared store sources into their respective targets.
 
-**Assess All Bursts** and **Assess Closest Calls** in the app use the same Qwen assessment rubric for ranked pairs. Starting it needs the open catalog and the app’s shared AI lease. It creates session-only entries in AI Assessments. MCP follow-ups require a completed, authorized source job and publish through the shared job store. The app checks whether Review or a burst assessment is running before starting MCP work. [BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [RawCullApp](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Main/RawCullApp.swift)
+The **AI comments** check in the app uses the same Qwen assessment rubric for ranked pairs. Starting it needs the open catalog and the app’s shared AI lease. It creates entries in AI Assessments, which since build 491 are saved per catalog. MCP follow-ups require a completed, authorized source job and publish through the shared job store. The app checks whether Review or a burst assessment is running before starting MCP work. [BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [RawCullApp](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Main/RawCullApp.swift)

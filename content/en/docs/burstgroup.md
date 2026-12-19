@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Burst Groups"
 date = "2026-07-15"
-lastmod = "2026-12-17"
+lastmod = "2026-12-19"
 weight = 45
 tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
+reviewed_commit = "074359db7dd3c30e26c347389a19f332a860d15e"
 reviewed_version = "3.5.4"
-reviewed_build = 487
-reviewed_on = "2026-12-17"
-review_scope = "Checked against 3.5.4 build 487 at 55f630d6: states kept when rating, and the chosen winner in Keep Top Two. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check and the AI assessment card's closing message. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after Re-score and the Possibly soft comparison. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scores in the ranking, the Possibly soft badge and the snapshot signature. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
+reviewed_build = 491
+reviewed_on = "2026-12-19"
+review_scope = "Checked against 3.5.4 build 491 at 074359db: next-step bar, Burst checks, saved AI comments and the ranking of checked bursts. Before that: Checked against 3.5.4 build 487 at 55f630d6: states kept when rating, and the chosen winner in Keep Top Two. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check and the AI assessment card's closing message. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after Re-score and the Possibly soft comparison. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scores in the ranking, the Possibly soft badge and the snapshot signature. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
 +++
 
 # Burst Groups
@@ -71,7 +71,8 @@ flowchart TD
     M --> N["Rank multi-frame groups"]
     N --> O["Apply manual winner overrides"]
     O --> P["Save derived snapshot; review marks go to savedfiles.json"]
-    P --> Q["Show dashboard, queues, and workspace"]
+    P --> R["Restore soft-frame results and rank the checked bursts again"]
+    R --> Q["Show dashboard, queues, and workspace"]
 ```
 
 The coordinator owns the worker generation, task, progress, cache preparation,
@@ -206,8 +207,8 @@ Sharpness is normalized by the burst's own sharpest score:
 so a recommendation never depends on other scenes in the catalog and no
 sharpness value compares across bursts. The score itself is PhotoAnalysisKit's
 focus ratio, measured around the recorded AF point, else the winning salient
-region, else the inner frame. With
-[outline scoring]({{< relref "/docs/detailsharpnessscoring.md" >}}#11-optional-outline-score) on, it is the
+region, else the inner frame. In a burst
+[checked for soft frames](#ranking-a-checked-burst) it is the
 detail inside the subject's outline. The formula is the same for both. When at least two group members have scores and
 their normalized spread is at least 0.03, normalized and burst-relative
 (min–max) sharpness are blended:
@@ -264,18 +265,18 @@ next frame's raw sharpness by less than 5 %. That is why the one-click actions
 rate their picks and never reject the other frames ([f035eb92](https://github.com/rsyncOSX/RawCull/commit/f035eb92d2000e66927657d273bd94d941eda7a0)). See
 [Roadmap and Competition]({{< relref "/docs/newfeatures.md" >}}#measured-burst-pick-agreement).
 
-With outline scores, a frame below half of its burst's sharpest also gets a gray **Possibly
-soft** badge in the grid and the comparison view, unless it is rejected already. Since build
-485 the badge compares the current scores, not the share stored in the ranking. Outline
-scores spread more within a burst, so more bursts can reach high confidence; that has not been
-measured. The one-click actions still only rate their picks.
+In a burst [checked for soft frames](#check-a-burst-for-soft-frames), a frame below half of the
+sharpest also gets a gray **Possibly soft** badge in the grid and the comparison view, unless it is
+rejected already. Outline measurements spread more within a burst, so more checked bursts can reach
+high confidence; that has not been measured. The one-click actions still only rate their picks.
 
 ## Home Dashboard And Review Queues
 
-After analysis, `BurstGroupsHomeView` composes `BurstGroupsHomeHeader`, `BurstNextUpCard`,
-`BurstQueueActionCard`, `BurstRecentGroupsCard` and `BurstGroupsSidebar`
-to build the dashboard. They present coverage, group counts, threshold, suggested
-picks and these queue categories:
+After analysis, [BurstGroupsHomeView](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift) composes `BurstGroupsHomeHeader`, `BurstChecksPanel`,
+the **Review data** card and `BurstGroupsSidebar`. `BurstNextUpCard` shows only while the
+[next-step bar](#the-next-step-bar) is hidden, because both say the same. Build 491 removed the queue and
+recent-groups cards; the sidebar leads to the bursts, with **Saved for later** among them. The queue
+categories are:
 
 | Category        | Selection rule                                                                            |
 | --------------- | ----------------------------------------------------------------------------------------- |
@@ -313,7 +314,7 @@ loupe. Use `0` to pick a keeper. The workspace
 also exposes zoom, source selection (thumbnail, embedded JPEG with `J`, developed
 RAW from the picker), focus evidence, rating, pick/reject, reviewed state, and the
 detailed comparison grid. A separate toggle sorts the filmstrip by sharpness,
-the focus ratio compared within the burst (since 3.5.2), or by the
+the focus ratio compared within the burst (since 3.5.2), or the
 [soft-frame check](#check-a-burst-for-soft-frames) in a checked burst. It is a display order only. Escape
 returns to the active burst list.
 
@@ -336,7 +337,8 @@ one burst in the active scope. Files that are not one burst count as open.
 | Control | Where | Effect |
 | --- | --- | --- |
 | **Previous Burst** / **Next Burst** | Burst review toolbar (`BurstGroupBrowser`) | Open the nearest open burst; disabled when there is none. The review state is not changed |
-| **Mark Reviewed** | Burst review header | Marks the burst reviewed, then opens the next open burst. With none after it, the current burst stays |
+| **Mark Reviewed** (Command-Return) | [Next-step bar](#the-next-step-bar); the burst header while the bar is hidden | Marks the burst reviewed, then opens the next open burst. After the last one it starts over from the first open burst, so skipped bursts are not missed |
+| **Save for Later** | Next-step bar | Defers the burst, then opens the next open burst. After the last one it goes back to the burst list |
 | **Previous Assessment** / **Next Assessment** (`P`/`N`) | AI Assessment | Skip assessments whose burst is closed. Assessments from a catalog that is not open are never skipped |
 
 The removed `G` shortcut (`advanceToNextBurstGroup(after:)`) deferred the
@@ -372,36 +374,75 @@ In narrow windows **Apply People Ranking** and the JPG/RAW source move into a
 
 [BurstWorkflowController+Grouping](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift) · [BurstGroupBrowser](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Views/ComparisonGridView/BurstGroupBrowser.swift) · [ReviewTitleBlock](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Views/ComparisonGridView/ReviewTitleBlock.swift) · [BurstMap](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Views/ComparisonGridView/BurstMap.swift) · [BurstWorkspaceHeader](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCull/Views/ComparisonGridView/BurstWorkspaceHeader.swift) · [CullingGridCoordinatorTests](https://github.com/rsyncOSX/RawCull/blob/62f18549738f9db9c3cbe6715959424d29d00706/RawCullTests/CullingGridCoordinatorTests.swift)
 
+## The next-step bar
+
+Since build 488 ([805cf178](https://github.com/rsyncOSX/RawCull/commit/805cf1785ac02d05aaedf278d2ace21421481af7)) a bar above every main view names the next thing to do, with one main
+button (Command-Return). [NextStep](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Model/NextStep.swift) decides the step from a plain `NextStepState`:
+
+| Stage | Steps |
+| --- | --- |
+| Prepare | Add a catalog, find or load burst groups, wait for preparation (with **Cancel**) |
+| Review | Open bursts, then bursts saved for later, then single images. The last two can be skipped |
+| Finish | **Copy Keepers**, then finished |
+
+Finished copies and skips are saved with the ratings as `NextStepRecord` ([f649b9cf](https://github.com/rsyncOSX/RawCull/commit/f649b9cfc163922e1c3e167d03029dd01bf5157b)). The bar asks again
+when there are more deferred bursts or single images than when they were skipped, or new keepers that are
+not copied. A copy made with bursts left to review does not finish the catalog. Clearing a catalog's
+ratings forgets the record too. The bar is hidden with its close button or **View > Show Next Step**.
+
+**Cancel preparation.** `cancelBurstPreparation()` ([04035f34](https://github.com/rsyncOSX/RawCull/commit/04035f342f324eeb9b88d660762ce4122f933a00)) keeps ratings, review marks and the photos already
+compared. Cancelling a re-index puts the replaced groups back. **Find Burst Groups** compares only photos
+without a valid artifact ([286352fd](https://github.com/rsyncOSX/RawCull/commit/286352fda0ed33f3054a98ed962b5c929f1d25d0)), so it continues close to where it stopped; sharpness scoring starts
+over. Protected by [NextStepTests](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCullTests/NextStepTests.swift) and [BurstPreparationCancelTests](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCullTests/BurstPreparationCancelTests.swift).
+
+## Burst checks
+
+Since build 491 ([a895e57b](https://github.com/rsyncOSX/RawCull/commit/a895e57b4ede1d94707bb62f3f647381ecf8b6b2)) one panel in Burst Groups replaces the AI assessment, soft-frame and queue
+cards. [BurstChecks](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Intelligence/SoftFrameCheck/BurstChecks.swift) holds its rules as a value without views, and [BurstChecksPanel](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Views/SimilarityGridView/BurstChecksPanel.swift) draws it.
+
+| Row | What it does | What it changes |
+| --- | --- | --- |
+| **Sharpness ranking** | The standard score of the catalog. No toggle | The suggested frame, until the burst is checked for soft frames |
+| **Soft frames** | [The soft-frame check](#check-a-burst-for-soft-frames) on the open, unchecked bursts | Marks, and the ranking of the checked bursts |
+| **AI comments** | [Qwen on the ranked pair](#assess-the-ranked-pair-in-each-burst) | Comments only; deletes the catalog's earlier ones first |
+
+- A tag says *Not run*, *Will run*, *Running · burst 3 of 20*, *Done · 13 of 13 bursts*, *Needs SAM 3* or
+  *Replaces 26 comments*. One button names what it starts, for example **Run Soft Frames and AI Comments**.
+- The scope is **All bursts** or **Only close calls**. Reviewed bursts are skipped by both checks.
+- With both on, soft frames run first inside the AI run, and Qwen then gets the best two frames of the new ranking.
+- A finished run offers **View Results** and **Run More Checks**; a stopped one offers **Continue**.
+- The time estimates follow the measured speed. The time per AI photo is remembered between launches.
+
+Protected by [BurstChecksTests](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCullTests/BurstChecksTests.swift).
+
 ## Assess the ranked pair in each burst
 
-Once the burst lists are ready, open the **AI assessment** card. Since 3.5.1 it offers two runs:
+Turn on **AI comments** in [Burst checks](#burst-checks) and choose the scope:
 
-| Button | Bursts assessed | Order |
+| Scope | Bursts assessed | Order |
 | --- | --- | --- |
-| **Assess Closest Calls (N)** | Low- and medium-confidence bursts whose recommendation and alternate are two different frames | Low confidence first, then medium; group order within each level |
-| **Assess All Bursts** | Every ranked burst with two or more frames | Group order |
+| **Only close calls** | Low- and medium-confidence bursts whose recommendation and alternate are two different frames | Low confidence first, then medium; group order within each level |
+| **All bursts** | Every ranked burst with two or more frames | Group order |
 
-A close call is a burst where the ranking was unsure between two distinct top frames. High-confidence bursts are never close calls. `N` counts the close calls in the active scope. It is an upper bound, because a burst whose files have left the catalog is dropped only when the plan is made. With no close calls, the button is disabled and its help reads *Every burst has a clear pick.* Until results exist, **Assess Closest Calls** is the prominent button.
+Both leave out bursts you have reviewed, rated with a one-click action or given a manual winner. A close call is a burst where the ranking was unsure between two distinct top frames, so high-confidence bursts are never close calls.
 
-Both runs need an open catalog, at least 16 GB of unified memory, an available Qwen model, and a free AI lease. The buttons stay disabled during catalog preparation or competing AI work.
+A run needs an open catalog, at least 16 GB of unified memory, an available Qwen model and a free AI lease. The button stays disabled during catalog preparation or competing AI work.
 
-The plan snapshots the active catalog and burst-analysis generation. It skips Single Images, groups without matching analysis membership and groups with missing files. A closest-calls plan also skips every burst that is not a close call and puts the low-confidence ones first. For each eligible group, it takes the recommendation and distinct alternate when available. The worker reads previews up to 2048 pixels and asks Qwen about composition, exposure and subject visibility. It counts unreadable photos and failed assessments separately from successful findings. If Qwen is not ready yet, the batch refreshes the models itself before the first photo and keeps its AI lease while it does. A model change started elsewhere stops the run. Since build 480, opening the Cache or AI tab in Settings does not: a Settings refresh whose model locations are unchanged only rescans saved burst evidence while the run holds the lease.
+The plan snapshots the active catalog and burst-analysis generation. It skips Single Images, groups without matching analysis membership and groups with missing files. For each eligible group, it takes the recommendation and distinct alternate when available. If the run includes soft frames, `currentItems` gives the plan's bursts again after the check with their new ranking, in the same order ([fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b)). The worker reads previews up to 2048 pixels and asks Qwen about composition, exposure and subject visibility. It counts unreadable photos and failed assessments separately from successful findings. If Qwen is not ready yet, the batch refreshes the models itself before the first photo and keeps its AI lease while it does. A model change started elsewhere stops the run. Since build 480, opening the Cache or AI tab in Settings does not: a Settings refresh whose model locations are unchanged only rescans saved burst evidence while the run holds the lease.
 
-The progress line counts bursts, or close calls for a closest-calls run (*Assessing close call 3 of 12*). An empty closest-calls plan fails with *No close calls to assess: every burst has a clear pick.* **Cancel** stops further work after the current photo. Between bursts the worker checks that the catalog and analysis generation still match. A completed burst with at least one successful assessment gets an entry in **AI Assessments**. While the batch runs, the main toolbar and the catalog maintenance actions are disabled, and since build 486 also the sidebar in Burst Groups.
+**Cancel** stops further work after the current photo. Between bursts the worker checks that the catalog and analysis generation still match. A completed burst with at least one successful assessment gets an entry in **AI Assessments**. While the batch runs, the main toolbar, the catalog maintenance actions and the sidebar in Burst Groups are disabled. Without SAM 3 the run goes on, and its closing message says that soft frames were not checked.
 
-When a run ends, the card says what it completed, for example *Assessment completed for 3 close calls. 5 photos were assessed. 1 photo could not be assessed. Choose View Results to read the findings.* Since build 486 ([9e4a5adb](https://github.com/rsyncOSX/RawCull/commit/9e4a5adbdfaf1a9a7e7e18084849345e5b93230a)) this replaces a **Dismiss** link. The status goes away when the catalog or the burst analysis changes (`runContext`).
+**Comments are saved.** Since build 491 ([bd03c7ea](https://github.com/rsyncOSX/RawCull/commit/bd03c7eab6796d86287c72204c5127fdf6700ba3)) the entries are saved per catalog and come back when it is opened; see [Burst assessment storage]({{< relref "/docs/filereadandwrite.md" >}}#burst-assessment-storage). A new run first deletes all earlier comments of the open catalog, also with **Only close calls**. The tag shows how many, and the confirming button reads **Delete and Run Again**.
 
 ### Continue a cancelled run
 
-Since build 480 a run that was cancelled, or stopped because the Qwen model changed or became unavailable, keeps its plan and the bursts it had finished. The card then shows **Continue (N left)** as the primary button, ahead of **View Results** and the two assess buttons. `N` counts the bursts the run had not finished; a burst that was tried and failed counts as finished. Continue assesses only those bursts, keeps the present results, and the progress counts on from where the run stopped. The cancelled message adds *Continue to assess the rest.*
+Since build 480 a run that was cancelled, or stopped because the Qwen model changed or became unavailable, keeps its plan and the bursts it had finished. The panel then offers **Continue**. A burst that was tried and failed counts as finished. Continue assesses only the remaining bursts, keeps the present results, and the progress counts on from where the run stopped. The plan is kept in memory, so an AI run can be continued until RawCull quits; the comments it wrote stay saved.
 
-Continue is refused when the bursts changed since the run: the open catalog or the burst-analysis generation no longer matches the plan, or the burst analysis is not complete. The run that could be continued is then discarded and the card reads *The bursts changed since the run was cancelled. Start a new assessment.* A run that finishes, or that stops because the bursts changed during it, leaves nothing to continue.
+Continue is refused when the bursts changed since the run: the open catalog or the burst-analysis generation no longer matches the plan, or the burst analysis is not complete. The run that could be continued is then discarded and the status reads *The bursts changed since the run was cancelled. Start a new assessment.* A run that finishes, or that stops because the bursts changed during it, leaves nothing to continue.
 
-When results exist, **View Results** becomes the primary button, unless a run can be continued, and both assess buttons turn secondary. They keep their names; 3.5.1 removed the separate **Reassess** label. Either button now asks for confirmation, because starting a run clears the previous session entries first; the confirming button reads **Clear and Start Over**. The message says whether the close calls or every burst will be assessed. Entries last for the app session. The burst ranking and ratings change only through explicit culling actions. MCP follow-ups have a separate shared store and retention policy.
+**View AI Assessment** also appears for a burst whose saved entry matches its current files. Matching compares relative path, size and modification date for *every* frame, so a regrouped burst or an edited file no longer matches. Opened from the burst viewer, the assessment shows **Back to burst** and, separately, **Burst list**. Opened from the burst list, only **Burst list** is offered. Since build 490 ([3a5bcc87](https://github.com/rsyncOSX/RawCull/commit/3a5bcc8718e8e8aa1553893087b5e5bbd0ef256a)) it shows the **Possibly soft** marks and the sharpness line too.
 
-**View AI Assessment** also appears for a burst whose saved entry matches its current files. Matching compares relative path, size and modification date for *every* frame, so a regrouped burst or an edited file no longer matches. Opened from the burst viewer, the assessment shows **Back to burst** and, separately, **Burst list**. Opened from the burst list, only **Burst list** is offered.
-
-[BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [BurstBatchAssessmentCard](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Views/SimilarityGridView/BurstBatchAssessmentCard.swift) · [BurstGroupsHomeView](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift) · [AIAssessmentCatalog](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Views/AIAssessments/AIAssessmentCatalog.swift) · [BurstBatchAssessmentTests](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCullTests/BurstBatchAssessmentTests.swift)
+[BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [AIAssessmentCatalog](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Views/AIAssessments/AIAssessmentCatalog.swift) · [BurstBatchAssessmentTests](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCullTests/BurstBatchAssessmentTests.swift)
 
 ### Three opinions on the best frame
 
@@ -410,7 +451,7 @@ A burst can have three different leading frames. RawCull shows all of them and m
 | Mark | Source | Shown when |
 | --- | --- | --- |
 | **Ranked first** | `BurstAnalysisResult.recommendedFileID`, the weighted ranking above | The group has a ranked result |
-| **Sharpest** | Highest finite measured sharpness score; in a checked burst, the highest [soft-frame](#check-a-burst-for-soft-frames) measurement | At least two frames have scores and one is strictly highest |
+| **Sharpest** | Highest finite sharpness score; in a checked burst, the highest [soft-frame](#check-a-burst-for-soft-frames) measurement | At least two frames have scores and one is strictly highest |
 | **AI top** | Highest mean of the AI rubric scores (1–5) | At least two frames were assessed and one is strictly highest |
 
 `BurstFrameMarks.leader` holds the shared rule: fewer than two values, or a tie for first place, means *no leader*. A single assessed frame cannot be called the best of anything.
@@ -432,10 +473,10 @@ Read the AI score with care. It is the mean of at most three rubric scores from 
 Since build 486 ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)). It needs the SAM 3 model.
 
 **Check for Soft Frames** in the burst toolbar, or **C**, measures every frame of the burst on
-screen inside the subject's outline, with the same measurement as the
-[optional outline score]({{< relref "/docs/detailsharpnessscoring.md" >}}#11-optional-outline-score).
-Expect 2–3 seconds per frame on an M4. It points frames out; it never rates, hides or moves
-one, and the ranking and the recommended frame stay as they are.
+screen inside the subject's outline, with the
+[outline measurement]({{< relref "/docs/detailsharpnessscoring.md" >}}#11-optional-outline-score).
+Expect 2–3 seconds per frame on an M4. It marks frames and ranks the burst again. It never rates,
+hides or rejects one.
 
 | Where | What it shows |
 | --- | --- |
@@ -450,38 +491,62 @@ outline was found, and it compares less well with the others.
 **Rules**
 
 - A burst has labels only when every readable frame is measured, and at least two are.
-- A burst whose frames all have outline scores from the catalog counts as checked.
 - A check started in a burst belongs to that burst. Going to another burst or back to the list stops
   it after the current frame. Measured frames are kept, and the next check continues with the rest.
 - It does not start while scoring, indexing or grouping runs, or while Review or an AI
   assessment holds the shared AI lease.
 - Without SAM 3 the button explains what is missing and links to Settings.
 
-**Many bursts.** The **Soft-frame check** card in Burst Groups ([d449e8ae](https://github.com/rsyncOSX/RawCull/commit/d449e8ae)) runs the same check on
-**Check Closest Calls** (low and medium confidence with two distinct top frames, low first) or
-**Check All Bursts**. It shows how many bursts are left, the number of photos and an estimated time, which
-follows the measured speed of the Mac.
+**Many bursts.** **Soft frames** in [Burst checks](#burst-checks) runs the same check on **All bursts** or
+**Only close calls** (low and medium confidence with two distinct top frames, low first).
 
 - Bursts already checked are skipped, and so are those reviewed, rated with a one-click action or
   given a manual winner. Deferred bursts are included.
-- After **Cancel**, **Continue (N left)** goes on with the same choice. When the run ends, the card says
-  how many frames may be soft and in how many bursts. With nothing left to check it shows **Completed** instead of the buttons.
-- Bursts can be opened and rated during the run, and finished ones show their labels. Leaving a
-  burst does not stop it. The main toolbar, **Re-score** and AI assessment wait until it ends.
-- The sidebar in Burst Groups is disabled while a check, an AI assessment, Review or catalog
-  preparation runs.
+- After **Cancel**, **Continue** goes on with the same choice. When the run ends, the panel says
+  how many frames may be soft and in how many bursts.
+- Bursts can be opened and rated during the run, and finished ones show their labels and new ranking.
+  Leaving a burst does not stop it. The main toolbar, **Re-score** and AI comments wait until it ends.
 
-[SoftFrameBatchBursts](https://github.com/rsyncOSX/RawCull/blob/d449e8ae/RawCull/Intelligence/SoftFrameCheck/SoftFrameBatchBursts.swift) chooses the bursts and
-[SoftFrameBatchCard](https://github.com/rsyncOSX/RawCull/blob/d449e8ae/RawCull/Views/SimilarityGridView/SoftFrameBatchCard.swift) shows the run.
+[SoftFrameBatchBursts](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Intelligence/SoftFrameCheck/SoftFrameBatchBursts.swift) chooses the bursts.
 
-**Storage.** [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/b18c154b/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) keeps its results beside the
-catalog scores, so scoring, ranking and the burst cache never see them. [SoftFrameCache](https://github.com/rsyncOSX/RawCull/blob/b18c154b/RawCull/Intelligence/SoftFrameCheck/SoftFrameCache.swift)
+### Ranking a checked burst
+
+Since [fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b) the check decides the ranking of the bursts it has finished, so the suggested frame agrees
+with the marks. Before, the check only added marks, and a burst could suggest a frame that was marked
+**Possibly soft**.
+
+1. `SoftFrameCheck.resultsDidChange` calls `BurstWorkflowController.applySoftFrameResults()` after every change.
+2. For each burst with every frame checked, `frames(in:)` gives the share of the sharpest. Those shares go
+   through the same `rankBursts` and the [same formula](#ranking-formula) as the standard scores. Only bursts whose
+   shares changed are ranked.
+3. `BurstReviewSessionModel.applyOutlineRankings` keeps the standard ranking it replaces, and the present
+   review state. Manual winners are applied again afterwards.
+
+| Event | Effect on a checked burst |
+| --- | --- |
+| **Re-score** in the grid | The standard ranking underneath is renewed; the check still decides |
+| A frame changes on disk, the SAM 3 pack or the method changes | The burst is no longer fully checked and gets its standard ranking back |
+| A saved result is older than 30 days | It is pruned when a check starts, so the burst has its standard ranking the next time the catalog is opened |
+| **Delete Cache** | All results go; after finding the groups again, bursts have standard rankings |
+| The catalog is opened again | The snapshot's standard rankings load first, then saved results are restored and applied |
+
+The burst snapshot stores only standard rankings (`standardResults`), so it never depends on soft-frame
+records that may be gone. `startBurstAnalysis` returns the final rankings, which is what MCP publishes
+([074359db](https://github.com/rsyncOSX/RawCull/commit/074359db7dd3c30e26c347389a19f332a860d15e)). An active analysis replaces all rankings, so the check is applied when it finishes.
+
+In the burst screen the **Ranking** order can change at the moment a check finishes, and an applied
+People Ranking is then cleared, because its candidate order no longer matches.
+
+**Storage.** [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) keeps its results beside the
+catalog scores and the burst cache, which never hold them. [SoftFrameCache](https://github.com/rsyncOSX/RawCull/blob/b18c154b/RawCull/Intelligence/SoftFrameCheck/SoftFrameCache.swift)
 saves one record per photo in the caches folder, with the score, the measured region and the
 outline's box. A record is stale when the photo's size or date, `SubjectOutlineDetail.version`
-or the SAM 3 pack changes, and it is removed after 30 days. Saved results return when the burst is opened.
+or the SAM 3 pack changes, and it is removed after 30 days. Saved results return when the analysis is
+restored or finishes, or when the burst is opened if SAM 3 was not yet identified then.
 
-Protected by [SoftFrameCheckTests](https://github.com/rsyncOSX/RawCull/blob/b18c154b/RawCullTests/SoftFrameCheckTests.swift). They cover the rule that
-leaving a burst stops only its own check, but not that the view applies it.
+Protected by [SoftFrameCheckTests](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCullTests/SoftFrameCheckTests.swift). They cover the
+ranking, its return to the standard one, the saved snapshot, manual winners and the returned result, and
+the rule that leaving a burst stops only its own check, but not that the view applies it.
 
 ## Review States
 
@@ -521,7 +586,8 @@ marks in memory win over states read from disk, including an unsaved *un*-mark.
 Since build 483 the marks are saved with the ratings, not only in the burst snapshot;
 see [Review Marks](#review-marks).
 
-Rating a frame in an open burst marks it reviewed. Since build 487 a state that the
+Rating a frame in an open burst marks it reviewed. Rating one of the Single Images does not (build 488), because
+they share one group. Since build 487 a state that the
 photographer chose is kept: an applied decision, a manual winner or a deferral
 (`markBurstGroupReviewedIfOpen`).
 
@@ -583,7 +649,7 @@ Protected by [BurstReviewMarkPersistenceTests](https://github.com/rsyncOSX/RawCu
 ## Cache Validity
 
 `BurstAnalysisCache` stores similarity artifacts, scores, saliency, groups,
-boundary evidence, ranked results, and a copy of the review marks. It is a derived
+boundary evidence, standard ranked results, and a copy of the review marks. It is a derived
 catalog snapshot; `PerFileAnalysisArtifactStore` is the reusable per-image
 artifact layer. The current burst-cache schema is 9. A snapshot is accepted only
 when all of these still match:
@@ -604,11 +670,10 @@ when all of these still match:
 The sharpness signature also carries `inputPipelineVersion`. Version 1 means AF
 points were rotated into the upright image and RAW renders were encoded to sRGB
 before scoring. A missing value decodes as 0, so older scores are not reused as
-if they were measured the new way. `outlineVersion` is set only for outline scores, so switching
-the option makes a saved burst analysis stale. A snapshot saved after a review decision is
+if they were measured the new way. `outlineVersion` is set only in scores from the removed
+**Subject Outline** setting, so an analysis saved with it is stale. A snapshot saved after a review decision is
 stamped with the signature the scores were made with (`scoresSignature`), not with the current
-setting, and an analysis whose scoring fell back to standard scores is not saved under the
-outline signature.
+setting.
 
 On load, every embedded artifact is revalidated against its source and allowed
 backend descriptors. Cached UUIDs are then remapped to the current scan's UUIDs
@@ -633,6 +698,7 @@ more. A file with an old name is still read, and is removed after the next save.
 - Test both the always-available Vision path and validated CLIP
   selection/fallback behavior.
 - Update the sharpness scoring signature when score meaning changes.
+- After replacing rankings, call `applySoftFrameResults()`, and save `standardResults`, never `results`.
 - Keep review-state decoding backward compatible and preserve signature-based
   restoration across regrouping. Save marks through `CullingModel`, never only in
   the burst snapshot.

@@ -1,16 +1,52 @@
 ---
 title: Documentation Review Record
-description: The 3.5.4 build 487 review, the 3.5.4 build 486 review, the 3.5.4 build 485 review, the 3.5.4 build 484 review, the 3.5.4 build 483 review, the 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
+description: The 3.5.4 build 491 review, the 3.5.4 build 487 review, the 3.5.4 build 486 review, the 3.5.4 build 485 review, the 3.5.4 build 484 review, the 3.5.4 build 483 review, the 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
 weight: 95
-lastmod: 2026-12-17
-reviewed_commit: "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
+lastmod: 2026-12-19
+reviewed_commit: "074359db7dd3c30e26c347389a19f332a860d15e"
 reviewed_version: "3.5.4"
-reviewed_build: 487
-reviewed_on: "2026-12-17"
-review_scope: "Checked against 3.5.4 build 487 at 55f630d6: recorded the build 487 review and moved the baseline. Before that: Checked against 3.5.4 build 486 at fff584d1: recorded the build 486 review and moved the baseline. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: recorded the build 485 review and moved the baseline. Before that: Checked against 3.5.4 build 484 at 562f4350: recorded the build 484 review and moved the baseline. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
+reviewed_build: 491
+reviewed_on: "2026-12-19"
+review_scope: "Checked against 3.5.4 build 491 at 074359db: recorded the build 491 review and moved the baseline. Before that: Checked against 3.5.4 build 487 at 55f630d6: recorded the build 487 review and moved the baseline. Before that: Checked against 3.5.4 build 486 at fff584d1: recorded the build 486 review and moved the baseline. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: recorded the build 485 review and moved the baseline. Before that: Checked against 3.5.4 build 484 at 562f4350: recorded the build 484 review and moved the baseline. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
 ---
 
 # Documentation Review Record
+
+## 3.5.4 build 491 review
+
+On **19 December 2026** the review compared **RawCull 3.5.4 build 491**, commit [074359db](https://github.com/rsyncOSX/RawCull/commit/074359db7dd3c30e26c347389a19f332a860d15e), with build 487 at [55f630d6](https://github.com/rsyncOSX/RawCull/commit/55f630d67314f9a40aa209b6aae8f0d46a38fb1b). It covers builds 488 ([b5d341c8](https://github.com/rsyncOSX/RawCull/commit/b5d341c8d4c041ba164c7113aed823404e8dce08)), 489 ([ff67f955](https://github.com/rsyncOSX/RawCull/commit/ff67f955e43be9fc6ee2ad0b91405290eb3297cc)) and 490 ([bd03c7ea](https://github.com/rsyncOSX/RawCull/commit/bd03c7eab6796d86287c72204c5127fdf6700ba3)), named by where their tags point, which had no review of their own. The commit is on `main`. The tag `v3.5.4-491` first pointed to [b08e26bb](https://github.com/rsyncOSX/RawCull/commit/b08e26bb7273eb2525dfc7f7934f2813a663fac7) and was moved here with the build number unchanged, so two different states are called build 491. The lockfile is unchanged, so the 25 pins are those of build 487.
+
+| Change | Main paths |
+| --- | --- |
+| Next-step bar, remembered copies and skips ([805cf178](https://github.com/rsyncOSX/RawCull/commit/805cf1785ac02d05aaedf278d2ace21421481af7), [f649b9cf](https://github.com/rsyncOSX/RawCull/commit/f649b9cfc163922e1c3e167d03029dd01bf5157b)) | `NextStep.swift`, `NextStepActions.swift`, `NextStepBar.swift`, `SavedFiles.swift`, `CullingModel.swift` |
+| Cancel burst preparation and reuse compared photos ([04035f34](https://github.com/rsyncOSX/RawCull/commit/04035f342f324eeb9b88d660762ce4122f933a00), [286352fd](https://github.com/rsyncOSX/RawCull/commit/286352fda0ed33f3054a98ed962b5c929f1d25d0)) | `BurstWorkflowController+Grouping.swift`, `BurstAnalysisCoordinator.swift` |
+| Copy Keepers includes `P` ([33873ce1](https://github.com/rsyncOSX/RawCull/commit/33873ce1ba4b59b618cee5dec8e50a74c2d24655)) | `ExecuteCopyFiles.swift`, `RatingsModel.swift`, `CopyOptionsSection.swift` |
+| Soft frames before Qwen, in the app and for MCP ([093f30ea](https://github.com/rsyncOSX/RawCull/commit/093f30ea17354fa4e1bdfc0e270e2aaa6a0e3ae5), [faed409c](https://github.com/rsyncOSX/RawCull/commit/faed409cef66ced5bd7a73daf260b1a1acb08f00)) | `BurstBatchAssessment.swift`, `MCPAnalysisController+SoftFrames.swift`, `AnalysisTools.swift`, `AssessBursts.py` |
+| Burst checks panel, saved AI comments, wider Delete Cache, Help ([a895e57b](https://github.com/rsyncOSX/RawCull/commit/a895e57b4ede1d94707bb62f3f647381ecf8b6b2), [bd03c7ea](https://github.com/rsyncOSX/RawCull/commit/bd03c7eab6796d86287c72204c5127fdf6700ba3), [ec0a43fa](https://github.com/rsyncOSX/RawCull/commit/ec0a43fae7726b95163c34b54e4701df20bb48b2)) | `BurstChecks.swift`, `BurstChecksPanel.swift`, `AICommentStore.swift`, `PhotoAnalysisCaches.swift`, `CacheSettingsTab.swift`, `HelpTopic.swift`, `HelpContent.swift` |
+| The soft-frame check ranks bursts, and the Subject Outline setting is removed ([fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b)) | `BurstWorkflowController+Grouping.swift`, `BurstReviewSessionModel.swift`, `SoftFrameCheck.swift`, `SharpnessScoringModel.swift`, `ScoringParametersSheetView.swift` |
+| MCP publishes the final ranking ([074359db](https://github.com/rsyncOSX/RawCull/commit/074359db7dd3c30e26c347389a19f332a860d15e)) | `BurstWorkflowController+Grouping.swift` |
+| Filmstrip identity per burst ([4c53bb2d](https://github.com/rsyncOSX/RawCull/commit/4c53bb2da38a081913563399084bf71480565d02)) | `BurstCullingWorkspaceView.swift` |
+
+Two things came and went between the two baselines and are described only as history: the opening view's panel with scoring settings and models ([539f2248](https://github.com/rsyncOSX/RawCull/commit/539f224821866861d7278e14b3c1f087b5cd41f7), removed in [fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b)), and the time estimate for outline scoring ([aa1b6988](https://github.com/rsyncOSX/RawCull/commit/aa1b6988b19c8c96103dbaf1bcda61492c8fdf11)).
+
+The changes of 19 December were written and documented in the same session, so this is not an independent review. The selector named no unmapped paths and no pin changes. Pages were searched for the removed and renamed symbols, labels and storage rules; the pages below needed a change. The others were not read again in full.
+
+The full `RawCullTests` suite passed on the last source change (1,119 tests), as did the MCP helper tests, their Release build and the Python script tests. The smoke manifest expects 424 identifiers. `make release-check` and Thread Sanitizer were not run for this review. Not tried in the running app with real photos: the ranking of a checked burst, the filmstrip fix and a live MCP job.
+
+| Page | Build 491 outcome |
+| --- | --- |
+| [burstgroup.md]({{< relref "/docs/burstgroup.md" >}}) | New: next-step bar, Burst checks, ranking a checked burst. Rewritten: AI comments and runs over many bursts |
+| [aiassessment.md]({{< relref "/docs/ai/aiassessment.md" >}}) | Written against build 489; now in the review map. Panel, routes, ranking and saved comments |
+| [detailsharpnessscoring.md]({{< relref "/docs/detailsharpnessscoring.md" >}}), [focusmask.md]({{< relref "/docs/focusmask.md" >}}), [closeups.md]({{< relref "/docs/closeups.md" >}}) | The outline measurement belongs to the check, not to catalog scoring |
+| [cache.md]({{< relref "/docs/cache.md" >}}), [filereadandwrite.md]({{< relref "/docs/filereadandwrite.md" >}}), [security.md]({{< relref "/docs/security.md" >}}) | AI comments, the next-step record, what Delete Cache removes |
+| [airuntime.md]({{< relref "/docs/ai/airuntime.md" >}}), [photoaikit.md]({{< relref "/docs/packages/photoaikit.md" >}}), [concurrency.md]({{< relref "/docs/concurrency.md" >}}), [AI overview]({{< relref "/docs/ai/_index.md" >}}), [aiinrawcull.md]({{< relref "/docs/ai/aiinrawcull.md" >}}) | Who uses SAM 3, new owners, labels |
+| [mcp.md]({{< relref "/docs/mcp.md" >}}) | Soft frames in assessments, rankings that match the app |
+| [viewer-architecture.md]({{< relref "/docs/viewer-architecture.md" >}}) | Filmstrip identity |
+| [internal API]({{< relref "/docs/apidocs/rawcull-internal-api.md" >}}), [developer guide]({{< relref "/docs/apidocs/rawcullapidoc.md" >}}) | New and removed calls, next step, Help, smoke count |
+| [newfeatures.md]({{< relref "/docs/newfeatures.md" >}}) | Two decisions on the soft-frame check reversed; the guided cull is mostly built |
+| [_index.md]({{< relref "/docs/_index.md" >}}) | *What is new in 3.5.4*; baseline moved to build 491 |
+
+**Baseline.** `data/documentation-review.json` now records build 491 at 074359db, with the previous commit 55f630d6, the unchanged 25 pins and a fresh hash for every page. AI Assessment is added to the map. Pages not edited for this build are marked delta-verified and keep their content and `lastmod`. XMPSidecarKit keeps its package revision as `reviewed_commit`.
 
 ## 3.5.4 build 487 review
 
@@ -576,8 +612,8 @@ silently requalified by an empty app diff.
 For a manual comparison:
 
 ```sh
-git -C /path/to/RawCull log --oneline fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5..HEAD
-git -C /path/to/RawCull diff --stat fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5..HEAD
+git -C /path/to/RawCull log --oneline 074359db7dd3c30e26c347389a19f332a860d15e..HEAD
+git -C /path/to/RawCull diff --stat 074359db7dd3c30e26c347389a19f332a860d15e..HEAD
 ```
 
 After reviewing the candidate pages, record the new actual commit, project

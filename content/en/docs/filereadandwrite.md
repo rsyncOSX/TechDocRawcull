@@ -3,13 +3,13 @@ title: File Read and Write Reference
 description: Files, folders, and persistent data touched by RawCull
 weight: 70
 mermaid: true
-lastmod: 2026-12-17
+lastmod: 2026-12-19
 
-reviewed_commit: "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
+reviewed_commit: "074359db7dd3c30e26c347389a19f332a860d15e"
 reviewed_version: "3.5.4"
-reviewed_build: 487
-reviewed_on: "2026-12-17"
-review_scope: "Checked against 3.5.4 build 487 at 55f630d6: recovery files, pruning and rsync cleanup. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame cache. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b."
+reviewed_build: 491
+reviewed_on: "2026-12-19"
+review_scope: "Checked against 3.5.4 build 491 at 074359db: AI comments and the next-step record. Before that: Checked against 3.5.4 build 487 at 55f630d6: recovery files, pruning and rsync cleanup. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame cache. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b."
 ---
 
 # File Read and Write Reference
@@ -33,6 +33,7 @@ changing sandbox access, cache locations, persistence, or export behavior.
 | Subject-mask cache                                 | Created at launch                        | PhotoAIKit stores configured by `RawCullAIModelRuntime`. Review keeps its own masks, and no feature reads this cache at this revision. |
 | Face evidence cache                                | Read/write/prune                         | `FaceEvidenceCache`, used by close-ups and People Ranking            |
 | Soft-frame cache (build 486)                       | Read/write/prune                         | `SoftFrameCache`, used by `SoftFrameCheck`                           |
+| App Support `AIComments/` (build 491)               | Read/write/delete                        | `AICommentStore`, used by `AIAssessmentNavigation`                   |
 | `.xmp` sidecars beside RAW files (3.5.2)           | Read/write by text patch                 | `XMPExchangeController` through XMPSidecarKit; see [XMPSidecarKit]({{< relref "packages/xmpsidecarkit.md" >}}#9-rawcull-integration) |
 | App Support `xmp-exchange.json` and its lock file  | Read/write                               | XMPSidecarKit exchange state, separate from `savedfiles.json`        |
 | Exported `.jpg` files in a chosen destination      | Write                                    | `ExtractAndSaveJPGs`, `SaveJPGImage`                                 |
@@ -71,7 +72,7 @@ Important files:
 
 | File                                  | Purpose                                                                              |
 | ------------------------------------- | ------------------------------------------------------------------------------------ |
-| `savedfiles.json`                     | Ratings, burst review marks, sharpness/saliency persistence, and manual burst winner overrides |
+| `savedfiles.json`                     | Ratings, burst review marks, sharpness/saliency persistence, manual burst winner overrides, and since build 488 the next-step bar's copies and skipped steps (`nextStep`) |
 | `savedfiles.backup.json`              | Atomic backup of the previous valid saved-file store before replacement              |
 | `savedfiles-corrupt-<timestamp>.json` | User-approved archive of a store that failed decoding                                |
 | `savedfiles-backup-<timestamp>.json`  | Copy of the backup, made before a reset (build 487)                                  |
@@ -80,6 +81,7 @@ Important files:
 | `AnalysisArtifacts/Similarity/`       | Per-file, descriptor-valid Vision/CLIP similarity artifacts                          |
 | `AnalysisArtifacts/CombinedReview/`   | Review runs, stage artifacts and retained inputs                                     |
 | `BurstAnalysis/`                      | Derived catalog snapshots containing grouping, ranking, artifacts, and a copy of the review marks |
+| `AIComments/`                         | AI comments from in-app burst assessments, one file per catalog (build 491)          |
 | `Models/`                             | Installed AI model bundles grouped by model identity                                 |
 | `ModelLicenceAcceptances.json`        | Recorded model-licence acceptance state; since build 487 a damaged file is renamed with `.damaged` and the licence is asked for again |
 | `CopyLists/`                          | Operation-unique NUL-separated rsync include lists, removed during cleanup           |
@@ -104,14 +106,15 @@ identifier. They are performance data, not source-of-truth data.
 | Schema-specific thumbnail disk cache | Stores generated JPEG representations keyed by source fingerprint, purpose, requested size, and orientation policy |
 | Full-size JPEG disk cache            | Stores larger embedded JPEG previews for zoom                                                                      |
 | Subject-mask cache                   | Segmentation mask store kept ready by the model runtime                                                            |
-| Face evidence                        | Human face geometry and detail for close-ups, pruned after 30 days                                                 |
+| Face evidence, eye states            | Human face geometry, detail and eye state for close-ups and People Ranking, pruned after 30 days                  |
+| Soft frames                          | Outline measurements per photo, which rank the checked bursts                                                     |
 
 Since build 487 thumbnail and full-size entries that have not been used for 30 days are
 removed in the background, once per launch. See [Cache System]({{< relref "cache.md" >}}#disk-caches).
 
 Deleting these directories should only make RawCull slower until they are rebuilt.
 The **Delete Cache** action in Settings is wider than that. It also clears burst
-snapshots and saved reviews in Application Support. Ratings and reviewed or
+snapshots, AI comments and saved reviews in Application Support. Ratings and reviewed or
 deferred marks are in `savedfiles.json` and survive.
 
 ## Exported JPEGs
@@ -313,9 +316,10 @@ a successful write. This operation resets culling records, not source photos.
 A burst snapshot that still exists can restore its copy of the review marks.
 
 Delete Cache is a different confirmed operation: it removes saved Combined
-Reviews before clearing thumbnail, full-size, similarity and burst caches.
+Reviews before clearing thumbnail, full-size, similarity and burst caches, and since
+build 491 also AI comments, soft frames, faces, eye states and subject masks.
 The confirmation includes report history, masks and retained inputs. The button
-is disabled while the Combined lease is held. If review deletion throws, the
+is disabled while the Combined lease is held or an analysis runs. If review deletion throws, the
 later purge steps are not executed and the error is surfaced. Before the burst
 cache is cleared, `CullingModel.importBurstReviewStates(from:)` saves marks that
 exist only there; if that fails, the burst cache is kept and the error is shown. See
@@ -367,4 +371,12 @@ establish that a region was saved. See the
 
 ## Burst assessment storage
 
-The in-app **Assess All Bursts** and **Assess Closest Calls** commands publish their results to session memory. The app can show them alongside saved MCP assessments in AI Assessments. Only the latter use the shared job store and its retention rules. [BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/BurstBatchAssessment.swift)
+The in-app **AI comments** check publishes its results to AI Assessments, where they show alongside saved MCP assessments. Since build 491 ([bd03c7ea](https://github.com/rsyncOSX/RawCull/commit/bd03c7eab6796d86287c72204c5127fdf6700ba3)) [AICommentStore](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Intelligence/Persistence/AICommentStore.swift) also saves them, one JSON file per catalog in `Application Support/RawCull/AIComments`, named by a SHA-256 hash of the catalog path:
+
+- `AIAssessmentNavigation.openCatalog(_:)` loads the open catalog's comments and drops the previous catalog's from memory.
+- Every finished burst is saved at once, atomically. Saves and loads wait for each other, and quitting waits for the last save (`finishSaving()`).
+- A new run deletes the open catalog's comments first and leaves other catalogs alone. **Delete Cache** deletes them for every catalog.
+- A burst finished after another catalog was opened is added to its own catalog's file.
+- A file that cannot be read, or has another schema version, gives an empty list.
+
+They live in Application Support and not in Caches, because the system may empty Caches and Qwen needs minutes to write them again. MCP assessments still use the shared job store and its retention rules. Protected by [AICommentStoreTests](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCullTests/AICommentStoreTests.swift).

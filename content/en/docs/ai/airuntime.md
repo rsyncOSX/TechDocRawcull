@@ -3,23 +3,23 @@ author = "Thomas Evensen"
 title = "The RawCull AI Runtime"
 linkTitle = "AI Runtime"
 date = "2026-09-03"
-lastmod = "2026-12-17"
+lastmod = "2026-12-19"
 description = "Runtime ownership, model activation, preset admission, inference sharing and Vision scheduling in RawCull."
 weight = 59
 tags = ["ai", "architecture", "runtime", "swift", "dependency-injection", "review"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
+reviewed_commit = "074359db7dd3c30e26c347389a19f332a860d15e"
 reviewed_version = "3.5.4"
-reviewed_build = 487
-reviewed_on = "2026-12-17"
-review_scope = "Checked against 3.5.4 build 487 at 55f630d6: Qwen lifetime, the generation queue and provider retry. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check as a user of SAM 3 and the lease. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: sharpness scoring as a second user of SAM 3. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: eye state is a Qwen caller outside the lease that the lease pauses, with its Settings toggle; the rest as reviewed at build 480."
+reviewed_build = 491
+reviewed_on = "2026-12-19"
+review_scope = "Checked against 3.5.4 build 491 at 074359db: users of SAM 3 and saved AI comments. Before that: Checked against 3.5.4 build 487 at 55f630d6: Qwen lifetime, the generation queue and provider retry. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check as a user of SAM 3 and the lease. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: sharpness scoring as a second user of SAM 3. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: eye state is a Qwen caller outside the lease that the lease pauses, with its Settings toggle; the rest as reviewed at build 480."
 +++
 
 # The RawCull AI runtime
 
-`RawCullApplicationState.live()` assembles the catalog workspace and long-lived intelligence services. `RawCullApp` holds the view model and intelligence runtime in SwiftUI state. The main view receives the similarity, semantic search, settings and Review features explicitly. Source code still uses the name `CombinedReviewFeature` for the feature behind the **Review** toolbar item. [RawCullApp](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Main/RawCullApp.swift) · [RawCullIntelligenceRuntime](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Composition/RawCullIntelligenceRuntime.swift)
+`RawCullApplicationState.live()` assembles the catalog workspace and long-lived intelligence services. `RawCullApp` holds the view model and intelligence runtime in SwiftUI state. The main view receives the similarity, semantic search, settings and Review features explicitly. Source code still uses the name `CombinedReviewFeature` for the feature behind the **AI Review** toolbar item. [RawCullApp](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Main/RawCullApp.swift) · [RawCullIntelligenceRuntime](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Composition/RawCullIntelligenceRuntime.swift)
 
 The model runtime and the intelligence runtime are separate on purpose. The first one answers "which providers are valid right now?". The second one answers "which feature objects does the app keep for its whole lifetime?". Models come and go when the user downloads, removes or selects them. Feature objects do not.
 
@@ -27,7 +27,7 @@ The model runtime and the intelligence runtime are separate on purpose. The firs
 | --- | --- | --- |
 | App | `RawCullAIModelRuntime` | Validated CLIP and SAM providers, Vision similarity, subject-mask stores and the Qwen inference actor |
 | App | `RawCullIntelligenceRuntime` | Similarity and semantic search features, Review, settings and downloads, configuration revision, and Review Record navigation |
-| App session | `BurstBatchAssessment` and `AIAssessmentNavigation` | Qwen batch task, its progress and the burst entries shown in AI Assessments |
+| App session | `BurstBatchAssessment` and `AIAssessmentNavigation` | Qwen batch task, its progress and the burst entries shown in AI Assessments. Since build 491 the entries are saved per catalog by `AICommentStore` |
 | App session | `SoftFrameCheck` | SAM 3 task over one burst or many, its progress and the measured frames (build 486) |
 | Review run | `CombinedReviewFeature` | Frozen inputs, model snapshots, task and lease, evidence, manifest and optional retained inputs |
 | Displayed Review results | `ReviewSubjectMasks` | Lookup of a primary or highest-confidence retained mask for a catalog photo. Image loads verify the photo fingerprint. |
@@ -75,9 +75,9 @@ Solid arrows mix ownership and use. The dashed arrow is a weak reference. Simila
 
 Two things in the model runtime look more active than they are. The subject-mask stores, `subjectMaskRepository` and `sam3Segmentation` are rebuilt when the SAM provider changes, but no feature reads them at this revision. Review builds its own `ObjectSegmentationService` through `combinedSegmentationService()` with an empty store list and an eight-instance limit, and keeps masks in its own artifact store. From that older pipeline Review uses only `sam3Configuration.modelIdentity`, which becomes part of the saved SAM snapshot.
 
-Sharpness scoring is a second user of SAM 3 since build 484. `subjectOutlineFinder()` wraps the same provider in its own `ObjectSegmentationService` (2,048 px, four instances, no stores) as a [SAM3SubjectOutlineFinder](https://github.com/rsyncOSX/RawCull/blob/562f43507ce57f9fa89abcb019c54e71f85c15c6/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift). `RawCullApplicationState.make` hands it to `SharpnessScoringModel` as a `SubjectOutlineAccess` with two closures: whether the model is known to be missing, and the finder itself, which refreshes the model check first if it has not finished. Since build 486 a third closure, `modelIdentity`, names the installed pack for saved results. Outline scoring does not take `CombinedReviewLease`; the provider actor serializes it with Review, so running both at once is slower but safe. [The outline score]({{< relref "/docs/detailsharpnessscoring.md" >}}#11-optional-outline-score)
+The soft-frame check is the second user of SAM 3. `subjectOutlineFinder()` wraps the same provider in its own `ObjectSegmentationService` (2,048 px, four instances, no stores) as a `SAM3SubjectOutlineFinder` in [RawCullAIModelRuntime](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift). `RawCullApplicationState.make` hands it to [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) as a `SubjectOutlineAccess` with three closures: whether the model is known to be missing, the finder itself, which refreshes the model check first if it has not finished, and `modelIdentity`, which names the installed pack for saved results. The closures also read the observable settings model, so views update when the pack is installed or removed.
 
-The soft-frame check (build 486) is the third user. [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) shares that `SubjectOutlineAccess` but does hold the lease, and wraps the finder in `refreshModels(for:)`, because asking for it can start the refresh that stops the lease owner. The closures also read the observable settings model, so views update when the pack is installed or removed. [Check a burst for soft frames]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames)
+The check holds the lease and wraps the finder in `refreshModels(for:)`, because asking for it can start the refresh that stops the lease owner. `BurstWorkflowController.bind(softFrameCheck:)` connects it to the burst rankings; the controller holds it weakly. The app, an AI comments run and an MCP assessment all use this one instance. From build 484 until 19 December 2026 sharpness scoring was another user, without the lease; that was removed in [fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b). [Check a burst for soft frames]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames)
 
 ## Construction, step by step
 

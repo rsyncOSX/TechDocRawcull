@@ -3,17 +3,17 @@ author = "Thomas Evensen"
 title = "How PhotoAIKit Is Constructed"
 linkTitle = "PhotoAIKit Architecture"
 date = "2026-08-21"
-lastmod = "2026-12-16"
+lastmod = "2026-12-19"
 description = "A detailed guide to PhotoAIKit's contracts, CLIP image and text inference, semantic comparison, SAM 3 and EfficientSAM, workflows, storage, concurrency, and model identity."
 tags = ["ai", "swift-package", "clip", "semantic-search", "sam3", "architecture"]
 categories = ["technical details"]
 mermaid = true
 weight = 10
-reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
+reviewed_commit = "074359db7dd3c30e26c347389a19f332a860d15e"
 reviewed_version = "3.5.4"
-reviewed_build = 487
-reviewed_on = "2026-12-17"
-review_scope = "Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: ObjectSegmentationService for outline scoring. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: host semantic-state ownership without the forwarding API; the rest as reviewed at 2c0c483b."
+reviewed_build = 491
+reviewed_on = "2026-12-19"
+review_scope = "Checked against 3.5.4 build 491 at 074359db: the soft-frame check uses the outline finder. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: ObjectSegmentationService for outline scoring. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: host semantic-state ownership without the forwarding API; the rest as reviewed at 2c0c483b."
 +++
 
 # How PhotoAIKit Is Constructed
@@ -510,7 +510,7 @@ stable features owned by `RawCullIntelligenceRuntime`:
 | `TextEmbeddingProviding` and `ImageTextSimilarityComparing`                                      | `RawCullCLIPSemanticSearchService` and `RawCullSemanticSearchFeature`                    | query admission, progress, catalog/rating filters, deterministic ties, result count, selection/navigation binding, and ephemeral query lifetime                                    |
 | `VisionWorkSerializing` | `RawCullVisionWorkSerializer` | forwarding to PhotoAnalysisKit's process-wide gate |
 | `ObjectInstanceSegmenting` and `ObjectSegmentationService` | `RawCullAIModelRuntime.combinedSegmentationService()` and `CombinedReviewLiveBackend` | eight-instance limit, empty store list, mask registration, deduplication, subject priority and saved evidence |
-| `ObjectSegmentationService` for sharpness | `RawCullAIModelRuntime.subjectOutlineFinder()` | optional outline scoring since build 484: concepts "bird" then "animal", score at least 0.5, four instances, 2,048 px, no stores |
+| `ObjectSegmentationService` for the soft-frame check | `RawCullAIModelRuntime.subjectOutlineFinder()` | outline of the bird or animal in a checked burst: concepts "bird" then "animal", score at least 0.5, four instances, 2,048 px, no stores |
 | `CoreAIQwenProvider` | `QwenInferenceRuntime` | lazy model lifetime, generation gate, prompts, schemas, retries and diagnostics |
 | `SubjectSegmenting`, `SegmentationService`, `SubjectMaskRepository` and mask stores | `RawCullAIModelRuntime` | kept ready by the runtime; no feature reads them at this revision |
 

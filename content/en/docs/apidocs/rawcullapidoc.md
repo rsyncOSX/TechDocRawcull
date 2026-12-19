@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "RawCull Developer Guide"
 date = "2026-10-15"
-lastmod = "2026-12-17"
+lastmod = "2026-12-19"
 weight = 20
 tags = ["API"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
+reviewed_commit = "074359db7dd3c30e26c347389a19f332a860d15e"
 reviewed_version = "3.5.4"
-reviewed_build = 487
-reviewed_on = "2026-12-17"
-review_scope = "Checked against 3.5.4 build 487 at 55f630d6: recovery, errors, troubleshooting and the smoke count. Before that: Checked against 3.5.4 build 486 at fff584d1: startup and the smoke count. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: smoke count. Before that: Checked against 3.5.4 build 484 at 562f4350: smoke manifest count. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks, one-click ratings and the smoke count. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number."
+reviewed_build = 491
+reviewed_on = "2026-12-19"
+review_scope = "Checked against 3.5.4 build 491 at 074359db: startup excerpt, onboarding and smoke count. Before that: Checked against 3.5.4 build 487 at 55f630d6: recovery, errors, troubleshooting and the smoke count. Before that: Checked against 3.5.4 build 486 at fff584d1: startup and the smoke count. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: smoke count. Before that: Checked against 3.5.4 build 484 at 562f4350: smoke manifest count. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks, one-click ratings and the smoke count. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number."
 +++
 
 
@@ -64,6 +64,8 @@ _burstBatchAssessment = State(initialValue: BurstBatchAssessment(
     prepareModel: { await runtime.settingsModel.refresh() },
     unavailableReason: runtime.settingsModel.canRunQwenReview
         ? nil : String(localized: "AI assessment needs at least 16 GB of unified memory."),
+    softFrameCheck: applicationState.softFrameCheck,
+    timeStore: .standard,
 ))
 ```
 
@@ -287,7 +289,7 @@ Read exact direct and transitive pins in [Package.resolved](https://github.com/r
 
 | Command | What it verifies |
 | --- | --- |
-| `make test-smoke` | Enumerates the smoke manifest before running the selected critical paths. It expects 419 unique test identifiers in build 487 (413 in build 486, 392 in builds 484 and 485, 386 in build 483, 385 in build 481, 382 in build 478, 384 in build 472). |
+| `make test-smoke` | Enumerates the smoke manifest before running the selected critical paths. It expects 424 unique test identifiers in build 491 (419 in builds 487 to 490, 413 in build 486, 392 in builds 484 and 485, 386 in build 483, 385 in build 481, 382 in build 478, 384 in build 472). |
 | `make test-full` | Copies the app version and build number into the README (`make sync-readme-version`), then runs the RawCull plan serially with Thread Sanitizer. It can therefore leave `README.md` modified. |
 | `make sync-readme-version` | Runs `Scripts/SyncReadmeVersion.sh`. With `--check` the script changes nothing and fails when the README is out of date. |
 | `make test-performance` | Verifies the performance selection and runs that plan. |
@@ -408,13 +410,13 @@ Maintenance: add new cases when error enums change; keep wording aligned with re
 
 RawCull helps you choose photographs to keep. A catalog is a folder of photographs. A preview is a JPEG representation used for fast viewing. A burst group contains related frames that may be useful to compare.
 
-1. **Open a folder.** Choose a small RAW catalog first and allow scanning to finish. RawCull is focused on Sony ARW workflows; support for a camera's metadata and previews depends on its format.
+1. **Open a folder.** Choose a small RAW catalog first and allow scanning to finish. The bar at the top of the window names the next step from here to copying, and **Help › RawCull Help** explains the controls of the current view. RawCull is focused on Sony ARW workflows; support for a camera's metadata and previews depends on its format.
 2. **Review photographs.** Browse thumbnails, enlarge a frame, and compare detail. Focus points and sharpness overlays are evidence to inspect, not a replacement for your judgment.
 3. **Record decisions.** Use the rating/tag/reject controls. A rejection records a culling decision; it does not delete the original photograph.
 4. **Compare related frames.** Open burst comparison and inspect recommended candidates. Keep Best rates the recommended frame 3 stars, and Keep Top Two adds 2 stars for the second; the other frames keep their ratings. Undo is available for the last captured burst action.
 5. **Try optional local AI.** Install the required models through AI settings and complete their licence prompts. CLIP supports search, SAM 3 supports subject masks, and Qwen provides photo assessments. These features run locally; downloading model assets requires connectivity.
 6. **Check the input scope.** Review can use selected or tagged photos. Semantic search also narrows the active working set; clear it when you want the ordinary catalog again.
-7. **Export keepers.** Export JPEGs or copy RAWs to a chosen folder. Use copy dry run to inspect the planned operation. Check final completion and any per-file errors, then verify destination files.
+7. **Export keepers.** Export JPEGs or copy RAWs to a chosen folder. **Copy Keepers** takes photos marked with `P` or rated 2 stars or more. Use copy dry run to inspect the planned operation. Check final completion and any per-file errors, then verify destination files.
 8. **Close safely.** If saving fails during quit, retry after restoring access or cancel quitting to keep changes in memory. Quit Without Saving explicitly discards unsaved decisions.
 
 Example: for a sequence of owl photographs, open the folder, inspect the eye detail in comparison, rate the strongest frame, and export its embedded JPEG for a quick share. A developed RAW export can differ from the camera's embedded preview.
@@ -490,6 +492,7 @@ Maintenance: change comments in the same review as their function contract. DocC
 | JPEG export partially fails | Per-file decode/write messages and destination access | Retain successful output, fix the named cause and retry affected files. |
 | Copy failed, but the details table is empty or short | The table drops the last 11 output records, including failure diagnostics | Read the summary and the copy outcome. See [open source findings]({{< relref "/docs/update.md" >}}#open-source-findings). |
 | Reviewed or deferred marks are gone | In build 482 and earlier, **Delete Cache**, a reindex or a very long catalog path could remove them. Later, the burst may have different members | Later versions save marks with the ratings. A mark belongs to one exact set of frames, so a burst that gained or lost a frame is open again. |
+| The suggested frame changed | A soft-frame check finished for that burst, or its saved result went away | Expected: a checked burst is ranked with the check. Ratings and chosen winners do not change. |
 | Copy stops because ratings could not be written to sidecars | The named `.xmp` files and folder permissions (build 487) | Fix the cause and copy again, or choose **Copy Anyway**. |
 | RAW copy does not start | Typed `CopyStartupFailure` | Check active scope, rsync configuration, source/destination access and writable include-list storage. |
 | Dry run completes but destination is empty | `CopyOperation.dryRun` | Run an actual copy after reviewing the preview. A dry run is not an export. |
@@ -609,7 +612,7 @@ See [RAW Formats and Exposure Inspection]({{< relref "../raw-inspection.md" >}})
 
 Single Images opens one synthetic workspace while persisting real singleton
 group states. Saved Files cleanup now lives in Settings, and Delete Cache also
-removes stored Combined Review evidence. Follow
+removes stored Combined Review evidence and, since build 491, AI comments. Follow
 [Burst Groups]({{< relref "../burstgroup.md" >}}) and
 [File Read and Write]({{< relref "../filereadandwrite.md" >}}) before changing
 these user-visible behaviors.
@@ -627,7 +630,7 @@ worker slot and catalog grant through completion. See
 [Performance Measurement]({{< relref "../performance.md" >}}) for the
 cache-preserved recordings and the unproven backlog-performance benefit.
 
-The smoke manifest expects 419 unique identifiers at build 487 (413 at build 486, 392 at builds 484 and 485, 386 at build 483, 385 at build 481, 382 at build 478); parameterized invocations
+The smoke manifest expects 424 unique identifiers at build 491 (419 at build 487, 413 at build 486, 392 at builds 484 and 485, 386 at build 483, 385 at build 481, 382 at build 478); parameterized invocations
 are separate from identifier counts. `make releaseafcomparison`, in RawCull-test since build 481, is an additional
 opt-in real-photo export/comparison workflow, not a production scoring change.
 

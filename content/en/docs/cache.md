@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Memory Cache"
 date = "2026-05-19"
-lastmod = "2026-12-17"
+lastmod = "2026-12-19"
 weight = 20
 tags = ["memory", "cache", "evictions", "thumbnails"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
+reviewed_commit = "074359db7dd3c30e26c347389a19f332a860d15e"
 reviewed_version = "3.5.4"
-reviewed_build = 487
-reviewed_on = "2026-12-17"
-review_scope = "Checked against 3.5.4 build 487 at 55f630d6: pruning of unused disk cache entries. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame cache. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors and cache-named cleanup; the rest as reviewed at 2c0c483b."
+reviewed_build = 491
+reviewed_on = "2026-12-19"
+review_scope = "Checked against 3.5.4 build 491 at 074359db: what Delete Cache removes, and standard rankings in the snapshot. Before that: Checked against 3.5.4 build 487 at 55f630d6: pruning of unused disk cache entries. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame cache. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors and cache-named cleanup; the rest as reviewed at 2c0c483b."
 +++
 
 # Cache System
@@ -227,7 +227,7 @@ records are ignored or removed individually.
 - typed Vision or CLIP similarity artifacts,
 - sharpness scores and saliency info,
 - burst groups and boundary evidence,
-- ranking results,
+- ranking results from the standard scores (never from the soft-frame check),
 - a copy of the review marks (the saved ones are in `savedfiles.json`),
 - a digest of the descriptor-and-payload artifact set.
 
@@ -268,10 +268,15 @@ snapshot could then be accepted for another catalog.
 
 [CacheSettingsTab.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/Settings/CacheSettingsTab.swift) now presents a combined
 cache total: preview/grid RAM, thumbnail/full-size disk data, similarity artifacts,
-burst snapshots and saved Combined Reviews. Its Delete Cache action first calls
-`CombinedReviewFeature.clearAllReviews()`, then clears shared caches, per-file
-analysis artifacts and burst snapshots. A held Combined lease disables the
-button; review deletion also checks the lease at the operation boundary.
+burst snapshots, the small per-photo caches, subject masks, AI comments and saved
+Combined Reviews. Its Delete Cache action first calls
+`CombinedReviewFeature.clearAllReviews()`, then clears shared caches, subject masks,
+soft-frame results and the last AI run, releases the open catalog's burst analysis
+(`cancelAndResetBurstAnalysis()`) before deleting the burst snapshots, so nothing writes
+them back, and finally clears the per-file artifacts, the AI comments and
+[PhotoAnalysisCaches](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Intelligence/Persistence/PhotoAnalysisCaches.swift) (soft frames, faces and eye states). Since build 491
+([bd03c7ea](https://github.com/rsyncOSX/RawCull/commit/bd03c7eab6796d86287c72204c5127fdf6700ba3)) the button is disabled while an analysis runs, not only while the
+Combined lease is held. Sharpness scores stay, because they belong to Saved Files.
 
 Saved Combined reports, masks, retained inputs and history are user-visible
 evidence, even though this action groups them under cache cleanup. They are
@@ -346,16 +351,18 @@ preview. Animal landmarks are evaluated separately and remain transient.
 Manual region records are stored separately.
 
 Records older than 30 days are pruned at most once a day, when evidence is loaded.
-This cache is not part of the Settings total, and Delete Cache does not clear it.
-It is disposable: deleting the folder only costs a new detection pass.
+Since build 491 this cache counts in the Settings total and Delete Cache clears it.
+It is disposable: deleting it only costs a new detection pass.
 
 ## Disposable soft-frame results
 
 Since build 486 [SoftFrameCache](https://github.com/rsyncOSX/RawCull/blob/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5/RawCull/Intelligence/SoftFrameCheck/SoftFrameCache.swift) keeps one JSON record per
 checked photo in `Caches/RawCull/SoftFrames`: the score, where it was measured and the
 outline's box. The signature holds the file's size and date, the method version and the SAM 3
-pack. Records older than 30 days are pruned when a check starts. Like face evidence it is not part of
-the Settings total, and Delete Cache does not clear it. See
+pack. Records older than 30 days are pruned when a check starts. Since build 491 it counts in the
+Settings total and Delete Cache clears it. The burst snapshot holds only standard rankings; the rankings
+of checked bursts are made again from these records when a catalog is opened, so losing a record puts
+its burst back on the standard ranking. See
 [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames).
 
 ## Unreadable similarity artifacts

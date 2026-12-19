@@ -3,18 +3,18 @@ author = "Thomas Evensen"
 title = "RawCull Roadmap and Competition"
 linkTitle = "Roadmap and Competition"
 date = "2026-09-01"
-lastmod = "2026-12-17"
+lastmod = "2026-12-19"
 description = "What to build next in RawCull and why, every open task, how RawCull compares with the five main culling applications, and everything that is completed."
 tags = ["roadmap", "features", "tasks", "culling", "ai", "competition", "xmp", "faces", "mcp"]
 categories = ["technical details"]
 weight = 55
 aliases = ["/docs/newfeatures/newfeatures/", "/docs/open-tasks/"]
 
-reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
+reviewed_commit = "074359db7dd3c30e26c347389a19f332a860d15e"
 reviewed_version = "3.5.4"
-reviewed_build = 487
-reviewed_on = "2026-12-17"
-review_scope = "Checked against 3.5.4 build 487 at 55f630d6: RC-03 and RC-07 moved to done, the other four RC findings checked again, a new SAM 3 pack now needs an app build, and the fixes from the 17 December code review added. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check moved to done. Before that: Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484."
+reviewed_build = 491
+reviewed_on = "2026-12-19"
+review_scope = "Checked against 3.5.4 build 491 at 074359db: two soft-frame decisions reversed, guided cull mostly built, finished tasks. Before that: Checked against 3.5.4 build 487 at 55f630d6: RC-03 and RC-07 moved to done, the other four RC findings checked again, a new SAM 3 pack now needs an app build, and the fixes from the 17 December code review added. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check moved to done. Before that: Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484."
 +++
 
 # RawCull Roadmap and Competition
@@ -25,10 +25,11 @@ applications, and collects everything finished under [Completed](#completed).
 
 **In short**
 
-- **Next:** judge the new [soft-frame check](#next-soft-frame-check-in-burst-review) on more
-  photos. It came in build 486, for the burst on screen and for many bursts.
-- **Latest build:** 487 adds no new features. It fixes the confirmed findings of a
-  [code review](#fixes-in-build-487), mostly in recovery, copying and caching.
+- **Next:** judge the [soft-frame check](#next-soft-frame-check-in-burst-review) on more
+  photos. Since 19 December it also ranks the bursts it has checked, so a wrong measurement costs more
+  than a wrong mark.
+- **Latest build:** 491. Builds 488 to 491 add a next-step bar, cancelling of burst preparation, one
+  **Burst checks** panel, saved AI comments and in-app Help. Catalog scoring inside the outline is removed.
 - **Then stand out:** [Focus Landing](#new-focus-landing) says whether the camera focused on
   the animal, beside it, or not at all. No such function was found on the competitor pages
   read for this review.
@@ -45,8 +46,8 @@ is relative and includes testing on real photos.
 
 | Rank | Feature | Kind | Effort | Done when |
 | --- | --- | --- | --- | --- |
-| **1** | **[Soft-frame check in Burst Review](#next-soft-frame-check-in-burst-review)** | Existing function, easier to use | Small–medium | **Built in build 486.** Left: the labels are judged helpful on more photos |
-| **2** | **[Guided burst cull](#guided-burst-cull)** | Existing functions, joined | Medium | A real shoot takes less total time than without it, and nothing is rejected without the photographer |
+| **1** | **[Soft-frame check in Burst Review](#next-soft-frame-check-in-burst-review)** | Existing function, easier to use | Small–medium | **Built in build 486, ranks bursts since build 491.** Left: the labels and the new suggestions are judged helpful on more photos |
+| **2** | **[Guided burst cull](#guided-burst-cull)** | Existing functions, joined | Small, mostly built | A real shoot takes less total time than without it, and nothing is rejected without the photographer |
 | **3** | **[Focus Landing](#new-focus-landing)** | New, stands out | Medium | On real bursts, the photographer agrees with the *off the subject* label nearly every time it shows |
 | **4** | **[Subject-locked comparison](#new-subject-locked-comparison)** | New, stands out | Medium | A bird burst is decided faster in a photographer trial than with linked pan and zoom |
 | **5** | **[Finish eye state](#finish-eye-state)** | Existing function, better and wider | Small–medium | Closed-eye recall is reported per condition on a larger labelled set, and a closed face cautions the burst recommendation |
@@ -55,9 +56,9 @@ is relative and includes testing on real photos.
 
 Two small jobs come first, because rank 1 to 3 build on them:
 
-1. **Try outline scoring in the running app**, following the
-   [TestFlight plan](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/OutlineTestPlan.md).
-   Part 3, whether the labels are useful, decides how prominent rank 1 may be.
+1. **Try the soft-frame check and its ranking in the running app.** The
+   [TestFlight plan](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/OutlineTestPlan.md) was written for
+   the removed catalog setting, but part 3, whether the labels are useful, still applies.
 2. **Fix the quick bugs** RC-05, RC-01 and the small RC-04 fix
    ([details](#bugs-from-the-349-review)).
 
@@ -78,13 +79,14 @@ below good ones 98 % of the time on two sets, against 82 % and 45 % for the stan
 | Scoring a selection clears all other scores | Checking one burst cost the scores of the rest |
 
 **What is built.** Since build 486 there is a **Check for Soft Frames** button on the
-burst screen ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)), and a card in **Burst Groups** for the closest calls or all
-bursts ([d449e8ae](https://github.com/rsyncOSX/RawCull/commit/d449e8ae)). What they do is described in
+burst screen ([b18c154b](https://github.com/rsyncOSX/RawCull/commit/b18c154b)), and a run over close calls or all bursts in **Burst Groups**
+([d449e8ae](https://github.com/rsyncOSX/RawCull/commit/d449e8ae)), since build 491 in the **Burst checks** panel. Since [fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b) a checked burst is also
+ranked again. What they do is described in
 [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames).
 
 **Done when:** a burst is checked from its own screen without opening a settings sheet;
-other bursts keep their scores and rankings; a relaunch keeps the result; and the TestFlight
-judgement finds the labels helpful. Only the judgement on more cards is open.
+other bursts keep their scores and rankings; a relaunch keeps the result; and a
+judgement on real photos finds the labels helpful. Only the judgement on more cards is open.
 
 ### Detailed plan: soft-frame check
 
@@ -93,12 +95,17 @@ Step 4, judging the labels on real photos, has started.
 
 **Decisions**
 
+Two of these were changed on 19 December 2026 ([fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b)): the check now ranks the burst, and the
+catalog setting is gone. The photographer wants a quick first scan of the catalog and the careful
+measurement only in bursts, and a burst should not suggest a frame it marks as possibly soft. The reasons
+for the first decisions still describe the risk.
+
 | Question | Decision | Why |
 | --- | --- | --- |
 | Merge the new scores into the standard ones? | No, they have a separate store | Ranking, saved ratings and the burst cache assume one kind of score per catalog |
-| Change the ranking or the recommended frame? | No. The frame can carry **Possibly soft** | The second test set had only 12 soft frames |
+| Change the ranking or the recommended frame? | First no, **since 19 December yes**, for checked bursts only | First: the second test set had only 12 soft frames. Now: the suggestion and the marks must agree |
 | Rate, hide or move frames? | Never | No single cutoff worked on both test sets |
-| Remove the switch in **Scoring Parameters**? | No | It still serves anyone who wants the whole catalog scored that way |
+| Remove the switch in **Scoring Parameters**? | First no, **since 19 December yes** | About 45 minutes per 1,000 photos, mostly on frames that were never in doubt |
 
 #### Step 1: the check, without UI (done)
 
@@ -145,7 +152,7 @@ judged one by one. These are the same kind of photos by one photographer, so mor
 | Open | Why |
 | --- | --- |
 | Look at more flight bursts at 100 %, also for soft frames that were not marked | Wing position and distance change the visible detail, so the 50 % limit may not fit every burst |
-| Count bursts where one frame was measured over the whole frame | The score grows with the measured area, so such a frame can become the *sharpest* and make good frames look soft |
+| Count bursts where one frame was measured over the whole frame | The score grows with the measured area, so such a frame can become the *sharpest*, make good frames look soft and, since the check ranks the burst, be suggested |
 | Compare with `make soft-frames SOFT_ARGS=--outline` on the puffin card | The app's labels should match |
 | Time a burst of ten frames on an M4 | 20–30 seconds expected |
 | Judge a card that was not used for measuring, including portrait-orientation photos | Portrait orientation has not been tested |
@@ -155,22 +162,20 @@ If the labels mislead more often than they help, improve the measurement before 
 
 ### Guided burst cull
 
-Walk a shoot from import to handoff with the functions that exist. Most of it is there:
-**Find Burst Groups**, the burst map, **Mark Reviewed** that moves on to the next open burst,
-Close Up with **Use AF point**, and XMP export and copy. What is missing is the thread
-between them:
+Walk a shoot from import to handoff with the functions that exist. Build 488 added the thread
+between them: the [next-step bar]({{< relref "/docs/burstgroup.md" >}}#the-next-step-bar) leads from adding a
+catalog to **Copy Keepers**, Command-Return marks a burst reviewed and goes on, **Save for Later** defers
+it, and skipped bursts, saved bursts and single images come back at the end. Still missing:
 
-- **Keys for the whole loop.** The burst screen has keys for frames, zoom and rating, but
-  none to mark the burst reviewed and go on, or to defer it. Deferring has no button there
-  either.
+- **A key for Save for Later.**
 - **One meaning per key.** In the burst list **2** rates the top two frames, in the burst
   screen it gives two stars. **B**, which rates the top frame, is not in the shortcut guide.
 - **A starting view** that remembers the photographer's choice: Close Up open on the AF
   point, and the soft-frame check on or off.
-- **An end.** When no bursts are open, show what was kept, rejected and left unrated, and
-  offer **Export Ratings to XMP…** and **Copy Tagged Files…**.
+- **A summary at the end.** The bar counts the keepers and offers **Copy Keepers…** and
+  **Export Ratings to XMP…**, but does not show what was rejected and left unrated.
 
-Watch two or three photographers cull a real card before building the full flow. A
+Watch two or three photographers cull a real card before building more of the flow. A
 whole-shoot Keep / Review / Likely Reject summary or a target count comes later, and only if
 the soft-frame numbers hold on more cards.
 
@@ -488,6 +493,12 @@ Everything finished, in one place. Changes per release are in the
 
 | Done in | What |
 | --- | --- |
+| Build 491 | The soft-frame check ranks the bursts it has checked, and the **Subject Outline** setting is removed ([fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b)); MCP publishes the same ranking ([074359db](https://github.com/rsyncOSX/RawCull/commit/074359db7dd3c30e26c347389a19f332a860d15e)) |
+| Build 491 | One **Burst checks** panel ([a895e57b](https://github.com/rsyncOSX/RawCull/commit/a895e57b4ede1d94707bb62f3f647381ecf8b6b2)), AI comments saved per catalog ([bd03c7ea](https://github.com/rsyncOSX/RawCull/commit/bd03c7eab6796d86287c72204c5127fdf6700ba3)) and in-app Help ([ec0a43fa](https://github.com/rsyncOSX/RawCull/commit/ec0a43fae7726b95163c34b54e4701df20bb48b2)) |
+| Build 491 | The thumbnail strip no longer stays blank after a long burst ([4c53bb2d](https://github.com/rsyncOSX/RawCull/commit/4c53bb2da38a081913563399084bf71480565d02)) |
+| Build 490 | Soft-frame marks in **View AI Assessment** ([3a5bcc87](https://github.com/rsyncOSX/RawCull/commit/3a5bcc8718e8e8aa1553893087b5e5bbd0ef256a)) |
+| Build 489 | Soft frames are checked before Qwen in the app ([093f30ea](https://github.com/rsyncOSX/RawCull/commit/093f30ea17354fa4e1bdfc0e270e2aaa6a0e3ae5)) and for MCP ([faed409c](https://github.com/rsyncOSX/RawCull/commit/faed409cef66ced5bd7a73daf260b1a1acb08f00)) |
+| Build 488 | The next-step bar ([805cf178](https://github.com/rsyncOSX/RawCull/commit/805cf1785ac02d05aaedf278d2ace21421481af7)), cancelling burst preparation ([04035f34](https://github.com/rsyncOSX/RawCull/commit/04035f342f324eeb9b88d660762ce4122f933a00)), reuse of compared photos ([286352fd](https://github.com/rsyncOSX/RawCull/commit/286352fda0ed33f3054a98ed962b5c929f1d25d0)) and **Copy Keepers** ([33873ce1](https://github.com/rsyncOSX/RawCull/commit/33873ce1ba4b59b618cee5dec8e50a74c2d24655)) |
 | Build 487 | Fixes from the 17 December code review, [listed below](#fixes-in-build-487) |
 | Build 487 | **RC-03**: reloading one comparison image no longer discards the load of the others ([72b0126a](https://github.com/rsyncOSX/RawCull/commit/72b0126a2b76a394a8808a60875601852ad993df)) |
 | Build 487 | **RC-07**: the similarity sort no longer orders the anchor before itself ([7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e)) |
@@ -533,15 +544,15 @@ findings were fixed.
 | --- | --- | --- |
 | RAW browsing | Dedicated ARW, NEF and DNG paths, embedded previews, cached thumbnails, viewport-sized and full-resolution developed-RAW display | Generic formats use macOS decoding; extension recognition is not a tested camera-support guarantee |
 | Broader format admission | Canon CR2/CR3/CRW, Fujifilm RAF, Olympus ORF, Panasonic RW2, Pentax PEF and other registered RAW extensions | Camera, compression and OS support still need qualification; generic admission adds no vendor AF parsing |
-| Focus inspection | Sony and Nikon AF points rotated into the upright frame, focus masks, full-frame, salient-subject and AF-region sharpness. Ranking uses the gain-invariant focus ratio, compared within each burst, or since build 484 optionally the detail inside the subject's outline (SAM 3) | A recorded AF location is not proof that the intended subject is sharp; scores depend on the analyzed render and do not compare across bursts |
+| Focus inspection | Sony and Nikon AF points rotated into the upright frame, focus masks, full-frame, salient-subject and AF-region sharpness. Ranking uses the gain-invariant focus ratio, compared within each burst, or in a burst checked for soft frames the detail inside the subject's outline (SAM 3) | A recorded AF location is not proof that the intended subject is sharp; scores depend on the analyzed render and do not compare across bursts |
 | Burst review | Similarity grouping, ranked candidates with confidence and cautions, comparison, review/defer state, a bar that names the measured, ranked and AI best frames when they differ. **Previous/Next Burst** visit only open bursts, **Mark Reviewed** moves on, and the **Burst Map** shows every burst's state and AI assessment | Grouping and ranking assist the photographer; they do not establish a universally best photograph. Reviewed and deferred marks are saved with the ratings since build 483. High confidence is shown as **Clearly sharpest**, because it does not mean best photograph |
 | Close Up | Manual crop comparison across frames with pinned references, saved regions, linked pan/zoom, JPG or developed-RAW source and **Use AF point**. In a burst, each card shows the burst evidence (sharpness, burst rank, ranking score, AF point, score source) and the recommended frame explains itself; values that do not compare are withheld with a reason | Linked pan/zoom copies inspection state; it does not track the same subject across frames. Sharpness is measured around the AF point or on the main subject, never on the card's manual region |
 | Faces and animals | Automatic strip with human face crops and a local preview detail value, plus animal head and eye crops from Vision landmarks. Since build 481 each face shows **Eyes open / closed / unclear**, from eye-contour aperture and, when installed, a one-word Qwen check of the eye line. **People Ranking** reorders a burst by face evidence and moves frames where any face has closed eyes last. Since build 482 it also ranks groups: faces are matched frame to frame by overlap and each frame scores by its least detailed face | Eye state is conservative: with Qwen, on 75 labelled faces, it found 10 of 19 closed faces and called no open face closed (contours alone: 9 found, 1 open face called closed). It affects People Ranking only, not the burst ranking, the burst AI assessment, Review, MCP or XMP. Group matching uses an experimental overlap tolerance, not yet measured on labelled group bursts, and a face seen in only some frames (a passer-by, a missed profile) stops the ranking. Apple documents cat and dog support; birds and other wildlife are unvalidated |
 | Similarity and search | Optional DataComp CLIP similarity and natural-language search; Vision similarity fallback | Text search requires CLIP; the Vision fallback is not semantic search |
 | Review (single AI entry point) | **Focus check** (SAM 3 masks, subject focus measurement, CLIP; no Qwen), **Describe** (one Qwen assessment) and **Full** (all stages, per-object crops, written report) for 1–8 selected or tagged images. Focus point, focus mask and magnifier on the Review photo. Results offer Tag and Rate for eligible catalog files, plus Mark Reviewed for an unambiguous burst | Bounded shortlist review, not whole-catalog culling. Qwen output is advisory. Describe and Full need 16 GB of unified memory, 32 GB recommended |
-| Burst AI assessment | Local Qwen assessment of the recommended and alternate frame of every burst (**Assess All Bursts**) or only of the close calls (**Assess Closest Calls**), with progress and cancel. A cancelled or interrupted run offers **Continue (N left)** and keeps its results. AI top, Sharpest and Ranked first marks appear in both filmstrips; **Previous/Next Assessment** skip closed bursts | Up to two distinct ranked frames per eligible burst. Results last for the app session. Disagreement is shown, never merged or rated automatically |
+| Burst AI assessment | Local Qwen assessment of the recommended and alternate frame of every open burst or only of the close calls (**AI comments** in **Burst checks**), with progress and cancel. A cancelled or interrupted run offers **Continue** and keeps its results. AI top, Sharpest and Ranked first marks appear in both filmstrips; **Previous/Next Assessment** skip closed bursts | Up to two distinct ranked frames per eligible burst. Comments are saved per catalog, and a new run replaces them. Disagreement is shown, never merged or rated automatically |
 | MCP server | Bundled local helper: catalog queries while RawCull is closed, approved catalog setup, burst analysis, ranked recommendations and optional Qwen photo assessments from a desktop AI client | Authorization can be one-time or remembered. The AI client may send returned results to its own model provider. Review presets are not exposed |
-| Decisions and handoff | Batch tag/reject/rating, saved decisions, JPEG export and rsync copying of tagged or minimum-rated RAW files with live progress | Embedded-JPEG export is ARW/NEF/DNG-specific |
+| Decisions and handoff | Batch tag/reject/rating, saved decisions, JPEG export and rsync copying of keepers (`P` or 2 stars or more) or minimum-rated RAW files with live progress | Embedded-JPEG export is ARW/NEF/DNG-specific |
 | XMP exchange | **Export Ratings to XMP…** (⇧⌘E) and **Import Ratings from XMP…** (⇧⌘I) with a per-file preview, conflict choice and result list; an import check when a catalog opens; sidecars copied with the RAW files and changed ratings written before copying. Built on [XMPSidecarKit]({{< relref "/docs/packages/xmpsidecarkit.md" >}}) 1.0.0 | Star ratings and reject only: no pick flags, colour labels, keywords or AI findings. Round trip qualified with DxO PhotoLab 9; Lightroom Classic checked through a real Adobe Bridge sidecar (same Adobe XMP Core 7.0). Capture One still uses a reconstructed fixture |
 | Exposure inspection | Temporary EV/tone inspection, histogram and clipping overlays in zoom | Display-referred; not a sensor-domain RAW histogram, persistent edit or export adjustment |
 | Model management | Optional download, validation, licence presentation and resource controls for CLIP, SAM 3 and Qwen3-VL-2B | Local analysis still costs setup time, storage and memory |
@@ -610,10 +621,10 @@ was 98 % on both. The numbers, and why they are still thin, are in
 
 For the guided burst cull this means:
 
-- soft frames can be **pointed out** for a glance, which build 484 does with **Possibly soft**;
+- soft frames can be **pointed out** for a glance, which the soft-frame check does with **Possibly soft**;
 - they should **not be set aside automatically** yet. A cutoff that loses no good frame found
   most soft frames on one card and few on the other;
-- the standard score should not be used for it on small subjects;
+- the standard score should not be used for it on small subjects. It stays as the quick first ranking;
 - time matters: 2–3 seconds per photo is about 45 minutes for 1,000 photos on an M4.
 
 ### Shipped: eye state

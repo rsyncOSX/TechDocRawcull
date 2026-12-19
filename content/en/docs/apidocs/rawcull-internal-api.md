@@ -2,16 +2,16 @@
 author = "Thomas Evensen"
 title = "RawCull Internal Swift API"
 date = "2026-10-22"
-lastmod = "2026-12-17"
+lastmod = "2026-12-19"
 description = "Application-internal catalog, culling, preview, scoring, similarity, AI, persistence and copy method contracts."
 weight = 25
 mermaid = true
 
-reviewed_commit = "55f630d67314f9a40aa209b6aae8f0d46a38fb1b"
+reviewed_commit = "074359db7dd3c30e26c347389a19f332a860d15e"
 reviewed_version = "3.5.4"
-reviewed_build = 487
-reviewed_on = "2026-12-17"
-review_scope = "Checked against 3.5.4 build 487 at 55f630d6: recovery, rating state, batched indexing and the model file check. Before that: Checked against 3.5.4 build 486 at fff584d1: SoftFrameCheck and the burst batch status. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after scoring. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scoring properties. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
+reviewed_build = 491
+reviewed_on = "2026-12-19"
+review_scope = "Checked against 3.5.4 build 491 at 074359db: new and removed calls. Before that: Checked against 3.5.4 build 487 at 55f630d6: recovery, rating state, batched indexing and the model file check. Before that: Checked against 3.5.4 build 486 at fff584d1: SoftFrameCheck and the burst batch status. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after scoring. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scoring properties. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
 +++
 
 # RawCull Internal Swift API
@@ -73,6 +73,7 @@ Source: [CullingController+Ratings.swift](https://github.com/rsyncOSX/RawCull/bl
 | `rating(for:) -> Int?` | File | Returns explicit cached rating or nil. |
 | `getRating(for:) -> Int` | File | Returns rating or zero; this collapses unrated and explicit zero for display. |
 | `extractTaggedfilenames() -> [String]` | Current catalog and active scope | Returns stored names rated at least 2 within `activeCatalogFiles`. |
+| `extractKeeperFileNames() -> [String]` | Current catalog and active scope | Since build 488. Names marked with `P` (rating 0) or given stars. This is what **Copy Keepers** copies and the next-step bar counts. |
 | `extractRatedfilenames(_:) -> [String]` | Minimum rating | Returns qualifying names from `filteredFiles`. |
 | `ensureLoaded() async -> Bool` | None, on `CullingModel` | Loads the store if necessary; false indicates loading did not succeed. |
 | `flushPersistence() async -> Bool` | None, on `CullingModel` | Immediately persists pending changes; true also covers an already clean store. |
@@ -142,7 +143,7 @@ Since build 485 a non-cancelled run also ranks the analysed bursts again through
 
 Since 3.5.2 there is no grid sharpness sort; the re-sort applies the current name or similarity order. Read `sharpnessModel.scores` (the focus ratio, comparable only within a burst; see `SharpnessScoringModel.burstRelativeScore(for:scores:burstGroupLookup:)`) and `saliencyInfo` for results; these are measurements, not guaranteed judgments of photographic quality.
 
-Since build 484 `sharpnessModel.usesOutline` asks for the [outline score]({{< relref "/docs/detailsharpnessscoring.md" >}}#11-optional-outline-score). `scoresInsideOutline` tells whether the next run can honour it, `currentScoresUseOutline` which kind `scores` holds, and `outlineNotice` why a run used standard scores instead. Check `currentScoresUseOutline` before showing a raw value: an outline score can exceed 1.
+The outline properties of builds 484 to 490 (`usesOutline`, `scoresInsideOutline`, `currentScoresUseOutline`, `outlineNotice`) are gone. `scores` always holds the focus ratio. For a burst that was checked for soft frames, ask `burstWorkflow.isRankedByOutline(groupID:)` and `outlineBurstRelative(for:groupID:)` instead.
 
 ```swift
 await catalogController.calibrateAndScoreCurrentCatalog()
@@ -186,7 +187,11 @@ Source: [BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/Raw
 
 | Function | Request | Response and effects |
 |---|---|---|
-| `reindexBurstAnalysis() async` | Current catalog scope | Rebuilds burst analysis through the coordinator. Review marks are kept. |
+| `reindexBurstAnalysis(reusesComparedPhotos:) async` | Current catalog scope | Rebuilds burst analysis through the coordinator. Review marks are kept. With `true` (**Find Burst Groups**, build 488) only photos without a valid artifact are compared; **Re-index Catalog** compares all. |
+| `cancelBurstPreparation() async` | None | Since build 488. Stops preparation, keeps indexed photos and review marks, and puts the groups a re-index was replacing back. |
+| `applySoftFrameResults()` | None | Ranks every burst whose soft-frame check is complete with its measurements, and puts the standard ranking back for bursts that lost their results. Runs after each change to the check, each analysis, regroup and **Re-score**. Does nothing during a burst analysis. |
+| `isRankedByOutline(groupID:)`, `outlineBurstRelative(for:groupID:)` | Group ID, file ID | Whether the check ranks the burst, and a frame's share of its sharpest. |
+| `startBurstAnalysis(catalog:files:) async` | Catalog, ordered files | Runs the analysis and returns its result, with the check's ranking for checked bursts. MCP publishes this. |
 | `reGroupBursts() async` | Current state and grouping configuration | Recomputes grouping using the application's current analysis context. |
 | `refreshBurstRankings(scoredFileIDs:) async` | IDs of the files just scored | Since build 485. Ranks the bursts whose files were all scored again, without regrouping; keeps review states and manual winners, and saves the cache when every analysed file was scored. Does nothing during a burst analysis. |
 | `burstAnalysisOrderedFiles() -> [FileItem]` | Selection, star filter and active scope | Returns the analysis target sorted by capture date, then filename. |
@@ -211,15 +216,23 @@ These actions update culling decisions; rejection is a rating, not deletion of s
 
 Helper functions: group signatures, cache snapshots, ranking assembly, undo capture and review-state serialization maintain compatibility and presentation.
 
+### Next step and Help
+
+Since build 488 [NextStep](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Model/NextStep.swift) decides the one thing to do next. `NextStep.next(for:)` is a pure function of `NextStepState`, so its rules are tested without a catalog. `NextStepPresentation` holds the wording and buttons, and `RawCullViewModel.nextStepState` and `performNextStep(_:)` in [NextStepActions](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Model/ViewModels/NextStepActions.swift) connect it to the app. `CullingModel.nextStepRecord(in:)` remembers finished copies and skipped steps with the ratings. A dry run does not count as a copy.
+
+Since build 491 [HelpTopic](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Views/Help/HelpTopic.swift) maps the current view to a Help topic (`HelpContext.topic`). `HelpNavigation` follows it until a topic is chosen. The page text is in `HelpContent.swift` and follows the user guide; `HelpTopicTests` checks that the Review presets name the models they use.
+
 ### 7. AI analysis input and feature actions
 
 Source: [CatalogController+AIAnalysis.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/CatalogController+AIAnalysis.swift) and feature files under `RawCull/Intelligence`.
 
 `aiAnalysisFiles(for:) -> [FileItem]` resolves `.gridSelection` or `.taggedImages`. Grid selection uses `selectedFileIDs`, falling back to the focused ID, and admits only visible filtered files. Tagged input uses persisted ratings of at least 2 within the active scope. `preserveAIAnalysisGridSelection()` freezes the fallback batch before browsing tagged images changes focus.
 
-The Review workspace passes this selection into `CombinedReviewFeature`. The separate burst-list actions call `BurstBatchAssessment.makePlan(catalog:catalogName:generation:groups:results:files:scope:)` using completed rankings. `scope` is `.all` (the default) or `.closestCalls`. `isClosestCall(_:)` is true for a result that is not high confidence and names a recommendation and a different second-best file. A `.closestCalls` plan keeps only those groups and orders low confidence before medium, stably. `closestCallCount(groups:results:)` gives the card its upper bound without building a plan. The plan carries its scope, and the progress and empty-plan messages follow it. Its `start(_:navigation:isStillCurrent:)` publishes session entries and rechecks the generation between groups. `start` first clears the previous session entries, so the card asks for confirmation when results exist and keeps the chosen scope until it is confirmed. Since build 480 a cancelled or interrupted run keeps `resumablePlan` and the IDs of the bursts it finished. `remainingBursts` counts the rest and `canResume` is true when the batch is idle and some are left. `resume(navigation:isStillCurrent:)` assesses only the remaining bursts without clearing the session entries or the counts; it calls `discardResumableRun()` and fails instead when `isStillCurrent` is false. `BurstGroupsHomeView` builds that check from the plan's generation and catalog URL. A finished run, or one that stops because the bursts changed, clears the plan. [BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [BurstGroupsHomeView](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift)
+The Review workspace passes this selection into `CombinedReviewFeature`. The separate burst-list actions call `BurstBatchAssessment.makePlan(catalog:catalogName:generation:groups:results:files:scope:)` using completed rankings. `scope` is `.all` (the default) or `.closestCalls`. `isClosestCall(_:)` is true for a result that is not high confidence and names a recommendation and a different second-best file. A `.closestCalls` plan keeps only those groups and orders low confidence before medium, stably. `photoCount(groups:results:scope:isReviewed:)` gives the panel the number of photos without building a plan, and reviewed bursts are left out of both. The plan carries its scope, and the progress and empty-plan messages follow it. Its `start(_:navigation:isStillCurrent:)` publishes session entries and rechecks the generation between groups. `start` first deletes the catalog's earlier comments, so the panel asks for confirmation when there are any. Since build 480 a cancelled or interrupted run keeps `resumablePlan` and the IDs of the bursts it finished. `remainingBursts` counts the rest and `canResume` is true when the batch is idle and some are left. `resume(navigation:isStillCurrent:)` assesses only the remaining bursts without clearing the session entries or the counts; it calls `discardResumableRun()` and fails instead when `isStillCurrent` is false. `BurstGroupsHomeView` builds that check from the plan's generation and catalog URL. A finished run, or one that stops because the bursts changed, clears the plan. [BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [BurstGroupsHomeView](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift)
 
-Since build 486 `BurstBatchAssessment.runContext` holds the catalog and analysis generation of the last run, so the card shows its status only for the present bursts, and `completionMessage(scope:bursts:assessed:failed:)` writes the closing line.
+`start(_:softCheckBursts:currentItems:navigation:isStillCurrent:)` first checks `softCheckBursts` for soft frames. `currentItems` then gives the bursts with their ranking after that check, so Qwen sees the new best two frames; a burst it leaves out keeps the plan's ranking.
+
+Since build 486 `BurstBatchAssessment.runContext` holds the catalog and analysis generation of the last run, so the panel shows its status only for the present bursts, and `completionMessage(scope:bursts:assessed:failed:)` writes the closing line.
 
 `SoftFrameCheck` (build 486) measures bursts inside the subject's outline and keeps the results beside the catalog scores. See [Burst Groups]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames).
 
@@ -228,13 +241,15 @@ Since build 486 `BurstBatchAssessment.runContext` holds the catalog and analysis
 | `start(_:batch:isBusy:isStillCurrent:)` | Checks a list of bursts, measuring only photos without a saved result. `batch` is nil for the burst on screen. `isStillCurrent` is asked after every photo |
 | `cancel()`, `cancelCheckOfBurstOnScreen()` | Stop after the current photo. The second leaves a run over many bursts alone |
 | `restore(_:) async` | Shows saved results and drops those whose photo, method or model changed. Does nothing until the model is identified |
+| `checkForAssessment(_:batch:owner:isStillCurrent:) async` | The same check as the first step of an AI run that already holds the lease (app or MCP) |
+| `resultsDidChange` | Called after every change to the results; the burst workflow ranks again |
 | `isChecked(_:)`, `frames(in:)` | Whether every frame has a result, and each frame's share of the burst's sharpest with the measured region |
 
-`BurstSoftFrames` combines that with the catalog's own outline scores for the burst screen, and `SoftFrameBatchBursts` chooses the bursts for a run over many. [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) · [BurstSoftFrames](https://github.com/rsyncOSX/RawCull/blob/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5/RawCull/Views/ComparisonGridView/BurstSoftFrames.swift)
+`BurstSoftFrames` presents that for the burst screen, and `SoftFrameBatchBursts` chooses the bursts for a run over many. [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) · [BurstSoftFrames](https://github.com/rsyncOSX/RawCull/blob/fff584d1ab5e8ecaf1dd8ce346e3cfd1ab072eb5/RawCull/Views/ComparisonGridView/BurstSoftFrames.swift)
 
 `BurstFrameMarks` holds the per-frame marks (sharpest, AI score, AI top, and since build 486 possibly soft). `leader(_:)` returns an ID only when at least two values exist and one is strictly highest, and `sharpestID(in:scores:)` applies it to finite sharpness scores. `AIAssessmentEntry.Frame.aiScore` is the mean of the available rubric scores, and `aiTopFrameID` is their leader. `BurstFramePicksBar.isShown(for:)` is true only when an AI leader exists and the picks name different files. [BurstFrameMarks](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstFrameMarks.swift)
 
-`AIAssessmentNavigation.openFromBurstList(_:)` and `openFromBurstViewer(_:)` open the same entry and differ only in where **Back** returns. `entry(matching:catalog:)` requires every frame to match by path, size and modification date.
+`AIAssessmentNavigation.openFromBurstList(_:)` and `openFromBurstViewer(_:)` open the same entry and differ only in where **Back** returns. Since build 491 `openCatalog(_:)` loads a catalog's saved comments, `clearSessionEntries(for:)` deletes them before a new run, and `finishSaving()` waits for the last save. `entry(matching:catalog:)` requires every frame to match by path, size and modification date.
 
 For result actions, `ReviewDecisionActions.act(on:_:)` resolves a saved file and checks its fingerprint before executing the closure. Since 3.5.3 `liveFile(for:)` resolves through `CatalogWorkspace.file(atStandardizedURL:)` and `hasDuplicateFilename(_:)` through `CatalogWorkspace.hasDuplicateFileName(_:)`, so neither scans the catalog. Tagging sets two stars. A rating of three or more disables the tag toggle. `burstGroupID(for:)` returns a group only for unambiguous membership, which controls whether **Mark Reviewed** is available. [ReviewDecisionActions](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ReviewDecisionActions.swift)
 
@@ -302,7 +317,7 @@ Helper functions: catalogue descriptors, capability validation, licence provenan
 
 Source: [ExecuteCopyFiles.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift).
 
-`ExecuteCopyFiles.startCopyFiles() -> Result<Void, CopyStartupFailure>` resolves configuration and selected files, obtains source/destination access, writes an operation-specific include list and launches streaming rsync. Its instance carries `config`, `dryrun`, `rating`, `copyTaggedFiles` and a weak catalog controller. A successful return means the process started; it does not mean copying completed.
+`ExecuteCopyFiles.startCopyFiles() -> Result<Void, CopyStartupFailure>` resolves configuration and selected files, obtains source/destination access, writes an operation-specific include list and launches streaming rsync. Its instance carries `config`, `dryrun`, `rating`, `copyKeepers` and a weak catalog controller. A successful return means the process started; it does not mean copying completed.
 
 ```swift
 // copyOperation is an ExecuteCopyFiles configured by the copy UI.
