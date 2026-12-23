@@ -95,7 +95,7 @@ Long-running work (similarity indexing, burst analysis, artifact hydration) prot
 
 `SimilarityScoringModel.indexFiles` is about 230 lines of this. The code looks correct, but the reader has to keep track of which counter guards which result. `SimilarityScoringModel.swift` alone mentions "Generation" 20 times. Burst grouping keeps its own run counter in `SimilarityBurstGroupingModel`. Across the app target there are about 530 uses of `nonisolated` and about 150 `Task {}` / `Task.detached` sites.
 
-This is the second area that needs real concurrency experience. See also [Concurrency]({{< ref "concurrency.md" >}}).
+This is the second area that needs real concurrency experience. See also [Concurrency]({{< relref "/docs/speed/concurrency.md" >}}).
 
 ## 4. Large SwiftUI views
 
