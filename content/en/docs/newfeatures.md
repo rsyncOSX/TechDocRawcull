@@ -14,7 +14,7 @@ reviewed_commit = "280a79b9f2bbc73ee49540b875e9d056c86ae6bf"
 reviewed_version = "3.5.5"
 reviewed_build = 495
 reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at 280a79b9: the burst shortcut changes moved to done. Before that: Checked against 3.5.5 build 495 at 0e146fc9: RC-05, RC-01, the small RC-04 fix and the missing-file copy fix moved to done. Other findings and the capability table were not checked again. Before that: Checked against 3.5.4 build 492 at 09d7be69: the head rule, its open tests and finished tasks. Before that: Checked against 3.5.4 build 491 at 074359db: two soft-frame decisions reversed, guided cull mostly built, finished tasks. Before that: Checked against 3.5.4 build 487 at 55f630d6: RC-03 and RC-07 moved to done, the other four RC findings checked again, a new SAM 3 pack now needs an app build, and the fixes from the 17 December code review added. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check moved to done. Before that: Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484."
+review_scope = "Checked the Focus Landing commit 34a35f57 on the focus-landing branch: built, not merged, not yet tried on real bursts. Before that: Checked against 3.5.5 build 495 at 280a79b9: the burst shortcut changes moved to done. Before that: Checked against 3.5.5 build 495 at 0e146fc9: RC-05, RC-01, the small RC-04 fix and the missing-file copy fix moved to done. Other findings and the capability table were not checked again. Before that: Checked against 3.5.4 build 492 at 09d7be69: the head rule, its open tests and finished tasks. Before that: Checked against 3.5.4 build 491 at 074359db: two soft-frame decisions reversed, guided cull mostly built, finished tasks. Before that: Checked against 3.5.4 build 487 at 55f630d6: RC-03 and RC-07 moved to done, the other four RC findings checked again, a new SAM 3 pack now needs an app build, and the fixes from the 17 December code review added. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check moved to done. Before that: Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484."
 +++
 
 # RawCull Roadmap and Competition
@@ -33,7 +33,8 @@ applications, and collects everything finished under [Completed](#completed).
   burst is soft, and `Z` works in the zoom view. Builds 488 to 491 add a next-step bar, cancelling of burst preparation, one
   **Burst checks** panel, saved AI comments and in-app Help. Catalog scoring inside the outline is removed.
 - **Then stand out:** [Focus Landing](#new-focus-landing) says whether the camera focused on
-  the animal, beside it, or not at all. No such function was found on the competitor pages
+  the animal, beside it, or not at all. It is built on the `focus-landing` branch, not yet in a
+  build, and not yet tried on real bursts. No such function was found on the competitor pages
   read for this review.
 - **RawCull's position:** local, inspectable evidence for photographers who want to decide
   themselves. It should remove work around the decision, not choose the favourite: its
@@ -50,7 +51,7 @@ is relative and includes testing on real photos.
 | --- | --- | --- | --- | --- |
 | **1** | **[Soft-frame check in Burst Review](#next-soft-frame-check-in-burst-review)** | Existing function, easier to use | Small–medium | **Built in build 486, ranks bursts since build 491, judges the head since build 492.** Left: the labels and the new suggestions are judged helpful on another shoot |
 | **2** | **[Guided burst cull](#guided-burst-cull)** | Existing functions, joined | Small, mostly built | A real shoot takes less total time than without it, and nothing is rejected without the photographer |
-| **3** | **[Focus Landing](#new-focus-landing)** | New, stands out | Medium | On real bursts, the photographer agrees with the *off the subject* label nearly every time it shows |
+| **3** | **[Focus Landing](#new-focus-landing)** | New, stands out | Medium | **Built on the `focus-landing` branch.** Left: on real bursts, the photographer agrees with the *off the subject* label nearly every time it shows |
 | **4** | **[Subject-locked comparison](#new-subject-locked-comparison)** | New, stands out | Medium | A bird burst is decided faster in a photographer trial than with linked pan and zoom |
 | **5** | **[Finish eye state](#finish-eye-state)** | Existing function, better and wider | Small–medium | Closed-eye recall is reported per condition on a larger labelled set, and a closed face cautions the burst recommendation |
 
@@ -184,15 +185,19 @@ the soft-frame numbers hold on more cards.
 
 ### New: Focus Landing
 
-**What it says.** RawCull knows where the camera focused (Sony and Nikon), and with SAM 3 it
+**Status 23 December 2026:** built in [34a35f57](https://github.com/rsyncOSX/RawCull/commit/34a35f57) on the `focus-landing` branch. Unit tests pass.
+It is not merged, has not been tried in the running app and has not been measured on real bursts.
+
+**What it says.** After a [soft-frame check](#next-soft-frame-check-in-burst-review), RawCull knows where the camera focused (Sony and Nikon), and with SAM 3 it
 knows where the animal is. Put together, each frame gets one plain line:
 
 | Focus point | Subject | RawCull says |
 | --- | --- | --- |
 | On the animal | Sharp | **Focus on subject** |
 | On the animal | Soft compared with the burst | **On subject, but soft**: look for movement or late focus |
-| Beside the animal | Any | **Focus landed off the subject** |
-| None, or Sony's placeholder in the middle | Any | **No focus lock recorded** |
+| Beside every animal | Any | **Focus landed off the subject**, and **Off subject** in the filmstrip |
+| At the edge of the outline | Any | **Focus at the subject's edge, unclear** |
+| None, or Sony's placeholder in the middle | Any | **No focus point recorded** |
 
 **Why it stands out.** Competitors judge the picture. RawCull can also use what the camera
 recorded, and explain *why* a frame is soft. The public Narrative and Photo Mechanic pages do
@@ -201,15 +206,25 @@ not mention AF points, and Lightroom users
 for them. The same discussion names the limit: the point shows where the camera focused, not
 that focus succeeded. That is why it must be shown together with measured sharpness.
 
-**What exists.** The AF point, the outline, outline sharpness, and *Missed focus* and *Motion
-blur* labels that PhotoAnalysisKit already computes. Those labels appear only in the zoom
-metadata, and come from fixed thresholds that have not been checked on labelled photos. The
-burst ranking only rewards that an AF point exists, not where it is.
+**What is built.**
 
-**How to start.** Count first: on real bursts, how often is the AF point off the animal, and
-how often off the head? This is also the open question behind
-[bird-eye detection](#later). An AF point is a small area with some error, so allow a margin,
-and say *unclear* near the edge of the outline.
+- The check keeps every clear animal, so focus on a second bird in a flock counts as on the subject.
+- A circle around the point, with a radius of 1.5 % of the photo's long side, is compared with the
+  outlines. *On* needs three quarters of it on an animal, *off* none of it.
+- The **Burst checks** completion line counts the points off the subject, and those on the subject
+  but off the head.
+- Results saved by an earlier check are discarded and measured again, at about 4 seconds per photo.
+
+The *Missed focus* and *Motion blur* labels that PhotoAnalysisKit computes are not part of this.
+They appear only in the zoom metadata, and come from fixed thresholds that have not been checked
+on labelled photos. The burst ranking still only rewards that an AF point exists, not where it is.
+
+| Open | Why |
+| --- | --- |
+| Run the check on a tagged shoot and look at the **Off subject** frames at 100 % | The *done when* above depends on it |
+| Adjust the 1.5 % margin and the three quarters if the labels are wrong | Both are first guesses, not tested on photos |
+| Read the off-the-head count | It decides [bird-eye detection](#later) |
+| Try it in the running app | Only the rule and the check have unit tests |
 
 **Later:** a **shoot focus report** with the share of frames on the subject per lens and
 shutter speed. It would help photographers improve their settings, not only sort files.
@@ -256,7 +271,7 @@ burst, and the file-changed-after-scoring rule needs a scoring revision per file
 | **XMP follow-ups**: pick flags and colour labels where editors agree, import of the `rdf:parseType="Resource"` rating form, state-file pruning for moved folders | Build when users ask; each needs real editor fixtures and a round trip |
 | **Camera table and speed numbers** | Publish a per-camera matrix, and time and peak memory for 500, 2,000 and 10,000 images. Reviewers lead with minutes per 1,000 images |
 | **Review presets over MCP**, shared MCP IPC module | Small audience; after the presets are checked on real photos |
-| **Bird and wildlife eye detection** (deferred) | Decided by the count in [Focus Landing](#new-focus-landing). If the AF point is rarely off the head, close this. If it is common, try a caution first |
+| **Bird and wildlife eye detection** (deferred) | Decided by the head count in [Focus Landing](#new-focus-landing), which the check now reports. If the AF point is rarely off the head, close this. If it is common, try a caution first |
 
 **Not planned:** RAW editing, retouching, galleries, cloud delivery, a model marketplace, new
 segmentation models without a measured gain, and a Windows or Linux port. Ingest backups,
