@@ -2,17 +2,17 @@
 author = "Thomas Evensen"
 title = "Burst Groups"
 date = "2026-07-15"
-lastmod = "2026-12-19"
+lastmod = "2026-12-23"
 weight = 45
 tags = ["burst", "similarity", "grouping", "vision", "sharpness"]
 categories = ["technical details"]
 mermaid = true
 
-reviewed_commit = "09d7be69f080bb6a753d711c67e7b1e62fd7777e"
-reviewed_version = "3.5.4"
-reviewed_build = 492
-reviewed_on = "2026-12-19"
-review_scope = "Checked against 3.5.4 build 492 at 09d7be69: labels from the head, No subject and the saved record. Before that: Checked against 3.5.4 build 491 at 074359db: next-step bar, Burst checks, saved AI comments and the ranking of checked bursts. Before that: Checked against 3.5.4 build 487 at 55f630d6: states kept when rating, and the chosen winner in Keep Top Two. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check and the AI assessment card's closing message. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after Re-score and the Possibly soft comparison. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scores in the ranking, the Possibly soft badge and the snapshot signature. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
+reviewed_commit = "280a79b9f2bbc73ee49540b875e9d056c86ae6bf"
+reviewed_version = "3.5.5"
+reviewed_build = 495
+reviewed_on = "2026-12-23"
+review_scope = "Checked against 3.5.5 build 495 at 280a79b9: the burst shortcuts only (B, L, K and 2). The rest of the page was not checked again. Before that: Checked against 3.5.4 build 492 at 09d7be69: labels from the head, No subject and the saved record. Before that: Checked against 3.5.4 build 491 at 074359db: next-step bar, Burst checks, saved AI comments and the ranking of checked bursts. Before that: Checked against 3.5.4 build 487 at 55f630d6: states kept when rating, and the chosen winner in Keep Top Two. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check and the AI assessment card's closing message. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after Re-score and the Possibly soft comparison. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scores in the ranking, the Possibly soft badge and the snapshot signature. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b."
 +++
 
 # Burst Groups
@@ -318,6 +318,15 @@ the focus ratio compared within the burst (since 3.5.2), or the
 [soft-frame check](#check-a-burst-for-soft-frames) in a checked burst. It is a display order only. Escape
 returns to the active burst list.
 
+After build 495, **B** rates the top frame as **Keep best** does,
+when the result is safe for a one-click action, and **L** saves the burst for later.
+Holding either key down acts only once. **2** rates the selected frame two stars.
+The shortcut guide on the photo lists these keys.
+
+In the burst list, **Return** opens the burst, **B** keeps the best frame, **K** keeps
+the top two and **U** undoes the last of these actions. **2** rates the selected photo
+two stars there too; before, it kept the top two.
+
 Focus check and Full can produce a subject outline. Press **S** on a reviewed frame to show it. RawCull looks up a retained mask in the displayed Review results by standardized file URL and checks the fingerprint before loading it. [Review presets and subject masks]({{< relref "/docs/ai/aiinrawcull.md" >}})
 
 ## Browse open bursts and the burst map
@@ -338,7 +347,7 @@ one burst in the active scope. Files that are not one burst count as open.
 | --- | --- | --- |
 | **Previous Burst** / **Next Burst** | Burst review toolbar (`BurstGroupBrowser`) | Open the nearest open burst; disabled when there is none. The review state is not changed |
 | **Mark Reviewed** (Command-Return) | [Next-step bar](#the-next-step-bar); the burst header while the bar is hidden | Marks the burst reviewed, then opens the next open burst. After the last one it starts over from the first open burst, so skipped bursts are not missed |
-| **Save for Later** | Next-step bar | Defers the burst, then opens the next open burst. After the last one it goes back to the burst list |
+| **Save for Later** (`L`) | [Next-step bar](#the-next-step-bar); `L` in Burst review, also while the bar is hidden | Defers the burst, then opens the next open burst. After the last one it goes back to the burst list |
 | **Previous Assessment** / **Next Assessment** (`P`/`N`) | AI Assessment | Skip assessments whose burst is closed. Assessments from a catalog that is not open are never skipped |
 
 The removed `G` shortcut (`advanceToNextBurstGroup(after:)`) deferred the
@@ -627,8 +636,8 @@ selected file, recalculates second place, and sets `.manualWinnerOverride`.
 
 | Action                   | Method                                                 | Effect                                                                                |
 | ------------------------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
-| Keep best                | `keepBestInGroup`                                      | On a safe result, rate the stored manual winner or the recommendation 3 stars; every other rating is left unchanged |
-| Keep top two             | `keepTopTwoInGroup`                                    | On a safe result, rate first ranked candidate 3 stars and second 2 stars; a stored manual winner takes first place (build 487). Every other rating is left unchanged |
+| Keep best (`B`)          | `keepBestInGroup`                                      | On a safe result, rate the stored manual winner or the recommendation 3 stars; every other rating is left unchanged |
+| Keep top two (`K`)       | `keepTopTwoInGroup`                                    | In the burst list. On a safe result, rate first ranked candidate 3 stars and second 2 stars; a stored manual winner takes first place (build 487). Every other rating is left unchanged |
 | Open group               | `compareBurstGroup`                                    | Open the workspace with up to four ranked comparison IDs                              |
 | Previous/next open burst | `openAdjacentOpenBurstGroup(from:by:)`                 | Open the nearest burst in the active scope that is not reviewed or deferred; review state unchanged |
 | Toggle reviewed/deferred | `toggleBurstGroupReviewed`, `toggleBurstGroupDeferred` | Persist or clear the explicit review state                                            |
@@ -734,7 +743,7 @@ reuse and invalidation.
 `ReviewKeyboardScope` restricts local event monitors to the anchored key window,
 with no sheet/modal and no focused native text/control. Command, Control and
 Option combinations are left to their owners. In grouped grid mode,
-`ThumbnailKeyboardRouting` consumes Return, Escape, B, 2 and U as burst commands
+`ThumbnailKeyboardRouting` consumes Return, Escape, B, K and U as burst commands
 before ordinary rating dispatch, including reserved commands that cannot act.
 This prevents an unavailable burst command from becoming a rating edit. See
 [RawCullTests/ReviewKeyboardScopeTests.swift](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCullTests/ReviewKeyboardScopeTests.swift) and

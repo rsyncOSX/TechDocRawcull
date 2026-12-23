@@ -3,18 +3,18 @@ author = "Thomas Evensen"
 title = "RawCull Roadmap and Competition"
 linkTitle = "Roadmap and Competition"
 date = "2026-09-01"
-lastmod = "2026-12-19"
+lastmod = "2026-12-23"
 description = "What to build next in RawCull and why, every open task, how RawCull compares with the five main culling applications, and everything that is completed."
 tags = ["roadmap", "features", "tasks", "culling", "ai", "competition", "xmp", "faces", "mcp"]
 categories = ["technical details"]
 weight = 55
 aliases = ["/docs/newfeatures/newfeatures/", "/docs/open-tasks/"]
 
-reviewed_commit = "09d7be69f080bb6a753d711c67e7b1e62fd7777e"
-reviewed_version = "3.5.4"
-reviewed_build = 492
-reviewed_on = "2026-12-19"
-review_scope = "Checked against 3.5.4 build 492 at 09d7be69: the head rule, its open tests and finished tasks. Before that: Checked against 3.5.4 build 491 at 074359db: two soft-frame decisions reversed, guided cull mostly built, finished tasks. Before that: Checked against 3.5.4 build 487 at 55f630d6: RC-03 and RC-07 moved to done, the other four RC findings checked again, a new SAM 3 pack now needs an app build, and the fixes from the 17 December code review added. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check moved to done. Before that: Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484."
+reviewed_commit = "280a79b9f2bbc73ee49540b875e9d056c86ae6bf"
+reviewed_version = "3.5.5"
+reviewed_build = 495
+reviewed_on = "2026-12-23"
+review_scope = "Checked against 3.5.5 build 495 at 280a79b9: the burst shortcut changes moved to done. Before that: Checked against 3.5.5 build 495 at 0e146fc9: RC-05, RC-01, the small RC-04 fix and the missing-file copy fix moved to done. Other findings and the capability table were not checked again. Before that: Checked against 3.5.4 build 492 at 09d7be69: the head rule, its open tests and finished tasks. Before that: Checked against 3.5.4 build 491 at 074359db: two soft-frame decisions reversed, guided cull mostly built, finished tasks. Before that: Checked against 3.5.4 build 487 at 55f630d6: RC-03 and RC-07 moved to done, the other four RC findings checked again, a new SAM 3 pack now needs an app build, and the fixes from the 17 December code review added. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check moved to done. Before that: Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484."
 +++
 
 # RawCull Roadmap and Competition
@@ -27,7 +27,9 @@ applications, and collects everything finished under [Completed](#completed).
 
 - **Next:** test the [soft-frame check](#next-soft-frame-check-in-burst-review) on another tagged
   shoot. Its limit for a soft head was chosen on the same 112 photos that show it working.
-- **Latest build:** 492. The soft-frame check now judges the animal's head, so it can say that a whole
+- **Latest build:** 495 (3.5.5). It fixes [three quick bugs](#fixes-in-build-495) and a copy that
+  stopped at the first missing file.
+- **Before that:** in build 492 the soft-frame check began judging the animal's head, so it can say that a whole
   burst is soft, and `Z` works in the zoom view. Builds 488 to 491 add a next-step bar, cancelling of burst preparation, one
   **Burst checks** panel, saved AI comments and in-app Help. Catalog scoring inside the outline is removed.
 - **Then stand out:** [Focus Landing](#new-focus-landing) says whether the camera focused on
@@ -54,13 +56,11 @@ is relative and includes testing on real photos.
 
 ### Before new features
 
-Two small jobs come first, because rank 1 to 3 build on them:
-
-1. **Try the soft-frame check and its ranking in the running app.** The
-   [TestFlight plan](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/OutlineTestPlan.md) covers
-   the check with the head measurement. Part 3, whether the labels are useful, matters most.
-2. **Fix the quick bugs** RC-05, RC-01 and the small RC-04 fix
-   ([details](#bugs-from-the-349-review)).
+One small job comes first, because rank 1 to 3 build on it:
+**try the soft-frame check and its ranking in the running app.** The
+[TestFlight plan](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/OutlineTestPlan.md) covers
+the check with the head measurement. Part 3, whether the labels are useful, matters most.
+The quick bugs that were listed here are [fixed in build 495](#fixes-in-build-495).
 
 A **real Capture One XMP round trip**, a check of the three Review presets on 20 real
 photos, and [CI](#build-ci-and-code-quality) also stay open. They do not block rank 1.
@@ -163,18 +163,16 @@ judged one by one. These are the same kind of photos by one photographer, so mor
 | Judge a card that was not used for measuring, including portrait-orientation photos | Portrait orientation has not been tested |
 | Try that leaving a burst stops its check, and that the sidebar lock and the completion message work | Changed after the trials above |
 
-If the labels mislead more often than they help, improve the measurement before 3.5.4 is released.
+If the labels mislead more often than they help, improve the measurement before the next release.
 
 ### Guided burst cull
 
 Walk a shoot from import to handoff with the functions that exist. Build 488 added the thread
 between them: the [next-step bar]({{< relref "/docs/burstgroup.md" >}}#the-next-step-bar) leads from adding a
 catalog to **Copy Keepers**, Command-Return marks a burst reviewed and goes on, **Save for Later** defers
-it, and skipped bursts, saved bursts and single images come back at the end. Still missing:
+it, and skipped bursts, saved bursts and single images come back at the end. The
+[burst shortcuts](#burst-shortcuts-after-build-495) were completed after build 495. Still missing:
 
-- **A key for Save for Later.**
-- **One meaning per key.** In the burst list **2** rates the top two frames, in the burst
-  screen it gives two stars. **B**, which rates the top frame, is not in the shortcut guide.
 - **A starting view** that remembers the photographer's choice: Close Up open on the AF
   point, and the soft-frame check on or off.
 - **A summary at the end.** The bar counts the keepers and offers **Copy Keepers…** and
@@ -272,7 +270,7 @@ The original documents are in git history at
 
 **Suggested order**
 
-1. Quick bug fixes: RC-05, RC-01, then the small RC-04 fix.
+1. Try the [build 495 fixes](#fixes-in-build-495) in the running app.
 2. SAM 3 pack: confirm the prompt length, then export and qualify a SAM 3-only pack. Since build 487 it needs a new app build, because the app checks the file hashes.
 3. Lint baseline (step 1), then CI (steps 2–3) and the Vision regression test (step 4).
 4. The full RC-04 fix, then RC-06 after measuring.
@@ -283,14 +281,12 @@ Open findings from the documentation reviews are in the
 
 ### Bugs from the 3.4.9 review
 
-Reviewed against commit `0513a30e` and checked again in the build 487 source: RC-03 and RC-07 are [fixed](#fixes-in-build-487), the four below are still open. None of them modifies original photographs. RC-06 is narrower than it was: 3.5.3 removed the burst map's catalog-wide dictionary, but `bestFrameFiles` still builds one.
+Reviewed against commit `0513a30e`. RC-03 and RC-07 were [fixed in build 487](#finished-tasks), RC-05 and RC-01 [in build 495](#fixes-in-build-495). The two below are still open; RC-04 has its small fix. None of them modifies original photographs. RC-06 is narrower than it was: 3.5.3 removed the burst map's catalog-wide dictionary, but `bestFrameFiles` still builds one.
 
 | Order | ID | Severity | Problem | Fix |
 |---|---|---|---|---|
-| 1 | RC-05 | Medium, most visible | `DetailsView` drops the last 11 lines of rsync output with `dropLast(11)`. A short failed copy shows zero detail rows, and longer failures lose their diagnostics. | Do **not** pass `originalRecords` straight through: `dropLast(11)` hides the `--stats` trailer on success. Keep failure diagnostics apart from rsync output and show them in their own section. Detect the start of the stats block (for example `Number of files:`) instead of counting lines, because openrsync and GNU rsync 3.x print different counts. Extend the real-rsync completion test with a short failure. |
-| 2 | RC-01 | Nit (API hazard) | `ThumbnailLoader` checks `targetSize <= 200` before resolving a `0` request to the preview size, so a warm 200 px grid image can answer a preview request. No caller passes `0` today. | Compute `resolvedTargetSize(targetSize)` before the grid-cache branch and use it for admission and decoding. Test a `0` request with a warm 200 px cache and a 1,024 px setting. |
-| 3 | RC-04 | Medium | A late focus result can replace the image states of a newer group: `loadImages` never bumps `imageMutationRevision`. Trigger: a focus-setting change, then a group switch before regeneration finishes. | Minimal: at the top of `loadImages`, cancel `focusRegenerationTask` and bump the revision. Full: return focus results keyed by file and merge only focus fields. Also: the `.onChange(of: effectiveFocusConfig)` starts an unstructured `Task {}`. |
-| 4 | RC-06 | Low | `BurstCullingWorkspaceView.bestFrameFiles` builds a catalog-wide dictionary on every evaluation, and `files`, `selectedFile` and `closeUpFiles` each evaluate it again. | Measure first. Then filter the catalog once by `Set(rankedIDs)` and order by rank, or reuse an existing ID lookup. Count builds while navigating a small burst in a large catalog. |
+| 1 | RC-04 | Low since build 495 | A late focus result can no longer replace a newer group. Still open: it replaces whole image states, and `.onChange(of: effectiveFocusConfig)` starts an unstructured `Task {}`. | Return focus results keyed by file and merge only focus fields. |
+| 2 | RC-06 | Low | `BurstCullingWorkspaceView.bestFrameFiles` builds a catalog-wide dictionary on every evaluation, and `files`, `selectedFile` and `closeUpFiles` each evaluate it again. | Measure first. Then filter the catalog once by `Set(rankedIDs)` and order by rank, or reuse an existing ID lookup. Count builds while navigating a small burst in a large catalog. |
 
 **To check after build 487.** Unloading an idle Qwen model has no automated test. Not yet tried in the running app: downloading each AI model in a TestFlight build, where
 the new file check runs for real, and cancelling a long similarity indexing run.
@@ -498,6 +494,8 @@ Everything finished, in one place. Changes per release are in the
 
 | Done in | What |
 | --- | --- |
+| After build 495 | Burst shortcuts, [listed below](#burst-shortcuts-after-build-495) |
+| Build 495 | Copy and preview fixes, [listed below](#fixes-in-build-495) |
 | Build 492 | The soft-frame check judges the animal's head on a fixed scale and marks frames with **No subject** ([549a07e2](https://github.com/rsyncOSX/RawCull/commit/549a07e248d9d2cae9ee3bba8f62a5e77e47944d)) |
 | Build 492 | `Z` in the zoom view shows the embedded JPG at actual pixels on the AF point ([74e4349f](https://github.com/rsyncOSX/RawCull/commit/74e4349fd22d167db8676b31b09d738d0e65e257)) |
 | Build 491 | The soft-frame check ranks the bursts it has checked, and the **Subject Outline** setting is removed ([fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b)); MCP publishes the same ranking ([074359db](https://github.com/rsyncOSX/RawCull/commit/074359db7dd3c30e26c347389a19f332a860d15e)) |
@@ -525,6 +523,28 @@ Everything finished, in one place. Changes per release are in the
 | Review plan of 21 November | Vision phases 2–3 (steps 5–6), the release tag check, `make release-check` and `make analyze`; every Vision request goes through one gate |
 | Contributor rule for `try?` | Enforced by `try_optional_empty_data_fallback` in `.swiftlint.yml` |
 | 15–16 December | Burst-pick agreement and soft-frame ranking measured (below) |
+
+### Burst shortcuts after build 495
+
+In [280a79b9](https://github.com/rsyncOSX/RawCull/commit/280a79b9f2bbc73ee49540b875e9d056c86ae6bf), without a new build number yet. Tested with unit tests; not yet tried in the running app.
+
+| Key | What changed |
+| --- | --- |
+| **L** | New: saves the open burst for later in the burst screen, as the **Save for Later** button does |
+| **2** | Rates two stars everywhere. In the burst list it no longer rates the top two frames |
+| **K** | New key for **Keep Top Two** in the burst list |
+| **B** | Rates the top frame in the burst screen too, and is in the shortcut guide with **L** |
+
+### Fixes in build 495
+
+Tested with unit tests, including real rsync runs; not yet tried in the running app.
+
+| Area | What changed |
+| --- | --- |
+| Copying, missing files | macOS `rsync` copied nothing listed after a file that was missing from the source. Missing files are now left out of the copy list and named, and the run counts as failed ([fd641af5](https://github.com/rsyncOSX/RawCull/commit/fd641af5fe28fdf3b2c2b091900b33f654b1ad10)) |
+| Copying, output | **RC-05**: the details view dropped the last 11 lines, which hid the errors of a short failed run. It now drops only the statistics summary and shows errors in their own section ([fd641af5](https://github.com/rsyncOSX/RawCull/commit/fd641af5fe28fdf3b2c2b091900b33f654b1ad10)) |
+| Thumbnails | **RC-01**: a request for the preview size is no longer answered from the 200 px grid cache ([0e146fc9](https://github.com/rsyncOSX/RawCull/commit/0e146fc9d28239828a2f401bcb6d5c53fc10eea5)) |
+| Comparison | **RC-04**, small fix: a focus run still in progress cannot replace the images of a newer group ([0e146fc9](https://github.com/rsyncOSX/RawCull/commit/0e146fc9d28239828a2f401bcb6d5c53fc10eea5)) |
 
 ### Fixes in build 487
 
