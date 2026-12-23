@@ -1,25 +1,24 @@
 +++
+weight = 20
 author = "Thomas Evensen"
 title = "The RawCull AI Runtime"
 linkTitle = "AI Runtime"
 date = "2026-09-03"
 lastmod = "2026-12-19"
 description = "Runtime ownership, model activation, preset admission, inference sharing and Vision scheduling in RawCull."
-weight = 59
 tags = ["ai", "architecture", "runtime", "swift", "dependency-injection", "review"]
 categories = ["technical details"]
 mermaid = true
-
-reviewed_commit = "09d7be69f080bb6a753d711c67e7b1e62fd7777e"
-reviewed_version = "3.5.4"
-reviewed_build = 492
-reviewed_on = "2026-12-19"
-review_scope = "Checked against 3.5.4 build 492 at 09d7be69: the head request to SAM 3. Before that: Checked against 3.5.4 build 491 at 074359db: users of SAM 3 and saved AI comments. Before that: Checked against 3.5.4 build 487 at 55f630d6: Qwen lifetime, the generation queue and provider retry. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check as a user of SAM 3 and the lease. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: sharpness scoring as a second user of SAM 3. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: eye state is a Qwen caller outside the lease that the lease pauses, with its Settings toggle; the rest as reviewed at build 480."
+reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
+reviewed_version = "3.5.5"
+reviewed_build = 495
+reviewed_on = "2026-12-23"
+review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: the head request to SAM 3. Before that: Checked against 3.5.4 build 491 at 074359db: users of SAM 3 and saved AI comments. Before that: Checked against 3.5.4 build 487 at 55f630d6: Qwen lifetime, the generation queue and provider retry. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check as a user of SAM 3 and the lease. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: sharpness scoring as a second user of SAM 3. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: eye state is a Qwen caller outside the lease that the lease pauses, with its Settings toggle; the rest as reviewed at build 480."
 +++
 
 # The RawCull AI runtime
 
-`RawCullApplicationState.live()` assembles the catalog workspace and long-lived intelligence services. `RawCullApp` holds the view model and intelligence runtime in SwiftUI state. The main view receives the similarity, semantic search, settings and Review features explicitly. Source code still uses the name `CombinedReviewFeature` for the feature behind the **AI Review** toolbar item. [RawCullApp](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Main/RawCullApp.swift) · [RawCullIntelligenceRuntime](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Composition/RawCullIntelligenceRuntime.swift)
+`RawCullApplicationState.live()` assembles the catalog workspace and long-lived intelligence services. `RawCullApp` holds the view model and intelligence runtime in SwiftUI state. The main view receives the similarity, semantic search, settings and Review features explicitly. Source code still uses the name `CombinedReviewFeature` for the feature behind the **AI Review** toolbar item. [RawCullApp](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Main/RawCullApp.swift) · [RawCullIntelligenceRuntime](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/RawCullIntelligenceRuntime.swift)
 
 The model runtime and the intelligence runtime are separate on purpose. The first one answers "which providers are valid right now?". The second one answers "which feature objects does the app keep for its whole lifetime?". Models come and go when the user downloads, removes or selects them. Feature objects do not.
 
@@ -75,9 +74,9 @@ Solid arrows mix ownership and use. The dashed arrow is a weak reference. Simila
 
 Two things in the model runtime look more active than they are. The subject-mask stores, `subjectMaskRepository` and `sam3Segmentation` are rebuilt when the SAM provider changes, but no feature reads them at this revision. Review builds its own `ObjectSegmentationService` through `combinedSegmentationService()` with an empty store list and an eight-instance limit, and keeps masks in its own artifact store. From that older pipeline Review uses only `sam3Configuration.modelIdentity`, which becomes part of the saved SAM snapshot.
 
-The soft-frame check is the second user of SAM 3. `subjectOutlineFinder()` wraps the same provider in its own `ObjectSegmentationService` (2,048 px, four instances, no stores) as a `SAM3SubjectOutlineFinder` in [RawCullAIModelRuntime](https://github.com/rsyncOSX/RawCull/blob/93a838f1670af49b10db9468eb6d0970ae7da458/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift). `RawCullApplicationState.make` hands it to [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/074359db7dd3c30e26c347389a19f332a860d15e/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) as a `SubjectOutlineAccess` with three closures: whether the model is known to be missing, the finder itself, which refreshes the model check first if it has not finished, and `modelIdentity`, which names the installed pack for saved results. The finder has two calls: `outline(in:)` tries the concepts "bird" and then "animal", and `head(in:)`, since [549a07e2](https://github.com/rsyncOSX/RawCull/commit/549a07e248d9d2cae9ee3bba8f62a5e77e47944d), asks for "head". So SAM 3 runs two or three times per photo. The closures also read the observable settings model, so views update when the pack is installed or removed.
+The soft-frame check is the second user of SAM 3. `subjectOutlineFinder()` wraps the same provider in its own `ObjectSegmentationService` (2,048 px, four instances, no stores) as a `SAM3SubjectOutlineFinder` in [RawCullAIModelRuntime](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift). `RawCullApplicationState.make` hands it to [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) as a `SubjectOutlineAccess` with three closures: whether the model is known to be missing, the finder itself, which refreshes the model check first if it has not finished, and `modelIdentity`, which names the installed pack for saved results. The finder has two calls: `outline(in:)` tries the concepts "bird" and then "animal", and `head(in:)`, since [549a07e2](https://github.com/rsyncOSX/RawCull/commit/549a07e248d9d2cae9ee3bba8f62a5e77e47944d), asks for "head". So SAM 3 runs two or three times per photo. The closures also read the observable settings model, so views update when the pack is installed or removed.
 
-The check holds the lease and wraps the finder in `refreshModels(for:)`, because asking for it can start the refresh that stops the lease owner. `BurstWorkflowController.bind(softFrameCheck:)` connects it to the burst rankings; the controller holds it weakly. The app, an AI comments run and an MCP assessment all use this one instance. From build 484 until 19 December 2026 sharpness scoring was another user, without the lease; that was removed in [fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b). [Check a burst for soft frames]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames)
+The check holds the lease and wraps the finder in `refreshModels(for:)`, because asking for it can start the refresh that stops the lease owner. `BurstWorkflowController.bind(softFrameCheck:)` connects it to the burst rankings; the controller holds it weakly. The app, an AI comments run and an MCP assessment all use this one instance. From build 484 until 19 December 2026 sharpness scoring was another user, without the lease; that was removed in [fe0e264a](https://github.com/rsyncOSX/RawCull/commit/fe0e264a42f540982a2acf15dadcf86fcf28077b). [Check a burst for soft frames]({{< relref "/docs/bursts/checks.md" >}}#check-a-burst-for-soft-frames)
 
 ## Construction, step by step
 
@@ -99,7 +98,7 @@ The check holds the lease and wraps the finder in `refreshModels(for:)`, because
 
 The factory in step 6 matters. A backend captures provider values for one run, so it must be built at the moment a run starts. If Review stored a backend at launch, it would hold "no models installed" for the whole session.
 
-[RawCullIntelligenceRuntime](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Composition/RawCullIntelligenceRuntime.swift) · [RawCullAIModelRuntime](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift) · [RawCullApp](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Main/RawCullApp.swift)
+[RawCullIntelligenceRuntime](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/RawCullIntelligenceRuntime.swift) · [RawCullAIModelRuntime](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift) · [RawCullApp](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Main/RawCullApp.swift)
 
 ## From settings to a running Review
 
@@ -109,9 +108,9 @@ The factory in step 6 matters. A backend captures provider values for one run, s
 4. After admission, the feature holds the shared lease, retains access to selected files, freezes their fingerprints and persists the initial work manifest. Resume uses the original snapshot. A provider or file change can make work incompatible.
 5. The record window reads the same feature and navigation selection as the main workspace. Opening it does not create another run. The old SAM/CLIP, Qwen and Objects tab controllers have been removed. At startup the model runtime attempts to remove the obsolete Objects mask directory.
 
-[RawCullAIModelRuntime](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift) · [CombinedReviewLiveBackend](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Composition/CombinedReviewLiveBackend.swift) · [CombinedReviewFeature](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift) · [CombinedReviewRecordWindow](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/AIAnalysis/CombinedReviewRecordWindow.swift)
+[RawCullAIModelRuntime](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift) · [CombinedReviewLiveBackend](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/CombinedReviewLiveBackend.swift) · [CombinedReviewFeature](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift) · [CombinedReviewRecordWindow](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/AIAnalysis/CombinedReviewRecordWindow.swift)
 
-For a debugger walkthrough of Full, including the precise instruction and pixel inputs at each provider boundary, see [Full Review execution]({{< relref "full-review.md" >}}).
+For a debugger walkthrough of Full, including the precise instruction and pixel inputs at each provider boundary, see [Full Review execution]({{< relref "/docs/ai/full-review.md" >}}).
 
 ## Startup Refresh and Installed-Model Activation
 
@@ -317,13 +316,13 @@ the same model identity as the cached image embeddings.
 
 ## Model identity at Review admission
 
-The live Review backend accepts Qwen when the installed bundle hash and encoder contract match its expected configuration: a 448 × 448 stretch input, 196 image tokens and a 4096-token context. For CLIP it recognizes two bundle hashes and records the corresponding 224- or 256-pixel encoder geometry. An unrecognized CLIP hash leaves Review without CLIP relevance. The SAM entry records the segmenter identity and source-normalized mask preprocessing. A preset requests only its participating models. For example, Focus check skips Qwen bundle hashing entirely. [CombinedReviewLiveBackend](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Composition/CombinedReviewLiveBackend.swift)
+The live Review backend accepts Qwen when the installed bundle hash and encoder contract match its expected configuration: a 448 × 448 stretch input, 196 image tokens and a 4096-token context. For CLIP it recognizes two bundle hashes and records the corresponding 224- or 256-pixel encoder geometry. An unrecognized CLIP hash leaves Review without CLIP relevance. The SAM entry records the segmenter identity and source-normalized mask preprocessing. A preset requests only its participating models. For example, Focus check skips Qwen bundle hashing entirely. [CombinedReviewLiveBackend](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/CombinedReviewLiveBackend.swift)
 
-The backend also stores a runtime-version string containing historical abbreviated revisions and the OS version. That string participates in saved evidence identity. Use the [application lockfile]({{< relref "/docs/packages/_index.md" >}}) for the actual Swift package revisions in this build.
+The backend also stores a runtime-version string containing historical abbreviated revisions and the OS version. That string participates in saved evidence identity. Use the [application lockfile]({{< relref "/docs/reference/packages/_index.md" >}}) for the actual Swift package revisions in this build.
 
 ## Qwen model lifetime
 
-Validation cancels active generation, advances the model generation, checks vision modality and retains a provider. The first request lazily constructs the vision-language model. Subsequent requests can reuse that model, each with a fresh session. A generation gate limits responses to one at a time. A request waiting for its turn rechecks its captured generation after admission. After model loading and response generation the actor checks cancellation and generation again before publishing text. [QwenInferenceRuntime](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift)
+Validation cancels active generation, advances the model generation, checks vision modality and retains a provider. The first request lazily constructs the vision-language model. Subsequent requests can reuse that model, each with a fresh session. A generation gate limits responses to one at a time. A request waiting for its turn rechecks its captured generation after admission. After model loading and response generation the actor checks cancellation and generation again before publishing text. [QwenInferenceRuntime](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift)
 
 Build 487 changed two things ([7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e)):
 
@@ -334,7 +333,7 @@ Build 487 changed two things ([7099ba1a](https://github.com/rsyncOSX/RawCull/com
   minutes after the last generation. On a memory-pressure event it is released if it has been
   idle for at least 30 seconds. The provider stays, so the next request only loads the model again.
 
-[QwenInferenceRuntime at build 487](https://github.com/rsyncOSX/RawCull/blob/55f630d67314f9a40aa209b6aae8f0d46a38fb1b/RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift)
+[QwenInferenceRuntime at build 487](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift)
 
 ## Shared inference: the lease and the generation gate
 
@@ -390,7 +389,7 @@ A cancel ends the run, but since build 480 the burst batch keeps the plan and
 the bursts it finished. **Continue** acquires the lease again with a new run ID
 and assesses only the rest. It first rechecks the catalog and burst-analysis
 generation, and discards the plan if they changed. See
-[Burst Groups]({{< relref "/docs/burstgroup.md" >}}#continue-a-cancelled-run).
+[Burst Groups]({{< relref "/docs/bursts/checks.md" >}}#continue-a-cancelled-run).
 
 Eye state in Burst Review (build 481) is a fourth Qwen caller, but it never
 takes the lease. `RawCullAISettingsModel` publishes the validated Qwen runtime
@@ -402,8 +401,8 @@ loader then returns the contour result without caching it. The toggle
 **Settings › AI › Check eyes with Qwen** (UserDefaults key
 `eyeStateChecksWithQwen`, on when absent) switches the source off entirely. Each
 eye-state request still passes through `QwenGenerationGate`. See
-[Close Up]({{< relref "/docs/closeups.md#eye-state-on-human-faces" >}}).
-[EyeStateQwenSource](https://github.com/rsyncOSX/RawCull/blob/2c0c483bf71b993bab795ca8f0f1bd955261b425/RawCull/Intelligence/EyeState/EyeStateQwenSource.swift)
+[Close Up]({{< relref "/docs/bursts/closeups.md" >}}#eye-state-on-human-faces).
+[EyeStateQwenSource](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/EyeState/EyeStateQwenSource.swift)
 
 The in-app batch and MCP follow-ups use `assessForMCP`, which binds each request
 to one model generation, retries one invalid response, and throws
@@ -411,7 +410,7 @@ to one model generation, retries one invalid response, and throws
 lock and authorization checks for shared jobs. A batch writes session entries
 using the open catalog's access. MCP results use the job's catalog grant.
 
-[CombinedReviewLease](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Intelligence/CombinedReview/Storage/CombinedReviewLease.swift) · [QwenGenerationGate](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Qwen/QwenGenerationGate.swift) · [QwenInferenceRuntime](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift) · [BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [MCPAnalysisController+FollowUp](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Main/MCPAnalysisController+FollowUp.swift) · [RawCullAISettingsModel](https://github.com/rsyncOSX/RawCull/blob/40a6dbf0221913a52bdd5af257f68cc77a2a9a4c/RawCull/Intelligence/ModelManagement/RawCullAISettingsModel.swift)
+[CombinedReviewLease](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Storage/CombinedReviewLease.swift) · [QwenGenerationGate](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Qwen/QwenGenerationGate.swift) · [QwenInferenceRuntime](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift) · [BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [MCPAnalysisController+FollowUp](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Main/MCPAnalysisController+FollowUp.swift) · [RawCullAISettingsModel](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/ModelManagement/RawCullAISettingsModel.swift)
 
 ### What the interface disables during AI work
 
@@ -426,7 +425,7 @@ Vision similarity has a different constraint. RawCull injects
 `RawCullVisionWorkSerializer` into its feature-print backend. That adapter
 forwards Vision request bodies to PhotoAnalysisKit's process-wide serial queue.
 Waiting tasks suspend while the queue executes the blocking Vision request.
-Image decoding still proceeds four wide. [Concurrency]({{< relref "/docs/concurrency.md" >}})
+Image decoding still proceeds four wide. [Concurrency]({{< relref "/docs/speed/concurrency.md" >}})
 
 ## Where the work runs
 
@@ -491,4 +490,8 @@ one ownership direction and tests can release it.
 4. Step into `replaceSimilarityService`. Watch the burst reset happen before the service changes.
 5. Explain why semantic search keeps its artifacts. The semantic capability and backend in the identity did not change.
 
-For preset requirements, evidence limits and culling actions, see [AI Models in RawCull]({{< relref "aiinrawcull.md" >}}).
+For preset requirements, evidence limits and culling actions, see [AI Models in RawCull]({{< relref "/docs/ai/aiinrawcull.md" >}}).
+
+---
+
+← Previous: [AI Models in RawCull]({{< relref "/docs/ai/aiinrawcull.md" >}}) · Next: [Semantic Search]({{< relref "/docs/ai/semantic-search.md" >}}) →

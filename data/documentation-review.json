@@ -1,16 +1,16 @@
 {
   "schema_version": 1,
-  "reviewed_on": "2026-12-19",
+  "reviewed_on": "2026-12-23",
   "application": {
-    "commit": "09d7be69f080bb6a753d711c67e7b1e62fd7777e",
-    "branch": "version-3.5.4",
-    "version": "3.5.4",
-    "build": 492,
+    "commit": "d899e03620a101804e97788cdf5141a64b5f1d4d",
+    "branch": "main",
+    "version": "3.5.5",
+    "build": 495,
     "lockfile": "RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
-    "merge_status": "present on main as 09d7be69",
+    "merge_status": "on main, tag v3.5.5-495",
     "local_packages": []
   },
-  "previous_application_commit": "074359db7dd3c30e26c347389a19f332a860d15e",
+  "previous_application_commit": "09d7be69f080bb6a753d711c67e7b1e62fd7777e",
   "excluded": [],
   "pins": [
     {
@@ -242,27 +242,27 @@
   "pages": [
     {
       "path": "content/en/_index.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the landing text names no version, feature or source detail that changed.",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the landing text names no version, feature or source detail that changed.",
       "watch_paths": [
         "README.md",
         "RawCull.xcodeproj/project.pbxproj"
       ],
       "watch_packages": [],
-      "sha256": "e5de5af0f413bec82ee342ca2e89466399e36c799ba123af4939842eddfbc23a"
+      "sha256": "e0e548ae83ee3e4c10e3a8adac70e88e28fcee8d8a122e5dc48f71f197a3700a"
     },
     {
       "path": "content/en/about/index.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the release workflow statement still holds; the README added where the tests live and its pins, and the Makefile now tags each build.",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the release workflow statement still holds; the README added where the tests live and its pins, and the Makefile now tags each build.",
       "watch_paths": [
         "Makefile",
         "README.md"
       ],
       "watch_packages": [],
-      "sha256": "66f70f4750dad7e80d1f54a73adbde693444cadbb2d49a3aab057bc86794e6e2"
+      "sha256": "b0dafbd7d4b2bf38469787aa9c22a4425a121e18eb99f4dc3bcaff2797bb4d86"
     },
     {
       "path": "content/en/docs/_index.md",
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: baseline, build 492 and what is new. Before that: Checked against 3.5.4 build 491 at 074359db: baseline, build 491 and what is new. Before that: Checked against 3.5.4 build 487 at 55f630d6: baseline, build 487 and what is new. Before that: Checked against 3.5.4 build 486 at fff584d1: baseline, build 486 and what is new. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: baseline, build 485 and what is new. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the three changes listed under What is new. Before that: Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new and the baseline moved to build 482; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b.",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: baseline, build 492 and what is new. Before that: Checked against 3.5.4 build 491 at 074359db: baseline, build 491 and what is new. Before that: Checked against 3.5.4 build 487 at 55f630d6: baseline, build 487 and what is new. Before that: Checked against 3.5.4 build 486 at fff584d1: baseline, build 486 and what is new. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: baseline, build 485 and what is new. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the three changes listed under What is new. Before that: Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new and the baseline moved to build 482; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "Config/*",
         "Makefile",
@@ -297,11 +297,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "7b937d4fe6ffc6ed04e8e9e650d672c937e8293d9c21f25d9f3d919b55e029c2"
+      "sha256": "b49002e4aeba5208c42c3fed6406de6ba8276e803d97954afc7e60e78c7d1800"
     },
     {
       "path": "content/en/docs/ai/_index.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Checked against 3.5.4 build 491 at 074359db: where AI Assessments keeps its results. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the section overview names no behavior that eye state, the Review selection rules or the moved tests changed.",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Checked against 3.5.4 build 491 at 074359db: where AI Assessments keeps its results. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the section overview names no behavior that eye state, the Review selection rules or the moved tests changed.",
       "watch_paths": [
         "Docs/ai-features-decision.md",
         "RawCull.xcodeproj/*",
@@ -332,11 +332,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "d6eda75923b765bc41083b7723fe28df831687e16cea0f50553cedf76b2bc6ab"
+      "sha256": "1b7598f5c910139d3ebc36105b6230a8c3577f5db3c86cac10adaad67afcd216"
     },
     {
       "path": "content/en/docs/ai/aiassessment.md",
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: the head measurement, its labels, the MCP result and time limit. Before that: Checked against 3.5.4 build 491 at 074359db: Burst checks, saved comments, the removed setting and the ranking of checked bursts. Before that: Written against 3.5.4 build 489 at ff67f955.",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: the head measurement, its labels, the MCP result and time limit. Before that: Checked against 3.5.4 build 491 at 074359db: Burst checks, saved comments, the removed setting and the ranking of checked bursts. Before that: Written against 3.5.4 build 489 at ff67f955.",
       "watch_paths": [
         "RawCull/Intelligence/SoftFrameCheck/*",
         "RawCull/Main/MCPAnalysisController*",
@@ -348,11 +348,11 @@
         "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisTools.swift"
       ],
       "watch_packages": [],
-      "sha256": "34e17a4178247df7bd8060f12988843893403fc7692a3815c6b014c54bdb1282"
+      "sha256": "7753cf883d62ab04811aea1fb9bae7c7d4caf88c389f91ba1fe72dd87d7b919c"
     },
     {
       "path": "content/en/docs/ai/aiinrawcull.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Checked against 3.5.4 build 491 at 074359db: the AI Review label. Before that: Checked against 3.5.4 build 487 at 55f630d6: model file check and protected Review inputs. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: grouping state owner and source link added; the rest as reviewed at 2c0c483b.",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Checked against 3.5.4 build 491 at 074359db: the AI Review label. Before that: Checked against 3.5.4 build 487 at 55f630d6: model file check and protected Review inputs. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: grouping state owner and source link added; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "ModelAssets/*",
         "RawCull.xcodeproj/*",
@@ -428,11 +428,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "5b28c1b6208ab3a50b040a4d845fc67d76e287c978017a37d1dbf342655511cd"
+      "sha256": "00c42b46531d474a7b348ddd0cda8134950fa9ebc8fc7ab44aa4c5309d8c3473"
     },
     {
       "path": "content/en/docs/ai/airuntime.md",
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: the head request to SAM 3. Before that: Checked against 3.5.4 build 491 at 074359db: users of SAM 3 and saved AI comments. Before that: Checked against 3.5.4 build 487 at 55f630d6: Qwen lifetime, the generation queue and provider retry. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check as a user of SAM 3 and the lease. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: eye state is a Qwen caller outside the lease that the lease pauses, with its Settings toggle; the rest as reviewed at build 480.",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: the head request to SAM 3. Before that: Checked against 3.5.4 build 491 at 074359db: users of SAM 3 and saved AI comments. Before that: Checked against 3.5.4 build 487 at 55f630d6: Qwen lifetime, the generation queue and provider retry. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check as a user of SAM 3 and the lease. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: eye state is a Qwen caller outside the lease that the lease pauses, with its Settings toggle; the rest as reviewed at build 480.",
       "watch_paths": [
         "Docs/visionupdate.md",
         "RawCull/Intelligence/*",
@@ -488,11 +488,25 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "b898ea4d331f4b89069d8151f25abd30c7f94e3733c2ea846aaafd8c6d116b59"
+      "sha256": "d0f828abf049989302211384afb86f3ba2018b057fe0acc39fdfc3dea054bca7"
+    },
+    {
+      "path": "content/en/docs/ai/eye-state.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [
+        "RawCull/Intelligence/EyeState/EyeState.swift",
+        "RawCull/Intelligence/EyeState/EyeStateAnalyzer.swift",
+        "RawCull/Intelligence/EyeState/EyeStateLoader.swift",
+        "RawCull/Intelligence/EyeState/EyeStateQwenSource.swift",
+        "RawCull/Intelligence/EyeState/EyeStateThresholds.swift",
+        "RawCullTests/*"
+      ],
+      "watch_packages": [],
+      "sha256": "66a23c8567fb38c016627ddfa960706e118376bbe69f9486fe2ceb8ff8a0abac"
     },
     {
       "path": "content/en/docs/ai/full-review.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Checked against 3.5.4 build 487 at 55f630d6: protected inputs, diagnostic budget and private captures. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: cancellation, required mask writes, fresh file identity, source-unavailable and undecodable-record fixes; the rest as reviewed at 2c0c483b.",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Checked against 3.5.4 build 487 at 55f630d6: protected inputs, diagnostic budget and private captures. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: cancellation, required mask writes, fresh file identity, source-unavailable and undecodable-record fixes; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
         "RawCull/Intelligence/CombinedReview/*",
@@ -530,11 +544,43 @@
         "coreai-models",
         "photoaikit"
       ],
-      "sha256": "4a6ac0f04c9b830ec2a6badbcbda9112732717459c5cc69a4de2daabe2ec44f8"
+      "sha256": "528bb2ff95f99c265318b7c01f0e050c91f2e477b72465c16f3afa473aad94cb"
+    },
+    {
+      "path": "content/en/docs/ai/mcp.md",
+      "watch_paths": [
+        "*.entitlements",
+        "Docs/aiandmcp.md",
+        "Docs/mcpserver.md",
+        "Docs/prompts.md",
+        "RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift",
+        "RawCull/Main/MCP*",
+        "RawCull/Main/MCPAnalysisController+Analysis.swift",
+        "RawCull/Main/MCPAnalysisController+FollowUp.swift",
+        "RawCull/Main/MCPAnalysisController+Setup.swift",
+        "RawCull/Main/MCPAnalysisController.swift",
+        "RawCull/Main/RawCullApp.swift",
+        "RawCull/Model/ViewModels/BurstBatchAssessment.swift",
+        "RawCull/Views/Settings/MCP*",
+        "RawCull/Views/Settings/MCPSettingsTab.swift",
+        "RawCullTests/*MCP*",
+        "Scripts/TestMCPRelease.sh",
+        "Tools/RawCullMCP/*",
+        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisJobStore.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisTools.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/CatalogGrantStore.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/RawCullMCPMain.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/ToolHandlers.swift"
+      ],
+      "watch_packages": [
+        "swift-sdk"
+      ],
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: soft frames judged by the head. Before that: Checked against 3.5.4 build 491 at 074359db: soft frames in assessments and rankings that match the app. Before that: Checked against 3.5.4 build 487 at 55f630d6: follow-up records, file sizes and request IDs. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the tool flow and helper, and the helper lockfile, are unchanged.",
+      "sha256": "a4c5d59b1d2420a60d1ebb0b73c4b7057c93078ab997a1f9baee8fdd6db0e868"
     },
     {
       "path": "content/en/docs/ai/rawcullai.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Checked against 3.5.4 build 487 at 55f630d6: file hashes when a pack is replaced. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: model packs and the provenance catalog are unchanged; the installed-model probes and release test plans moved to RawCull-test.",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Checked against 3.5.4 build 487 at 55f630d6: file hashes when a pack is replaced. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: model packs and the provenance catalog are unchanged; the installed-model probes and release test plans moved to RawCull-test.",
       "watch_paths": [
         "Makefile",
         "ModelAssets/*",
@@ -556,11 +602,724 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "4be8f67c65e15c8689b3c162f85aee4b790cf668b3fd3e909e7d3b1ac35eff3e"
+      "sha256": "15f9ef6964ba5479bf3328223d308c9b0bd622e56d42323c25c2e9ffea723f7b"
     },
     {
-      "path": "content/en/docs/apidocs/_index.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the reading route is unchanged.",
+      "path": "content/en/docs/ai/semantic-search.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [
+        "RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchFeature.swift",
+        "RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchModel.swift",
+        "RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchService.swift"
+      ],
+      "watch_packages": [],
+      "sha256": "a1bfd9d8545dbb93de37bd58f41c1831976bd9be28ef2fb3b81b111e22ae2083"
+    },
+    {
+      "path": "content/en/docs/analysis/_index.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [],
+      "watch_packages": [],
+      "sha256": "eab800a7bcdb376e1099126a253b59138c33c6f333a9de7ea0a84a7002961278"
+    },
+    {
+      "path": "content/en/docs/analysis/detailsfocusmask.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478.",
+      "watch_paths": [
+        "RawCull/Model/Handlers/*Analysis*",
+        "RawCull/Model/Handlers/*Focus*",
+        "RawCull/Model/Handlers/ZoomOverlayAnalysisCoordinator.swift",
+        "RawCull/Model/ViewModels/*Focus*",
+        "RawCull/Model/ViewModels/*Scoring*",
+        "RawCull/Model/ViewModels/*Sharpness*",
+        "RawCull/Model/ViewModels/FocusandSharpness/FocusMaskModel.swift",
+        "RawCull/Model/ViewModels/LoupeFocusPresentationModel.swift",
+        "RawCull/Views/ComparisonGridView/ComparisonGridImageCoordinator.swift",
+        "RawCull/Views/ThumbnailComponents/LoupeMainImageView.swift",
+        "RawCull/Views/ZoomViews/ZoomOverlayView.swift",
+        "RawCullTests/*Focus*",
+        "RawCullTests/*Sharpness*",
+        "RawCullTests/PhotoAnalysisKitIntegrationTests.swift"
+      ],
+      "watch_packages": [
+        "photoanalysiskit"
+      ],
+      "sha256": "9a54e036c8e4703b3595756b5c0c85e9b6849a156b970566b9d23dfba219b151"
+    },
+    {
+      "path": "content/en/docs/analysis/detailsharpnessscoring.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: the head measurement, label order and tagged-photo result. Before that: Checked against 3.5.4 build 491 at 074359db: the outline measurement belongs to the soft-frame check. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Checked against 3.5.4 build 486 at fff584d1: the outline measurement for one burst. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: current scores behind the Possibly soft badge, and re-ranking after Re-score. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478.",
+      "watch_paths": [
+        "Docs/visionupdate.md",
+        "RawCull/Model/Handlers/*Analysis*",
+        "RawCull/Model/Handlers/*Focus*",
+        "RawCull/Model/ViewModels/*Focus*",
+        "RawCull/Model/ViewModels/*Scoring*",
+        "RawCull/Model/ViewModels/*Sharpness*",
+        "RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift",
+        "RawCullReleaseTests/*",
+        "RawCullReleaseTests/README.md",
+        "RawCullTests/*Focus*",
+        "RawCullTests/*Sharpness*",
+        "RawCullTests/CullingModelTests.swift",
+        "RawCullTests/PhotoAnalysisKitIntegrationTests.swift",
+        "RawCullTests/SharpnessScoringTests.swift",
+        "Scripts/*AF*",
+        "Scripts/*Sharpness*",
+        "Scripts/CompareAFSharpness.py"
+      ],
+      "watch_packages": [
+        "photoanalysiskit",
+        "rawparserkit"
+      ],
+      "sha256": "d2d54ac2b2e3d9bd67d47732d68947821dc5886fb1e0929e14a390c2cd4b9aaa"
+    },
+    {
+      "path": "content/en/docs/analysis/focusmask.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: labels of a checked burst. Before that: Checked against 3.5.4 build 491 at 074359db: outline scoring removed from catalog scoring. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478.",
+      "watch_paths": [
+        "RawCull/Model/FullSizePreviewLoader.swift",
+        "RawCull/Model/Handlers/*Analysis*",
+        "RawCull/Model/Handlers/*Focus*",
+        "RawCull/Model/Handlers/*Preview*",
+        "RawCull/Model/Handlers/ZoomOverlayAnalysisCoordinator.swift",
+        "RawCull/Model/ViewModels/*Focus*",
+        "RawCull/Model/ViewModels/*Scoring*",
+        "RawCull/Model/ViewModels/*SessionModel.swift",
+        "RawCull/Model/ViewModels/*Sharpness*",
+        "RawCull/Model/ViewModels/CatalogController+Sharpness.swift",
+        "RawCull/Model/ViewModels/FocusandSharpness/FocusMaskTypes.swift",
+        "RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift",
+        "RawCull/Model/ViewModels/LoupeFocusPresentationModel.swift",
+        "RawCull/Views/ComparisonGridView/*",
+        "RawCull/Views/Modifiers/*",
+        "RawCull/Views/ZoomViews/*",
+        "RawCullTests/*Focus*",
+        "RawCullTests/*Preview*",
+        "RawCullTests/*Sharpness*",
+        "RawCullTests/BurstCloseUpTests.swift",
+        "RawCullTests/BurstWorkspaceSessionModelTests.swift",
+        "RawCullTests/CullingModelTests.swift",
+        "RawCullTests/PhotoAnalysisKitIntegrationTests.swift",
+        "RawCullTests/ReviewPersistenceTests.swift",
+        "RawCullTests/SharpnessScoringTests.swift"
+      ],
+      "watch_packages": [
+        "photoanalysiskit",
+        "photoevidencekit",
+        "rawparserkit"
+      ],
+      "sha256": "7e086c4ab340059e9e2b1fb92945d15da89db62e829dc1052a127644c3c819ef"
+    },
+    {
+      "path": "content/en/docs/analysis/raw-inspection.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the comparison-view changes add eye state only; content as reviewed at build 478.",
+      "watch_paths": [
+        "RawCull/Actors/Extract*",
+        "RawCull/Model/*Histogram*",
+        "RawCull/Model/EmbeddedJPGExportLoader.swift",
+        "RawCull/Model/FullSizePreviewLoader.swift",
+        "RawCull/Model/Handlers/*Preview*",
+        "RawCull/Model/Handlers/RAWPreviewClippingOverlay.swift",
+        "RawCull/Model/Handlers/RAWPreviewRenderer.swift",
+        "RawCull/Model/Handlers/ZoomPreviewHandler.swift",
+        "RawCull/Model/ViewModels/*SessionModel.swift",
+        "RawCull/Model/ViewModels/ZoomSessionModel.swift",
+        "RawCull/Views/*Histogram*",
+        "RawCull/Views/ComparisonGridView/*",
+        "RawCull/Views/Histogram/RAWExposureHistogramView.swift",
+        "RawCull/Views/Modifiers/*",
+        "RawCull/Views/ZoomViews/*",
+        "RawCull/Views/ZoomViews/RAWExposureInspectionControls.swift",
+        "RawCullTests/*Preview*",
+        "RawCullTests/BurstCloseUpTests.swift",
+        "RawCullTests/BurstWorkspaceSessionModelTests.swift",
+        "RawCullTests/RawImageLoadingIntegrationTests.swift",
+        "RawCullTests/ZoomKeyboardControllerTests.swift",
+        "RawCullTests/ZoomSessionModelTests.swift"
+      ],
+      "watch_packages": [
+        "photoevidencekit",
+        "rawparserkit"
+      ],
+      "sha256": "5842ec17d52eea2845cac6668d09add57b2fd78fbee37e91dc62c3e9037db7cf"
+    },
+    {
+      "path": "content/en/docs/analysis/sonymakernoteparser.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: RawParserKit 1.3.3 is still pinned.",
+      "watch_paths": [
+        "RawCull/Actors/ScanFiles.swift",
+        "RawCull/Model/RawImageLoading.swift"
+      ],
+      "watch_packages": [
+        "rawparserkit"
+      ],
+      "sha256": "61202d3de61ae9b54ff075cc575018d84ca5f5443756c4cd4e52e05e0e5b75ce"
+    },
+    {
+      "path": "content/en/docs/analysis/subject-outline.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [
+        "RawCull/Model/ViewModels/FocusandSharpness/FocusLanding.swift",
+        "RawCull/Model/ViewModels/FocusandSharpness/SubjectHeadDetail.swift",
+        "RawCull/Model/ViewModels/FocusandSharpness/SubjectOutlineDetail.swift",
+        "RawCull/Model/ViewModels/FocusandSharpness/SubjectOutlineMeasurement.swift"
+      ],
+      "watch_packages": [],
+      "sha256": "49f17d96b12c057cc9c8246b35e20864fe1639f29cb005957909beb263acfe0d"
+    },
+    {
+      "path": "content/en/docs/basics/_index.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [],
+      "watch_packages": [],
+      "sha256": "35c30676c35b8228fe3d9be587cb6b5d2117a0b43a006fe25b53ac894c96d5fe"
+    },
+    {
+      "path": "content/en/docs/basics/app-launch.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [
+        "RawCull/Intelligence/Composition/RawCullIntelligenceRuntime.swift",
+        "RawCull/Main/RawCullApp.swift",
+        "RawCull/Main/RawCullMainView.swift",
+        "RawCull/Model/ViewModels/RawCullViewModel.swift",
+        "RawCullTests/CatalogLifecycleCoordinatorTests.swift",
+        "RawCullTests/QuitRecoveryTests.swift"
+      ],
+      "watch_packages": [],
+      "sha256": "a4e82b0b0b682799f7d5782af229f0e2bbdff810d75c735383f208bbbbe3f04e"
+    },
+    {
+      "path": "content/en/docs/basics/copy-and-export.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [
+        "RawCull/Actors/ExtractAndSaveJPGs.swift",
+        "RawCull/Actors/SaveJPGImage.swift",
+        "RawCull/Model/ParametersRsync/CopyDataResult.swift",
+        "RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift",
+        "RawCull/Model/ViewModels/FileOperationsModel.swift",
+        "RawCull/Model/XMP/XMPExchangeAdapter.swift",
+        "RawCull/Model/XMP/XMPExchangeController.swift",
+        "RawCull/Views/CopyFiles/CopyFilesView.swift",
+        "RawCull/Views/XMP/XMPExchangeSheet.swift",
+        "RawCullTests/*"
+      ],
+      "watch_packages": [],
+      "sha256": "4f69ca11ad79f9164ca04fa9686f5aa66f1cc41efdcd60f93c89c16c780719a1"
+    },
+    {
+      "path": "content/en/docs/basics/filereadandwrite.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: what the soft-frame record holds. Before that: Checked against 3.5.4 build 491 at 074359db: AI comments and the next-step record. Before that: Checked against 3.5.4 build 487 at 55f630d6: recovery files, pruning and rsync cleanup. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame cache. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b.",
+      "watch_paths": [
+        "RawCull/Actors/*Disk*",
+        "RawCull/Actors/Extract*",
+        "RawCull/Actors/Save*",
+        "RawCull/Intelligence/BurstAnalysis/BurstReviewStateMapping.swift",
+        "RawCull/Intelligence/Persistence/*",
+        "RawCull/Main/RawCullApp.swift",
+        "RawCull/Model/*Access*",
+        "RawCull/Model/*Grant*",
+        "RawCull/Model/Handlers/*Catalog*",
+        "RawCull/Model/JSON/*",
+        "RawCull/Model/ParametersRsync/*",
+        "RawCull/Model/ParametersRsync/ArgumentsSynchronize.swift",
+        "RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift",
+        "RawCull/Model/ParametersRsync/PrepareOutputFromRsync.swift",
+        "RawCull/Model/ParametersRsync/RemoteDataNumbers.swift",
+        "RawCull/Model/Settings/*",
+        "RawCull/Model/ViewModels/*Catalog*",
+        "RawCull/Model/ViewModels/BurstBatchAssessment.swift",
+        "RawCull/Model/ViewModels/CatalogController+Sharpness.swift",
+        "RawCull/Model/ViewModels/CullingController+Ratings.swift",
+        "RawCull/Model/ViewModels/CullingModel.swift",
+        "RawCull/Model/ViewModels/FileOperationsModel.swift",
+        "RawCull/Model/ViewModels/RatingsModel.swift",
+        "RawCull/Model/XMP/*",
+        "RawCull/Views/ComparisonGridView/BurstCloseUpsView.swift",
+        "RawCull/Views/CopyFiles/*",
+        "RawCull/Views/CopyFiles/CopyFilesView.swift",
+        "RawCull/Views/CopyFiles/OpencatalogView.swift",
+        "RawCull/Views/Settings/CacheSettingsTab.swift",
+        "RawCullTests/*Catalog*",
+        "RawCullTests/*Copy*",
+        "RawCullTests/*Persistence*",
+        "RawCullTests/*Security*",
+        "RawCullTests/RawImageLoadingIntegrationTests.swift",
+        "RawCullTests/ReviewPersistenceTests.swift",
+        "RawCullTests/SettingsPersistenceTests.swift"
+      ],
+      "watch_packages": [
+        "decodeencodegeneric",
+        "photoaikit",
+        "photoevidencekit",
+        "rawparserkit",
+        "xmpsidecarkit"
+      ],
+      "sha256": "eac411f158b3c328014e70f7953bed96cfef0fc225c373e233889d2bccac4e33"
+    },
+    {
+      "path": "content/en/docs/basics/opening-a-catalog.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [
+        "RawCull/Actors/ScanFiles.swift",
+        "RawCull/Model/ViewModels/CatalogController+Loading.swift",
+        "RawCull/Model/ViewModels/CatalogLifecycleCoordinator.swift",
+        "RawCullTests/*"
+      ],
+      "watch_packages": [],
+      "sha256": "3cfe2e41c5d6e3a8d36d6849a55ed624a6e172522e443931bc8ca3fe46518aeb"
+    },
+    {
+      "path": "content/en/docs/basics/rating-and-saving.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [
+        "RawCull/Model/JSON/WriteSavedFilesJSON.swift",
+        "RawCull/Model/ReviewDecisionActions.swift",
+        "RawCull/Model/ViewModels/CullingController+Ratings.swift",
+        "RawCull/Model/ViewModels/CullingModel.swift",
+        "RawCull/Model/ViewModels/RatingsModel.swift",
+        "RawCull/Views/ThumbnailComponents/ThumbnailKeyNavigationModifier.swift",
+        "RawCullTests/*"
+      ],
+      "watch_packages": [],
+      "sha256": "805c09f17e24785d24f21ea542933ebdc5396109fe6cba122a47c9d03cf0c16b"
+    },
+    {
+      "path": "content/en/docs/basics/security.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Checked against 3.5.4 build 491 at 074359db: access for saved AI comments. Before that: Checked against 3.5.4 build 487 at 55f630d6: rsync cleanup after the process has ended. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: eye state retains catalog access the same way as the face loader; content as reviewed at build 478.",
+      "watch_paths": [
+        "RawCull/Actors/Extract*",
+        "RawCull/Actors/ExtractAndSaveJPGs.swift",
+        "RawCull/Actors/Save*",
+        "RawCull/Actors/SaveJPGImage.swift",
+        "RawCull/Actors/ScanFiles.swift",
+        "RawCull/Intelligence/Persistence/PerFileAnalysisArtifactStore.swift",
+        "RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchService.swift",
+        "RawCull/Intelligence/Similarity/RawCullVisionSimilarityService.swift",
+        "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
+        "RawCull/Main/RawCullApp.swift",
+        "RawCull/Model/*Access*",
+        "RawCull/Model/*Grant*",
+        "RawCull/Model/EmbeddedJPGExportLoader.swift",
+        "RawCull/Model/FullSizePreviewLoader.swift",
+        "RawCull/Model/Handlers/*Catalog*",
+        "RawCull/Model/Handlers/*Preview*",
+        "RawCull/Model/Handlers/ZoomPreviewHandler.swift",
+        "RawCull/Model/ParametersRsync/*",
+        "RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift",
+        "RawCull/Model/RawImageLoading.swift",
+        "RawCull/Model/ViewModels/*Catalog*",
+        "RawCull/Model/ViewModels/*SessionModel.swift",
+        "RawCull/Model/ViewModels/Catalog*",
+        "RawCull/Model/ViewModels/CatalogController+Loading.swift",
+        "RawCull/Model/ViewModels/CatalogController+Similarity.swift",
+        "RawCull/Model/ViewModels/CatalogLifecycleCoordinator.swift",
+        "RawCull/Model/ViewModels/CullingModel.swift",
+        "RawCull/Model/ViewModels/FileOperationsModel.swift",
+        "RawCull/Model/ViewModels/RawCullViewModel.swift",
+        "RawCull/Model/XMP/*",
+        "RawCull/PrivacyInfo.xcprivacy",
+        "RawCull/Views/ComparisonGridView/*",
+        "RawCull/Views/ComparisonGridView/BurstCloseUpsView.swift",
+        "RawCull/Views/CopyFiles/*",
+        "RawCull/Views/CopyFiles/OpencatalogView.swift",
+        "RawCull/Views/CopyFiles/SourceAndDestinationSection.swift",
+        "RawCull/Views/Modifiers/*",
+        "RawCull/Views/RawCullSidebarMainView/ExtractJPGsSheetView.swift",
+        "RawCull/Views/ZoomViews/*",
+        "RawCullTests/*Catalog*",
+        "RawCullTests/*Copy*",
+        "RawCullTests/*Preview*",
+        "RawCullTests/*Security*",
+        "RawCullTests/BurstCloseUpTests.swift",
+        "RawCullTests/BurstWorkspaceSessionModelTests.swift",
+        "RawCullTests/CatalogLifecycleCoordinatorTests.swift",
+        "RawCullTests/ReleaseMetadataTests.swift"
+      ],
+      "watch_packages": [
+        "photoaikit",
+        "photoevidencekit",
+        "rawparserkit",
+        "rsyncprocessstreaming",
+        "xmpsidecarkit"
+      ],
+      "sha256": "1d94edb74d48708a71cff3a1c7ab55131de2c85b91ee12461a6ab352cb4b1733"
+    },
+    {
+      "path": "content/en/docs/basics/thumbnail.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors, hidden files skipped by discovery, preload supersession, focus points cleared per scan; the rest as reviewed at 2c0c483b.",
+      "watch_paths": [
+        "RawCull/Actors/DiscoverFiles.swift",
+        "RawCull/Actors/DiskCacheManager.swift",
+        "RawCull/Actors/FullSizeJPGDiskCache.swift",
+        "RawCull/Actors/RequestThumbnail.swift",
+        "RawCull/Actors/ScanAndCreateThumbnails.swift",
+        "RawCull/Actors/ScanFiles.swift",
+        "RawCull/Actors/SharedMemoryCache.swift",
+        "RawCull/Actors/ThumbnailLoader.swift",
+        "RawCull/Actors/ThumbnailPreloadGate.swift",
+        "RawCull/Main/RawCullMainView.swift",
+        "RawCull/Model/Cache/CachedThumbnail.swift",
+        "RawCull/Model/Cache/ThumbnailCacheKey.swift",
+        "RawCull/Model/FullSizePreviewLoader.swift",
+        "RawCull/Model/Handlers/CatalogProgressCoalescer.swift",
+        "RawCull/Model/Handlers/CreateFileHandlers.swift",
+        "RawCull/Model/Handlers/ZoomPreviewHandler.swift",
+        "RawCull/Model/RawImageLoading.swift",
+        "RawCull/Model/RawImageLoadingConcurrency.swift",
+        "RawCull/Model/ViewModels/Catalog*",
+        "RawCull/Model/ViewModels/CatalogController+Loading.swift",
+        "RawCull/Model/ViewModels/FileOperationsModel.swift",
+        "RawCull/Views/ThumbnailComponents/ThumbnailImageView.swift",
+        "RawCullTests/DiskCacheAndScanAdmissionTests.swift",
+        "RawCullTests/ScanAdmissionTests.swift",
+        "RawCullTests/ThumbnailCacheIdentityTests.swift",
+        "RawCullTests/ThumbnailLoaderConcurrencyTests.swift",
+        "RawCullTests/ThumbnailPreloadGateTests.swift",
+        "RawCullTests/ThumbnailPreloadSaveOwnershipTests.swift",
+        "RawCullTests/ThumbnailPresentationModelTests.swift",
+        "RawCullTests/ThumbnailProviderTests.swift"
+      ],
+      "watch_packages": [
+        "photoaikit",
+        "rawcullcore",
+        "rawparserkit"
+      ],
+      "sha256": "b3f199f6d709183b1981a97f2119a08c4f5edd394903cf136e8286a180dfb297"
+    },
+    {
+      "path": "content/en/docs/basics/viewer-architecture.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: the Z key in the zoom view. Before that: Checked against 3.5.4 build 491 at 074359db: filmstrip identity. Before that: Checked against 3.5.4 build 487 at 55f630d6: RC-03 fixed. Before that: Checked against 3.5.4 build 486 at fff584d1: the burst keys C and V. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the face strip's eye badge loads in the strip's existing keyed task; sessions and key routing are unchanged.",
+      "watch_paths": [
+        "RawCull/Intelligence/BurstAnalysis/*",
+        "RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift",
+        "RawCull/Main/RawCullApp.swift",
+        "RawCull/Model/*Review*",
+        "RawCull/Model/FullSizePreviewLoader.swift",
+        "RawCull/Model/Handlers/*Preview*",
+        "RawCull/Model/Handlers/Burst*",
+        "RawCull/Model/Handlers/BurstWorkspaceImageCoordinator.swift",
+        "RawCull/Model/Handlers/ImageReviewSubjectOutlineLoader.swift",
+        "RawCull/Model/Handlers/ZoomOverlayAnalysisCoordinator.swift",
+        "RawCull/Model/Handlers/ZoomPreviewHandler.swift",
+        "RawCull/Model/ImageReviewGeometry.swift",
+        "RawCull/Model/ViewModels/*",
+        "RawCull/Model/ViewModels/*Burst*",
+        "RawCull/Model/ViewModels/*Presentation*",
+        "RawCull/Model/ViewModels/*SessionModel.swift",
+        "RawCull/Model/ViewModels/BurstReviewSessionModel.swift",
+        "RawCull/Model/ViewModels/ComparisonSessionModel.swift",
+        "RawCull/Model/ViewModels/LoupeFocusPresentationModel.swift",
+        "RawCull/Model/ViewModels/SubjectOutlinePresentationModel.swift",
+        "RawCull/Views/AIAnalysis/*",
+        "RawCull/Views/AIAnalysis/CombinedReviewInspectorPane.swift",
+        "RawCull/Views/AIAnalysis/CombinedReviewLayouts.swift",
+        "RawCull/Views/AIAnalysis/CombinedReviewView.swift",
+        "RawCull/Views/AIAnalysis/ReviewMagnifier.swift",
+        "RawCull/Views/AIAssessments/AIAssessmentWorkspace.swift",
+        "RawCull/Views/ComparisonGridView/*",
+        "RawCull/Views/ComparisonGridView/BurstCloseUpsView.swift",
+        "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
+        "RawCull/Views/ComparisonGridView/BurstFrameCacheKey.swift",
+        "RawCull/Views/ComparisonGridView/ComparisonGridView.swift",
+        "RawCull/Views/CullingGrid/*",
+        "RawCull/Views/CullingGrid/CullingGridView.swift",
+        "RawCull/Views/Modifiers/*",
+        "RawCull/Views/Modifiers/ReviewKeyMonitor.swift",
+        "RawCull/Views/Modifiers/ReviewKeyboardScope.swift",
+        "RawCull/Views/ThumbnailComponents/*",
+        "RawCull/Views/ThumbnailComponents/LoupeMainImageView.swift",
+        "RawCull/Views/ZoomViews/*",
+        "RawCull/Views/ZoomViews/ImageSourceToggleView.swift",
+        "RawCull/Views/ZoomViews/ZoomOverlayView.swift",
+        "RawCullTests/*Keyboard*",
+        "RawCullTests/*Preview*",
+        "RawCullTests/*View*",
+        "RawCullTests/Burst*",
+        "RawCullTests/BurstCloseUpTests.swift",
+        "RawCullTests/BurstWorkspaceSessionModelTests.swift",
+        "RawCullTests/OverlayPresentationModelTests.swift",
+        "RawCullTests/RAWPreviewRendererTests.swift",
+        "RawCullTests/ReviewKeyboardScopeTests.swift",
+        "RawCullTests/ReviewViewBoundaryTests.swift",
+        "RawCullTests/ZoomKeyboardControllerTests.swift",
+        "RawCullTests/ZoomSessionModelTests.swift"
+      ],
+      "watch_packages": [
+        "photoanalysiskit",
+        "photoevidencekit",
+        "rawparserkit"
+      ],
+      "sha256": "2a378da7741fc9ad3196e87d29618f07b7424e4bb7fb7e10a804d661226b8b10"
+    },
+    {
+      "path": "content/en/docs/bursts/_index.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [],
+      "watch_packages": [],
+      "sha256": "ad2c73d831b96a9c440f262e1cbf6213a33bbfd7b83fc90d17486c5e81f41985"
+    },
+    {
+      "path": "content/en/docs/bursts/checks.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [
+        "RawCull/Intelligence/BurstAnalysis/*",
+        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCacheRepository.swift",
+        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift",
+        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisModels.swift",
+        "RawCull/Intelligence/BurstAnalysis/BurstReviewQueueModels.swift",
+        "RawCull/Intelligence/BurstAnalysis/BurstReviewStateMapping.swift",
+        "RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift",
+        "RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift",
+        "RawCull/Intelligence/EyeState/*",
+        "RawCull/Intelligence/Persistence/BurstAnalysisCache.swift",
+        "RawCull/Intelligence/Persistence/PerFileAnalysisArtifactStore.swift",
+        "RawCull/Intelligence/Similarity/*",
+        "RawCull/Intelligence/Similarity/RawCullSimilarityFeature.swift",
+        "RawCull/Intelligence/Similarity/RawCullVisionSimilarityService.swift",
+        "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
+        "RawCull/Intelligence/SoftFrameCheck/BurstChecks.swift",
+        "RawCull/Intelligence/SoftFrameCheck/SoftFrameBatchBursts.swift",
+        "RawCull/Intelligence/SoftFrameCheck/SoftFrameCache.swift",
+        "RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift",
+        "RawCull/Intelligence/SubjectMasks/SubjectMaskOutlineRenderer.swift",
+        "RawCull/Model/FullSizePreviewLoader.swift",
+        "RawCull/Model/Handlers/*Preview*",
+        "RawCull/Model/Handlers/Burst*",
+        "RawCull/Model/JSON/SavedFiles.swift",
+        "RawCull/Model/ViewModels/*Burst*",
+        "RawCull/Model/ViewModels/*SessionModel.swift",
+        "RawCull/Model/ViewModels/BurstBatchAssessment.swift",
+        "RawCull/Model/ViewModels/BurstReviewSessionModel.swift",
+        "RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift",
+        "RawCull/Model/ViewModels/CullingGridProjection.swift",
+        "RawCull/Model/ViewModels/CullingModel.swift",
+        "RawCull/Model/ViewModels/FocusandSharpness/FocusLanding.swift",
+        "RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift",
+        "RawCull/Views/AIAssessments/*",
+        "RawCull/Views/AIAssessments/AIAssessmentCatalog.swift",
+        "RawCull/Views/ComparisonGridView/*",
+        "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
+        "RawCull/Views/ComparisonGridView/BurstFrameMarks.swift",
+        "RawCull/Views/ComparisonGridView/BurstFramePicksBar.swift",
+        "RawCull/Views/ComparisonGridView/ComparisonGridView.swift",
+        "RawCull/Views/CullingGrid/*",
+        "RawCull/Views/CullingGrid/CullingGridSelectionCoordinator.swift",
+        "RawCull/Views/CullingGrid/CullingGridView.swift",
+        "RawCull/Views/Modifiers/*",
+        "RawCull/Views/SimilarityGridView/BurstBatchAssessmentCard.swift",
+        "RawCull/Views/SimilarityGridView/BurstChecksPanel.swift",
+        "RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift",
+        "RawCull/Views/SimilarityGridView/SimilarityGridSelectionView.swift",
+        "RawCull/Views/ThumbnailComponents/LoupeMainImageView.swift",
+        "RawCull/Views/ZoomViews/*",
+        "RawCull/Views/ZoomViews/ImageSourceToggleView.swift",
+        "RawCull/Views/ZoomViews/ZoomOverlayView.swift",
+        "RawCullTests/*Preview*",
+        "RawCullTests/Burst*",
+        "RawCullTests/BurstAnalysisCoordinatorTests.swift",
+        "RawCullTests/BurstBatchAssessmentTests.swift",
+        "RawCullTests/BurstChecksTests.swift",
+        "RawCullTests/BurstCloseUpTests.swift",
+        "RawCullTests/BurstFrameMarksTests.swift",
+        "RawCullTests/BurstWorkspaceSessionModelTests.swift",
+        "RawCullTests/CullingGridCoordinatorTests.swift",
+        "RawCullTests/CullingGridProjectionTests.swift",
+        "RawCullTests/EyeState*",
+        "RawCullTests/ReviewKeyboardScopeTests.swift",
+        "RawCullTests/SharpnessScoringTests.swift",
+        "RawCullTests/SoftFrameCheckTests.swift",
+        "RawCullTests/ThumbnailKeyboardRoutingTests.swift"
+      ],
+      "watch_packages": [
+        "photoaikit",
+        "photoevidencekit",
+        "rawcullcore"
+      ],
+      "sha256": "770a4bee7db1b4259fc9fb4ed903de51fe473e670e26a947ff74bac31bad8215"
+    },
+    {
+      "path": "content/en/docs/bursts/closeups.md",
+      "watch_paths": [
+        "Docs/visionupdate.md",
+        "RawCull.xcodeproj/*",
+        "RawCull/Intelligence/EyeState/*",
+        "RawCull/Intelligence/Persistence/FaceEvidenceCache.swift",
+        "RawCull/Views/ComparisonGridView/Burst*",
+        "RawCull/Views/ComparisonGridView/BurstDetectedFacesView.swift",
+        "RawCullTests/EyeState*"
+      ],
+      "watch_packages": [
+        "photoanalysiskit",
+        "photoevidencekit"
+      ],
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: what the card shows of the soft-frame check. Before that: Checked against 3.5.4 build 491 at 074359db: evidence of a checked burst. Before that: Checked against 3.5.4 build 487 at 55f630d6: the side of a single eye. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst badge and ranking-score labels. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: eye-state cache tied to the face detector revision; the rest as reviewed at 2c0c483b.",
+      "sha256": "06cd6be5d088d467738af487bc6f8df720ddbad6a7209097733540b6dac4299b"
+    },
+    {
+      "path": "content/en/docs/bursts/grouping.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [
+        "RawCull/Intelligence/BurstAnalysis/*",
+        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCacheRepository.swift",
+        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift",
+        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisModels.swift",
+        "RawCull/Intelligence/BurstAnalysis/BurstReviewQueueModels.swift",
+        "RawCull/Intelligence/BurstAnalysis/BurstReviewStateMapping.swift",
+        "RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift",
+        "RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift",
+        "RawCull/Intelligence/EyeState/*",
+        "RawCull/Intelligence/Persistence/BurstAnalysisCache.swift",
+        "RawCull/Intelligence/Persistence/PerFileAnalysisArtifactStore.swift",
+        "RawCull/Intelligence/Similarity/*",
+        "RawCull/Intelligence/Similarity/RawCullSimilarityFeature.swift",
+        "RawCull/Intelligence/Similarity/RawCullVisionSimilarityService.swift",
+        "RawCull/Intelligence/Similarity/SimilarityBurstGroupingModel.swift",
+        "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
+        "RawCull/Intelligence/SubjectMasks/SubjectMaskOutlineRenderer.swift",
+        "RawCull/Model/FullSizePreviewLoader.swift",
+        "RawCull/Model/Handlers/*Preview*",
+        "RawCull/Model/Handlers/Burst*",
+        "RawCull/Model/JSON/SavedFiles.swift",
+        "RawCull/Model/ViewModels/*Burst*",
+        "RawCull/Model/ViewModels/*SessionModel.swift",
+        "RawCull/Model/ViewModels/BurstBatchAssessment.swift",
+        "RawCull/Model/ViewModels/BurstReviewSessionModel.swift",
+        "RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift",
+        "RawCull/Model/ViewModels/CullingGridProjection.swift",
+        "RawCull/Model/ViewModels/CullingModel.swift",
+        "RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift",
+        "RawCull/Views/AIAssessments/*",
+        "RawCull/Views/AIAssessments/AIAssessmentCatalog.swift",
+        "RawCull/Views/ComparisonGridView/*",
+        "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
+        "RawCull/Views/ComparisonGridView/BurstFrameMarks.swift",
+        "RawCull/Views/ComparisonGridView/BurstFramePicksBar.swift",
+        "RawCull/Views/ComparisonGridView/ComparisonGridView.swift",
+        "RawCull/Views/CullingGrid/*",
+        "RawCull/Views/CullingGrid/CullingGridSelectionCoordinator.swift",
+        "RawCull/Views/CullingGrid/CullingGridView.swift",
+        "RawCull/Views/Modifiers/*",
+        "RawCull/Views/SimilarityGridView/BurstBatchAssessmentCard.swift",
+        "RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift",
+        "RawCull/Views/SimilarityGridView/SimilarityGridSelectionView.swift",
+        "RawCull/Views/ThumbnailComponents/LoupeMainImageView.swift",
+        "RawCull/Views/ZoomViews/*",
+        "RawCull/Views/ZoomViews/ImageSourceToggleView.swift",
+        "RawCull/Views/ZoomViews/ZoomOverlayView.swift",
+        "RawCullTests/*Preview*",
+        "RawCullTests/Burst*",
+        "RawCullTests/BurstAnalysisCoordinatorTests.swift",
+        "RawCullTests/BurstBatchAssessmentTests.swift",
+        "RawCullTests/BurstCloseUpTests.swift",
+        "RawCullTests/BurstFrameMarksTests.swift",
+        "RawCullTests/BurstRankingRefreshTests.swift",
+        "RawCullTests/BurstWorkspaceSessionModelTests.swift",
+        "RawCullTests/CullingGridCoordinatorTests.swift",
+        "RawCullTests/CullingGridProjectionTests.swift",
+        "RawCullTests/EyeState*",
+        "RawCullTests/ReviewKeyboardScopeTests.swift",
+        "RawCullTests/SharpnessScoringTests.swift",
+        "RawCullTests/ThumbnailKeyboardRoutingTests.swift"
+      ],
+      "watch_packages": [
+        "photoaikit",
+        "photoevidencekit",
+        "rawcullcore"
+      ],
+      "sha256": "76b8cef92463e7d83e358042fbc82207cdf5258f501a1dc9f65b4f79edddbfe5"
+    },
+    {
+      "path": "content/en/docs/bursts/review.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [
+        "RawCull/Intelligence/BurstAnalysis/*",
+        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCacheRepository.swift",
+        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift",
+        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisModels.swift",
+        "RawCull/Intelligence/BurstAnalysis/BurstReviewQueueModels.swift",
+        "RawCull/Intelligence/BurstAnalysis/BurstReviewStateMapping.swift",
+        "RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift",
+        "RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift",
+        "RawCull/Intelligence/EyeState/*",
+        "RawCull/Intelligence/EyeState/EyeAwarePeopleRanking.swift",
+        "RawCull/Intelligence/Persistence/BurstAnalysisCache.swift",
+        "RawCull/Intelligence/Persistence/PerFileAnalysisArtifactStore.swift",
+        "RawCull/Intelligence/Similarity/*",
+        "RawCull/Intelligence/Similarity/RawCullSimilarityFeature.swift",
+        "RawCull/Intelligence/Similarity/RawCullVisionSimilarityService.swift",
+        "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
+        "RawCull/Intelligence/SubjectMasks/SubjectMaskOutlineRenderer.swift",
+        "RawCull/Model/FullSizePreviewLoader.swift",
+        "RawCull/Model/Handlers/*Preview*",
+        "RawCull/Model/Handlers/Burst*",
+        "RawCull/Model/JSON/SavedFiles.swift",
+        "RawCull/Model/NextStep.swift",
+        "RawCull/Model/ViewModels/*Burst*",
+        "RawCull/Model/ViewModels/*SessionModel.swift",
+        "RawCull/Model/ViewModels/BurstBatchAssessment.swift",
+        "RawCull/Model/ViewModels/BurstReviewSessionModel.swift",
+        "RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift",
+        "RawCull/Model/ViewModels/CullingGridProjection.swift",
+        "RawCull/Model/ViewModels/CullingModel.swift",
+        "RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift",
+        "RawCull/Views/AIAssessments/*",
+        "RawCull/Views/AIAssessments/AIAssessmentCatalog.swift",
+        "RawCull/Views/ComparisonGridView/*",
+        "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
+        "RawCull/Views/ComparisonGridView/BurstFrameMarks.swift",
+        "RawCull/Views/ComparisonGridView/BurstFramePicksBar.swift",
+        "RawCull/Views/ComparisonGridView/BurstGroupBrowser.swift",
+        "RawCull/Views/ComparisonGridView/BurstKeyboardController.swift",
+        "RawCull/Views/ComparisonGridView/BurstMap.swift",
+        "RawCull/Views/ComparisonGridView/BurstWorkspaceHeader.swift",
+        "RawCull/Views/ComparisonGridView/ComparisonGridView.swift",
+        "RawCull/Views/ComparisonGridView/ReviewTitleBlock.swift",
+        "RawCull/Views/CullingGrid/*",
+        "RawCull/Views/CullingGrid/CullingGridSelectionCoordinator.swift",
+        "RawCull/Views/CullingGrid/CullingGridView.swift",
+        "RawCull/Views/Modifiers/*",
+        "RawCull/Views/SimilarityGridView/BurstBatchAssessmentCard.swift",
+        "RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift",
+        "RawCull/Views/SimilarityGridView/SimilarityGridSelectionView.swift",
+        "RawCull/Views/ThumbnailComponents/LoupeMainImageView.swift",
+        "RawCull/Views/ZoomViews/*",
+        "RawCull/Views/ZoomViews/ImageSourceToggleView.swift",
+        "RawCull/Views/ZoomViews/ZoomOverlayView.swift",
+        "RawCullTests/*Preview*",
+        "RawCullTests/Burst*",
+        "RawCullTests/BurstAnalysisCoordinatorTests.swift",
+        "RawCullTests/BurstBatchAssessmentTests.swift",
+        "RawCullTests/BurstCloseUpTests.swift",
+        "RawCullTests/BurstFrameMarksTests.swift",
+        "RawCullTests/BurstPreparationCancelTests.swift",
+        "RawCullTests/BurstReviewMarkPersistenceTests.swift",
+        "RawCullTests/BurstWorkspaceSessionModelTests.swift",
+        "RawCullTests/CullingGridCoordinatorTests.swift",
+        "RawCullTests/CullingGridProjectionTests.swift",
+        "RawCullTests/EyeState*",
+        "RawCullTests/NextStepTests.swift",
+        "RawCullTests/ReviewKeyboardScopeTests.swift",
+        "RawCullTests/SharpnessScoringTests.swift",
+        "RawCullTests/ThumbnailKeyboardRoutingTests.swift"
+      ],
+      "watch_packages": [
+        "photoaikit",
+        "photoevidencekit",
+        "rawcullcore"
+      ],
+      "sha256": "ef7b97da0d47fac5a4ec4f54d2ec7d476a63a73197446b360a3d7fcbba037527"
+    },
+    {
+      "path": "content/en/docs/reference/_index.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [],
+      "watch_packages": [],
+      "sha256": "4b8b452caab5ddfafb7d6b2b22adc56f82a32dd2cd9a8a22d3011f7b8762bdae"
+    },
+    {
+      "path": "content/en/docs/reference/apidocs/_index.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the reading route is unchanged.",
       "watch_paths": [
         "Config/*",
         "Makefile",
@@ -584,11 +1343,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "f8f246bb9cf4c0983767d7c3a25118a5ff3cfeee7a8b7e8611ea03f1bbd85604"
+      "sha256": "a84ad544536548d4a710db70d1806b6bbf05c38f8151a360b914208bc723ce40"
     },
     {
-      "path": "content/en/docs/apidocs/rawcull-internal-api.md",
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: the soft-frame label call. Before that: Checked against 3.5.4 build 491 at 074359db: new and removed calls. Before that: Checked against 3.5.4 build 487 at 55f630d6: recovery, rating state, batched indexing and the model file check. Before that: Checked against 3.5.4 build 486 at fff584d1: SoftFrameCheck and the burst batch status. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after scoring. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b.",
+      "path": "content/en/docs/reference/apidocs/rawcull-internal-api.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: the soft-frame label call. Before that: Checked against 3.5.4 build 491 at 074359db: new and removed calls. Before that: Checked against 3.5.4 build 487 at 55f630d6: recovery, rating state, batched indexing and the model file check. Before that: Checked against 3.5.4 build 486 at fff584d1: SoftFrameCheck and the burst batch status. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after scoring. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull.xcodeproj/*",
         "RawCull/*",
@@ -650,11 +1409,11 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "86128d22c625a96204d434ec7aee8e759ce14837cde71402281ddf8a4795a838"
+      "sha256": "30a1d22a1f2f09c9673e17e8be973b6117d5a02ad8336d596718bc9f9f73f113"
     },
     {
-      "path": "content/en/docs/apidocs/rawcullapidoc.md",
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: smoke count. Before that: Checked against 3.5.4 build 491 at 074359db: startup excerpt, onboarding and smoke count. Before that: Checked against 3.5.4 build 487 at 55f630d6: recovery, errors, troubleshooting and the smoke count. Before that: Checked against 3.5.4 build 486 at fff584d1: startup and the smoke count. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: smoke count. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks, one-click ratings and the smoke count. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number.",
+      "path": "content/en/docs/reference/apidocs/rawcullapidoc.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: smoke count. Before that: Checked against 3.5.4 build 491 at 074359db: startup excerpt, onboarding and smoke count. Before that: Checked against 3.5.4 build 487 at 55f630d6: recovery, errors, troubleshooting and the smoke count. Before that: Checked against 3.5.4 build 486 at fff584d1: startup and the smoke count. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: smoke count. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks, one-click ratings and the smoke count. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number.",
       "watch_paths": [
         "Docs/contributing.md",
         "Makefile",
@@ -703,82 +1462,323 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "e82c7df1d174148d287451285f289a813f0c1d4beafa615855f8f812d7b321ea"
+      "sha256": "10db08a9ed5cb8f62cc4708ff70ca0c897ac31aef1e6a6d7977dca8cf1fb604a"
     },
     {
-      "path": "content/en/docs/burstgroup.md",
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: labels from the head, No subject and the saved record. Before that: Checked against 3.5.4 build 491 at 074359db: next-step bar, Burst checks, saved AI comments and the ranking of checked bursts. Before that: Checked against 3.5.4 build 487 at 55f630d6: states kept when rating, and the chosen winner in Keep Top Two. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check and the AI assessment card's closing message. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after Re-score and the Possibly soft comparison. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; review marks and one-click ratings. Before that: Checked against 3.5.4 build 482 at 02d117d4: People Ranking for groups. Before that, build 481 at aae5c498: grouping state now in SimilarityBurstGroupingModel, and stale eye states from an older face detector skipped; the rest as reviewed at 2c0c483b.",
+      "path": "content/en/docs/reference/code-complexity.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Checked against 3.5.4 build 487 at 55f630d6: SimilarityScoringModel sizes only. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: BurstWorkflowController size remeasured. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Remeasured at 3.5.4 build 481 (aae5c498, after the SimilarityScoringModel refactor) with a rewritten heuristic script; the most connected nodes come from the graphify graph rebuilt on 2026-12-14 just before that refactor.",
       "watch_paths": [
-        "RawCull/Intelligence/BurstAnalysis/*",
-        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCacheRepository.swift",
-        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift",
-        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisModels.swift",
-        "RawCull/Intelligence/BurstAnalysis/BurstReviewQueueModels.swift",
-        "RawCull/Intelligence/BurstAnalysis/BurstReviewStateMapping.swift",
-        "RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift",
-        "RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift",
-        "RawCull/Intelligence/EyeState/*",
-        "RawCull/Intelligence/Persistence/BurstAnalysisCache.swift",
-        "RawCull/Intelligence/Persistence/PerFileAnalysisArtifactStore.swift",
-        "RawCull/Intelligence/Similarity/*",
-        "RawCull/Intelligence/Similarity/RawCullSimilarityFeature.swift",
-        "RawCull/Intelligence/Similarity/RawCullVisionSimilarityService.swift",
         "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
-        "RawCull/Intelligence/SubjectMasks/SubjectMaskOutlineRenderer.swift",
-        "RawCull/Model/FullSizePreviewLoader.swift",
-        "RawCull/Model/Handlers/*Preview*",
+        "RawCull/Intelligence/Similarity/SimilarityBurstGroupingModel.swift",
+        "RawCull/Intelligence/CombinedReview/*",
+        "RawCull/Main/MCPAnalysisController*",
+        "RawCull/Model/ViewModels/CatalogController*",
+        "RawCull/Model/ViewModels/BurstWorkflowController*",
+        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisJobStore*",
+        "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
+        "RawCull/Views/ComparisonGridView/CandidateInspectorView.swift",
+        "RawCull/Views/ThumbnailComponents/ThumbnailKeyNavigationModifier.swift",
+        "RawCull/Main/RawCullMainView.swift",
+        "RawCull/Views/RawCullSidebarMainView/SharedMainToolbarContent.swift"
+      ],
+      "watch_packages": [],
+      "sha256": "d93ff8d1fffb870f99c2af3ee81e2caab6e272da32c7e58be0a1a8ea7298ed8e"
+    },
+    {
+      "path": "content/en/docs/reference/newfeatures.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: the head rule, its open tests and finished tasks. Before that: Checked against 3.5.4 build 491 at 074359db: two soft-frame decisions reversed, guided cull mostly built, finished tasks. Before that: Checked against 3.5.4 build 487 at 55f630d6: RC-03 and RC-07 moved to done, the other four RC findings checked again, a new SAM 3 pack now needs an app build, and the fixes from the 17 December code review added. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check moved to done. Before that: Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484.",
+      "watch_paths": [
+        ".github/*",
+        ".periphery.yml",
+        ".swiftlint.yml",
+        "Config/*",
+        "Docs/ai-features-decision.md",
+        "Docs/visionupdate.md",
+        "Makefile",
+        "README.md",
+        "RawCull.xcodeproj/*",
+        "RawCull.xcodeproj/project.pbxproj",
+        "RawCull.xctestplan",
+        "RawCull/*",
+        "RawCull/*.entitlements",
+        "RawCull/Actors/ThumbnailLoader.swift",
+        "RawCull/Intelligence/BurstAnalysis/*",
+        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift",
+        "RawCull/Intelligence/CombinedReview/*",
+        "RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift",
+        "RawCull/Intelligence/Composition/*",
+        "RawCull/Intelligence/Contracts/RawCullAIModels.swift",
+        "RawCull/Intelligence/Persistence/BurstAnalysisCache.swift",
+        "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
+        "RawCull/Main/MCPAnalysisController*",
         "RawCull/Model/Handlers/Burst*",
-        "RawCull/Model/JSON/SavedFiles.swift",
+        "RawCull/Model/JSON/WriteSavedFilesJSON.swift",
         "RawCull/Model/ViewModels/*Burst*",
-        "RawCull/Model/ViewModels/*SessionModel.swift",
-        "RawCull/Model/ViewModels/BurstBatchAssessment.swift",
-        "RawCull/Model/ViewModels/BurstReviewSessionModel.swift",
-        "RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift",
-        "RawCull/Model/ViewModels/CullingGridProjection.swift",
-        "RawCull/Model/ViewModels/CullingModel.swift",
-        "RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift",
-        "RawCull/Views/AIAssessments/*",
-        "RawCull/Views/AIAssessments/AIAssessmentCatalog.swift",
+        "RawCull/Model/ViewModels/CatalogController+Loading.swift",
+        "RawCull/Model/ViewModels/ComparisonSessionModel.swift",
+        "RawCull/Views/AIAnalysis/*",
         "RawCull/Views/ComparisonGridView/*",
         "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
-        "RawCull/Views/ComparisonGridView/BurstFrameMarks.swift",
-        "RawCull/Views/ComparisonGridView/BurstFramePicksBar.swift",
-        "RawCull/Views/ComparisonGridView/ComparisonGridView.swift",
         "RawCull/Views/CullingGrid/*",
-        "RawCull/Views/CullingGrid/CullingGridSelectionCoordinator.swift",
-        "RawCull/Views/CullingGrid/CullingGridView.swift",
-        "RawCull/Views/Modifiers/*",
-        "RawCull/Views/SimilarityGridView/BurstBatchAssessmentCard.swift",
-        "RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift",
-        "RawCull/Views/SimilarityGridView/SimilarityGridSelectionView.swift",
-        "RawCull/Views/ThumbnailComponents/LoupeMainImageView.swift",
-        "RawCull/Views/ZoomViews/*",
+        "RawCull/Views/OutputViews/*",
         "RawCull/Views/ZoomViews/ImageSourceToggleView.swift",
-        "RawCull/Views/ZoomViews/ZoomOverlayView.swift",
-        "RawCullTests/*Preview*",
         "RawCullTests/Burst*",
-        "RawCullTests/BurstAnalysisCoordinatorTests.swift",
-        "RawCullTests/BurstBatchAssessmentTests.swift",
-        "RawCullTests/BurstCloseUpTests.swift",
-        "RawCullTests/BurstFrameMarksTests.swift",
-        "RawCullTests/BurstWorkspaceSessionModelTests.swift",
-        "RawCullTests/CullingGridCoordinatorTests.swift",
-        "RawCullTests/CullingGridProjectionTests.swift",
-        "RawCullTests/EyeState*",
-        "RawCullTests/ReviewKeyboardScopeTests.swift",
-        "RawCullTests/SharpnessScoringTests.swift",
-        "RawCullTests/ThumbnailKeyboardRoutingTests.swift"
+        "RawCullTests/README*",
+        "RawCullTests/Test*",
+        "Scripts/*",
+        "Tools/RawCullMCP/*"
       ],
       "watch_packages": [
+        "coreai-models",
+        "eventsource",
         "photoaikit",
+        "photoanalysiskit",
         "photoevidencekit",
-        "rawcullcore"
+        "rawcullcore",
+        "rawparserkit",
+        "swift-asn1",
+        "swift-collections",
+        "swift-crypto",
+        "swift-huggingface",
+        "swift-jinja",
+        "swift-transformers",
+        "xgrammar",
+        "xmpsidecarkit",
+        "yyjson"
       ],
-      "sha256": "e8fc1f6da86ce80f5fa626c5d27822fd1a2bd54583ad4b6269fbec1870ce7694"
+      "sha256": "8d7e1191cd67d1edd3ca2be0ae55c34635070b6b93225d1236f9b288d2c817d1"
     },
     {
-      "path": "content/en/docs/cache-accounting.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
+      "path": "content/en/docs/reference/packages/_index.md",
+      "watch_paths": [
+        "RawCull.xcodeproj/*",
+        "RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+        "RawCull/Intelligence/Persistence/FaceEvidenceCache.swift",
+        "RawCull/Views/ComparisonGridView/Burst*",
+        "Tools/RawCullMCP/Package.resolved"
+      ],
+      "watch_packages": [
+        "coreai-models",
+        "decodeencodegeneric",
+        "eventsource",
+        "parsersyncoutput",
+        "photoaikit",
+        "photoanalysiskit",
+        "photoevidencekit",
+        "rawcullcore",
+        "rawparserkit",
+        "rsyncarguments",
+        "rsyncprocessstreaming",
+        "swift-asn1",
+        "swift-atomics",
+        "swift-collections",
+        "swift-crypto",
+        "swift-huggingface",
+        "swift-jinja",
+        "swift-log",
+        "swift-nio",
+        "swift-sdk",
+        "swift-system",
+        "swift-transformers",
+        "xgrammar",
+        "xmpsidecarkit",
+        "yyjson"
+      ],
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Moved the pin table to build 481: nine pins changed, among them PhotoAnalysisKit 1.4.3; still 25 pins.",
+      "sha256": "81d4e07f9e74a195e9ed79752a38933ca642b84c10ecac8c2799457cdfb43c72"
+    },
+    {
+      "path": "content/en/docs/reference/packages/package-modules.md",
+      "watch_paths": [
+        "RawCull.xcodeproj/*"
+      ],
+      "watch_packages": [
+        "photoevidencekit"
+      ],
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoEvidenceKit example and its 1.1.6 pin are unchanged.",
+      "sha256": "d4d65e54e0a387eb6a4e03c06c118f82c6aa210d16eb80e772832238e4ffe1e8"
+    },
+    {
+      "path": "content/en/docs/reference/packages/photoaikit.md",
+      "watch_paths": [
+        "RawCull.xcodeproj/*",
+        "RawCull/Intelligence/Composition/CombinedReviewLiveBackend.swift",
+        "RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchFeature.swift",
+        "RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchService.swift",
+        "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift"
+      ],
+      "watch_packages": [
+        "photoaikit"
+      ],
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: the head concept. Before that: Checked against 3.5.4 build 491 at 074359db: the soft-frame check uses the outline finder. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: host semantic-state ownership without the forwarding API; the rest as reviewed at 2c0c483b.",
+      "sha256": "e98d9142f5956abdf138ec147be6216499f1de53d5808358fabd676431573316"
+    },
+    {
+      "path": "content/en/docs/reference/packages/photoanalysiskit.md",
+      "watch_paths": [
+        "RawCull.xcodeproj/*",
+        "RawCull/Intelligence/Persistence/FaceEvidenceCache.swift",
+        "RawCull/Model/ViewModels/FocusandSharpness/RawCullPhotoAnalysisAdapter.swift",
+        "RawCull/Views/ComparisonGridView/Burst*"
+      ],
+      "watch_packages": [
+        "photoanalysiskit"
+      ],
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: 1.4.3 only adds the catalog evaluation tool; the AF comparison moved to RawCull-test. The 1.4.1 walkthrough was not reread.",
+      "sha256": "5e4fe45f61c89f7b9cf98704bce619a462ab902ddc96a50ae1bdc31dbc44b07b"
+    },
+    {
+      "path": "content/en/docs/reference/packages/photoevidencekit.md",
+      "watch_paths": [
+        "RawCull.xcodeproj/*",
+        "RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
+        "RawCull/Intelligence/Persistence/FaceEvidenceCache.swift",
+        "RawCull/Views/ComparisonGridView/Burst*"
+      ],
+      "watch_packages": [
+        "photoevidencekit"
+      ],
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.1.6 pin is unchanged.",
+      "sha256": "c8b69a72e734dcad0c21efe9ebad832619e4fd501a70c307a1fdc6e7dbeacb32"
+    },
+    {
+      "path": "content/en/docs/reference/packages/rawcullcore.md",
+      "watch_paths": [
+        "RawCull.xcodeproj/*",
+        "RawCull/Main/RawCullFileItem.swift",
+        "RawCull/Model/RawImageLoading.swift",
+        "RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift"
+      ],
+      "watch_packages": [
+        "rawcullcore"
+      ],
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.1.5 pin is unchanged.",
+      "sha256": "613330162b2b519a713bfaa7abcc961cbd25dbcb981bc5289da8e7e1b9b29b51"
+    },
+    {
+      "path": "content/en/docs/reference/packages/rawparserkit.md",
+      "watch_paths": [
+        "RawCull.xcodeproj/*",
+        "RawCull/Actors/ScanFiles.swift",
+        "RawCull/Model/EmbeddedJPGExportLoader.swift",
+        "RawCull/Model/RawImageLoading.swift"
+      ],
+      "watch_packages": [
+        "rawparserkit"
+      ],
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.3.3 pin is unchanged and the package sources were not reread.",
+      "sha256": "b6a43c5ada3680c3f616fe59550c96594fb50c7978ed447e4c49bb22a73cc53f"
+    },
+    {
+      "path": "content/en/docs/reference/packages/xmpsidecarkit.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Checked against 3.5.4 build 487 at 55f630d6: Copy Anyway after a failed sidecar write. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: XMPSidecarKit 1.0.0 sources and tests read in full. The integration section describes RawCull at 2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6, the first commit that pins the package, and the banner fix at ee94765614770da0bac0ffa571bef1837f3a5d57. Integration links delta-verified against RawCull 3.5.4 build 481 (2c0c483b): no linked file changed since build 478.",
+      "watch_paths": [
+        "RawCull/Model/XMP/*",
+        "RawCull/Views/XMP/*",
+        "RawCull/Views/CopyFiles/*",
+        "RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift",
+        "RawCull/Views/Tools/MenuCommands.swift",
+        "RawCull/Main/RawCullMainView.swift",
+        "RawCull/Main/RawCullApp.swift",
+        "RawCullTests/XMP*"
+      ],
+      "watch_packages": [
+        "xmpsidecarkit"
+      ],
+      "sha256": "be296d4d5a70ea427cfb82457db8199165806fd700909cae4c027776bb1d90f9"
+    },
+    {
+      "path": "content/en/docs/reference/pushpull.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
+      "watch_paths": [],
+      "watch_packages": [],
+      "sha256": "7fde7cddef7cc974f4301787382a91c4496dd04c43fa04f76581232081241c0b"
+    },
+    {
+      "path": "content/en/docs/reference/settings-and-help.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [
+        "RawCull/Model/ViewModels/SettingsViewModel.swift",
+        "RawCull/Views/Help/HelpContent.swift",
+        "RawCull/Views/Help/HelpTopic.swift",
+        "RawCull/Views/Help/HelpView.swift",
+        "RawCull/Views/Settings/*",
+        "RawCull/Views/Settings/SettingsView.swift"
+      ],
+      "watch_packages": [],
+      "sha256": "a58baec7549e820dcdc34119fceeb1ae32f25702da716245d4a705d51b13ae2b"
+    },
+    {
+      "path": "content/en/docs/reference/update.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: recorded the build 492 review and moved the baseline. Before that: Checked against 3.5.4 build 491 at 074359db: recorded the build 491 review and moved the baseline. Before that: Checked against 3.5.4 build 487 at 55f630d6: recorded the build 487 review and moved the baseline. Before that: Checked against 3.5.4 build 486 at fff584d1: recorded the build 486 review and moved the baseline. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: recorded the build 485 review and moved the baseline. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept.",
+      "watch_paths": [
+        "*.entitlements",
+        ".gitignore",
+        ".swiftlint.yml",
+        "Docs/*",
+        "Docs/review349.md",
+        "RawCull/Actors/ThumbnailLoader.swift",
+        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift",
+        "RawCull/Intelligence/CombinedReview/Storage/CombinedReviewLease.swift",
+        "RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift",
+        "RawCull/Intelligence/Persistence/BurstAnalysisCache.swift",
+        "RawCull/Main/MCPAnalysisController+FollowUp.swift",
+        "RawCull/Model/ViewModels/BurstBatchAssessment.swift",
+        "RawCull/Model/ViewModels/CatalogController+Loading.swift",
+        "RawCull/Model/ViewModels/ComparisonSessionModel.swift",
+        "RawCull/Model/ViewModels/CullingModel.swift",
+        "RawCull/Model/ViewModels/FocusandSharpness/FocusMaskTypes.swift",
+        "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
+        "RawCull/Views/FocusPeek/SubjectOutlineControlsView.swift",
+        "RawCull/Views/OutputViews/DetailsView.swift",
+        "RawCull/Views/Settings/AISettingsTab.swift",
+        "RawCullPerformanceTests/*",
+        "RawCullTests/BurstBatchAssessmentTests.swift",
+        "RawCullTests/MCPAnalysisControllerTests.swift",
+        "TestManifests/*",
+        "Tools/RawCullMCP/*"
+      ],
+      "watch_packages": [
+        "coreai-models",
+        "eventsource",
+        "photoaikit",
+        "photoanalysiskit",
+        "photoevidencekit",
+        "rawcullcore",
+        "rawparserkit",
+        "swift-asn1",
+        "swift-collections",
+        "swift-crypto",
+        "swift-huggingface",
+        "swift-jinja",
+        "swift-transformers",
+        "xgrammar",
+        "yyjson"
+      ],
+      "sha256": "52f0210492d35a33531df1d13f23abc963128403bcefbf5e93338b1cdd38fcbb"
+    },
+    {
+      "path": "content/en/docs/reference/whats-new.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [
+        "Makefile",
+        "RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchModel.swift",
+        "RawCull/Intelligence/Similarity/SimilarityBurstGroupingModel.swift",
+        "RawCull/Model/ViewModels/BurstReviewSessionModel.swift"
+      ],
+      "watch_packages": [],
+      "sha256": "5545097e8b7bdcb82ef51850760f7069f2fbcc2c9c6bdde4bca84bcd9a06d5d6"
+    },
+    {
+      "path": "content/en/docs/speed/_index.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [],
+      "watch_packages": [],
+      "sha256": "d1841ca12998923910991d92d4c5de790478f5939f040b2150947c5cab66026b"
+    },
+    {
+      "path": "content/en/docs/speed/cache-accounting.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
       "watch_paths": [
         "RawCull/Actors/SharedMemoryCache.swift",
         "RawCull/Model/Cache/TrackedThumbnailCache.swift",
@@ -786,11 +1786,11 @@
         "RawCullTests/CacheAccountingConcurrencyTests.swift"
       ],
       "watch_packages": [],
-      "sha256": "43e2f641a23a492ce21e1a0b92017358dfe4a91c54fa5e91fd871faaaecfd77b"
+      "sha256": "c8fd2d5d0a455f295bf62a3ac0f25fcc8f9aede2ea0bdd2b7fdd0dcfcb925154"
     },
     {
-      "path": "content/en/docs/cache.md",
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: the soft-frame record and its version. Before that: Checked against 3.5.4 build 491 at 074359db: what Delete Cache removes, and standard rankings in the snapshot. Before that: Checked against 3.5.4 build 487 at 55f630d6: pruning of unused disk cache entries. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame cache. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors and cache-named cleanup; the rest as reviewed at 2c0c483b.",
+      "path": "content/en/docs/speed/cache.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: the soft-frame record and its version. Before that: Checked against 3.5.4 build 491 at 074359db: what Delete Cache removes, and standard rankings in the snapshot. Before that: Checked against 3.5.4 build 487 at 55f630d6: pruning of unused disk cache entries. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame cache. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors and cache-named cleanup; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull/Actors/*Cache*",
         "RawCull/Actors/*Thumbnail*",
@@ -838,49 +1838,11 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "1e81b408ea1dd2a317fe415ff1f504db93862308a7d5876ddd58812dc4097339"
+      "sha256": "c629f758050cd98b3933ec95e04df3d500f613b8e230101526e75307620dd9ee"
     },
     {
-      "path": "content/en/docs/closeups.md",
-      "watch_paths": [
-        "Docs/visionupdate.md",
-        "RawCull.xcodeproj/*",
-        "RawCull/Intelligence/EyeState/*",
-        "RawCull/Intelligence/Persistence/FaceEvidenceCache.swift",
-        "RawCull/Views/ComparisonGridView/Burst*",
-        "RawCull/Views/ComparisonGridView/BurstDetectedFacesView.swift",
-        "RawCullTests/EyeState*"
-      ],
-      "watch_packages": [
-        "photoanalysiskit",
-        "photoevidencekit"
-      ],
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: what the card shows of the soft-frame check. Before that: Checked against 3.5.4 build 491 at 074359db: evidence of a checked burst. Before that: Checked against 3.5.4 build 487 at 55f630d6: the side of a single eye. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst badge and ranking-score labels. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: eye-state cache tied to the face detector revision; the rest as reviewed at 2c0c483b.",
-      "sha256": "41857e5294775fdffa31ffbec559c59f4e7576d90153e8ddb88fedecaab6e53a"
-    },
-    {
-      "path": "content/en/docs/code-complexity.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Checked against 3.5.4 build 487 at 55f630d6: SimilarityScoringModel sizes only. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: BurstWorkflowController size remeasured. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Remeasured at 3.5.4 build 481 (aae5c498, after the SimilarityScoringModel refactor) with a rewritten heuristic script; the most connected nodes come from the graphify graph rebuilt on 2026-12-14 just before that refactor.",
-      "watch_paths": [
-        "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
-        "RawCull/Intelligence/Similarity/SimilarityBurstGroupingModel.swift",
-        "RawCull/Intelligence/CombinedReview/*",
-        "RawCull/Main/MCPAnalysisController*",
-        "RawCull/Model/ViewModels/CatalogController*",
-        "RawCull/Model/ViewModels/BurstWorkflowController*",
-        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisJobStore*",
-        "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
-        "RawCull/Views/ComparisonGridView/CandidateInspectorView.swift",
-        "RawCull/Views/ThumbnailComponents/ThumbnailKeyNavigationModifier.swift",
-        "RawCull/Main/RawCullMainView.swift",
-        "RawCull/Views/RawCullSidebarMainView/SharedMainToolbarContent.swift"
-      ],
-      "watch_packages": [],
-      "sha256": "26dab84e5570a2c64c206b8ebb2c482646fce4f39745a660770415191dc6c610"
-    },
-    {
-      "path": "content/en/docs/concurrency.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Checked against 3.5.4 build 491 at 074359db: owners of the soft-frame check and AI comments. Before that: Checked against 3.5.4 build 487 at 55f630d6: the fixed comparison reload. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks added to the CullingModel row. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: ownership table split for SimilarityBurstGroupingModel and the removed forwarding API; the rest as reviewed at 2c0c483b.",
+      "path": "content/en/docs/speed/concurrency.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Checked against 3.5.4 build 491 at 074359db: owners of the soft-frame check and AI comments. Before that: Checked against 3.5.4 build 487 at 55f630d6: the fixed comparison reload. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks added to the CullingModel row. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: ownership table split for SimilarityBurstGroupingModel and the removed forwarding API; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "Docs/visionupdate.md",
         "RawCull/Actors/*Cache*",
@@ -964,150 +1926,11 @@
         "rawcullcore",
         "rawparserkit"
       ],
-      "sha256": "70972e941fe5555e534f4b051585a82a3f276ad490d90c1d914d8512590cc61f"
+      "sha256": "7cce0b076a711a5e35f3b80b2fb1f724b4c5a7da4657d4ee832a866814f1f353"
     },
     {
-      "path": "content/en/docs/detailsfocusmask.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478.",
-      "watch_paths": [
-        "RawCull/Model/Handlers/*Analysis*",
-        "RawCull/Model/Handlers/*Focus*",
-        "RawCull/Model/Handlers/ZoomOverlayAnalysisCoordinator.swift",
-        "RawCull/Model/ViewModels/*Focus*",
-        "RawCull/Model/ViewModels/*Scoring*",
-        "RawCull/Model/ViewModels/*Sharpness*",
-        "RawCull/Model/ViewModels/FocusandSharpness/FocusMaskModel.swift",
-        "RawCull/Model/ViewModels/LoupeFocusPresentationModel.swift",
-        "RawCull/Views/ComparisonGridView/ComparisonGridImageCoordinator.swift",
-        "RawCull/Views/ThumbnailComponents/LoupeMainImageView.swift",
-        "RawCull/Views/ZoomViews/ZoomOverlayView.swift",
-        "RawCullTests/*Focus*",
-        "RawCullTests/*Sharpness*",
-        "RawCullTests/PhotoAnalysisKitIntegrationTests.swift"
-      ],
-      "watch_packages": [
-        "photoanalysiskit"
-      ],
-      "sha256": "c2bb2d87fecec0e6a1780e30da75f0d967ceeec5f9cee0bc6647cadf7a141167"
-    },
-    {
-      "path": "content/en/docs/detailsharpnessscoring.md",
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: the head measurement, label order and tagged-photo result. Before that: Checked against 3.5.4 build 491 at 074359db: the outline measurement belongs to the soft-frame check. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Checked against 3.5.4 build 486 at fff584d1: the outline measurement for one burst. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: current scores behind the Possibly soft badge, and re-ranking after Re-score. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: releaseafcomparison and its guide moved to RawCull-test; scoring as reviewed at build 478.",
-      "watch_paths": [
-        "Docs/visionupdate.md",
-        "RawCull/Model/Handlers/*Analysis*",
-        "RawCull/Model/Handlers/*Focus*",
-        "RawCull/Model/ViewModels/*Focus*",
-        "RawCull/Model/ViewModels/*Scoring*",
-        "RawCull/Model/ViewModels/*Sharpness*",
-        "RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift",
-        "RawCullReleaseTests/*",
-        "RawCullReleaseTests/README.md",
-        "RawCullTests/*Focus*",
-        "RawCullTests/*Sharpness*",
-        "RawCullTests/CullingModelTests.swift",
-        "RawCullTests/PhotoAnalysisKitIntegrationTests.swift",
-        "RawCullTests/SharpnessScoringTests.swift",
-        "Scripts/*AF*",
-        "Scripts/*Sharpness*",
-        "Scripts/CompareAFSharpness.py"
-      ],
-      "watch_packages": [
-        "photoanalysiskit",
-        "rawparserkit"
-      ],
-      "sha256": "c804b3de80d712562a3dd95b9dbccba2394d8c9620c4eae7a6db1c9ea9dae885"
-    },
-    {
-      "path": "content/en/docs/filereadandwrite.md",
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: what the soft-frame record holds. Before that: Checked against 3.5.4 build 491 at 074359db: AI comments and the next-step record. Before that: Checked against 3.5.4 build 487 at 55f630d6: recovery files, pruning and rsync cleanup. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame cache. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: hidden files skipped by discovery, settings snapshot waits for the load; the rest as reviewed at 2c0c483b.",
-      "watch_paths": [
-        "RawCull/Actors/*Disk*",
-        "RawCull/Actors/Extract*",
-        "RawCull/Actors/Save*",
-        "RawCull/Intelligence/BurstAnalysis/BurstReviewStateMapping.swift",
-        "RawCull/Intelligence/Persistence/*",
-        "RawCull/Main/RawCullApp.swift",
-        "RawCull/Model/*Access*",
-        "RawCull/Model/*Grant*",
-        "RawCull/Model/Handlers/*Catalog*",
-        "RawCull/Model/JSON/*",
-        "RawCull/Model/ParametersRsync/*",
-        "RawCull/Model/ParametersRsync/ArgumentsSynchronize.swift",
-        "RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift",
-        "RawCull/Model/ParametersRsync/PrepareOutputFromRsync.swift",
-        "RawCull/Model/ParametersRsync/RemoteDataNumbers.swift",
-        "RawCull/Model/Settings/*",
-        "RawCull/Model/ViewModels/*Catalog*",
-        "RawCull/Model/ViewModels/BurstBatchAssessment.swift",
-        "RawCull/Model/ViewModels/CatalogController+Sharpness.swift",
-        "RawCull/Model/ViewModels/CullingController+Ratings.swift",
-        "RawCull/Model/ViewModels/CullingModel.swift",
-        "RawCull/Model/ViewModels/FileOperationsModel.swift",
-        "RawCull/Model/ViewModels/RatingsModel.swift",
-        "RawCull/Model/XMP/*",
-        "RawCull/Views/ComparisonGridView/BurstCloseUpsView.swift",
-        "RawCull/Views/CopyFiles/*",
-        "RawCull/Views/CopyFiles/CopyFilesView.swift",
-        "RawCull/Views/CopyFiles/OpencatalogView.swift",
-        "RawCull/Views/Settings/CacheSettingsTab.swift",
-        "RawCullTests/*Catalog*",
-        "RawCullTests/*Copy*",
-        "RawCullTests/*Persistence*",
-        "RawCullTests/*Security*",
-        "RawCullTests/RawImageLoadingIntegrationTests.swift",
-        "RawCullTests/ReviewPersistenceTests.swift",
-        "RawCullTests/SettingsPersistenceTests.swift"
-      ],
-      "watch_packages": [
-        "decodeencodegeneric",
-        "photoaikit",
-        "photoevidencekit",
-        "rawparserkit",
-        "xmpsidecarkit"
-      ],
-      "sha256": "cae4f88189b846c9f06fe6dabd20cc7509524b5f3caa344b2dfd5cb347a4e1f7"
-    },
-    {
-      "path": "content/en/docs/focusmask.md",
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: labels of a checked burst. Before that: Checked against 3.5.4 build 491 at 074359db: outline scoring removed from catalog scoring. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: the 1,024 px scoring size. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoAnalysisKit 1.4.3 library is unchanged from 1.4.2; content as reviewed at build 478.",
-      "watch_paths": [
-        "RawCull/Model/FullSizePreviewLoader.swift",
-        "RawCull/Model/Handlers/*Analysis*",
-        "RawCull/Model/Handlers/*Focus*",
-        "RawCull/Model/Handlers/*Preview*",
-        "RawCull/Model/Handlers/ZoomOverlayAnalysisCoordinator.swift",
-        "RawCull/Model/ViewModels/*Focus*",
-        "RawCull/Model/ViewModels/*Scoring*",
-        "RawCull/Model/ViewModels/*SessionModel.swift",
-        "RawCull/Model/ViewModels/*Sharpness*",
-        "RawCull/Model/ViewModels/CatalogController+Sharpness.swift",
-        "RawCull/Model/ViewModels/FocusandSharpness/FocusMaskTypes.swift",
-        "RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift",
-        "RawCull/Model/ViewModels/LoupeFocusPresentationModel.swift",
-        "RawCull/Views/ComparisonGridView/*",
-        "RawCull/Views/Modifiers/*",
-        "RawCull/Views/ZoomViews/*",
-        "RawCullTests/*Focus*",
-        "RawCullTests/*Preview*",
-        "RawCullTests/*Sharpness*",
-        "RawCullTests/BurstCloseUpTests.swift",
-        "RawCullTests/BurstWorkspaceSessionModelTests.swift",
-        "RawCullTests/CullingModelTests.swift",
-        "RawCullTests/PhotoAnalysisKitIntegrationTests.swift",
-        "RawCullTests/ReviewPersistenceTests.swift",
-        "RawCullTests/SharpnessScoringTests.swift"
-      ],
-      "watch_packages": [
-        "photoanalysiskit",
-        "photoevidencekit",
-        "rawparserkit"
-      ],
-      "sha256": "e872048078ee80ab7ec233788ec1cdf55a30b632ee0716792447216af627d4f4"
-    },
-    {
-      "path": "content/en/docs/heavy.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the moved scripts were not referenced; the eye-state Vision pass uses the same serial Vision gate; content as reviewed at build 478.",
+      "path": "content/en/docs/speed/heavy.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the moved scripts were not referenced; the eye-state Vision pass uses the same serial Vision gate; content as reviewed at build 478.",
       "watch_paths": [
         "RawCull/Actors/*",
         "RawCull/Actors/*Cache*",
@@ -1161,43 +1984,11 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "0a91a9dae57ef0847317bc468850f6eca6933769206928224e3be959b0be19cf"
+      "sha256": "3aa13e5ac26229d412e73dbe48a0286e569e1c7fbd3087af0201198c11476fcd"
     },
     {
-      "path": "content/en/docs/mcp.md",
-      "watch_paths": [
-        "*.entitlements",
-        "Docs/aiandmcp.md",
-        "Docs/mcpserver.md",
-        "Docs/prompts.md",
-        "RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift",
-        "RawCull/Main/MCP*",
-        "RawCull/Main/MCPAnalysisController+Analysis.swift",
-        "RawCull/Main/MCPAnalysisController+FollowUp.swift",
-        "RawCull/Main/MCPAnalysisController+Setup.swift",
-        "RawCull/Main/MCPAnalysisController.swift",
-        "RawCull/Main/RawCullApp.swift",
-        "RawCull/Model/ViewModels/BurstBatchAssessment.swift",
-        "RawCull/Views/Settings/MCP*",
-        "RawCull/Views/Settings/MCPSettingsTab.swift",
-        "RawCullTests/*MCP*",
-        "Scripts/TestMCPRelease.sh",
-        "Tools/RawCullMCP/*",
-        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisJobStore.swift",
-        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisTools.swift",
-        "Tools/RawCullMCP/Sources/RawCullMCP/CatalogGrantStore.swift",
-        "Tools/RawCullMCP/Sources/RawCullMCP/RawCullMCPMain.swift",
-        "Tools/RawCullMCP/Sources/RawCullMCP/ToolHandlers.swift"
-      ],
-      "watch_packages": [
-        "swift-sdk"
-      ],
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: soft frames judged by the head. Before that: Checked against 3.5.4 build 491 at 074359db: soft frames in assessments and rankings that match the app. Before that: Checked against 3.5.4 build 487 at 55f630d6: follow-up records, file sizes and request IDs. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the tool flow and helper, and the helper lockfile, are unchanged.",
-      "sha256": "cd8949d1253ff5ff56345e9f78b249b433e8c34bca6f9316b803c1a7945dd590"
-    },
-    {
-      "path": "content/en/docs/memorypressure.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: warning floors (50 MiB preview, 16 MiB grid) and the critical grid cap; the rest as reviewed at 2c0c483b.",
+      "path": "content/en/docs/speed/memorypressure.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: warning floors (50 MiB preview, 16 MiB grid) and the critical grid cap; the rest as reviewed at 2c0c483b.",
       "watch_paths": [
         "RawCull/Actors/*Cache*",
         "RawCull/Actors/SharedMemoryCache.swift",
@@ -1220,214 +2011,11 @@
       "watch_packages": [
         "photoevidencekit"
       ],
-      "sha256": "551d5686722c515d79f2e4d5161e0996d45c25b86915d15cd4063cfa46d9693e"
+      "sha256": "e19ab23abaef466a7cf5ce334f52d304a28c9734af92673cf2e1b381e472b45a"
     },
     {
-      "path": "content/en/docs/newfeatures.md",
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: the head rule, its open tests and finished tasks. Before that: Checked against 3.5.4 build 491 at 074359db: two soft-frame decisions reversed, guided cull mostly built, finished tasks. Before that: Checked against 3.5.4 build 487 at 55f630d6: RC-03 and RC-07 moved to done, the other four RC findings checked again, a new SAM 3 pack now needs an app build, and the fixes from the 17 December code review added. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame check moved to done. Before that: Merged with Open Tasks and checked against 3.5.4 build 485 at 61b8a2b9: the six RC findings, the CI and Review follow-ups, and where outline scores, outlines and AF points appear in the burst screens. SAM 3 export, MCP and TestFlight items carried over; capability table as reviewed at builds 480 to 484.",
-      "watch_paths": [
-        ".github/*",
-        ".periphery.yml",
-        ".swiftlint.yml",
-        "Config/*",
-        "Docs/ai-features-decision.md",
-        "Docs/visionupdate.md",
-        "Makefile",
-        "README.md",
-        "RawCull.xcodeproj/*",
-        "RawCull.xcodeproj/project.pbxproj",
-        "RawCull.xctestplan",
-        "RawCull/*",
-        "RawCull/*.entitlements",
-        "RawCull/Actors/ThumbnailLoader.swift",
-        "RawCull/Intelligence/BurstAnalysis/*",
-        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift",
-        "RawCull/Intelligence/CombinedReview/*",
-        "RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift",
-        "RawCull/Intelligence/Composition/*",
-        "RawCull/Intelligence/Contracts/RawCullAIModels.swift",
-        "RawCull/Intelligence/Persistence/BurstAnalysisCache.swift",
-        "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
-        "RawCull/Main/MCPAnalysisController*",
-        "RawCull/Model/Handlers/Burst*",
-        "RawCull/Model/JSON/WriteSavedFilesJSON.swift",
-        "RawCull/Model/ViewModels/*Burst*",
-        "RawCull/Model/ViewModels/CatalogController+Loading.swift",
-        "RawCull/Model/ViewModels/ComparisonSessionModel.swift",
-        "RawCull/Views/AIAnalysis/*",
-        "RawCull/Views/ComparisonGridView/*",
-        "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
-        "RawCull/Views/CullingGrid/*",
-        "RawCull/Views/OutputViews/*",
-        "RawCull/Views/ZoomViews/ImageSourceToggleView.swift",
-        "RawCullTests/Burst*",
-        "RawCullTests/README*",
-        "RawCullTests/Test*",
-        "Scripts/*",
-        "Tools/RawCullMCP/*"
-      ],
-      "watch_packages": [
-        "coreai-models",
-        "eventsource",
-        "photoaikit",
-        "photoanalysiskit",
-        "photoevidencekit",
-        "rawcullcore",
-        "rawparserkit",
-        "swift-asn1",
-        "swift-collections",
-        "swift-crypto",
-        "swift-huggingface",
-        "swift-jinja",
-        "swift-transformers",
-        "xgrammar",
-        "xmpsidecarkit",
-        "yyjson"
-      ],
-      "sha256": "15827d35398b0d6f2c834aeee5b6aa1bd90b65e8259c18c94af0f9879c1329ea"
-    },
-    {
-      "path": "content/en/docs/packages/_index.md",
-      "watch_paths": [
-        "RawCull.xcodeproj/*",
-        "RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
-        "RawCull/Intelligence/Persistence/FaceEvidenceCache.swift",
-        "RawCull/Views/ComparisonGridView/Burst*",
-        "Tools/RawCullMCP/Package.resolved"
-      ],
-      "watch_packages": [
-        "coreai-models",
-        "decodeencodegeneric",
-        "eventsource",
-        "parsersyncoutput",
-        "photoaikit",
-        "photoanalysiskit",
-        "photoevidencekit",
-        "rawcullcore",
-        "rawparserkit",
-        "rsyncarguments",
-        "rsyncprocessstreaming",
-        "swift-asn1",
-        "swift-atomics",
-        "swift-collections",
-        "swift-crypto",
-        "swift-huggingface",
-        "swift-jinja",
-        "swift-log",
-        "swift-nio",
-        "swift-sdk",
-        "swift-system",
-        "swift-transformers",
-        "xgrammar",
-        "xmpsidecarkit",
-        "yyjson"
-      ],
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Moved the pin table to build 481: nine pins changed, among them PhotoAnalysisKit 1.4.3; still 25 pins.",
-      "sha256": "d75fb3fc0d386a34ed5f2556bd4678a5fc1bf6846408c3bcb4ff67bd628c5ab5"
-    },
-    {
-      "path": "content/en/docs/packages/package-modules.md",
-      "watch_paths": [
-        "RawCull.xcodeproj/*"
-      ],
-      "watch_packages": [
-        "photoevidencekit"
-      ],
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the PhotoEvidenceKit example and its 1.1.6 pin are unchanged.",
-      "sha256": "d306a85dd7497293f4e037f03fdba1b755174ea7265c3e07e7000eeda5f6baa8"
-    },
-    {
-      "path": "content/en/docs/packages/photoaikit.md",
-      "watch_paths": [
-        "RawCull.xcodeproj/*",
-        "RawCull/Intelligence/Composition/CombinedReviewLiveBackend.swift",
-        "RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchFeature.swift",
-        "RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchService.swift",
-        "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift"
-      ],
-      "watch_packages": [
-        "photoaikit"
-      ],
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: the head concept. Before that: Checked against 3.5.4 build 491 at 074359db: the soft-frame check uses the outline finder. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: host semantic-state ownership without the forwarding API; the rest as reviewed at 2c0c483b.",
-      "sha256": "7b74a61c977633aae364d031738a11df8ad8ea31e0a796a3ddc249752e279f3c"
-    },
-    {
-      "path": "content/en/docs/packages/photoanalysiskit.md",
-      "watch_paths": [
-        "RawCull.xcodeproj/*",
-        "RawCull/Intelligence/Persistence/FaceEvidenceCache.swift",
-        "RawCull/Model/ViewModels/FocusandSharpness/RawCullPhotoAnalysisAdapter.swift",
-        "RawCull/Views/ComparisonGridView/Burst*"
-      ],
-      "watch_packages": [
-        "photoanalysiskit"
-      ],
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: 1.4.3 only adds the catalog evaluation tool; the AF comparison moved to RawCull-test. The 1.4.1 walkthrough was not reread.",
-      "sha256": "20e0ffe694f2fb21148987228f5a92220429c79c5e94b20fe1e35f2198dd9340"
-    },
-    {
-      "path": "content/en/docs/packages/photoevidencekit.md",
-      "watch_paths": [
-        "RawCull.xcodeproj/*",
-        "RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved",
-        "RawCull/Intelligence/Persistence/FaceEvidenceCache.swift",
-        "RawCull/Views/ComparisonGridView/Burst*"
-      ],
-      "watch_packages": [
-        "photoevidencekit"
-      ],
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.1.6 pin is unchanged.",
-      "sha256": "2568b7a8fa749df8e4ed725a6e592608b27f23cb25e4ec7e4ac38719419030b4"
-    },
-    {
-      "path": "content/en/docs/packages/rawcullcore.md",
-      "watch_paths": [
-        "RawCull.xcodeproj/*",
-        "RawCull/Main/RawCullFileItem.swift",
-        "RawCull/Model/RawImageLoading.swift",
-        "RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift"
-      ],
-      "watch_packages": [
-        "rawcullcore"
-      ],
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.1.5 pin is unchanged.",
-      "sha256": "7f4d75335d27bc10109638ce7ff9860846aaf1cc2eb52d52ef175861f34c3dce"
-    },
-    {
-      "path": "content/en/docs/packages/rawparserkit.md",
-      "watch_paths": [
-        "RawCull.xcodeproj/*",
-        "RawCull/Actors/ScanFiles.swift",
-        "RawCull/Model/EmbeddedJPGExportLoader.swift",
-        "RawCull/Model/RawImageLoading.swift"
-      ],
-      "watch_packages": [
-        "rawparserkit"
-      ],
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.3.3 pin is unchanged and the package sources were not reread.",
-      "sha256": "a09cf0d549eeb803af04997f5e96621e5a2920d84676b50a60c84dc7a1b1904a"
-    },
-    {
-      "path": "content/en/docs/packages/xmpsidecarkit.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Checked against 3.5.4 build 487 at 55f630d6: Copy Anyway after a failed sidecar write. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: XMPSidecarKit 1.0.0 sources and tests read in full. The integration section describes RawCull at 2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6, the first commit that pins the package, and the banner fix at ee94765614770da0bac0ffa571bef1837f3a5d57. Integration links delta-verified against RawCull 3.5.4 build 481 (2c0c483b): no linked file changed since build 478.",
-      "watch_paths": [
-        "RawCull/Model/XMP/*",
-        "RawCull/Views/XMP/*",
-        "RawCull/Views/CopyFiles/*",
-        "RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift",
-        "RawCull/Views/Tools/MenuCommands.swift",
-        "RawCull/Main/RawCullMainView.swift",
-        "RawCull/Main/RawCullApp.swift",
-        "RawCullTests/XMP*"
-      ],
-      "watch_packages": [
-        "xmpsidecarkit"
-      ],
-      "sha256": "ae73a05ff33c2eeb856c0fad2cd57782620b5d4dbe8ab5feead1c3d05a7b3a6a"
-    },
-    {
-      "path": "content/en/docs/performance.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: the catalog benchmark and its scripts run from RawCull-test. Recorded measurements are unchanged.",
+      "path": "content/en/docs/speed/performance.md",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: the catalog benchmark and its scripts run from RawCull-test. Recorded measurements are unchanged.",
       "watch_paths": [
         "Docs/*Performance*",
         "Docs/visionupdate.md",
@@ -1469,290 +2057,45 @@
         "photoevidencekit",
         "rawparserkit"
       ],
-      "sha256": "8d1418a30764ef85e16a50330cedf539ad0002d672e283e51e7e413ed10c90b5"
+      "sha256": "95c5fe32eb6e2ef4aa97d6ef05ee62d5b35060381eab77ac5b0623d6305b3c9b"
     },
     {
-      "path": "content/en/docs/pushpull.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
+      "path": "content/en/docs/start/_index.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
       "watch_paths": [],
       "watch_packages": [],
-      "sha256": "d21c43c9b6f3cd6b7ad5861ddaf82230ff4e7d1324d6d8103e8c5b6414c6c7ab"
+      "sha256": "1b1c53bc03c027426e5b18241fd80ea1a0727b85f47477c85a2b592948c62b98"
     },
     {
-      "path": "content/en/docs/raw-inspection.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the comparison-view changes add eye state only; content as reviewed at build 478.",
-      "watch_paths": [
-        "RawCull/Actors/Extract*",
-        "RawCull/Model/*Histogram*",
-        "RawCull/Model/EmbeddedJPGExportLoader.swift",
-        "RawCull/Model/FullSizePreviewLoader.swift",
-        "RawCull/Model/Handlers/*Preview*",
-        "RawCull/Model/Handlers/RAWPreviewClippingOverlay.swift",
-        "RawCull/Model/Handlers/RAWPreviewRenderer.swift",
-        "RawCull/Model/Handlers/ZoomPreviewHandler.swift",
-        "RawCull/Model/ViewModels/*SessionModel.swift",
-        "RawCull/Model/ViewModels/ZoomSessionModel.swift",
-        "RawCull/Views/*Histogram*",
-        "RawCull/Views/ComparisonGridView/*",
-        "RawCull/Views/Histogram/RAWExposureHistogramView.swift",
-        "RawCull/Views/Modifiers/*",
-        "RawCull/Views/ZoomViews/*",
-        "RawCull/Views/ZoomViews/RAWExposureInspectionControls.swift",
-        "RawCullTests/*Preview*",
-        "RawCullTests/BurstCloseUpTests.swift",
-        "RawCullTests/BurstWorkspaceSessionModelTests.swift",
-        "RawCullTests/RawImageLoadingIntegrationTests.swift",
-        "RawCullTests/ZoomKeyboardControllerTests.swift",
-        "RawCullTests/ZoomSessionModelTests.swift"
-      ],
-      "watch_packages": [
-        "photoevidencekit",
-        "rawparserkit"
-      ],
-      "sha256": "40fbc447ad30244242c616bb1de3560c3c00f6b1335d5aa13a72804540117df9"
+      "path": "content/en/docs/start/photo-journey.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
+      "watch_paths": [],
+      "watch_packages": [],
+      "sha256": "9ea9b0d3860cbf37335c06093fd4979ad1c2472aee7c72fc90e40d6c967cf31d"
     },
     {
-      "path": "content/en/docs/security.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Checked against 3.5.4 build 491 at 074359db: access for saved AI comments. Before that: Checked against 3.5.4 build 487 at 55f630d6: rsync cleanup after the process has ended. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: eye state retains catalog access the same way as the face loader; content as reviewed at build 478.",
+      "path": "content/en/docs/start/swift-patterns.md",
+      "review_scope": "Written or split at 3.5.5 build 495 (d899e036).",
       "watch_paths": [
-        "RawCull/Actors/Extract*",
-        "RawCull/Actors/ExtractAndSaveJPGs.swift",
-        "RawCull/Actors/Save*",
-        "RawCull/Actors/SaveJPGImage.swift",
-        "RawCull/Actors/ScanFiles.swift",
-        "RawCull/Intelligence/Persistence/PerFileAnalysisArtifactStore.swift",
-        "RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchService.swift",
-        "RawCull/Intelligence/Similarity/RawCullVisionSimilarityService.swift",
-        "RawCull/Intelligence/Similarity/SimilarityScoringModel.swift",
         "RawCull/Main/RawCullApp.swift",
-        "RawCull/Model/*Access*",
-        "RawCull/Model/*Grant*",
-        "RawCull/Model/EmbeddedJPGExportLoader.swift",
-        "RawCull/Model/FullSizePreviewLoader.swift",
-        "RawCull/Model/Handlers/*Catalog*",
-        "RawCull/Model/Handlers/*Preview*",
-        "RawCull/Model/Handlers/ZoomPreviewHandler.swift",
-        "RawCull/Model/ParametersRsync/*",
-        "RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift",
-        "RawCull/Model/RawImageLoading.swift",
-        "RawCull/Model/ViewModels/*Catalog*",
-        "RawCull/Model/ViewModels/*SessionModel.swift",
-        "RawCull/Model/ViewModels/Catalog*",
-        "RawCull/Model/ViewModels/CatalogController+Loading.swift",
-        "RawCull/Model/ViewModels/CatalogController+Similarity.swift",
-        "RawCull/Model/ViewModels/CatalogLifecycleCoordinator.swift",
-        "RawCull/Model/ViewModels/CullingModel.swift",
-        "RawCull/Model/ViewModels/FileOperationsModel.swift",
-        "RawCull/Model/ViewModels/RawCullViewModel.swift",
-        "RawCull/Model/XMP/*",
-        "RawCull/PrivacyInfo.xcprivacy",
-        "RawCull/Views/ComparisonGridView/*",
-        "RawCull/Views/ComparisonGridView/BurstCloseUpsView.swift",
-        "RawCull/Views/CopyFiles/*",
-        "RawCull/Views/CopyFiles/OpencatalogView.swift",
-        "RawCull/Views/CopyFiles/SourceAndDestinationSection.swift",
-        "RawCull/Views/Modifiers/*",
-        "RawCull/Views/RawCullSidebarMainView/ExtractJPGsSheetView.swift",
-        "RawCull/Views/ZoomViews/*",
-        "RawCullTests/*Catalog*",
-        "RawCullTests/*Copy*",
-        "RawCullTests/*Preview*",
-        "RawCullTests/*Security*",
-        "RawCullTests/BurstCloseUpTests.swift",
-        "RawCullTests/BurstWorkspaceSessionModelTests.swift",
-        "RawCullTests/CatalogLifecycleCoordinatorTests.swift",
-        "RawCullTests/ReleaseMetadataTests.swift"
+        "RawCull/Model/Handlers/CatalogProgressCoalescer.swift"
       ],
-      "watch_packages": [
-        "photoaikit",
-        "photoevidencekit",
-        "rawparserkit",
-        "rsyncprocessstreaming",
-        "xmpsidecarkit"
-      ],
-      "sha256": "615b00f5e583aae6e0f153ef22f5f380bb0cfa47a98ceb53ae8e2407beb3cfb5"
-    },
-    {
-      "path": "content/en/docs/sonymakernoteparser.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: RawParserKit 1.3.3 is still pinned.",
-      "watch_paths": [
-        "RawCull/Actors/ScanFiles.swift",
-        "RawCull/Model/RawImageLoading.swift"
-      ],
-      "watch_packages": [
-        "rawparserkit"
-      ],
-      "sha256": "cfd0a4c3d2c90c49735947a81076809887b134d6525790b7a62c7331ab7b7b6d"
-    },
-    {
-      "path": "content/en/docs/thumbnail.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors, hidden files skipped by discovery, preload supersession, focus points cleared per scan; the rest as reviewed at 2c0c483b.",
-      "watch_paths": [
-        "RawCull/Actors/DiscoverFiles.swift",
-        "RawCull/Actors/DiskCacheManager.swift",
-        "RawCull/Actors/FullSizeJPGDiskCache.swift",
-        "RawCull/Actors/RequestThumbnail.swift",
-        "RawCull/Actors/ScanAndCreateThumbnails.swift",
-        "RawCull/Actors/ScanFiles.swift",
-        "RawCull/Actors/SharedMemoryCache.swift",
-        "RawCull/Actors/ThumbnailLoader.swift",
-        "RawCull/Actors/ThumbnailPreloadGate.swift",
-        "RawCull/Main/RawCullMainView.swift",
-        "RawCull/Model/Cache/CachedThumbnail.swift",
-        "RawCull/Model/Cache/ThumbnailCacheKey.swift",
-        "RawCull/Model/FullSizePreviewLoader.swift",
-        "RawCull/Model/Handlers/CatalogProgressCoalescer.swift",
-        "RawCull/Model/Handlers/CreateFileHandlers.swift",
-        "RawCull/Model/Handlers/ZoomPreviewHandler.swift",
-        "RawCull/Model/RawImageLoading.swift",
-        "RawCull/Model/RawImageLoadingConcurrency.swift",
-        "RawCull/Model/ViewModels/Catalog*",
-        "RawCull/Model/ViewModels/CatalogController+Loading.swift",
-        "RawCull/Model/ViewModels/FileOperationsModel.swift",
-        "RawCull/Views/ThumbnailComponents/ThumbnailImageView.swift",
-        "RawCullTests/DiskCacheAndScanAdmissionTests.swift",
-        "RawCullTests/ScanAdmissionTests.swift",
-        "RawCullTests/ThumbnailCacheIdentityTests.swift",
-        "RawCullTests/ThumbnailLoaderConcurrencyTests.swift",
-        "RawCullTests/ThumbnailPreloadGateTests.swift",
-        "RawCullTests/ThumbnailPreloadSaveOwnershipTests.swift",
-        "RawCullTests/ThumbnailPresentationModelTests.swift",
-        "RawCullTests/ThumbnailProviderTests.swift"
-      ],
-      "watch_packages": [
-        "photoaikit",
-        "rawcullcore",
-        "rawparserkit"
-      ],
-      "sha256": "f66523d6b856ad703fcd7bf154ea717883b23aeccdb4da72c242f0e6350b46e5"
-    },
-    {
-      "path": "content/en/docs/update.md",
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: recorded the build 492 review and moved the baseline. Before that: Checked against 3.5.4 build 491 at 074359db: recorded the build 491 review and moved the baseline. Before that: Checked against 3.5.4 build 487 at 55f630d6: recorded the build 487 review and moved the baseline. Before that: Checked against 3.5.4 build 486 at fff584d1: recorded the build 486 review and moved the baseline. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: recorded the build 485 review and moved the baseline. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept.",
-      "watch_paths": [
-        "*.entitlements",
-        ".gitignore",
-        ".swiftlint.yml",
-        "Docs/*",
-        "Docs/review349.md",
-        "RawCull/Actors/ThumbnailLoader.swift",
-        "RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift",
-        "RawCull/Intelligence/CombinedReview/Storage/CombinedReviewLease.swift",
-        "RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift",
-        "RawCull/Intelligence/Persistence/BurstAnalysisCache.swift",
-        "RawCull/Main/MCPAnalysisController+FollowUp.swift",
-        "RawCull/Model/ViewModels/BurstBatchAssessment.swift",
-        "RawCull/Model/ViewModels/CatalogController+Loading.swift",
-        "RawCull/Model/ViewModels/ComparisonSessionModel.swift",
-        "RawCull/Model/ViewModels/CullingModel.swift",
-        "RawCull/Model/ViewModels/FocusandSharpness/FocusMaskTypes.swift",
-        "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
-        "RawCull/Views/FocusPeek/SubjectOutlineControlsView.swift",
-        "RawCull/Views/OutputViews/DetailsView.swift",
-        "RawCull/Views/Settings/AISettingsTab.swift",
-        "RawCullPerformanceTests/*",
-        "RawCullTests/BurstBatchAssessmentTests.swift",
-        "RawCullTests/MCPAnalysisControllerTests.swift",
-        "TestManifests/*",
-        "Tools/RawCullMCP/*"
-      ],
-      "watch_packages": [
-        "coreai-models",
-        "eventsource",
-        "photoaikit",
-        "photoanalysiskit",
-        "photoevidencekit",
-        "rawcullcore",
-        "rawparserkit",
-        "swift-asn1",
-        "swift-collections",
-        "swift-crypto",
-        "swift-huggingface",
-        "swift-jinja",
-        "swift-transformers",
-        "xgrammar",
-        "yyjson"
-      ],
-      "sha256": "31ae2904b024783d54ead109a8f3f8120e87446ad1b4e2034e61893634799ea1"
-    },
-    {
-      "path": "content/en/docs/viewer-architecture.md",
-      "review_scope": "Checked against 3.5.4 build 492 at 09d7be69: the Z key in the zoom view. Before that: Checked against 3.5.4 build 491 at 074359db: filmstrip identity. Before that: Checked against 3.5.4 build 487 at 55f630d6: RC-03 fixed. Before that: Checked against 3.5.4 build 486 at fff584d1: the burst keys C and V. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the face strip's eye badge loads in the strip's existing keyed task; sessions and key routing are unchanged.",
-      "watch_paths": [
-        "RawCull/Intelligence/BurstAnalysis/*",
-        "RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift",
-        "RawCull/Main/RawCullApp.swift",
-        "RawCull/Model/*Review*",
-        "RawCull/Model/FullSizePreviewLoader.swift",
-        "RawCull/Model/Handlers/*Preview*",
-        "RawCull/Model/Handlers/Burst*",
-        "RawCull/Model/Handlers/BurstWorkspaceImageCoordinator.swift",
-        "RawCull/Model/Handlers/ImageReviewSubjectOutlineLoader.swift",
-        "RawCull/Model/Handlers/ZoomOverlayAnalysisCoordinator.swift",
-        "RawCull/Model/Handlers/ZoomPreviewHandler.swift",
-        "RawCull/Model/ImageReviewGeometry.swift",
-        "RawCull/Model/ViewModels/*",
-        "RawCull/Model/ViewModels/*Burst*",
-        "RawCull/Model/ViewModels/*Presentation*",
-        "RawCull/Model/ViewModels/*SessionModel.swift",
-        "RawCull/Model/ViewModels/BurstReviewSessionModel.swift",
-        "RawCull/Model/ViewModels/ComparisonSessionModel.swift",
-        "RawCull/Model/ViewModels/LoupeFocusPresentationModel.swift",
-        "RawCull/Model/ViewModels/SubjectOutlinePresentationModel.swift",
-        "RawCull/Views/AIAnalysis/*",
-        "RawCull/Views/AIAnalysis/CombinedReviewInspectorPane.swift",
-        "RawCull/Views/AIAnalysis/CombinedReviewLayouts.swift",
-        "RawCull/Views/AIAnalysis/CombinedReviewView.swift",
-        "RawCull/Views/AIAnalysis/ReviewMagnifier.swift",
-        "RawCull/Views/AIAssessments/AIAssessmentWorkspace.swift",
-        "RawCull/Views/ComparisonGridView/*",
-        "RawCull/Views/ComparisonGridView/BurstCloseUpsView.swift",
-        "RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift",
-        "RawCull/Views/ComparisonGridView/BurstFrameCacheKey.swift",
-        "RawCull/Views/ComparisonGridView/ComparisonGridView.swift",
-        "RawCull/Views/CullingGrid/*",
-        "RawCull/Views/CullingGrid/CullingGridView.swift",
-        "RawCull/Views/Modifiers/*",
-        "RawCull/Views/Modifiers/ReviewKeyMonitor.swift",
-        "RawCull/Views/Modifiers/ReviewKeyboardScope.swift",
-        "RawCull/Views/ThumbnailComponents/*",
-        "RawCull/Views/ThumbnailComponents/LoupeMainImageView.swift",
-        "RawCull/Views/ZoomViews/*",
-        "RawCull/Views/ZoomViews/ImageSourceToggleView.swift",
-        "RawCull/Views/ZoomViews/ZoomOverlayView.swift",
-        "RawCullTests/*Keyboard*",
-        "RawCullTests/*Preview*",
-        "RawCullTests/*View*",
-        "RawCullTests/Burst*",
-        "RawCullTests/BurstCloseUpTests.swift",
-        "RawCullTests/BurstWorkspaceSessionModelTests.swift",
-        "RawCullTests/OverlayPresentationModelTests.swift",
-        "RawCullTests/RAWPreviewRendererTests.swift",
-        "RawCullTests/ReviewKeyboardScopeTests.swift",
-        "RawCullTests/ReviewViewBoundaryTests.swift",
-        "RawCullTests/ZoomKeyboardControllerTests.swift",
-        "RawCullTests/ZoomSessionModelTests.swift"
-      ],
-      "watch_packages": [
-        "photoanalysiskit",
-        "photoevidencekit",
-        "rawparserkit"
-      ],
-      "sha256": "387efa58ca9cf130430b18c07bb5486f7974ba07c23d7ab65119b92c9ffc16a6"
+      "watch_packages": [],
+      "sha256": "1f32d4fb4d0a3295aca97933e1e9e6d6cd4b2e57faf3d68eccf1c92856d79183"
     },
     {
       "path": "content/en/search.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
       "watch_paths": [],
       "watch_packages": [],
-      "sha256": "6e22bebac18ec87f265941ee0f1d74780d14b1d2358d463a99f218db52e517c5"
+      "sha256": "29b732acf801b380e6fb411e6a94f198b9e790284435e84dd22cec8550094851"
     },
     {
       "path": "content/en/site.md",
-      "review_scope": "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
+      "review_scope": "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478.",
       "watch_paths": [],
       "watch_packages": [],
-      "sha256": "1a6b93f8b24ac1c55968895503211e51c23b139a16deab7ebbcbee58756b0012"
+      "sha256": "03399666c3533fb79ac93e801e52ef1768fe05c8870913e87f433b400d79b120"
     }
   ]
 }

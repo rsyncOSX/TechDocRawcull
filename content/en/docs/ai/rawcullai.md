@@ -1,17 +1,16 @@
 +++
+weight = 80
 author = "Thomas Evensen"
 title = "RawCull AI models"
 date = "2026-09-26"
 lastmod = "2026-12-17"
-weight = 25
 tags = ["ai", "models", "hugging-face", "core-ai", "background-assets", "release"]
 categories = ["technical details"]
-
-reviewed_commit = "09d7be69f080bb6a753d711c67e7b1e62fd7777e"
-reviewed_version = "3.5.4"
-reviewed_build = 492
-reviewed_on = "2026-12-19"
-review_scope = "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Checked against 3.5.4 build 487 at 55f630d6: file hashes when a pack is replaced. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: model packs and the provenance catalog are unchanged; the installed-model probes and release test plans moved to RawCull-test."
+reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
+reviewed_version = "3.5.5"
+reviewed_build = 495
+reviewed_on = "2026-12-23"
+review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Checked against 3.5.4 build 487 at 55f630d6: file hashes when a pack is replaced. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: model packs and the provenance catalog are unchanged; the installed-model probes and release test plans moved to RawCull-test."
 +++
 
 # Download and prepare the three AI model packs
@@ -665,7 +664,7 @@ candidate. The files are at:
 | `401`/`403` downloading SAM 3 | Hugging Face approval and `hf auth whoami`; accept the gated model terms. |
 | Offline source missing | Check the isolated `HF_HUB_CACHE` and the model's `refs/main`; download the exact revision before re-exporting. |
 | CLIP tokenizer parity failure | Do not package; inspect the tokenizer source and OpenCLIP configuration. |
-| SAM export leaves source asset | Package only the optimized asset selected by [select_sam3_asset.py](https://github.com/rsyncOSX/PhotoAIKit/blob/4b85056e6c2603b5e382987710ca2f16f4c5c155/Tools/select_sam3_asset.py). |
+| SAM export leaves source asset | Package only the optimized asset selected by [select_sam3_asset.py](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Tools/select_sam3_asset.py). |
 | Qwen bundle lacks `vision.aimodel` | Rebuild with a converter that supports Qwen VLM and without `--skip-vision`. |
 | `ba-package evaluate` lists extra files | Correct its `fileSelectors`; evaluate again before packaging. |
 | Archive hash differs from the old release | Expected for a new conversion; update catalog, file hashes and provenance before upload. |
@@ -698,7 +697,7 @@ A successful archive or model load does not imply the later gates passed.
 The app's catalog hash describes a specific release archive, not every future
 conversion of the same upstream weights.
 
-For build 472, use `make combinedinputstest` for installed-model input contracts or `make combinedselectiontest` for the six-file selection probe. Since build 481 both targets, and `make combinedreviewtest`, run in the separate [RawCull-test](https://github.com/rsyncOSX/RawCull-test/tree/66b104c7a911989742f242f6573d5d9890c5b659) repository. The October tab runner was retired with AI Analysis. Keep request images and model responses private when collecting photographic evidence. Verify Apple-hosted installation separately on a TestFlight or App Store build. [Makefile](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/Makefile)
+For build 472, use `make combinedinputstest` for installed-model input contracts or `make combinedselectiontest` for the six-file selection probe. Since build 481 both targets, and `make combinedreviewtest`, run in the separate [RawCull-test](https://github.com/rsyncOSX/RawCull-test/tree/66b104c7a911989742f242f6573d5d9890c5b659) repository. The October tab runner was retired with AI Analysis. Keep request images and model responses private when collecting photographic evidence. Verify Apple-hosted installation separately on a TestFlight or App Store build. [Makefile](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/Makefile)
 
 ## Relationship to the current application
 
@@ -707,10 +706,14 @@ snapshots and historical tool versions are retained deliberately; the October 22
 application review did not rebuild or publish model packs. Do not substitute a
 new source revision into the commands merely because the app version changed.
 Current download/installation UI ownership is described in
-[AI Runtime]({{< relref "airuntime.md" >}}), and evaluation entry points in
+[AI Runtime]({{< relref "/docs/ai/airuntime.md" >}}), and evaluation entry points in
 the RawCull [test plans](https://github.com/rsyncOSX/RawCull/tree/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7) (`RawCull.xctestplan`, `ReleaseObjects.xctestplan`, `ReleaseSharpness.xctestplan`) up to build 480; since build 481 the release and model tests are in [RawCull-test](https://github.com/rsyncOSX/RawCull-test/tree/66b104c7a911989742f242f6573d5d9890c5b659) and RawCull keeps `RawCull`, `Smoke` and `Performance`. Earlier links to
 `RawCull/Docs/newmodels.md` open historical commits because that report has been
 removed from the current application tree.
 
 To trace an installed bundle from its resolved directory into a provider and an
-inference request, see [Full Review execution]({{< relref "full-review.md" >}}).
+inference request, see [Full Review execution]({{< relref "/docs/ai/full-review.md" >}}).
+
+---
+
+← Previous: [Model Context Protocol (MCP)]({{< relref "/docs/ai/mcp.md" >}})

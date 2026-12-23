@@ -56,7 +56,7 @@ def main():
             candidates[page["path"]] = reasons
     unmatched = sorted(changed - covered)
     if changed or pin_changes:
-        candidates.setdefault("content/en/docs/update.md", []).append("record reviewed source delta and validation outcome before advancing baseline")
+        candidates.setdefault("content/en/docs/reference/update.md", []).append("record reviewed source delta and validation outcome before advancing baseline")
     print(f"Reviewed: {baseline['application']['version']} build {baseline['application']['build']} at {previous}")
     print(f"Target:   {target}")
     if working:

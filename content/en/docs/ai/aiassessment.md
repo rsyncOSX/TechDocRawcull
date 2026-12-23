@@ -1,19 +1,19 @@
 +++
+weight = 60
 author = "Thomas Evensen"
 title = "AI Assessment"
 linkTitle = "AI Assessment"
 date = "2026-12-18"
 lastmod = "2026-12-19"
 description = "How AI Assessment of bursts works, which options exist and where they are set, and how to run it from the app, an MCP client or the Python scripts."
-weight = 57
 tags = ["ai", "qwen", "sam3", "burst", "soft frames", "mcp", "python"]
 categories = ["technical details"]
 mermaid = true
-reviewed_commit = "09d7be69f080bb6a753d711c67e7b1e62fd7777e"
-reviewed_version = "3.5.4"
-reviewed_build = 492
-reviewed_on = "2026-12-19"
-review_scope = "Checked against 3.5.4 build 492 at 09d7be69: the head measurement, its labels, the MCP result and time limit. Before that: Checked against 3.5.4 build 491 at 074359db: Burst checks, saved comments, the removed setting and the ranking of checked bursts. Before that: Written against 3.5.4 build 489 at ff67f955: AI Assessment in the burst list, the soft-frame check inside it, MCP photo assessment with the soft-frame check, PrepareBursts.py and AssessBursts.py."
+reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
+reviewed_version = "3.5.5"
+reviewed_build = 495
+reviewed_on = "2026-12-23"
+review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: the head measurement, its labels, the MCP result and time limit. Before that: Checked against 3.5.4 build 491 at 074359db: Burst checks, saved comments, the removed setting and the ranking of checked bursts. Before that: Written against 3.5.4 build 489 at ff67f955: AI Assessment in the burst list, the soft-frame check inside it, MCP photo assessment with the soft-frame check, PrepareBursts.py and AssessBursts.py."
 +++
 
 AI Assessment helps you choose between the frames of a burst. RawCull has already grouped the burst and ranked its frames. AI Assessment adds two kinds of evidence:
@@ -113,7 +113,7 @@ flowchart TD
    | Otherwise, 75 % or more | Sharp |
    | Otherwise | Good |
 
-   The head makes it possible to say that a whole burst is soft. On 112 tagged photos the rule found 31 of 35 rejected frames and marked none of the 77 in focus, but [its limit was chosen on those photos]({{< relref "/docs/detailsharpnessscoring.md" >}}#what-was-measured). The label means *take a look*, never *reject*. The app then [ranks the burst again]({{< relref "/docs/burstgroup.md" >}}#ranking-a-checked-burst), so the recommended and alternate frame can change. In an MCP assessment they stay those of the source job.
+   The head makes it possible to say that a whole burst is soft. On 112 tagged photos the rule found 31 of 35 rejected frames and marked none of the 77 in focus, but [its limit was chosen on those photos]({{< relref "/docs/analysis/detailsharpnessscoring.md" >}}#what-was-measured). The label means *take a look*, never *reject*. The app then [ranks the burst again]({{< relref "/docs/bursts/checks.md" >}}#ranking-a-checked-burst), so the recommended and alternate frame can change. In an MCP assessment they stay those of the source job.
 3. **The Qwen assessment.** Qwen looks at the recommended and the alternate frame, at most 2048 pixels on the long side. For each, it gives a score and a short text for **composition**, **exposure** and **subject visibility**. If the two frames are the same photo, only one is assessed.
 4. **The result.** In the app, the comparison shows the findings side by side. The **Sharpest** mark and the **Possibly soft** marks come from the soft-frame check when the burst was checked, and so does the suggested frame. They can still meet on one frame: the ranking compares the outline within the burst, while the head decides the mark.
 
@@ -137,7 +137,7 @@ Open **Burst Groups**. The **Burst checks** panel has a row for **Sharpness rank
 - AI comments are saved per catalog since build 491 and come back when you open it. A new run deletes all earlier comments of that catalog first, also with **Only close calls**; the panel shows how many and asks.
 - If SAM 3 is missing, the completion message ends with *Soft frames were not checked* and the reason. On a Mac without enough memory for Qwen, **Soft frames** still works.
 
-In a burst, the soft-frame button (key **C**) checks just that burst. [Burst checks]({{< relref "/docs/burstgroup.md" >}}#burst-checks) describes the rules behind the panel.
+In a burst, the soft-frame button (key **C**) checks just that burst. [Burst checks]({{< relref "/docs/bursts/checks.md" >}}#burst-checks) describes the rules behind the panel.
 
 ### Only one AI task at a time
 
@@ -145,7 +145,7 @@ AI Assessment, the soft-frame check, Review and MCP assessments share one AI lea
 
 ## From an MCP client
 
-MCP lets a desktop AI client such as Codex drive RawCull. The client sends tool calls to the `rawcull-mcp` helper bundled inside RawCull, and RawCull does the work on your Mac. Setting up the connection is described in [RawCull MCP]({{< relref "/docs/mcp.md" >}}).
+MCP lets a desktop AI client such as Codex drive RawCull. The client sends tool calls to the `rawcull-mcp` helper bundled inside RawCull, and RawCull does the work on your Mac. Setting up the connection is described in [RawCull MCP]({{< relref "/docs/ai/mcp.md" >}}).
 
 ### Before you start
 
@@ -353,3 +353,7 @@ A burst analysis stops with *The catalog or analysis settings changed during the
 | `RawCull/Main/MCPAnalysisController+FollowUp.swift` and `+SoftFrames.swift` | The MCP assessment and its soft-frame check and time limit. |
 | `Tools/RawCullMCP/Sources/RawCullMCP/AnalysisTools.swift` | The MCP tool schemas, `checkSoftFrames` and `softFrameCheck`. |
 | `Scripts/PrepareBursts.py`, `Scripts/AssessBursts.py` | The Terminal runners. |
+
+---
+
+← Previous: [Full Review Execution]({{< relref "/docs/ai/full-review.md" >}}) · Next: [Model Context Protocol (MCP)]({{< relref "/docs/ai/mcp.md" >}}) →
