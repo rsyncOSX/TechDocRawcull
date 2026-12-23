@@ -14,7 +14,7 @@ reviewed_commit = "280a79b9f2bbc73ee49540b875e9d056c86ae6bf"
 reviewed_version = "3.5.5"
 reviewed_build = 495
 reviewed_on = "2026-12-23"
-review_scope = "Cleaned up to open work only. Finished work, decisions, measurements and the competitor comparison were removed; they are in git history up to efa45b5. The open items were not checked against the source again."
+review_scope = "Cleaned up to open work only. Finished work, decisions, measurements and the competitor comparison were removed; they are in git history up to efa45b5. The soft-frame check was removed on 23 December as tested and done. The open items were not checked against the source again."
 +++
 
 # RawCull Roadmap
@@ -29,34 +29,13 @@ real photos.
 
 | Rank | Feature | Effort | Done when |
 | --- | --- | --- | --- |
-| **1** | [Soft-frame check: judge the labels](#soft-frame-check) | Small | The labels and the new suggestions are judged helpful on another shoot |
-| **2** | [Guided burst cull](#guided-burst-cull) | Small | A real shoot takes less total time than without it, and nothing is rejected without the photographer |
-| **3** | [Focus Landing](#focus-landing) | Small | On real bursts, the photographer agrees with the *off the subject* label nearly every time it shows |
-| **4** | [Subject-locked comparison](#subject-locked-comparison) | Medium | A bird burst is decided faster in a photographer trial than with linked pan and zoom |
-| **5** | [Finish eye state](#finish-eye-state) | Small–medium | Closed-eye recall is reported per condition on a larger labelled set, and a closed face cautions the burst recommendation |
+| **1** | [Guided burst cull](#guided-burst-cull) | Small | A real shoot takes less total time than without it, and nothing is rejected without the photographer |
+| **2** | [Focus Landing](#focus-landing) | Small | On real bursts, the photographer agrees with the *off the subject* label nearly every time it shows |
+| **3** | [Subject-locked comparison](#subject-locked-comparison) | Medium | A bird burst is decided faster in a photographer trial than with linked pan and zoom |
+| **4** | [Finish eye state](#finish-eye-state) | Small–medium | Closed-eye recall is reported per condition on a larger labelled set, and a closed face cautions the burst recommendation |
 
 A **real Capture One XMP round trip**, a check of the three Review presets on 20 real photos,
-and [CI](#build-ci-and-code-quality) are also open. They do not block rank 1.
-
-### Soft-frame check
-
-The [check]({{< relref "/docs/burstgroup.md" >}}#check-a-burst-for-soft-frames) is built. What is
-left is to judge it on real photos. The
-[TestFlight plan](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/OutlineTestPlan.md) covers
-it; part 3, whether the labels are useful, matters most.
-
-| Open | Why |
-| --- | --- |
-| Run the check on another tagged shoot | The head limit, 0.042, was chosen on the 112 photos it was measured on |
-| Look at animals facing away, with a wing in front of the head, and at portraits of people | The head measurement has not been tested on them |
-| Look at more flight bursts at 100 %, also for soft frames that were not marked | Without a clear head the 50 % limit still decides, and wing position and distance change the visible detail |
-| Count bursts where one frame was measured over the whole frame | The score grows with the measured area, so such a frame can become the *sharpest*, make good frames look soft and, since the check ranks the burst, be suggested |
-| Compare with `make soft-frames SOFT_ARGS=--outline` on the 112 tagged photos | The app's labels should match the [test plan's table](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/OutlineTestPlan.md#2-known-photos) |
-| Time a burst of ten frames on an M4 | About 4 seconds per photo was measured on an M3 Pro; an M4 has not been timed with the head measurement |
-| Judge a card that was not used for measuring, including portrait-orientation photos | Portrait orientation has not been tested |
-| Try that leaving a burst stops its check, and that the sidebar lock and the completion message work | Changed after the 16 December trials in the app |
-
-If the labels mislead more often than they help, improve the measurement before the next release.
+and [CI](#build-ci-and-code-quality) are also open. They do not block the ranked features.
 
 ### Guided burst cull
 
@@ -64,8 +43,7 @@ If the labels mislead more often than they help, improve the measurement before 
   point, and the soft-frame check on or off.
 - **A summary at the end** that shows what was rejected and left unrated.
 - **Watch two or three photographers** cull a real card before building more of the flow.
-- **Later:** a whole-shoot Keep / Review / Likely Reject summary or a target count, only if the
-  soft-frame numbers hold on more cards.
+- **Later:** a whole-shoot Keep / Review / Likely Reject summary or a target count.
 
 ### Focus Landing
 
