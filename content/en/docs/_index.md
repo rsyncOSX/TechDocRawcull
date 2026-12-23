@@ -194,7 +194,7 @@ Build 483 changed sharpness size, review marks, the one-click burst actions and 
 [build 483 review]({{< relref "/docs/update.md" >}}#354-build-483-review) lists the pages updated for it.
 Build 482 changed only People Ranking, which now ranks groups. The pages
 that describe it, [Burst Groups]({{< relref "burstgroup.md" >}}#people-ranking-in-the-comparison-workspace),
-[Roadmap and Competition]({{< relref "newfeatures.md" >}}) and
+[Roadmap]({{< relref "newfeatures.md" >}}) and
 [What is new in 3.5.4](#what-is-new-in-354), were updated for it. Pages not updated for build 492 are delta-verified against it.
 
 Read [Viewer Architecture and Keyboard Ownership]({{< relref "viewer-architecture.md" >}})
