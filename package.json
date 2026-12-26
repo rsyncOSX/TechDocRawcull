@@ -1,6 +1,6 @@
 {
   "name": "docsy-example-site",
-  "version": "0.18.0",
+  "version": "0.19.0",
   "description": "Example site that uses Docsy theme for technical documentation.",
   "repository": "github:google/docsy-example",
   "homepage": "https://example.docsy.dev",
@@ -59,9 +59,10 @@
     "update": "npm run update:packages && npm run update:docsy:mod"
   },
   "devDependencies": {
+    "@docsy/theme": "0.19.0",
     "autoprefixer": "^10.5.4",
     "cross-env": "^10.1.0",
-    "hugo-extended": "0.169.0",
+    "hugo-extended": "0.170.1",
     "link-cache": "^0.3.0",
     "postcss-cli": "^11.0.1",
     "rtlcss": "^4.3.0",
