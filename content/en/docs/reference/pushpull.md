@@ -17,6 +17,47 @@ review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, 
 
 This page documents the preferred repository workflow for RawCull documentation changes: branch-based development, signed commits when configured, rebasing onto `main`, and fast-forward integration without merge commits.
 
+## Create and push a tag
+
+These steps assume main has no new commits of its own, which is true now: version-1.3.4 is 3 commits ahead and 0 behind.
+
+1. Merge the branch into main
+
+```bash
+git switch main
+git pull --ff-only
+git merge --ff-only version-1.3.4
+git push origin main
+```
+
+This is a fast-forward: main simply moves up to the branch's latest commit, so the two are identical. If --ff-only refuses, main has gotten commits the branch doesn't have, and you should stop there.
+
+Don't use the merge button on a GitHub pull request for this. Its merge, squash and rebase options all leave main with different commits from the branch.
+
+2. Create the tag on the latest commit
+
+Your earlier tags are annotated and named like v1.3.3, so this follows the same pattern:
+
+```bash
+git tag -a v1.3.4 -m "RawBrowse 1.3.4"
+git push origin v1.3.4
+3. Check the result
+git log -1 --oneline --decorate
+```
+
+The line should list main, origin/main, version-1.3.4, origin/version-1.3.4 and tag: v1.3.4 on the same commit.
+
+If you add a commit after tagging
+
+Repeat step 1. You can then move the tag to the new commit:
+
+```bash
+git tag -f -a v1.3.4 -m "RawBrowse 1.3.4"
+git push -f origin v1.3.4
+```
+
+Only move a tag if nobody has downloaded or built a release from it. Otherwise, make a new one such as v1.3.5.
+
 ## Create a Branch
 
 ```bash
