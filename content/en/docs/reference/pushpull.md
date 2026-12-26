@@ -39,7 +39,7 @@ Don't use the merge button on a GitHub pull request for this. Its merge, squash 
 Your earlier tags are annotated and named like v1.3.3, so this follows the same pattern:
 
 ```bash
-git tag -a v1.3.4 -m "RawBrowse 1.3.4"
+git tag -s v1.3.4 -m "RawBrowse 1.3.4"
 git push origin v1.3.4
 ```
 
