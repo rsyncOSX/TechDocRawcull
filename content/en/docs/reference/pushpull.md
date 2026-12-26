@@ -41,13 +41,17 @@ Your earlier tags are annotated and named like v1.3.3, so this follows the same 
 ```bash
 git tag -a v1.3.4 -m "RawBrowse 1.3.4"
 git push origin v1.3.4
+```
+
 3. Check the result
+
+```bash
 git log -1 --oneline --decorate
 ```
 
 The line should list main, origin/main, version-1.3.4, origin/version-1.3.4 and tag: v1.3.4 on the same commit.
 
-If you add a commit after tagging
+### If you add a commit after tagging
 
 Repeat step 1. You can then move the tag to the new commit:
 
