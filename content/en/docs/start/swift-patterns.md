@@ -2,56 +2,70 @@
 title = "Swift and SwiftUI Patterns in RawCull"
 linkTitle = "Swift Patterns"
 weight = 20
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
 
-RawCull repeats a small number of patterns. Learn them here and most files become easier to read.
+RawCull repeats a small number of patterns. Learn them here and most files become easier to read. Each section shows the problem first, then the pattern.
 
 ## Observable state and the environment
 
-State that a view shows lives in an `@Observable @MainActor` class. The app injects each one into the
-environment, and a view reads only the ones it needs:
+**Problem.** Forty views need some part of the app's state. If they all observe one large object, every change can redraw all of them.
+
+**Pattern.** State a view shows lives in small `@Observable @MainActor` classes. The app puts each one in the environment, and a view takes only the ones it reads:
 
 ```swift
 @Environment(CatalogWorkspace.self) private var catalog
 @Environment(RatingsModel.self) private var ratings
 ```
 
-`workspaceEnvironment(_:)` in [RawCullApp](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Main/RawCullApp.swift)
-lists everything that is injected. Controllers mark their collaborators `@ObservationIgnored`,
-because a reference that never changes does not need to redraw a view.
+SwiftUI tracks which properties a view's `body` reads. A view that reads `ratings.ratingFilter` is not redrawn when `catalog.scanDiscoveredCount` changes.
 
-## Actors and `@concurrent`
+`workspaceEnvironment(_:)` in [RawCullApp.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Main/RawCullApp.swift) lists what is injected. Controllers mark their collaborators `@ObservationIgnored`, because a reference that never changes has nothing to observe.
 
-- An **actor** owns mutable state that background tasks share, such as a cache or a list of
-  requests in flight.
-- `@MainActor` owns everything that drives the screen.
-- `@concurrent` on a `nonisolated` function moves heavy, stateless work off the calling actor.
+## Who may touch what: actors, `@MainActor`, `@concurrent`
+
+| Tool | Use it for | Example |
+| --- | --- | --- |
+| `@MainActor` | Everything that drives the screen | `CatalogController` |
+| `actor` | Mutable state that background tasks share | `ThumbnailLoader`, `DiskCacheManager` |
+| `@concurrent` | Heavy work without shared state, moved off the caller's actor | `ScanFiles.sortFiles` |
+| `nonisolated` value types | Plain data and pure rules, usable anywhere | `ThumbnailCacheKey` |
 
 ```swift
 @concurrent
-nonisolated static func sortFiles(_ files: [FileItem], by sortOrder: FileItemSortDescriptor,
-                                  searchText: String) async -> [FileItem]
+nonisolated static func sortFiles(
+    _ files: [FileItem],
+    by sortOrder: FileItemSortDescriptor,
+    searchText: String,
+) async -> [FileItem]
 ```
+
+`sortFiles` gets values and returns values. It has no state to protect, so an actor would only make callers wait in line. `@concurrent` says "run this away from whoever called me", which keeps a sort of 5,000 names off the main thread.
 
 ## Check again after every `await`
 
-While a function waits, the user can change the folder. RawCull therefore checks before it writes:
+**Problem.** An `await` is a pause during which anything can happen, including a change of folder.
+
+**Pattern.** Check before publishing the result:
 
 ```swift
 let scannedFiles = await scan.scanFiles(url: url, onProgress: ...)
 guard isActiveCatalogLoad(url), !Task.isCancelled else { return }
 ```
 
-`Task.isCancelled` catches a cancelled task. `isActiveCatalogLoad(url)` catches a task that is still
-running for a folder that is no longer selected. Both are needed.
+The two checks catch different things. `Task.isCancelled` is true when somebody cancelled this task. `isActiveCatalogLoad(url)` asks whether this folder is still the one on screen. Cancellation is only a request, so a task may be past its last cancellation check when the folder changes.
+
+`@MainActor` does not help here. It makes sure two pieces of code don't run at the same time. It does not make sure they run in the order you expect.
 
 ## Generation counters
 
-When a URL is not enough to tell two requests apart, a counter is advanced for each new request:
+**Problem.** The user clicks *Name*, then *Size*. Both sorts are for the same folder, so comparing URLs cannot tell them apart.
+
+**Pattern.** Give every request a number, and let only the latest publish:
 
 ```swift
 catalog.sortGeneration &+= 1
@@ -60,26 +74,72 @@ let sorted = await ...
 guard catalog.sortGeneration == generation else { return }
 ```
 
-`&+=` wraps on overflow instead of trapping. The same idea appears as `transitionGeneration`,
-`similarityCatalogGeneration` and `imageMutationRevision`.
+| Time | Event | `sortGeneration` | Result |
+| --- | --- | --- | --- |
+| 0 ms | Sort by name starts, remembers 7 | 7 | |
+| 40 ms | Sort by size starts, remembers 8 | 8 | |
+| 90 ms | Size finishes: 8 == 8 | 8 | Published |
+| 120 ms | Name finishes: 7 ≠ 8 | 8 | Dropped |
+
+`&+=` wraps around on overflow instead of crashing. The same idea appears as `transitionGeneration`, `similarityCatalogGeneration`, `preloadGeneration` and `imageMutationRevision`, and as a `UUID` in `ThumbnailPresentationModel`.
+
+## Revisions as cache keys
+
+A counter can also say "this changed". `RatingsModel.revision` advances whenever the rating lookup changes, and `CatalogWorkspace.gridRevision` whenever the visible files change. A list that is expensive to build stores the revisions it was built from and is rebuilt only when one differs. That is cheaper and safer than comparing thousands of files, or remembering to clear a cache in every place that edits ratings.
+
+## Bounded task groups
+
+**Problem.** A folder has 3,000 files. Starting 3,000 tasks opens 3,000 files and fills memory.
+
+**Pattern.** Start a fixed number and add one each time one finishes:
+
+```swift
+if pending >= maximumConcurrentReads {
+    if let result = await group.next(), let pair = result {
+        collected.append(pair)
+    }
+    pending -= 1
+    ...
+}
+pending += 1
+group.addTask { ... }
+```
+
+This sliding window keeps all workers busy without a pile of waiting work. The limits are in [RawImageLoadingConcurrency.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/RawImageLoadingConcurrency.swift), and [Concurrency]({{< relref "/docs/speed/concurrency.md" >}}) explains how they were chosen.
 
 ## Injected closures and protocols
 
-Types that touch disk or models take that work as a parameter with a live default. `CullingModel`
-takes `saveHandler` and `loadHandler`, and `ScanFiles` takes a `RawImageLoading`. Tests pass fakes.
-When you wonder how something is tested, look at its `init`.
+**Problem.** How do you test what happens when saving fails, without filling a disk?
+
+**Pattern.** A type takes its outside work as a parameter with a live default. `CullingModel` takes `saveHandler` and `loadHandler`, and `ScanFiles` takes a `RawImageLoading`:
+
+```swift
+let model = CullingModel(
+    saveDelayNanoseconds: 0,
+    saveHandler: { _ in throw CocoaError(.fileWriteOutOfSpace) },
+)
+```
+
+Now a test can rate a photo, wait, and check that `hasUnsavedChanges` is still true. When you wonder how something is tested, look at its `init`.
+
+## One object, one resource
+
+**Problem.** Folder access must be stopped exactly once, on every path: success, error, cancel, quit.
+
+**Pattern.** Tie the resource to an object's lifetime. `RawCullCatalogGrant` holds the access, and its `deinit` gives it back. A worker that still reads the folder keeps a reference, so access ends when the last user lets go. `CopyScopedAccess` does the same for a copy. [Security-Scoped URLs]({{< relref "/docs/basics/security.md" >}}) shows both.
 
 ## Coalesced progress
 
-A scan reports thousands of steps.
-[CatalogProgressCoalescer](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Handlers/CatalogProgressCoalescer.swift)
-limits how often the screen is told about them, and publishes the last value at once.
+A scan reports thousands of steps, and the eye can use about ten a second. [CatalogProgressCoalescer.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/Handlers/CatalogProgressCoalescer.swift) stores every update but publishes at most one per 100 ms. The first and the last value are published at once, so the count never ends at 2,968 of 3,000.
 
-## Why source files are split with extensions
+## Why files are split with extensions
 
-A large type is spread over files named `Type+Topic.swift`, for example
-`CatalogController+Loading.swift` and `CatalogController+Sharpness.swift`. Search for the type name,
-not the file name, to see all of it.
+A large type is spread over files named `Type+Topic.swift`, for example `CatalogController+Loading.swift` and `CatalogController+Sharpness.swift`. Search for the type name, not the file name, to see all of it.
+
+## Try it
+
+1. Open [CatalogController+Loading.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CatalogController+Loading.swift) and count the `isActiveCatalogLoad` checks in `handleSourceChange`. For each, name the `await` just before it.
+2. Remove one in your head. Which wrong thing could the user see?
 
 ---
 

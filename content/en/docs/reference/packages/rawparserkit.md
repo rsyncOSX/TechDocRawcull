@@ -4,33 +4,32 @@ author = "Thomas Evensen"
 title = "How RawParserKit Is Constructed"
 linkTitle = "RawParserKit Architecture"
 date = "2026-08-21"
-lastmod = "2026-11-25"
+lastmod = "2026-12-30"
 description = "A detailed guide to RawParserKit's vendor dispatch, TIFF and MakerNote parsing, embedded previews, structured capture and exposure metadata, orientation, decode limiting, cancellation, compatibility APIs, and tests."
 tags = ["raw", "arw", "nef", "dng", "makernote", "imageio", "swift-package", "architecture"]
 categories = ["technical details"]
 mermaid = true
 weight = 40
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.3.3 pin is unchanged and the package sources were not reread."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
 
 # How RawParserKit Is Constructed
 
-> **Revision audited:** RawParserKit **1.3.3** at
-> `26df4abc2178d5c07d08f3883d84d0648f5141d3`, the version RawCull 3.5.1 resolves.
-> The sections on 1.3.1 to 1.3.3 at the end explain why each later part exists.
+**You will learn** how one package reads Sony, Nikon, DNG and other RAW files behind a single door, and how it keeps large decodes under control.
 
-RawParserKit is RawCull's camera-file boundary. It knows how Sony ARW, Nikon
-NEF, and Adobe DNG files are structured, admits other RAW extensions through macOS
-decoding, how to locate their embedded JPEGs and
-AF metadata, and how to turn those sources into orientation-normalized images
-and display-ready metadata.
+**Read these files in order:** [RawFormat.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/RawFormat.swift), [RawFormatRegistry.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/RawFormatRegistry.swift), [RawImageLoader.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/RawImageLoader.swift), [SonyMakerNoteParser.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/SonyMakerNoteParser.swift), [DecodeConcurrencyLimiter.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/DecodeConcurrencyLimiter.swift). Then the app side: [RawImageLoading.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/RawImageLoading.swift).
 
-The package stops at decoding. It does not score sharpness, generate embeddings,
-group bursts, cache application results, or decide which photo should be kept.
+This page describes version `1.3.3`, commit `26df4abc2178d5c07d08f3883d84d0648f5141d3`, which RawCull 3.5.6 build 499 uses.
+
+RawParserKit knows how RAW files are built. It finds the embedded JPEG and the focus point, and returns upright images and metadata in one common form.
+
+**The problem.** A Sony file and a Nikon file store the focus point in different places, with different rules for offsets. If that knowledge spread into the app, every screen would need an `if` per brand. Here it stops at the package door: the app asks for *the thumbnail of this file*.
+
+The package stops at decoding. It does not score sharpness, compare photos, group bursts, cache results or decide which photo to keep.
 
 ## 1. Begin With The Package Boundary
 
@@ -122,7 +121,7 @@ Conformers are stateless enums. `RawFormatRegistry.all` currently registers:
 | `SonyRawFormat`  | `.arw`    | Sony extractors, MakerNote parser, compression labels, body thresholds, and full sensor JPEG creation |
 | `NikonRawFormat` | `.nef`    | Nikon extractors, MakerNote parser, compression labels, and body thresholds                           |
 | `DNGRawFormat`   | `.dng`    | DNG TIFF/SubIFD parser, extractors, compression labels, and generic/camera-family thresholds          |
-| `GenericRawFormat` | 23 further extensions | ImageIO thumbnails and previews, standardized compression labels, generic thresholds; no MakerNote parser |
+| `GenericRawFormat` | 24 further extensions | ImageIO thumbnails and previews, standardized compression labels, generic thresholds; no MakerNote parser |
 
 `format(for:)` lowercases a URL's extension and returns a format metatype.
 Callers invoke static protocol requirements on that value without switching on
@@ -187,6 +186,29 @@ orientation.
 The sidecar-first decision is host-facing convenience, not RAW parsing. A caller
 that requires only bytes physically embedded in the RAW can call the format or
 extractor API directly.
+
+### 4.5 Admission is not execution
+
+`RawImageLoader.thumbnail` calls a private static `@concurrent decodeThumbnail` inside the limiter. Both parts are needed, and they answer different questions.
+
+| Part | Question |
+| --- | --- |
+| `DecodeConcurrencyLimiter` | *How many* may decode now? |
+| `@concurrent` | *Where* does the decode run? |
+
+The package is built with `NonisolatedNonsendingByDefault`. A `nonisolated async` function then runs on its caller's executor. ImageIO work called from an actor would block that actor, even with a free slot in the limiter. `@concurrent` moves it to the concurrent executor. The slot is held until the decode returns.
+
+**Example.** Twenty grid cells ask for thumbnails. Six decode, fourteen wait. A twenty-first asks for a photo that is already decoding and joins that task, so it needs no slot. If a waiting cell scrolls away, its waiter is removed from the queue. If a *running* one scrolls away, ImageIO finishes and the result is dropped.
+
+The [package evaluation](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Docs/ThumbnailExecutorEvaluation.md) records the measurements behind this. They are measurements of the package, not of the whole app.
+
+### 4.6 RAW 9 development is opt-in
+
+`thumbnail`, `thumbnailCGImage` and `previewImage` take `useRAW9:`, which is `false` by default. The in-flight key includes the flag, so a request for the embedded preview never joins a request for a developed image.
+
+[RAWDecoder.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/Internal/RAWDecoder.swift) tries decoder version 9, then version 9 for DNG, and returns nil if neither can develop the file. The caller then uses its normal embedded path. The renderer never enlarges, and renders 8-bit sRGB. `CIRAWFilter` applies the orientation. See [RAWDecoderTests](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Tests/RawParserKitTests/RAWDecoderTests.swift).
+
+JPEG export does not use this path. It uses [EmbeddedJPGExportLoader.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/EmbeddedJPGExportLoader.swift), because an export must keep the camera's own bytes.
 
 ## 5. Metadata Is Normalized Into A Neutral Snapshot
 
@@ -392,6 +414,29 @@ JPEG, Deflate, PackBits, Lossy DNG, and JPEG XL values. Its size-class policy is
 megapixel-based with small camera-family overrides because DNG is a cross-vendor
 container rather than a single body line.
 
+### 10.2 Formats without a parser of their own
+
+`GenericRawFormat` admits 24 extensions that macOS can decode, among them `.cr3`, `.raf`, `.orf` and `.rw2`. ImageIO supplies thumbnails and previews, and the focus point can come from EXIF subject area. There is no MakerNote parser, so many of these files have no focus point. The full list is in [GenericRawFormat.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/GenericRawFormat.swift).
+
+An extension in the list is not a promise of support for a camera. Test a real file on the macOS version you ship for. See [RAW Formats and Exposure Inspection]({{< relref "/docs/analysis/raw-inspection.md" >}}).
+
+### Worked example: from bytes to a point on screen
+
+A Sony file has this focus tag, four 16-bit numbers:
+
+```text
+8640 5760 5616 1152          width, height, x, y in the camera's frame
+x = 5616 / 8640 = 0.65       y = 1152 / 5760 = 0.20
+```
+
+The photo was taken with the camera turned, so EXIF orientation is 6 (turn 90° clockwise to view). The app, not the package, maps the point into the upright image:
+
+```text
+upright x = 1 − y = 0.80     upright y = x = 0.65
+```
+
+`RawParserKitImageLoader.fileMetadata` does this once per file. From there `FileItem.afFocusNormalized` is upright everywhere. A second conversion would move the point to the wrong place, and it would look plausible.
+
 ## 11. Diagnostics Report The Failed Stage
 
 The ordinary parser APIs return optionals because missing or unsupported
@@ -536,6 +581,30 @@ Use the existing extension points:
    lengths, and diagnostics.
 9. Leave analysis, cache placement, and UI policy in their owning layers.
 
+## 18. How Close-ups Use The Same Files
+
+[PhotoEvidenceKit]({{< relref "/docs/reference/packages/photoevidencekit.md" >}}) needs decoded pixels but does not know this package. `BurstCloseUpRenderer` in the app connects them:
+
+1. Keep access to the catalog folder.
+2. Check the file's revision and the chosen source.
+3. Load developed RAW with `ZoomPreviewHandler.loadDevelopedRAWPreview`, or a preview with `FullSizePreviewLoader.shared.loadEmbeddedPreview`.
+4. Label the result as what it really is: developed RAW, sidecar JPG or embedded preview.
+5. Check cancellation and both identities again, then cut the crop.
+
+Several limits work at once: six thumbnails and two previews here, two operations in each extractor, one render at a time in the close-up renderer. When you study peak memory, count them together.
+
+## Rules to keep
+
+1. **One door.** App code uses the loader or the registry. Only diagnostics and tests name a vendor type.
+2. **State the base of every offset.** Sony offsets count from the start of the file, Nikon's inner offsets from the MakerNote's own TIFF header.
+3. **Check bounds before reading.** A RAW file is untrusted input.
+4. **Missing metadata is normal.** Return nil, and let diagnostics explain it.
+5. **Rotate once.** The package returns camera coordinates, the app makes them upright.
+
+## Try it
+
+Open **Diagnostics** for the MakerNote of one of your files and follow the trace beside section 9 or 10. Find the first offset, and say whether it is counted from the file or from an inner header. See [Sony MakerNote Parser]({{< relref "/docs/analysis/sonymakernoteparser.md" >}}).
+
 ## Source Map
 
 | Topic                                     | RawParserKit source                                                                  |
@@ -556,125 +625,7 @@ Use the existing extension points:
 | Decode admission control                  | [Sources/RawParserKit/DecodeConcurrencyLimiter.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/DecodeConcurrencyLimiter.swift)                                |
 | Parser diagnostics                        | [Sources/RawParserKit/RawParserDiagnostics.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/RawParserDiagnostics.swift)                                    |
 | Behavior and binary-fixture tests         | `Tests/RawParserKitTests/`                                                           |
-| RawCull metadata adapter and catalog scan | [RawCull/Model/RawImageLoading.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/RawImageLoading.swift), [RawCull/Actors/ScanFiles.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/ScanFiles.swift)              |
+| RawCull metadata adapter and catalog scan | [RawCull/Model/RawImageLoading.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/RawImageLoading.swift), [RawCull/Actors/ScanFiles.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/ScanFiles.swift)              |
 
-Continue from decoded images into
-[How PhotoAnalysisKit Is Constructed]({{< relref "/docs/reference/packages/photoanalysiskit.md" >}}), or return to the
-[package overview]({{< relref "/docs/reference/packages/_index.md" >}}).
+Continue from decoded images into [How PhotoAnalysisKit Is Constructed]({{< relref "/docs/reference/packages/photoanalysiskit.md" >}}), or return to the [package overview]({{< relref "/docs/reference/packages/_index.md" >}}).
 
-## Version 1.3.1: explicit RAW 9 development
-
-`RawImageLoader.thumbnail(for:maxPixelSize:useRAW9:)`, `thumbnailCGImage` and
-`previewImage(for:useRAW9:)` accept an opt-in boolean, defaulting to false.
-The in-flight image key includes that flag, so an embedded-preview request does
-not coalesce with a RAW 9 request. [Internal/RAWDecoder.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/Internal/RAWDecoder.swift) selects version9,
-then version9DNG when available, and returns nil when neither can develop the
-file; callers preserve their existing embedded/sidecar fallback.
-
-The renderer caps scale to the requested longest edge without upscaling and
-renders RGBA8 sRGB. `CIRAWFilter` applies source orientation. Its detached render
-checks cancellation before and after work; cancellation does not interrupt a
-framework call already executing. See [Tests/RawParserKitTests/RAWDecoderTests.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Tests/RawParserKitTests/RAWDecoderTests.swift).
-In RawCull, [Model/RawImageLoading.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/RawImageLoading.swift) adapts these APIs and retains catalog
-access. Embedded export deliberately uses [EmbeddedJPGExportLoader.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/EmbeddedJPGExportLoader.swift) rather
-than this display-oriented facade.
-
-## Version 1.3.2: generic macOS-backed RAW formats
-
-The delta from 1.3.1 adds `GenericRawFormat`, `GenericRawThumbnailExtractor`
-and `GenericEmbeddedPreviewExtractor`, registers the generic conformer and adds
-registry/preview tests. It does not replace the dedicated Sony, Nikon or DNG
-parsers explained above. The current manifest is
-[Package.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Package.swift).
-
-`GenericRawFormat` admits the explicit extension set in
-[GenericRawFormat.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/GenericRawFormat.swift).
-Metadata can fall back to EXIF SubjectArea, but no new vendor MakerNote parser
-is provided. Thumbnail work uses the existing cancellation-aware ImageIO bridge;
-preview work has a two-operation limiter and selects ImageIO-exposed JPEG
-candidates without a binary vendor fallback. Orientation is applied at the
-facade boundary after generic preview extraction.
-
-Read [RAW Formats and Exposure Inspection]({{< relref "/docs/analysis/raw-inspection.md" >}})
-for the full call sequence, pixel limits, extension list and display/export
-distinction. Current tests are
-[RawFormatRegistryTests.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Tests/RawParserKitTests/RawFormatRegistryTests.swift)
-and [GenericEmbeddedPreviewExtractorTests.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Tests/RawParserKitTests/GenericEmbeddedPreviewExtractorTests.swift).
-Adding an extension is not sufficient evidence for a camera-support promise;
-qualify a real file on the intended macOS decoder.
-
-## Current preload-save boundary is app-owned
-
-RawCull preload returns encoded JPEG data to its bounded worker, which releases
-the file's grid gate, awaits saving, then returns its slot. Each preload group
-bounds pending saves and retains its catalog grant through completion.
-Interactive saving is unchanged. RawParserKit's decode limiter, coalescing and
-public thumbnail APIs are independent of this host-side rule.
-
-## Version 1.3.3: bounded concurrent thumbnail execution
-
-The app now pins `26df4abc2178d5c07d08f3883d84d0648f5141d3` (1.3.3).
-`RawImageLoader.thumbnail` calls a private static `@concurrent decodeThumbnail`
-inside the existing six-slot limiter. Admission alone did not move synchronous
-ImageIO work onto the concurrent executor under the package isolation settings.
-The slot stays held until decode returns. Request coalescing, priority,
-cancellation checks, fallback order, orientation and public APIs are preserved;
-full-size preview loading is unchanged. Synchronous decode remains non-preemptive
-between cancellation checks.
-
-The [package evaluation](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Docs/ThumbnailExecutorEvaluation.md)
-records 105 passing tests in each Debug/Release package suite and ARW throughput
-experiments. Paired host-application empty-cache cohorts improved; warm disk cohorts
-showed no established benefit. Those are separate package-evaluation observations, not a
-fresh RawCull whole-catalog speed or UI smoothness measurement.
-
-## Close-up source delivery
-
-[PhotoEvidenceKit]({{< relref "/docs/reference/packages/photoevidencekit.md" >}}) does not make the parser
-depend on a UI package. RawCull implements `CloseUpRendering` and supplies decoded
-pixels to the evidence engine.
-
-### Follow The Actual Host Renderer
-
-`BurstCloseUpRenderer` in RawCull's
-`RawCull/Views/ComparisonGridView/BurstCloseUpsView.swift` is the adapter:
-
-1. Retain catalog access for the requested file.
-2. Check the file revision and render-source descriptor before decoding.
-3. For developed RAW, call `ZoomPreviewHandler.loadDevelopedRAWPreview`; for a
-   preview, call `FullSizePreviewLoader.shared.loadEmbeddedPreview`.
-4. Label the returned source as developed RAW/full-size JPEG, sidecar JPG preview,
-   or embedded preview as appropriate.
-5. Check cancellation and both identities again before rasterizing the crop.
-
-These are host pipelines, not new `RawImageLoader` public methods. A developed
-image may be labeled RAW 9 only when the decoder reports RAW 9 support. A sidecar
-preview's modification changes the preview render descriptor independently of
-the RAW file revision. The adapter does not silently replace unavailable preview
-pixels with a different source class.
-
-### Separate Decode Limits From Raster Limits
-
-The package's `DecodeConcurrencyLimiter` queues work and transfers a released slot
-to the next waiter. Cancellation while waiting removes that waiter; native work
-already running remains subject to cooperative cancellation behavior. In 1.3.3,
-thumbnail work runs on the concurrent executor under its existing bounded policy.
-
-RawCull's close-up renderer additionally serializes its own render tasks across
-actor suspension. PhotoEvidenceKit bounds returned crop/overview buffers, but it
-does not cap the memory needed to decode the full source. Audit thumbnail,
-full-preview and close-up concurrency together when assessing peak image memory.
-
-### Map AF Coordinates Once At The Host Boundary
-
-The host reads EXIF orientation once per file, in `RawParserKitImageLoader.fileMetadata`,
-and maps sensor-normalized AF positions through all eight orientation cases into
-canonical top-left, x-right, y-down coordinates. A missing orientation counts as 1.
-`FileItem.afFocusNormalized` is therefore upright everywhere in the app. Invalid or
-out-of-range points produce unavailable AF assistance.
-Do not pass sensor coordinates directly to a close-up whose pixels are already
-orientation-corrected, or apply orientation normalization a second time.
-
-A close-up source change invalidates displayed pixels; a file-revision change also
-invalidates saved source-bound regions and stale AF targets. This distinction
-allows preview/development toggles to preserve a photographer's manual region.

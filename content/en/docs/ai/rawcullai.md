@@ -3,44 +3,40 @@ weight = 80
 author = "Thomas Evensen"
 title = "RawCull AI models"
 date = "2026-09-26"
-lastmod = "2026-12-17"
+lastmod = "2026-12-30"
 tags = ["ai", "models", "hugging-face", "core-ai", "background-assets", "release"]
 categories = ["technical details"]
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Checked against 3.5.4 build 487 at 55f630d6: file hashes when a pack is replaced. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: model packs and the provenance catalog are unchanged; the installed-model probes and release test plans moved to RawCull-test."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499. Introduction and closing sections rewritten; the dated build recipe is kept. No model was converted or packed."
 +++
 
-# Download and prepare the three AI model packs
+**You will learn** how RawCull's three downloads are made: from the published weights, through conversion to Apple's format, to a signed-off archive. It is also a workbook: every command can be run.
 
-> **Recipe scope (16 October 2026):** Preserve the dated source/exporter pins
-> below when reproducing the original packs. The current RawCull lockfile uses
-> PhotoAIKit 3.1.0 (`26647c62d9933968d92bd00b162290cdd7c78fee`) and coreai-models
-> 1.0.0 (`5de95c6cd29e5e390fb36d87e13b2396668f7974`). An older recipe pin is
-> not the current app dependency. Compare exporter options and model provenance
-> before building new candidates. This documentation review did not run model
-> conversion, download packs or qualify their output.
+You don't need this page to *use* the models. The app downloads them for you. Read it when you want to rebuild a pack, or to understand why the app refuses a file that differs by one byte.
 
-This is a terminal workbook for rebuilding RawCull's **DataComp CLIP**, **Meta
-SAM 3**, and **Qwen3-VL-2B-Instruct** model packs from source and finishing with
-three Apple Managed Background Assets `.aar` files. It was assembled on
-September 26, 2026 from the local PhotoAIKit exporters, the RawCull release
-runbook, and the existing layout in `/Users/thomas/ModelAssets/Release`.
+```mermaid
+flowchart LR
+    A["Published weights<br/>at a fixed revision"] --> B["Convert to Core AI"]
+    B --> C["Add licences and origin"]
+    C --> D["Pack as .aar"]
+    D --> E["Hash and check"]
+    E --> F["New hashes in the app"]
+```
 
-Run each numbered block in **zsh** and inspect the indicated output before the
-next block. The workbook builds in a fresh directory below
-`/Users/thomas/ModelAssets`; it does not overwrite the three existing
-`Release/Output/*.aar` files. Conversion is CPU and memory intensive and the
-source downloads are several gigabytes. Keep ample free space for source
-weights, intermediate models, three converted bundles, and three archives.
+**Read these files beside it:** [RawCullAIModelDownloadCatalog.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/ModelManagement/RawCullAIModelDownloadCatalog.swift), [RawCullAIModelFileHashes.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/ModelManagement/RawCullAIModelFileHashes.swift), [VerifyModelProvenance.py](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/Scripts/VerifyModelProvenance.py), [export_clip.py](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Tools/export_clip.py), [export_sam3.py](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Tools/export_sam3.py).
 
-These commands produce **local release candidates**, not App Store approval.
-After packaging, compare the new hashes with the application catalog and follow
-the [publishing runbook](https://github.com/rsyncOSX/RawCull/blob/4a09c93d4ab9806c5a00d0b928c16158c82cb8d7/Docs/newmodels.md)
-to update RawCull, upload the packs, and test a signed TestFlight build. A fresh conversion may produce different archive
-bytes even when the same source model was used.
+> **About the versions here.** The recipe was put together on September 26, 2026, and its pins are kept, because they belong to those packs. The app itself now uses PhotoAIKit 3.1.0 and coreai-models 1.0.0. The commands were read again for this review, but **not run**: no model was converted, packed or tested. Check the exporters' options before you make new packs.
+
+Three ideas run through the workbook:
+
+1. **Freeze the source.** A model name can point to new files tomorrow. A revision can't.
+2. **Record what was *used*,** not what you meant to use. Hash the files.
+3. **Never edit a finished pack.** Make a new one, with a new hash.
+
+Run each block in **zsh**, and read the output before the next. Everything is built in a fresh directory. Leave room for the weights, the converted models and the archives. The result is a *candidate*: after it come the [publishing runbook](https://github.com/rsyncOSX/RawCull/blob/4a09c93d4ab9806c5a00d0b928c16158c82cb8d7/Docs/newmodels.md) and a test through TestFlight.
 
 ## 0. What will be produced
 
@@ -646,8 +642,8 @@ candidate. The files are at:
    tests, and release preflight **after** updating its manifest template,
    Swift catalog, and checked-in provenance to the new archive values. Never
    leave the old archive SHA-256 in the app catalog for new `.aar` files.
-   Since build 487 also update the hash of each file in
-   `RawCullAIModelFileHashes.swift`. Build 487 and later remove a downloaded pack whose
+   Also update the hash of each file in
+   `RawCullAIModelFileHashes.swift`. RawCull removes a downloaded pack whose
    files do not match, so **a new pack needs a new app build**, and builds with the old
    hashes cannot install it.
 4. If uploading, use the existing `rawcull-clip-datacomp`, `rawcull-sam3`, and
@@ -676,43 +672,30 @@ The source commands and pack layout come from [PhotoAIKit's export tools](https:
 and the RawCull release runbook linked above. Verify the exact checkout used
 for a release: repository `main` branches and tool versions can change.
 
-## October 13: verify an installed candidate before interpreting success
+## 14. Five gates, not one
 
-The conversion workbook above preserves its September build procedure. The
-October application snapshot was the `version-3.3.0` working tree with PhotoAIKit
-`7f9adfcd69661c6bae4a640c16a4056dfc7393df` and Core AI models
-`1953c4f90ba0214c1abc7bebcb9be5107e329a46`. Recheck exporter command-line options
-at the revisions actually used for a new conversion; application dependency
-pins do not silently update an already exported model or its provenance.
+It is tempting to say "it works" when the archive is made. But there are five separate questions:
 
-There are independent gates:
+| Gate | Question |
+| --- | --- |
+| 1. Archive | Are the files, sizes and hashes right, and are the licences there? |
+| 2. Loading | Does RawCull find and accept the model? |
+| 3. Running | Does it give usable numbers, masks or text? |
+| 4. Form | Do the answers follow the rules for IDs, scores and lengths? |
+| 5. Eyes | Are the answers *right*, when you look at the photos? |
 
-1. Archive integrity: recorded bytes, SHA-256, selected files and notices.
-2. Installation/provider admission: required assets, metadata and modality.
-3. Inference: finite vectors, usable masks, or nonempty generated responses.
-4. Contract acceptance: IDs, enums, evidence ownership and response limits.
-5. Visual qualification: annotations, source comparisons and useful judgments.
+Passing one says nothing about the next. The puffin test in [AI models in RawCull]({{< relref "/docs/ai/aiinrawcull.md" >}}#three-traps) passed the first four and failed the fifth in some photos.
 
-A successful archive or model load does not imply the later gates passed.
-The app's catalog hash describes a specific release archive, not every future
-conversion of the same upstream weights.
+Tests with real models are in the repository [RawCull-test](https://github.com/rsyncOSX/RawCull-test), for example `make combinedinputstest`, `make combinedselectiontest` and `make qwentest`. RawCull's own tests don't need any model.
 
-For build 472, use `make combinedinputstest` for installed-model input contracts or `make combinedselectiontest` for the six-file selection probe. Since build 481 both targets, and `make combinedreviewtest`, run in the separate [RawCull-test](https://github.com/rsyncOSX/RawCull-test/tree/66b104c7a911989742f242f6573d5d9890c5b659) repository. The October tab runner was retired with AI Analysis. Keep request images and model responses private when collecting photographic evidence. Verify Apple-hosted installation separately on a TestFlight or App Store build. [Makefile](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/Makefile)
+[Full Review, step by step]({{< relref "/docs/ai/full-review.md" >}}) shows how an installed model is used.
 
-## Relationship to the current application
+## Rules to keep
 
-This is a pinned model-preparation recipe. Its exporter revisions, source-weight
-snapshots and historical tool versions are retained deliberately; the October 22
-application review did not rebuild or publish model packs. Do not substitute a
-new source revision into the commands merely because the app version changed.
-Current download/installation UI ownership is described in
-[AI Runtime]({{< relref "/docs/ai/airuntime.md" >}}), and evaluation entry points in
-the RawCull [test plans](https://github.com/rsyncOSX/RawCull/tree/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7) (`RawCull.xctestplan`, `ReleaseObjects.xctestplan`, `ReleaseSharpness.xctestplan`) up to build 480; since build 481 the release and model tests are in [RawCull-test](https://github.com/rsyncOSX/RawCull-test/tree/66b104c7a911989742f242f6573d5d9890c5b659) and RawCull keeps `RawCull`, `Smoke` and `Performance`. Earlier links to
-`RawCull/Docs/newmodels.md` open historical commits because that report has been
-removed from the current application tree.
-
-To trace an installed bundle from its resolved directory into a provider and an
-inference request, see [Full Review execution]({{< relref "/docs/ai/full-review.md" >}}).
+- Fixed revisions, and hashes of what was really read.
+- New files need new hashes in the app, and so a new build.
+- The licence goes inside the pack.
+- A pack that loads is not a pack that works.
 
 ---
 

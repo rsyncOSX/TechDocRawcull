@@ -4,227 +4,147 @@ weight = 40
 title = "Close Up"
 linkTitle = "Close Up"
 description = "Compare detail across frames using manual regions, pinned references, recorded autofocus points and detected crops."
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: what the card shows of the soft-frame check. Before that: Checked against 3.5.4 build 491 at 074359db: evidence of a checked burst. Before that: Checked against 3.5.4 build 487 at 55f630d6: the side of a single eye. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: card wording for outline scores. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst badge and ranking-score labels. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: eye-state cache tied to the face detector revision; the rest as reviewed at 2c0c483b."
-lastmod = "2026-12-19"
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
+lastmod = "2026-12-30"
 +++
 
-Close Up is the inspection panel in the burst and Single Images workspace.
-Use it to compare the same part of a subject across frames before choosing
-a keeper. The manual cards give you control over the region and pixel source.
-A strip above them shows automatic detections for the frames you compare.
+**You will learn** how to compare the same detail in several frames, what the values on each card mean, and how the panel avoids misleading you.
 
-## Compare two or more frames
+**Read these files in order:** [BurstCloseUpsView.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/ComparisonGridView/BurstCloseUpsView.swift), [BurstCloseUpEvidence.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/ComparisonGridView/BurstCloseUpEvidence.swift), [BurstEvidenceComparability.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/BurstAnalysis/BurstEvidenceComparability.swift), [BurstDetectedFacesView.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/ComparisonGridView/BurstDetectedFacesView.swift). The cards come from the package [PhotoEvidenceKit]({{< relref "/docs/reference/packages/photoevidencekit.md" >}}).
 
-1. Click a filmstrip frame to make it current. Command-click to toggle other
-   frames into the comparison. Shift-click selects a displayed range, and
-   Command-Shift-click adds a range to the selection. The inclusion checkboxes
-   change comparison membership without activating another frame.
-2. Open **Close-ups** in the workspace toolbar. With no explicit selection,
-   the panel inspects the current frame.
-3. Click the overview in each card to choose the region to inspect. Set the
-   crop extent with **Region size**. Drag the crop or focus it and use the
-   arrow keys to pan. Use **Zoom** to inspect the result more closely.
-4. Click **Pin reference** on a strong frame. It stays visible while you
-   change the comparison selection in that inspection session. Use
-   **Replace reference** to switch baselines or **Unpin reference** to clear
-   it. **Show image** activates the frame and opens the zoom overlay with
-   group navigation and the current source.
+## Compare two frames
 
-Double-click a thumbnail on a burst card to open the workspace at that frame.
-When comparing at most one frame, workspace navigation makes Close Up follow
-the active frame. An explicit multi-frame comparison keeps its membership.
+1. Open a burst. **⌘-click** two frames in the filmstrip. **⇧-click** selects a range.
+2. Click **Close-ups**. A panel floats over the right side of the photo, with one card for each frame.
+3. Click the bird's eye in the small overview on each card. The crop above shows that place.
+4. Turn on **Link**. Now all crops move and zoom together, each around its own eye.
+5. Rate the winner.
 
-A new group starts a new inspection session. Manual regions are saved for
-their source revisions, so revisiting a frame can restore its region.
-**Reset region** resets that frame's chosen area. **Reset view** and
-**Reset views** reset inspection pan and zoom.
+With no selection, the panel follows the frame you are looking at.
 
-## Read the burst evidence on each card
+**Example.** The kingfisher sits still in 0418, and has turned in 0419. The eye is in different places. Without your own region per frame, the crops would show an eye in one and a branch in the other. RawCull does *not* follow the subject from frame to frame. You choose, and **Link** keeps the distance from there.
 
-In a burst, each card shows the measurements behind the burst
-recommendation under the file name. Single Images shows none, because there
-is no burst to compare against. Nothing on the card changes a rating or the
-ranking.
+### Keep one as a reference
 
-- **Badge** beside *Current*: **★ Recommended** with **Clearly sharpest**,
-  **Medium confidence** or **Low confidence** (a clear leader that did not
-  measure sharpest reads **Clear lead**), **Ranked second**, **Your pick** after a manual winner override (the frame the
-  ranking put first then reads **Ranked first**), or **Other burst** for a
-  pinned reference from another burst.
-- **Sharpness**: the frame's focus ratio as a percentage of the sharpest frame
-  in this burst. *AF area* means it was measured around the recorded AF point;
-  *subject area* means there was no AF point, so the main subject was measured,
-  or the frame centre if no subject was found.
-- **Burst-relative**: where the frame sits between the softest (0 %) and
-  sharpest (100 %) scored frames, with its sharpness rank, for example
-  `#1 of 3`. When fewer than two frames are scored, or the scores are too
-  close to spread, the row says so instead.
-- **Ranking score**: the weighted burst score, its place in the ranked order
-  and the lead over the runner-up (`#1 · +9 pts`) or the gap to the leader
-  (`#2 · −9 pts`).
-- **AF point**: *Recorded · scored around it* or *Not recorded*. A recorded
-  point says where the camera focused. Whether it sits on the subject is not
-  checked.
-- **Provenance**: the source, size and algorithm version the scores came from,
-  for example *Scored on Embedded preview · 1024 px · sharpness v8*. When the
-  card shows a different render than the one scored, it says so: *Scored on
-  embedded preview; shown as developed RAW*.
+Choose **Pin reference** in a card's menu, and that frame stays while you go through the others. Compare each new one with the *same* photo. Memory is a poor judge of sharpness.
 
-In a burst that was [checked for soft frames]({{< relref "/docs/bursts/checks.md" >}}#check-a-burst-for-soft-frames) the
-sharpness row says *outline* (the head score decides only the frame's label and is not shown on the card), the AF point row says *Recorded · not used*, and the provenance reads
-*Scored on Full-size embedded preview · subject outline v1*. These values do not depend on the scoring
-settings, so changing those never shows them as *Out of date*. A pinned reference from a burst ranked
-the other way is withheld as a frame from outside the burst; the cards of the burst keep their values.
+The menu also has **Show image**, which opens the frame large, and **Reset view**. A new burst starts with a clean panel. The regions you chose are remembered, tied to the file's version.
 
-Hover over a row for the measured region, the source and the full reason
-behind a missing value. None of the values is measured on the card's manual
-region. A sharp crop and a high score can disagree, so check the crop itself.
+## Fit or pixels
 
-### Why
-
-The recommended and second-best cards add a short **Why**:
-
-- the lead, for example *Sharpest frame; ranking score 9 points ahead of
-  DSC07119.ARW*, or the frame that measures sharper when the leader is not the
-  sharpest;
-- one caution with the burst confidence, for example *Review recommended: top
-  two are close*;
-- the limit: *Sharpness is measured around the AF point, not on this Close-up
-  region*, or *inside the subject's outline* in a checked burst.
-
-The second-best card gives a one-line contrast instead of a lead. After a
-manual winner override, your pick says which frame the ranking put first and
-by how much. Other cards have no Why.
-
-### When values are not shown
-
-| Row shows | Meaning |
-| --- | --- |
-| *Measuring…* | Sharpness scoring or burst ranking is running |
-| *Out of date* | The scores were made with different scoring settings (source, size, algorithm or input pipeline) than the current ones. Rescore to refresh them |
-| *Not scored* | This frame has no sharpness score. Its ranking score is still shown, ranked on the other evidence |
-| *Burst not analysed* | The frame is not in an analysed burst |
-| *Not comparable* | The value cannot be compared with the other cards shown. The card states the reason under **Why** |
-
-Values are withheld as *Not comparable* when the selected frames come from
-different bursts, when a pinned reference comes from another burst (only the
-reference's values are withheld), or when the frames were scored with
-different settings. Every sharpness value is relative to its own burst's
-sharpest frame, so none of them compares across bursts.
-
-## Choose a scale and pixel source
-
-- **Fit region** fits each chosen area inside its card. Use it to compare
-  framing, expression or the placement of detail.
-- **Source pixels** uses one source pixel per physical display pixel at 1×, including on Retina displays.
-  Check the source label and dimensions under the crop when judging fine
-  detail across frames.
-- **JPG** uses the preview path. The source label identifies which preview
-  supplied the pixels, such as a sidecar JPG or an embedded preview.
-- **RAW** uses a developed RAW render, with RAW 9 where supported and the
-  system decoder otherwise. The picker displays **RAW 9** when all
-  relevant frames support it. This picker controls the main stage and
-  manual cards together. The automatic strip uses the embedded preview.
-  If the main stage cannot show a JPG preview, **Try RAW** switches sources.
-
-Turn on **Link pan/zoom** to move and zoom the cards together around their
-independent regions. First place each region on the part you want to compare.
-If a bird shifts between frames, center each region on its head before
-linking the views.
-
-## Inspect the recorded autofocus point
-
-**Use AF point** uses the recorded autofocus location where supported.
-RawCull converts the camera's sensor coordinates to the upright image once,
-while scanning the catalog. Every screen then uses the same point. The setting is
-shared with the main stage. The recorded point tells you where the camera
-reported focusing. Check the crop itself for sharpness. If the point is
-unavailable or on a different part of the subject, select a manual region
-in the overview.
-
-## Read the automatic detection strip
-
-**Detected faces and animal landmarks** uses the upright embedded preview of
-each compared frame, capped at 1,600 pixels on its longest side. With no explicit
-selection that is the current frame. With several frames the strip scrolls and
-**Jump to image** moves to one of them. It pauses during similarity indexing and
-resumes afterwards. Detection and manual comparison use separate regions.
-
-| Tile | What you see | How to use it |
+| Choice | Shows | Use it for |
 | --- | --- | --- |
-| Human face | A face crop, an eye badge (**Eyes open**, **Eyes closed** or **Eyes unclear**) and, when available, a local preview detail value | Compare similar captures of the same face at comparable preview scales, and check the badge for blinks. |
-| Animal head | A crop around usable head landmarks | Check head framing and visible detail. |
-| Animal eye | A tighter crop around each usable eye landmark | Inspect the visible eye and use a manual RAW crop when more source detail is needed. |
+| **Fit** | The whole region in the card | Pose, expression, framing |
+| **Pixels** | One photo pixel on one screen pixel | Sharpness |
 
-RawCull calls PhotoAnalysisKit's animal body pose adapter. A head crop
-needs enough landmarks to establish a crop size. Eyes below the confidence
-threshold are omitted, so a profile may show a single eye, and a head may
-appear without eye tiles. Apple documents cat and dog support. Coverage
-for birds, deer and other wildlife needs validation. Use the manual
-overview for distant subjects, occlusions or missed detections.
-[Apple Vision animal pose](https://developer.apple.com/videos/play/wwdc2023/10045/)
+*Pixels* counts real pixels on a Retina display too. If a photo pixel covered four screen pixels, everything would look softer than it is.
 
-Animal tiles are for visual inspection. The human tile's detail value
-measures local luminance gradients and is separate from ratings and burst
-ranking. If the strip reports that detection is unavailable, use **Retry**.
-A manual card with a render failure offers **Retry image**.
+The source is chosen in **Display → Close-up Source**: JPG or RAW. The camera sharpens its JPG, and RAW shows less, but more honest detail. The line under the crop tells which you see and its size. Never compare a JPG in one card with a RAW in another.
 
-The automatic strip awaits PhotoAnalysisKit’s face and animal requests. Those requests use the same serial Vision queue as sharpness and feature-print indexing. RawCull also bounds work in the detected-evidence loader with `BurstEvidenceWorkLimiter`, which hands a finished slot straight to the next waiter. Face results are cached on disk for 30 days. Animal regions are cached in memory for 64 previews. A manual crop uses PhotoEvidenceKit’s renderer and can be inspected independently of detection. [BurstDetectedFacesView](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ComparisonGridView/BurstDetectedFacesView.swift)
+If there is no JPG preview, the photo area offers **Try RAW**.
+
+## The values on a card
+
+Under the name is one line: `100% · #1 of 2`. This frame is as sharp as the burst's sharpest, and number 1 of 2. Open **Scoring** for more:
+
+| Row | Meaning |
+| --- | --- |
+| **Sharpness** | Share of the burst's sharpest frame, and where it was measured |
+| **Burst-relative** | Position between the softest (0 %) and the sharpest (100 %) |
+| **Ranking score** | The total from the [ranking formula]({{< relref "/docs/bursts/grouping.md" >}}#ranking-formula), and the lead |
+| **AF point** | Whether the camera recorded one |
+| **Why** | The reason for the suggestion, and one warning |
+
+**None of this is measured in your crop.** Sharpness was measured around the focus point, or inside the animal's outline in a [checked burst]({{< relref "/docs/bursts/checks.md" >}}). If the crop looks soft while the number is high, trust the crop: perhaps the camera focused on the wing.
+
+**AF point: Recorded** says that the camera focused *somewhere*. It doesn't say that it hit.
+
+### When there is no value
+
+| Shown | Meaning |
+| --- | --- |
+| *Measuring…* | Work is in progress |
+| *Out of date* | Scored with other settings than now |
+| *Not scored* | No sharpness for this frame |
+| *Burst not analysed* | No ranking for this frame |
+| *Not comparable* | The value exists, but may not be compared with the others here |
+
+The last one is the most interesting. `BurstEvidenceComparability` hides values when the frames come from different bursts or were scored in different ways.
+
+**Example.** You have a reference from burst 2 with sharpness 100 %, and look at a frame from burst 5 with 80 %. Is the reference sharper? Nobody knows. 100 % means "the best of burst 2". Two numbers side by side invite a comparison, so the panel shows no number rather than a misleading one.
+
+## The way of a crop
+
+1. The card asks for a crop: file, region, source.
+2. `BurstCloseUpRenderer` waits for its turn. [Only one is made at a time]({{< relref "/docs/speed/concurrency.md" >}}#an-actor-that-must-take-one-at-a-time).
+3. It notes the file's version, decodes the photo, cuts out the crop, and checks the version *again*. If the file was replaced meanwhile, the result is thrown away.
+4. The crop is drawn into its own small bitmap.
+5. The card checks that this is still the crop it wants.
+
+Step 4 has a trap. `cropping(to:)` gives an image that still *refers to* the whole photo. A 300-pixel crop would keep 200 MB in memory. Drawing it again lets go of the large one.
+
+## Faces and animals
+
+If RawCull finds a face or an animal's head in the compared frames, crops appear above the cards. With one frame, the section stays hidden until something is found, so the panel doesn't jump.
+
+| Crop | Use |
+| --- | --- |
+| A human face, with an eye badge | Look for blinks |
+| An animal's head | Pose and visibility |
+| An animal's eye | A quick look; choose RAW and *Pixels* in a card to judge |
+
+They come from the embedded preview at up to 1,600 px. The animal detector is Apple's, made for cats and dogs. For birds and deer it may find nothing. That says nothing about your photo.
 
 ### Eye state on human faces
 
-Since 3.5.4 build 481 each human face crop carries an eye badge. It loads after
-the crops appear, so it first reads **Eyes…**. A green **Eyes open**, a red
-**Eyes closed** or a grey **Eyes unclear** follows. Hover the badge to see how
-each eye was measured. If eye state could not be loaded, the badge is hidden.
+The badge says **Eyes open**, **Eyes closed** or **Eyes unclear**. There are two methods.
 
-RawCull measures each face in two ways:
+**The shape of the eye.** Vision gives the outline of each eye:
 
-1. **Eye contours.** Vision's face landmarks give a contour per eye. The
-   aperture is the eyelid opening divided by the eye width, so it does not
-   depend on head roll or face size. Below 0.13 the eye is closed; at 0.17 or
-   above it is open; in between it is unclear. An eye narrower than 8 preview
-   pixels, or a head turned more than 0.6 radians, is unclear rather than
-   guessed. These thresholds (version 2) were calibrated on 150 labelled eyes
-   in 62 ARW files.
-2. **Qwen, when installed.** RawCull sends a square crop around the eye line of
-   the face to Qwen3-VL and asks for one word, open or closed. A clear answer
-   decides the face; anything else falls back to the contours. Qwen takes
-   about 0.8 s per face. On 75 labelled faces it caught 10 of 19 closed faces
-   and called no open face closed, against 9 and 1 for the contours alone.
+```text
+opening = height between the eyelids / width of the eye
+```
 
-A face counts as closed when either eye is closed, so a wink or half blink is a
-reject. Otherwise it is open when either eye is open, since a turned face may
-show only one eye. Since build 487 a single eye is labelled by the side of the face it
-is in; before, it was always labelled as the left eye of the pair.
+| Opening | Result |
+| --- | --- |
+| Below 0.13 | Closed |
+| 0.17 or more | Open |
+| Between, or the eye is under 8 pixels wide, or the head is turned far | Unclear |
 
-Qwen is asked only when **Settings › AI › Check eyes with Qwen** is on (the
-default), the model is installed and validated, and no Review, burst AI
-assessment or MCP assessment holds the [shared lease]({{< relref "/docs/ai/airuntime.md" >}}#shared-inference-the-lease-and-the-generation-gate).
-Eye states are cached on disk in `Caches/RawCull/EyeState`, next to the face
-evidence, and pruned after 30 days. A cache record is tied to the file, the
-thresholds, the Vision landmarks revision, the macOS version and the model, so
-switching Qwen on or off measures again. A record made by an older face
-detector revision is never used, also not by the cache-only lookups of People
-Ranking. A badge loaded while Qwen was paused
-or failed uses the contours alone and is not cached, so a later load asks Qwen. [EyeState sources](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/EyeState)
+It is a ratio, so it works for near and distant faces, and for a tilted head.
 
-## Example workflow for a wildlife burst
+**Ask a model.** If Qwen is installed and *Check eyes with Qwen* is on, it gets a crop of the eyes and answers *open* or *closed*. A clear answer decides. Otherwise the shape does.
 
-Start with the best-looking pose and pin it. Select two nearby frames.
-Use any animal tiles as a quick check, then choose each subject's eye or
-head in the manual overviews. Switch to **RAW** and **Source pixels** to
-judge fine detail from the developed render. Link pan and zoom after
-aligning the regions. Use the workspace's rating controls to record
-your decision.
+A face counts as closed when *either* eye is closed: a wink is not what you want either.
 
-For implementation details, see [PhotoEvidenceKit]({{< relref "/docs/reference/packages/photoevidencekit.md" >}}),
-[PhotoAnalysisKit]({{< relref "/docs/reference/packages/photoanalysiskit.md" >}}), and
-[burst review]({{< relref "/docs/bursts/grouping.md" >}}).
+How good is it? On 75 marked faces, 19 of them with closed eyes:
+
+| | Closed found | Open wrongly called closed |
+| --- | ---: | ---: |
+| Shape only | 9 of 19 | 1 |
+| With Qwen | 10 of 19 | 0 |
+
+So about half of the closed eyes are **missed**. The badge is right when it warns, but its silence is no guarantee.
+
+Results are kept for 30 days. If Qwen was busy, the answer from the shape is shown but not stored, so that Qwen is asked next time.
+
+## Rules to keep
+
+- Say what a value was measured *on*.
+- Hide a value that can't be compared.
+- Never compare different sources.
+- Copy a crop; don't keep the whole photo.
+- Check the file's version before and after.
+
+## Try it
+
+Select one frame from this burst, and use one from another burst as reference. Which rows are hidden, and on which card? Look up the rule in `BurstEvidenceComparability`.
+
+**Tests:** [BurstCloseUpTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/BurstCloseUpTests.swift), [BurstEvidenceComparabilityTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/BurstEvidenceComparabilityTests.swift), [BurstRecommendationExplanationTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/BurstRecommendationExplanationTests.swift), [EyeStateTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/EyeStateTests.swift), [FaceEvidenceCacheTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/FaceEvidenceCacheTests.swift).
 
 ---
 

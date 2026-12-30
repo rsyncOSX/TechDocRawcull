@@ -4,57 +4,32 @@ author = "Thomas Evensen"
 title = "How PhotoAnalysisKit Is Constructed"
 linkTitle = "PhotoAnalysisKit Architecture"
 date = "2026-08-21"
-lastmod = "2026-12-13"
+lastmod = "2026-12-30"
 description = "A detailed guide to PhotoAnalysisKit's image-analysis boundary, sharpness pipeline, focus evidence, masks, calibration, batching, feature prints, resources, and concurrency."
 tags = ["image-analysis", "sharpness", "focus-mask", "vision", "swift-package", "architecture"]
 categories = ["technical details"]
 mermaid = true
 weight = 20
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: 1.4.3 only adds the catalog evaluation tool; the AF comparison moved to RawCull-test. The 1.4.1 walkthrough was not reread."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
 
 # How PhotoAnalysisKit Is Constructed
 
-> **Pinned revision:** RawCull 3.5.5 resolves PhotoAnalysisKit `1.4.3` at
-> `88c7fa67348607063d47d588b922b056195dc542`, and the links below point there.
-> What 1.4.2 and 1.4.3 changed is summarized under
-> [What the 1.4 line changed](#what-the-14-line-changed).
+**You will learn** how a decoded image becomes numbers that can be explained: sharpness, subject, focus evidence and a mask.
 
-PhotoAnalysisKit is the reusable measurement layer extracted from RawCull. It
-turns a decoded `CGImage` plus neutral capture metadata into sharpness,
-saliency, focus evidence, and an optional focus-mask image. It can also create
-opaque Apple Vision feature prints.
+**Read these files in order:** [PhotoAnalysisInput.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/88c7fa67348607063d47d588b922b056195dc542/Sources/PhotoAnalysisKit/PhotoAnalysisInput.swift), [PhotoAnalyzer.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/88c7fa67348607063d47d588b922b056195dc542/Sources/PhotoAnalysisKit/PhotoAnalyzer.swift), [FocusMaskEngine+Scoring.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/88c7fa67348607063d47d588b922b056195dc542/Sources/PhotoAnalysisKit/FocusMaskEngine+Scoring.swift), [PhotoAnalysisBatch.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/88c7fa67348607063d47d588b922b056195dc542/Sources/PhotoAnalysisKit/PhotoAnalysisBatch.swift), [VisionRequestGate.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/88c7fa67348607063d47d588b922b056195dc542/Sources/PhotoAnalysisKit/VisionRequestGate.swift). Then the app side: [RawCullPhotoAnalysisAdapter.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/FocusandSharpness/RawCullPhotoAnalysisAdapter.swift).
 
-The package measures a photo; it does not decide whether to keep it. That
-distinction prevents image-processing code from becoming coupled to RawCull's
-files, settings, views, caches, or culling policy.
+This page describes version `1.4.3`, commit `88c7fa67348607063d47d588b922b056195dc542`, which RawCull 3.5.6 build 499 uses.
 
-## What the 1.4 line changed
+PhotoAnalysisKit measures a photo. It does not decide whether to keep it.
 
-Version 1.4.0 moved blocking saliency, classification, face, animal and
-feature-print requests onto the shared Vision gate. Version 1.4.1 shares one lazily
-initialized Core Image context across focus engine instances. Treat queue admission
-and render reuse separately when investigating latency. The real-catalog comparison
-in the performance guide evaluated the gate change.
+**The problem.** *How sharp is the bird?* depends on the pixels and the settings. *Which frame should I keep?* depends on the photographer. If one function answered both, changing a view could change a measurement. The package therefore takes an image and a few numbers, and returns evidence.
 
-Version 1.4.2 (algorithm 8, descriptor schema 3) adds `SharpnessBreakdown.focusRatio`,
-`1 − E(2s)/E(s)` over the AF neighborhood, else the saliency region, else the inset
-frame. Exposure and contrast cancel and defocus lowers it; compare it within one
-burst only. It also adds `FocusEvidence.afRobustScore` (the median of nine
-overlapping AF-center patches), an opt-in `noiseCompensation = .measured` with
-`measuredNoiseSigma` (the default stays `.exifISO`), and removes the robust-tail
-density factor, which never applied. RawCull 3.5.2 ranks by the focus ratio. See
-[Detailed Sharpness Scoring]({{< relref "/docs/analysis/detailsharpnessscoring.md" >}}#10-the-focus-ratio-rawculls-ranking-key)
-and [SharpnessInvarianceTests](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/88c7fa67348607063d47d588b922b056195dc542/Tests/PhotoAnalysisKitTests/SharpnessInvarianceTests.swift).
-[VisionRequestGate](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/88c7fa67348607063d47d588b922b056195dc542/Sources/PhotoAnalysisKit/VisionRequestGate.swift) · [FocusMaskEngine](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/88c7fa67348607063d47d588b922b056195dc542/Sources/PhotoAnalysisKit/FocusMaskEngine.swift) · [Performance measurements]({{< relref "/docs/speed/performance.md" >}})
-
-Earlier 1.3.x releases changed the numbers themselves. Scalar algorithm 7 and the
-fixed mask threshold are described in [Detailed Sharpness Scoring]({{< relref "/docs/analysis/detailsharpnessscoring.md" >}}#what-changed-since-algorithm-4)
-and [Detailed Focus Mask Computation]({{< relref "/docs/analysis/detailsfocusmask.md" >}}).
+This page is about how the package is built. The formulas are explained step by step in [Detailed Sharpness Scoring]({{< relref "/docs/analysis/detailsharpnessscoring.md" >}}) and [Detailed Focus Mask Computation]({{< relref "/docs/analysis/detailsfocusmask.md" >}}).
 
 ## 1. Begin With The Package Boundary
 
@@ -253,8 +228,9 @@ The engine samples:
 - smaller AF-center and AF-neighborhood regions;
 - ranked local patches within subject or AF regions.
 
-`robustTailScore` sorts the sample values, measures the p90-p97 energy band
-relative to a p20 noise floor, and penalizes a band that is too sparse.
+`robustTailScore` finds the p20, p90 and p97 values and returns the mean of the
+p90-p97 band above the p20 noise floor. The brightest 3 % are left out, so a few hot
+pixels cannot make a soft photo look sharp.
 `microContrast` computes the standard deviation of finite edge samples.
 
 The normal blend combines full-frame and subject evidence. When both AF and
@@ -271,6 +247,26 @@ The final value may be adjusted for:
 
 `SharpnessBreakdown` preserves the component scores and selected evidence so a
 host can explain the result instead of presenting a single unexplained number.
+
+### The number RawCull ranks by
+
+`SharpnessBreakdown` holds several numbers. RawCull ranks frames by one of them, `focusRatio`:
+
+```text
+focusRatio = 1 − E(2s) / E(s)
+```
+
+`E(s)` is the edge energy at a small blur and `E(2s)` at twice that blur. Fine detail disappears when you blur more, so a sharp frame loses much energy and gets a high ratio. A soft frame had little fine detail to lose.
+
+**Example.** The same bird, with invented energies:
+
+| Frame | E(s) | E(2s) | focusRatio |
+| --- | ---: | ---: | ---: |
+| 0419, sharp | 0.020 | 0.008 | 1 − 0.40 = **0.60** |
+| 0419 with twice the contrast | 0.040 | 0.016 | 1 − 0.40 = **0.60** |
+| 0420, soft | 0.010 | 0.007 | 1 − 0.70 = **0.30** |
+
+Contrast cancels because it scales both energies. `finalScore` has no such protection and would rise in the second row. The subject still matters: feathers and smooth skin have different ratios at the same focus. Compare the ratio only within one burst. [SharpnessInvarianceTests](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/88c7fa67348607063d47d588b922b056195dc542/Tests/PhotoAnalysisKitTests/SharpnessInvarianceTests.swift) protect this property.
 
 ### 5.5 Distinguish Failure Shapes
 
@@ -346,10 +342,10 @@ records:
 - ISO-scaling policy version;
 - aperture-hint policy version;
 - every host-configurable value that affects non-mask scoring;
-- the fallback ISO and aperture hint (schema 2);
+- the fallback ISO and aperture hint, and how noise is compensated;
 - the stable scoring energy multiplier.
 
-The current values are schema 2, algorithm 7, ISO policy 1 and aperture policy 1.
+The current values are schema 3, algorithm 8, ISO policy 1 and aperture policy 1.
 The descriptor deliberately excludes actual capture ISO and aperture, mask-only
 presentation settings, decoded dimensions, source choice, and source-file
 identity. A host must account for changes in those inputs and decode policy when
@@ -437,7 +433,7 @@ optional deployment file.
 
 ## 12. Concurrency And Cancellation
 
-The package uses four complementary techniques:
+The package uses five techniques together:
 
 - **Immutable facade and engine:** callers pass input and configuration
   snapshots; no app state is retained.
@@ -538,6 +534,38 @@ Use the existing boundary as a checklist:
 If the proposed API needs `FileItem`, SwiftUI, a cache directory, or a rating,
 that concern belongs in RawCull's adapter or policy layer.
 
+## 16. How To Read The Results
+
+| Outcome of a batch | Meaning | What the host does |
+| --- | --- | --- |
+| Empty input | An empty array, and it is a success | Finish |
+| A result with `analysis == nil` | That image could not be loaded or analysed | Keep it as *failed*. Do not store a zero |
+| The whole result is `nil` | The parent task was cancelled | Publish nothing |
+| A progress callback | The next one *finished*, not the next in order | Use the identifier, not a counter |
+| The final array | Same order as the requests | Match by identifier |
+
+**Example.** Four frames are sent in with room for two at a time. `0419` finishes first and `0418` second, so progress reports `0419`, `0418`. The returned array is still `0417, 0418, 0419, 0420`. If `0417` is unreadable, it is there with `analysis == nil`.
+
+`maximumConcurrentTasks` is eight by default, and at least one and at most the number of requests. The images are loaded *inside* that limit. That is why a request contains a function and not an image: a catalog of 2,000 files never has 2,000 images in memory.
+
+### Evidence about faces and animals
+
+`FaceEvidenceAnalyzer` finds face rectangles in an upright preview and can measure local detail in each. `AnimalCloseUpDetector` finds the head and eye of an animal. RawCull keeps the face evidence in a cache keyed on source, preview size, algorithm version, Vision revision and OS version. See [Close Ups]({{< relref "/docs/bursts/closeups.md" >}}).
+
+A focus point is a place, not a measurement. The analysis uses it to choose where to measure. The Close-ups panel uses it to place a region. Neither means that the subject is sharp.
+
+## Rules to keep
+
+1. **No URL in the input.** The package can then never open a file behind the host's back.
+2. **Nil is not zero.** *Not measured* and *measured as soft* lead to different actions.
+3. **Bump the algorithm version when a number changes.** Old scores and new scores must never be compared.
+4. **Rebuild `default.metallib` with the kernel.** The compiled file is what runs.
+5. **Every Vision request goes through the gate, and never from inside the gate.**
+
+## Try it
+
+Run the package's tests, then make `robustTailScore` return twice its value. Before you run them again, predict which results change: the focus ratio, which divides one such value by another, or the final score, which does not? Undo the change afterwards.
+
 ## Source Map
 
 | Topic                                | PhotoAnalysisKit source                                                           |
@@ -559,70 +587,7 @@ that concern belongs in RawCull's adapter or policy layer.
 | Metal source and compiled resource   | `Sources/PhotoAnalysisKit/Resources/`                                             |
 | Extraction decisions                 | `Documentation/ExtractionMap.md`                                                  |
 | Public behavior tests                | `Tests/PhotoAnalysisKitTests/`                                                    |
-| RawCull decode and result adapter    | [RawCull/Model/ViewModels/FocusandSharpness/RawCullPhotoAnalysisAdapter.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/FocusandSharpness/RawCullPhotoAnalysisAdapter.swift)    |
+| RawCull decode and result adapter    | [RawCull/Model/ViewModels/FocusandSharpness/RawCullPhotoAnalysisAdapter.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/FocusandSharpness/RawCullPhotoAnalysisAdapter.swift)    |
 
-Next, see how package-neutral measurements become culling-domain decisions in
-[How RawCullCore Is Constructed]({{< relref "/docs/reference/packages/rawcullcore.md" >}}).
+Next, see how these measurements become culling decisions in [How RawCullCore Is Constructed]({{< relref "/docs/reference/packages/rawcullcore.md" >}}).
 
-## Current host AF evidence hydration
-
-Up to 3.5.1, RawCull's workspace filled missing AF-center evidence from older
-cached analysis. 3.5.2 removed that backfill together with the AF-center sort key.
-The optional `releaseafcomparison` workflow, in RawCull-test since build 481, still exports crops
-for a separately labeled comparison; it is not photographic qualification.
-
-## Measurement And Inspection Stay Separate
-
-PhotoAnalysisKit's measurement boundary does not involve
-[PhotoEvidenceKit]({{< relref "/docs/reference/packages/photoevidencekit.md" >}}). The latter displays manually chosen regions; it does not call `PhotoAnalyzer`
-or recompute a score when a photographer moves or zooms a crop.
-
-### Build Cache Identity Around The Actual Analysis Input
-
-`SharpnessAnalysisDescriptor` describes algorithm/policy versions and configurable
-non-mask analysis settings. The host must additionally identify the source file,
-the chosen decoding path and decoded resolution. A score computed from an embedded
-preview must not silently become the score for a developed RAW image after a
-source toggle. Per-image ISO and aperture belong to `PhotoAnalysisInput` and must
-remain consistent with the metadata used for that cached computation.
-
-A manual inspection's `CloseUpRenderSource` is a separate identity. It enables
-fresh display pixels without overwriting analysis identity or implying that a
-previous score was computed from the newly displayed crop.
-
-### Interpret Batch Outcomes Precisely
-
-| Batch outcome | Meaning | Host behavior |
-| --- | --- | --- |
-| Empty input | Successful empty array | Finish with no work |
-| Result with `analysis == nil` | That input provider failed to supply a usable image | Retain the item's failure state rather than inventing a zero score |
-| Outer result is `nil` | Parent task was cancelled | Discard partial publication for that batch |
-| Progress callback | Next completion, not next input position | Update progress using the supplied identifier |
-| Final result array | Original request order | Associate results with their stable identifiers |
-
-The default `maximumConcurrentTasks` is eight; the implementation clamps it to
-at least one and at most the request count. Input providers execute within that
-bounded work, so hosts can avoid eagerly decoding a whole catalog. This bounds
-active batch tasks, not every cache or retained image elsewhere in the app.
-
-### Keep AF Evidence And Manual Placement Distinct
-
-Analysis AF evidence contributes to measurement interpretation. PhotoEvidenceKit's
-recorded AF point assists region placement in canonical oriented coordinates.
-Neither the presence of an AF location nor successful region placement establishes
-that the subject is sharp. Supply metadata appropriate to each API and perform
-sensor-to-oriented coordinate conversion in the host adapter.
-
-
-## Close Up Integration
-
-`FaceEvidenceAnalyzer` runs Vision face rectangle detection on an upright
-embedded preview and can return a local luminance-gradient measurement for
-each face. RawCull owns the disposable evidence cache. It keys compatibility
-on the source revision, preview configuration and dimensions, algorithm
-version, Vision revision and OS version.
-
-RawCull calls the package’s `AnimalCloseUpDetector` for animal head and eye crops. Animal
-tiles are visual crops. The human face detail measurement stays with the
-human tiles. See the [Close Up guide]({{< relref "/docs/bursts/closeups.md" >}}) for how
-these tiles appear beside manual comparisons.

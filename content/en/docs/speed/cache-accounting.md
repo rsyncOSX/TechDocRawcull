@@ -4,56 +4,40 @@ weight = 30
 author = "Thomas Evensen"
 title = "Synchronizing Cache Storage and Accounting"
 date = "2026-10-10"
-lastmod = "2026-10-31"
+lastmod = "2026-12-30"
 tags = ["cache", "concurrency", "evictions", "swift"]
 categories = ["technical details"]
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: no watched source changed since build 480; content as reviewed at build 478."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
 
-# Synchronizing Cache Storage and Accounting
+**You will learn** how two correct parts can together be wrong, and how one lock, one owner and one identity solve it. The example is small enough to understand completely.
 
-RawCull keeps preview and grid thumbnails in memory so that scrolling and
-selection do not repeatedly decode the same RAW files. Settings also reports
-how many thumbnails are cached and their estimated byte cost. Those numbers
-must follow insertions, replacements, clears, and automatic eviction.
+**Read:** [TrackedThumbnailCache.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/Cache/TrackedThumbnailCache.swift). It is about 100 lines.
 
-This document explains Thomas Evensen's change,
-[“Synchronize cache storage and accounting with owned eviction delegates”](https://github.com/rsyncOSX/RawCull/commit/a96442f0c7305bf9aa194e513d98b6e028663504).
-The commit changes five files: 194 insertions and 101 deletions. The implementation
-is a worked example of keeping a thread-safe container and its external
-bookkeeping consistent. See the [Memory Cache overview]({{< relref "/docs/speed/cache.md" >}})
-for the surrounding thumbnail pipeline.
+## The problem
 
-## The Problem: Safe Operations Can Still Form an Unsafe Sequence
+Settings shows how much memory the thumbnails use. `NSCache` is thread-safe and removes entries by itself, but does not tell how many it holds or what they cost. RawCull must count for itself.
 
-`NSCache` supports concurrent access, but does not expose its current item count
-or total stored cost. RawCull therefore maintains its own accounting.
+The first version had an `NSCache` and two counters, each with its own lock. Every single operation was safe. Look at what two tasks can do when both replace the same photo (old cost 400, new cost 1,600):
 
-Previously, `SharedMemoryCache` held bare `NSCache` instances and separate
-lock-protected count and cost counters. Replacing a thumbnail involved looking
-up the previous object, subtracting its cost and count, inserting the new object,
-and adding the new cost and count. Each individual counter access was protected;
-the whole sequence was not.
+| Step | Task A | Task B | Counter | Really stored |
+| --- | --- | --- | ---: | ---: |
+| 1 | Reads the old cost: 400 | | 400 | 400 |
+| 2 | | Reads the old cost: 400 | 400 | 400 |
+| 3 | Subtracts 400, stores, adds 1,600 | | 1,600 | 1,600 |
+| 4 | | Subtracts 400, stores, adds 1,600 | **2,800** | 1,600 |
 
-Two writers replacing the same key could both observe the same previous value
-and both adjust the counters. A clear could also interleave with insertion so
-that storage and counters ended up describing different states. Clamping a
-counter to zero did not restore the missing relationship between these operations.
+There was no data race. The *sequence* "read, subtract, store, add" was not protected as a whole, and the counter is wrong until the cache is emptied.
 
-There was a second ownership problem. The old shared `CacheDelegate` identified
-caches by comparing them against `SharedMemoryCache.shared`. A separately
-constructed cache owner, such as a test fixture, could not use that delegate to
-update its own accounting. Test fixtures consequently disabled eviction tracking.
+**The lesson:** a lock protects a rule, not a variable. The rule here is "the counter equals what is stored". Everything that touches the rule needs the *same* lock.
 
-## One Wrapper Owns Storage, Metadata, and Callbacks
+## One object owns all of it
 
-The new
-[`TrackedThumbnailCache.swift`](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Cache/TrackedThumbnailCache.swift)
-combines these responsibilities:
+`TrackedThumbnailCache` puts the cache, its bookkeeping and the callback in one class:
 
 ```swift
 private let lock = NSRecursiveLock()
@@ -62,24 +46,11 @@ private var entries: [String: (id: UUID, cost: Int)] = [:]
 private var storedCost = 0
 ```
 
-Every storage lookup, insertion, clear, limit access, accounting read, and
-accounting change uses the same lock. The wrapper sets `storage.delegate = self`,
-so an eviction updates the wrapper that owns the evicted entry. No singleton
-lookup or cache-identity comparison is needed.
+`entries` holds the ID and cost, *not* the image. If it held the image, `NSCache` could remove an entry while the bookkeeping kept it alive, and no memory would be freed.
 
-`Entry` contains a unique UUID, the string key, the thumbnail, and its insertion
-cost. The metadata dictionary stores only the UUID and cost, without retaining
-the thumbnail. If metadata retained thumbnails, eviction could remove them from
-`NSCache` while the bookkeeping still kept their image memory alive.
+The class is its own delegate (`storage.delegate = self`), so a message about a removed entry reaches the bookkeeping it belongs to. Earlier, all caches shared one delegate that compared itself with the app's global cache. Caches made in tests were not recognized, and their numbers were wrong.
 
-The accounting rule is simple: `currentCount` is `entries.count`, and
-`currentCost` is the sum of the registered costs. The stored cost is normalized
-with `max(0, cost)`. It is the caller-supplied cache cost, not a measurement of
-the process's actual resident memory.
-
-## Replacement and Immediate Eviction
-
-Insertion runs as one locked operation:
+## Storing an image
 
 ```swift
 let entry = Entry(key: key as String, thumbnail: thumbnail, cost: max(0, cost))
@@ -91,12 +62,19 @@ storedCost += entry.cost
 storage.setObject(entry, forKey: key, cost: entry.cost)
 ```
 
-The new metadata is registered **before** calling `NSCache.setObject`. An
-insertion can trigger an eviction callback immediately; that callback must be
-able to find and remove the new entry's accounting.
+**The bookkeeping comes first, storing comes last.** `NSCache` may remove entries *during* `setObject`, perhaps even the one just added. The callback must then find an entry to subtract. In the other order it would find nothing, and the cost added afterwards would never be removed.
 
-Replacement also needs to distinguish two entries that use the same key. The
-delegate checks the entry UUID before subtracting anything:
+## Which entry was removed?
+
+`NSCache` reports removed entries, and also replaced ones. Follow the key `photo`:
+
+| Step | Event | `entries["photo"]` | Cost |
+| --- | --- | --- | ---: |
+| 1 | Store A, cost 400 | A | 400 |
+| 2 | Replace with B, cost 1,600 | B | 1,600 |
+| 3 | Callback: "removed: A" | B | 1,600 |
+
+If the callback looked only at the key, it would find B and subtract its cost. The ID prevents that:
 
 ```swift
 guard entries[entry.key]?.id == entry.id else { return }
@@ -104,86 +82,50 @@ entries.removeValue(forKey: entry.key)
 storedCost -= entry.cost
 ```
 
-For example, suppose key `photo` holds entry A with cost 400, then receives
-entry B with cost 1600. Replacement subtracts 400 and registers B's 1600. If a
-callback arrives for A, its UUID no longer matches the metadata and the callback
-is ignored. A callback for B removes B and subtracts 1600. Matching only the key
-would allow A's callback to corrupt B's accounting.
+A's cost was already subtracted in step 2, so ignoring the late message is right. This is the *generation* idea from [Concurrency]({{< relref "/docs/speed/concurrency.md" >}}#sharing-one-job-between-many) once more: a key says *where*, an ID says *which*.
 
-## Why the Lock Is Recursive
+## Why the lock is recursive
 
-`NSCache` can call its delegate during insertion or a limit change, while the
-wrapper already holds the lock. The callback enters the same locked helper.
-`NSRecursiveLock` allows that reentry on the calling thread; a nonrecursive lock
-would deadlock in that case. A callback on another thread is serialized by the
-same lock.
+The callback can arrive while `setObject` runs, on the *same thread*, which already holds the lock. An ordinary lock would wait for itself forever. A recursive lock lets the thread that holds it enter again.
 
-All wrapper operations are synchronous. No lock is held across `await`.
-`@unchecked Sendable` expresses the wrapper's manually maintained concurrency
-contract: its mutable state is private and lock-protected. It does not itself
-make mutable data safe. Cached thumbnails must continue to follow RawCull's
-invariant that an image is fully constructed before caching and treated as
-immutable afterwards.
+Recursive locks are often a sign of unclear design. Here there is a good reason: the framework calls back in the middle of our own operation.
 
-## Clearing, Limits, and Lifetime
+## Emptying, limits and goodbye
 
-`removeAllObjects()` first clears metadata and sets `storedCost` to zero, then
-clears `NSCache`, all under the lock. Any resulting callback finds no matching
-metadata and does nothing. A concurrent insertion happens before or after that
-operation, so it cannot leave an empty cache with an insertion's counter update.
+- `removeAllObjects()` clears the bookkeeping first, then the cache. The callbacks that follow find nothing and do nothing.
+- Lowering a limit also removes entries, so the limits are set under the same lock.
+- `deinit` sets `storage.delegate = nil`. `NSCache` could otherwise call back into an object that is being destroyed.
 
-`totalCostLimit` and `countLimit` also go through the wrapper. Evictions caused
-by limit changes use the same accounting callback. These are cache policy limits;
-the implementation does not assume a particular eviction order or assert an
-exact number of survivors after changing a limit.
+## What the promise covers
 
-The wrapper detaches `storage.delegate` in `deinit`. This prevents cache teardown
-from calling back into the wrapper after its metadata or lock has been destroyed.
+`currentCount` and `currentCost` are each correct when you read them. Read one after the other, they may describe two different moments, because another task can store something in between. For a display in Settings that is fine. For a decision you would need one function that returns both.
 
-Each accounting property is read under the lock, but separate calls to
-`currentCount`, `currentCost`, and `object(forKey:)` are separate observations.
-They are not a combined snapshot while other tasks are mutating the cache.
+`@unchecked Sendable` means "I have checked this myself". It is true only because all state is private and always used under the lock.
 
-## Integration with SharedMemoryCache
+## The tests
 
-[`SharedMemoryCache.swift`](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/SharedMemoryCache.swift)
-remains an actor for configuration and memory-pressure handling. Its two
-synchronous cache endpoints become:
+[CacheAccountingConcurrencyTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/CacheAccountingConcurrencyTests.swift) runs each test for both caches:
 
-```swift
-nonisolated let memoryCache = TrackedThumbnailCache()
-nonisolated let gridThumbnailCache = TrackedThumbnailCache()
-```
-
-Thumbnail reads and writes still work without an actor hop. The preview and grid
-wrappers independently own their storage and accounting. The actor's public
-count/cost methods forward to the corresponding wrapper; the four separate
-counters and the old `CacheDelegate.swift` are removed.
-
-Critical memory pressure calls `removeAllObjects()` and
-`removeAllGridObjects()`, using the same synchronized clear path as other callers.
-The test helper no longer needs `tracksEvictions: false`: isolated owners now
-track their own evictions exactly like the production owner.
-
-## Tests That Protect the Contract
-
-[`CacheAccountingConcurrencyTests.swift`](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/CacheAccountingConcurrencyTests.swift)
-contains three Swift Testing tests, each parameterized for preview and grid:
-
-| Test | Workload | Checked result |
+| Test | What it does | What must be true |
 | --- | --- | --- |
-| Concurrent replacements | 16 tasks each replace one key 200 times, alternating thumbnail sizes | One live entry; recorded cost matches the surviving thumbnail |
-| Concurrent clear and insert | 12 tasks each perform 200 clears or insertions | Count and cost match final storage; a subsequent clear and insert reset correctly |
-| Owned eviction accounting | Insert 50 keys with count limit 2, then set cost limit 1 | Count and cost match the entries actually found in that isolated cache |
+| Replacing | 16 tasks replace one key 200 times each | One entry, with its own cost |
+| Emptying and storing | 12 tasks clear or store 200 times each | Count and cost match the content |
+| Removal | 50 entries with a limit of 2, then a cost limit of 1 | Count and cost match those that *survived* |
 
-The task-group tests wait for all workers to finish before comparing storage
-with accounting. The eviction test measures actual survivors instead of relying
-on `NSCache`'s eviction order. These are regression tests for the identified
-races and ownership issue, rather than proof of every possible interleaving.
+The last test counts the survivors, and does not say *which* they should be, since `NSCache` promises no order. A test must not demand more than the system promises.
 
-The reusable principle is to synchronize the container operation and its
-bookkeeping as one operation, give callbacks an owning instance, and use an
-entry identity when callbacks can refer to a replaced value.
+Tests with many tasks can show an error. They can't prove that there is none. The proof is the reasoning above: one rule, one lock.
+
+## Rules to keep
+
+- Find the rule that must hold, and protect the whole sequence.
+- Give a callback an owner, not a global search.
+- When a message can arrive late, compare identity, not only the key.
+- Register before you call something that can call you back.
+
+## Try it
+
+Swap the last two steps of `setObject(_:forKey:cost:)` in a copy, so that `storage.setObject` comes before the bookkeeping. Which test do you expect to fail, and why might it pass most of the time?
 
 ---
 

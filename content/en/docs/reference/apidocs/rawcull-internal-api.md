@@ -3,24 +3,34 @@ aliases = ["/docs/apidocs/rawcull-internal-api/"]
 author = "Thomas Evensen"
 title = "RawCull Internal Swift API"
 date = "2026-10-22"
-lastmod = "2026-12-19"
+lastmod = "2026-12-30"
 description = "Application-internal catalog, culling, preview, scoring, similarity, AI, persistence and copy method contracts."
 weight = 25
 mermaid = true
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: the soft-frame label call. Before that: Checked against 3.5.4 build 491 at 074359db: new and removed calls. Before that: Checked against 3.5.4 build 487 at 55f630d6: recovery, rating state, batched indexing and the model file check. Before that: Checked against 3.5.4 build 486 at fff584d1: SoftFrameCheck and the burst batch status. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: re-ranking after scoring. Before that: Checked against 3.5.4 build 484 at 562f4350: outline scoring properties. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks and one-click ratings. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: forwarding API removed, grouping model linked; the rest as reviewed at 2c0c483b."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
 
 # RawCull Internal Swift API
 
-Use this reference alongside the
-[application walkthrough]({{< relref "/docs/reference/apidocs/rawcullapidoc.md" >}}). These Swift interfaces belong to the RawCull application target. This review covers 3.5.1 build 472.
-Observable progress and completion state remain part of asynchronous contracts.
-Source excerpts show the reviewed implementation; usage examples are illustrative
-calls inside the application target.
+**You will learn** what the most important functions promise: what they take, what they return, what they change, and when their answer must not be trusted.
+
+**Read these files in order:** [WorkspacePlaces.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/WorkspacePlaces.swift), [CatalogController+Loading.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CatalogController+Loading.swift), [CullingController+Ratings.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CullingController+Ratings.swift), [BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift).
+
+This page describes RawCull 3.5.6 build 499. The functions belong to the app and can change with any commit. The [developer guide]({{< relref "/docs/reference/apidocs/rawcullapidoc.md" >}}) tells the story around them.
+
+**How to read a row.** Ask three questions about each function:
+
+| Question | Example |
+| --- | --- |
+| Does it return the answer, or publish it somewhere? | `startCatalogLoad(for:)` returns nothing. The files appear in `catalog.files` later |
+| Can it say no without an error? | `keepBestInGroup(from:)` does nothing for an empty group |
+| What does success mean? | `startCopyFiles()` succeeds when rsync has *started* |
+
+Source excerpts are copied from RawCull. Usage examples are calls inside the app, not programs of their own.
 
 ## Internal method reference
 
@@ -28,9 +38,31 @@ calls inside the application target.
 
 Examples below run inside the app module. Names such as `catalogController`, `culling`, `ratings`, `burstWorkflow`, `runtime`, `feature`, `file`, `groupFiles`, `source`, and `destinationURL` represent existing, correctly configured instances or selected values. They are context snippets, not standalone programs. Use MainActor context for UI-facing models and `await` for actor calls. Void-returning actions often communicate success or failure through observable state, so completion alone is not proof of success.
 
+### Workspace places and commands
+
+Source: [WorkspacePlaces.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/WorkspacePlaces.swift), [WorkspaceNavigationModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/WorkspaceNavigationModel.swift), [MenuCommands.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/Tools/MenuCommands.swift).
+
+The toolbar, the View menu and the keys ⌘1 to ⌘4 all lead to the same four places. They share one set of functions, so a menu cannot open something the toolbar would refuse.
+
+| Function | Input | What happens |
+| --- | --- | --- |
+| `currentPlace` | None | Photos for Loupe and Grid, Bursts for the burst list and an open burst, else Rated or AI Review. A comparison you picked by hand belongs to Photos |
+| `canShow(_:) -> Bool` | A `WorkspacePlace` | Photos is always allowed. The others need an open folder and no thumbnail creation. Bursts also needs visible files, Rated needs saved records, and AI Review needs selected or tagged photos |
+| `show(_:)` | A place | Goes there |
+| `showPhotos(as:)` | Loupe or Grid | Goes to Photos in that layout, which is remembered |
+| `canRun(_:) -> Bool` | A `WorkspaceCommand`: `scoreSharpness` or `findBursts` | Needs Bursts to be available and no preparation running. Scoring needs photos to score. Finding bursts needs that no finished analysis exists |
+| `run(_:)` | A command | Goes to the place that shows the progress, and *then* starts |
+| `closeComparison()` | None | Leaves a comparison you picked by hand and returns to the view before it |
+
+**Example.** You open a folder for the first time, so nothing is saved for it. `canShow(.rated)` is false, so **Rated** is grey in the toolbar, and ⌘3 does nothing. You give `DSC0419` three stars. Now a saved record exists and both work.
+
+A menu belongs to the app, not to a window. `WorkspaceMenuValues` publishes what the front window allows with `focusedSceneValue`. The menu writes the choice to `focusPlace` or `focusCommand`. The window reads it, sets it back to nil, and carries it out. Without setting it back, choosing the same place twice would do nothing the second time, because the value would not change.
+
+**Tests:** [WorkspacePlacesTests.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/WorkspacePlacesTests.swift).
+
 ### 1. Catalog loading and sorting
 
-Source: [CatalogController+Loading.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/CatalogController+Loading.swift), [ScanFiles.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/ScanFiles.swift).
+Source: [CatalogController+Loading.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CatalogController+Loading.swift), [ScanFiles.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/ScanFiles.swift).
 
 | Function | Request | Response and effects |
 |---|---|---|
@@ -64,22 +96,22 @@ Helper functions: `beginCatalogLoad`, `isActiveCatalogLoad`, `resetCatalogWorkin
 
 ### 2. Culling decisions and persistence
 
-Source: [CullingController+Ratings.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/CullingController+Ratings.swift), [CullingModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/CullingModel.swift).
+Source: [CullingController+Ratings.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CullingController+Ratings.swift), [CullingModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CullingModel.swift).
 
 | Function | Request | Response and effects |
 |---|---|---|
 | `updateRating(for:rating:)` | One `FileItem` or an array, integer rating | Updates saved decisions for the selected catalog and refreshes derived UI state. No selected catalog means no mutation. |
-| `updateRatingAndAdvance(for:rating:in:)` | File, rating, explicit ordered list | Rates the file, marks an active comparison group reviewed if it is still open (build 487), and selects the next item when present. |
+| `updateRatingAndAdvance(for:rating:in:)` | File, rating, explicit ordered list | Rates the file, marks an active comparison group reviewed if it is still open, and selects the next item when present. |
 | `rating(for:) -> Int?` | File | Returns explicit cached rating or nil. |
 | `getRating(for:) -> Int` | File | Returns rating or zero; this collapses unrated and explicit zero for display. |
 | `extractTaggedfilenames() -> [String]` | Current catalog and active scope | Returns stored names rated at least 2 within `activeCatalogFiles`. |
-| `extractKeeperFileNames() -> [String]` | Current catalog and active scope | Since build 488. Names marked with `P` (rating 0) or given stars. This is what **Copy Keepers** copies and the next-step bar counts. |
+| `extractKeeperFileNames() -> [String]` | Current catalog and active scope | Names marked with `P` (rating 0) or given stars. This is what **Copy Keepers** copies and the next-step bar counts. |
 | `extractRatedfilenames(_:) -> [String]` | Minimum rating | Returns qualifying names from `filteredFiles`. |
 | `ensureLoaded() async -> Bool` | None, on `CullingModel` | Loads the store if necessary; false indicates loading did not succeed. |
 | `flushPersistence() async -> Bool` | None, on `CullingModel` | Immediately persists pending changes; true also covers an already clean store. |
 | `retryCullingPersistence() async -> Bool` | None, on `CullingController` | Retries loading or saving and restores presentation after successful load recovery. |
-| `archiveCullingStoreAndReset() async -> Bool` | None, on `CullingController` | Archives a damaged store before resetting; subsequent save can still fail. This is a recovery action, not normal loading. Since build 487 it keeps a copy of the backup. |
-| `archiveCullingStoreAndRestoreBackup() async -> Bool` | None, on `CullingController` | Since build 487. Archives a damaged store and continues with the backup. Offer it only when `CullingModel.hasRestorableBackup` is true. |
+| `archiveCullingStoreAndReset() async -> Bool` | None, on `CullingController` | Archives a damaged store before resetting; subsequent save can still fail. This is a recovery action, not normal loading. It keeps a copy of the backup. |
+| `archiveCullingStoreAndRestoreBackup() async -> Bool` | None, on `CullingController` | Archives a damaged store and continues with the backup. Offer it only when `CullingModel.hasRestorableBackup` is true. |
 | `clearCurrentCatalogCullingState()` / `clearAllCullingState()` | Current catalog / all stored catalogs | Clears saved culling state at the indicated scope; expose through the app's explicit user action. |
 
 Rating conventions: `-1` means rejected; `.keepers` filters explicit `0`; star filters use `2...5`. A nil stored rating is distinct from explicit zero, even though `getRating` displays both as zero. Do not invent a one-star convention.
@@ -98,12 +130,12 @@ Helper functions: `rebuildRatingCache`, `refreshCullingDerivedState`, and `sched
 
 ### 3. Preview loading, zoom and JPEG export
 
-Source: [RequestThumbnail.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/RequestThumbnail.swift), [FileOperationsModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/FileOperationsModel.swift), [ExtractAndSaveJPGs.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/ExtractAndSaveJPGs.swift).
+Source: [RequestThumbnail.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/RequestThumbnail.swift), [FileOperationsModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/FileOperationsModel.swift), [ExtractAndSaveJPGs.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/ExtractAndSaveJPGs.swift).
 
 | Function | Request | Response and effects |
 |---|---|---|
 | `RequestThumbnail.requestThumbnail(for:targetSize:purpose:) async -> CGImage?` | Source URL, pixel size, `ThumbnailCacheKey.Purpose` | Resolves cached/generated thumbnail; coalesces matching requests. Nil means no image was produced. |
-| `SelectionModel.select(_:)` | File | Changes the focused file and reconciles the selected IDs. |
+| `SelectionModel.select(_:)` | File | Makes the photo the current one. The multi-selection is not changed. |
 | `WorkspaceNavigationModel.closeZoomOverlay()` | None | Closes the overlay. Session models hold detailed interaction state. |
 | `presentExtractJPGsSheet()` | Current selection | Prepares the export sheet. |
 | `startSelectedJPGExtraction(destination:exportMode:)` | Destination `ARWSourceCatalog`, `ExtractJPGExportMode` | Starts selected-file export and publishes completion/failure presentation. |
@@ -131,7 +163,7 @@ Helper functions: `SaveJPGImage.outputURL`, JPEG encoding, timing estimates, pro
 
 ### 4. Sharpness and focus analysis
 
-Source: [CatalogController+Sharpness.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/CatalogController+Sharpness.swift), [SharpnessScoringModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift).
+Source: [CatalogController+Sharpness.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CatalogController+Sharpness.swift), [SharpnessScoringModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift).
 
 `calibrateAndScoreCurrentCatalog() async` calibrates and scores `sharpnessScoringTargetFiles`, re-sorts, and persists compatible scoring metadata after a non-cancelled run. Despite its name, the target may be a selection or filtered scope:
 
@@ -139,11 +171,11 @@ Source: [CatalogController+Sharpness.swift](https://github.com/rsyncOSX/RawCull/
 2. A star filter narrows scoring to that rating.
 3. Otherwise, scoring uses the active catalog scope, including semantic-search selection when active.
 
-Since build 485 a non-cancelled run also ranks the analysed bursts again through `refreshBurstRankings(scoredFileIDs:)`.
+A non-cancelled run also ranks the analysed bursts again through `refreshBurstRankings(scoredFileIDs:)`.
 
-Since 3.5.2 there is no grid sharpness sort; the re-sort applies the current name or similarity order. Read `sharpnessModel.scores` (the focus ratio, comparable only within a burst; see `SharpnessScoringModel.burstRelativeScore(for:scores:burstGroupLookup:)`) and `saliencyInfo` for results; these are measurements, not guaranteed judgments of photographic quality.
+There is no sharpness sort in the grid; the re-sort applies the current name or similarity order. Read `sharpnessModel.scores` (the focus ratio, comparable only within a burst; see `SharpnessScoringModel.burstRelativeScore(for:scores:burstGroupLookup:)`) and `saliencyInfo` for results; these are measurements, not guaranteed judgments of photographic quality.
 
-The outline properties of builds 484 to 490 (`usesOutline`, `scoresInsideOutline`, `currentScoresUseOutline`, `outlineNotice`) are gone. `scores` always holds the focus ratio. For a burst that was checked for soft frames, ask `burstWorkflow.isRankedByOutline(groupID:)` and `outlineBurstRelative(for:groupID:)` instead.
+`scores` always holds the focus ratio. For a burst that was checked for soft frames, ask `burstWorkflow.isRankedByOutline(groupID:)` and `outlineBurstRelative(for:groupID:)` instead.
 
 ```swift
 await catalogController.calibrateAndScoreCurrentCatalog()
@@ -156,12 +188,12 @@ Helper functions: calibration adapters, persisted-score hydration, mask renderin
 
 ### 5. Similarity indexing and semantic search
 
-Source: [RawCullSimilarityFeature.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Similarity/RawCullSimilarityFeature.swift), [RawCullSemanticSearchFeature.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchFeature.swift).
+Source: [RawCullSimilarityFeature.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/Similarity/RawCullSimilarityFeature.swift), [RawCullSemanticSearchFeature.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchFeature.swift).
 
 | Function | Request | Response and effects |
 |---|---|---|
 | `hydrateCatalog(_:) async -> Bool` | `RawCullSimilarityCatalogHydrationRequest` | Loads compatible cached artifacts for a catalog identity; false covers rejected or obsolete hydration. |
-| `indexCurrentCatalog(forceRefresh:) async` | Optional refresh flag, default false | Builds similarity artifacts for the current application scope. Read feature indexing progress and capability. Since build 487 results are saved and published in batches of 64 photos, so a cancel loses at most one batch; a backend that needs a homogeneous batch still runs as one. A request with nothing to index leaves a running one alone. |
+| `indexCurrentCatalog(forceRefresh:) async` | Optional refresh flag, default false | Builds similarity artifacts for the current application scope. Read feature indexing progress and capability. Results are saved and published in batches of 64 photos, so a cancel loses at most one batch; a backend that needs a homogeneous batch still runs as one. A request with nothing to index leaves a running one alone. |
 | `hasCompleteIndex(for:) -> Bool` | Files | Reports coverage; does not perform indexing. |
 | `search(for:) async` | Natural-language query | Ranks admitted files with compatible cached CLIP artifacts and applies result selection to the application. Blank text clears search. |
 | `resultEvidence(for:)` | File ID | Optional rank and score for CLIP results. Rank is one-based; score is not a calibrated probability. |
@@ -183,29 +215,29 @@ Helper functions: generation checks, application binding, identity probes, backe
 
 ### 6. Burst grouping and decisions
 
-Source: [BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift), [BurstAnalysisCoordinator.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift).
+Source: [BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift), [BurstAnalysisCoordinator.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/BurstAnalysis/BurstAnalysisCoordinator.swift).
 
 | Function | Request | Response and effects |
 |---|---|---|
-| `reindexBurstAnalysis(reusesComparedPhotos:) async` | Current catalog scope | Rebuilds burst analysis through the coordinator. Review marks are kept. With `true` (**Find Burst Groups**, build 488) only photos without a valid artifact are compared; **Re-index Catalog** compares all. |
-| `cancelBurstPreparation() async` | None | Since build 488. Stops preparation, keeps indexed photos and review marks, and puts the groups a re-index was replacing back. |
+| `reindexBurstAnalysis(reusesComparedPhotos:) async` | Current catalog scope | Rebuilds burst analysis through the coordinator. Review marks are kept. With `true` (**Find Burst Groups**) only photos without a valid artifact are compared; **Re-index Catalog** compares all. |
+| `cancelBurstPreparation() async` | None | Stops preparation, keeps indexed photos and review marks, and puts the groups a re-index was replacing back. |
 | `applySoftFrameResults()` | None | Ranks every burst whose soft-frame check is complete with its measurements, and puts the standard ranking back for bursts that lost their results. Runs after each change to the check, each analysis, regroup and **Re-score**. Does nothing during a burst analysis. |
 | `isRankedByOutline(groupID:)`, `outlineBurstRelative(for:groupID:)` | Group ID, file ID | Whether the check ranks the burst, and a frame's share of its sharpest. |
-| `softFrameLabel(for:groupID:)` | File ID, group ID | The check's label for a frame: sharp, good, possibly soft or no subject. Nil when the burst is not checked. Use it instead of judging the share yourself, because the head can decide (build 492). |
+| `softFrameLabel(for:groupID:)` | File ID, group ID | The check's label for a frame: sharp, good, possibly soft or no subject. Nil when the burst is not checked. Use it instead of judging the share yourself, because the head can decide. |
 | `startBurstAnalysis(catalog:files:) async` | Catalog, ordered files | Runs the analysis and returns its result, with the check's ranking for checked bursts. MCP publishes this. |
 | `reGroupBursts() async` | Current state and grouping configuration | Recomputes grouping using the application's current analysis context. |
-| `refreshBurstRankings(scoredFileIDs:) async` | IDs of the files just scored | Since build 485. Ranks the bursts whose files were all scored again, without regrouping; keeps review states and manual winners, and saves the cache when every analysed file was scored. Does nothing during a burst analysis. |
+| `refreshBurstRankings(scoredFileIDs:) async` | IDs of the files just scored | Ranks the bursts whose files were all scored again, without regrouping; keeps review states and manual winners, and saves the cache when every analysed file was scored. Does nothing during a burst analysis. |
 | `burstAnalysisOrderedFiles() -> [FileItem]` | Selection, star filter and active scope | Returns the analysis target sorted by capture date, then filename. |
 | `restoreExistingFullCatalogBurstAnalysis() async -> Bool` | Current catalog | Attempts to restore full-catalog analysis; inspect returned success. |
 | `keepBestInGroup(from:)` | Group files | When admitted, rates the winner 3 and leaves the others unchanged, captures undo and marks a decision applied. Winner preference is manual override, recommendation, sharpest file, then first file. |
-| `keepTopTwoInGroup(from:)` | Group files | When admitted, rates first 3 and second 2 and leaves the others unchanged, with undo capture. A manual winner comes first (build 487). |
+| `keepTopTwoInGroup(from:)` | Group files | When admitted, rates first 3 and second 2 and leaves the others unchanged, with undo capture. A manual winner comes first. |
 | `compareBurstGroup(_:startingAt:)` | Group files, optional member ID | Opens group comparison, at the given frame when it belongs to the group. |
 | `undoLastBurstAction()` | None | Restores the most recently captured burst action. |
-| `markBurstGroupReviewed(groupID:)` / `deferBurstGroup(groupID:)` | Group ID | Updates review-queue state and saves the mark with the ratings. |
-| `adjacentOpenBurstGroupID(from:by:) -> Int?` | Current group ID, direction (negative or positive) | The nearest burst in the active scope with two or more frames that is not reviewed, decision-applied, manually overridden or deferred. Nil when there is none or `by` is 0. |
-| `openAdjacentOpenBurstGroup(from:by:) -> Bool` | Current group ID, direction | Activates that burst; false means no activation was made. The review state is not changed. Replaces `advanceToNextBurstGroup(after:)`, removed in 3.5.3, which deferred an unrated burst. |
+| `markBurstGroupReviewed(groupID:)` / `deferBurstGroup(groupID:)` | Group ID | Updates review-queue state and saves the mark with the ratings. The second is the button **Save for Later**. |
+| `adjacentOpenBurstGroupID(from:by:) -> Int?` | Current group ID, direction (negative or positive) | The nearest burst in the active scope with two or more frames that is not reviewed, decision-applied, manually overridden or saved for later. Nil when there is none or `by` is 0. |
+| `openAdjacentOpenBurstGroup(from:by:) -> Bool` | Current group ID, direction | Activates that burst; false means no activation was made. The review state is not changed. |
 | `openBurstGroupIDs: [Int]` | Active scope | Open bursts in order; Burst review shows the position among them. |
-| `isBurstClosedForReview(files:) -> Bool` | Files | True only when the files are exactly one burst in the active scope and that burst is closed. AI Assessment browsing uses it to skip assessments. |
+| `isBurstClosedForReview(files:) -> Bool` | Files | True only when the files are exactly one burst in the active scope and that burst is closed. AI Comments browsing uses it to skip assessments. |
 
 ```swift
 burstWorkflow.compareBurstGroup(groupFiles)
@@ -219,23 +251,23 @@ Helper functions: group signatures, cache snapshots, ranking assembly, undo capt
 
 ### Next step and Help
 
-Since build 488 [NextStep](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/NextStep.swift) decides the one thing to do next. `NextStep.next(for:)` is a pure function of `NextStepState`, so its rules are tested without a catalog. `NextStepPresentation` holds the wording and buttons, and `RawCullViewModel.nextStepState` and `performNextStep(_:)` in [NextStepActions](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/NextStepActions.swift) connect it to the app. `CullingModel.nextStepRecord(in:)` remembers finished copies and skipped steps with the ratings. A dry run does not count as a copy.
+[NextStep](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/NextStep.swift) decides the one thing to do next. `NextStep.next(for:)` is a pure function of `NextStepState`, so its rules are tested without a catalog. `NextStepPresentation` holds the wording and buttons, and `RawCullViewModel.nextStepState` and `performNextStep(_:)` in [NextStepActions](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/NextStepActions.swift) connect it to the app. `CullingModel.nextStepRecord(in:)` remembers finished copies and skipped steps with the ratings. A dry run does not count as a copy.
 
-Since build 491 [HelpTopic](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/Help/HelpTopic.swift) maps the current view to a Help topic (`HelpContext.topic`). `HelpNavigation` follows it until a topic is chosen. The page text is in `HelpContent.swift` and follows the user guide; `HelpTopicTests` checks that the Review presets name the models they use.
+[HelpTopic](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/Help/HelpTopic.swift) maps the current view to a Help topic (`HelpContext.topic`). `HelpNavigation` follows it until a topic is chosen. The page text is in `HelpContent.swift` and follows the user guide; `HelpTopicTests` checks that the Review presets name the models they use.
 
 ### 7. AI analysis input and feature actions
 
-Source: [CatalogController+AIAnalysis.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/CatalogController+AIAnalysis.swift) and feature files under `RawCull/Intelligence`.
+Source: [CatalogController+AIAnalysis.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CatalogController+AIAnalysis.swift) and feature files under `RawCull/Intelligence`.
 
 `aiAnalysisFiles(for:) -> [FileItem]` resolves `.gridSelection` or `.taggedImages`. Grid selection uses `selectedFileIDs`, falling back to the focused ID, and admits only visible filtered files. Tagged input uses persisted ratings of at least 2 within the active scope. `preserveAIAnalysisGridSelection()` freezes the fallback batch before browsing tagged images changes focus.
 
-The Review workspace passes this selection into `CombinedReviewFeature`. The separate burst-list actions call `BurstBatchAssessment.makePlan(catalog:catalogName:generation:groups:results:files:scope:)` using completed rankings. `scope` is `.all` (the default) or `.closestCalls`. `isClosestCall(_:)` is true for a result that is not high confidence and names a recommendation and a different second-best file. A `.closestCalls` plan keeps only those groups and orders low confidence before medium, stably. `photoCount(groups:results:scope:isReviewed:)` gives the panel the number of photos without building a plan, and reviewed bursts are left out of both. The plan carries its scope, and the progress and empty-plan messages follow it. Its `start(_:navigation:isStillCurrent:)` publishes session entries and rechecks the generation between groups. `start` first deletes the catalog's earlier comments, so the panel asks for confirmation when there are any. Since build 480 a cancelled or interrupted run keeps `resumablePlan` and the IDs of the bursts it finished. `remainingBursts` counts the rest and `canResume` is true when the batch is idle and some are left. `resume(navigation:isStillCurrent:)` assesses only the remaining bursts without clearing the session entries or the counts; it calls `discardResumableRun()` and fails instead when `isStillCurrent` is false. `BurstGroupsHomeView` builds that check from the plan's generation and catalog URL. A finished run, or one that stops because the bursts changed, clears the plan. [BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [BurstGroupsHomeView](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift)
+The Review workspace passes this selection into `CombinedReviewFeature`. The separate burst-list actions call `BurstBatchAssessment.makePlan(catalog:catalogName:generation:groups:results:files:scope:)` using completed rankings. `scope` is `.all` (the default) or `.closestCalls`. `isClosestCall(_:)` is true for a result that is not high confidence and names a recommendation and a different second-best file. A `.closestCalls` plan keeps only those groups and orders low confidence before medium, stably. `photoCount(groups:results:scope:isReviewed:)` gives the panel the number of photos without building a plan, and reviewed bursts are left out of both. The plan carries its scope, and the progress and empty-plan messages follow it. Its `start(_:navigation:isStillCurrent:)` publishes session entries and rechecks the generation between groups. `start` first deletes the catalog's earlier comments, so the panel asks for confirmation when there are any. A cancelled or interrupted run keeps `resumablePlan` and the IDs of the bursts it finished. `remainingBursts` counts the rest and `canResume` is true when the batch is idle and some are left. `resume(navigation:isStillCurrent:)` assesses only the remaining bursts without clearing the session entries or the counts; it calls `discardResumableRun()` and fails instead when `isStillCurrent` is false. `BurstGroupsHomeView` builds that check from the plan's generation and catalog URL. A finished run, or one that stops because the bursts changed, clears the plan. [BurstBatchAssessment](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/BurstBatchAssessment.swift) · [BurstGroupsHomeView](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/SimilarityGridView/BurstGroupsHomeView.swift)
 
 `start(_:softCheckBursts:currentItems:navigation:isStillCurrent:)` first checks `softCheckBursts` for soft frames. `currentItems` then gives the bursts with their ranking after that check, so Qwen sees the new best two frames; a burst it leaves out keeps the plan's ranking.
 
-Since build 486 `BurstBatchAssessment.runContext` holds the catalog and analysis generation of the last run, so the panel shows its status only for the present bursts, and `completionMessage(scope:bursts:assessed:failed:)` writes the closing line.
+`BurstBatchAssessment.runContext` holds the catalog and analysis generation of the last run, so the panel shows its status only for the present bursts, and `completionMessage(scope:bursts:assessed:failed:)` writes the closing line.
 
-`SoftFrameCheck` (build 486) measures bursts inside the subject's outline, and since build 492 its head, and keeps the results beside the catalog scores. See [Burst Groups]({{< relref "/docs/bursts/checks.md" >}}#check-a-burst-for-soft-frames).
+`SoftFrameCheck` measures bursts inside the subject's outline and its head, and keeps the results beside the catalog scores. See [Burst Groups]({{< relref "/docs/bursts/checks.md" >}}#check-a-burst-for-soft-frames).
 
 | Call | Use |
 | --- | --- |
@@ -246,17 +278,17 @@ Since build 486 `BurstBatchAssessment.runContext` holds the catalog and analysis
 | `resultsDidChange` | Called after every change to the results; the burst workflow ranks again |
 | `isChecked(_:)`, `frames(in:)` | Whether every frame has a result, and each frame's share of the burst's sharpest with the measured region |
 
-`BurstSoftFrames` presents that for the burst screen, and `SoftFrameBatchBursts` chooses the bursts for a run over many. [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) · [BurstSoftFrames](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ComparisonGridView/BurstSoftFrames.swift)
+`BurstSoftFrames` presents that for the burst screen, and `SoftFrameBatchBursts` chooses the bursts for a run over many. [SoftFrameCheck](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/SoftFrameCheck/SoftFrameCheck.swift) · [BurstSoftFrames](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/ComparisonGridView/BurstSoftFrames.swift)
 
-`BurstFrameMarks` holds the per-frame marks (sharpest, AI score, AI top, and since build 486 possibly soft). `leader(_:)` returns an ID only when at least two values exist and one is strictly highest, and `sharpestID(in:scores:)` applies it to finite sharpness scores. `AIAssessmentEntry.Frame.aiScore` is the mean of the available rubric scores, and `aiTopFrameID` is their leader. `BurstFramePicksBar.isShown(for:)` is true only when an AI leader exists and the picks name different files. [BurstFrameMarks](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ComparisonGridView/BurstFrameMarks.swift)
+`BurstFrameMarks` holds the per-frame marks (sharpest, AI score, AI top, possibly soft). `leader(_:)` returns an ID only when at least two values exist and one is strictly highest, and `sharpestID(in:scores:)` applies it to finite sharpness scores. `AIAssessmentEntry.Frame.aiScore` is the mean of the available rubric scores, and `aiTopFrameID` is their leader. `BurstFramePicksBar.isShown(for:)` is true only when an AI leader exists and the picks name different files. [BurstFrameMarks](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/ComparisonGridView/BurstFrameMarks.swift)
 
-`AIAssessmentNavigation.openFromBurstList(_:)` and `openFromBurstViewer(_:)` open the same entry and differ only in where **Back** returns. Since build 491 `openCatalog(_:)` loads a catalog's saved comments, `clearSessionEntries(for:)` deletes them before a new run, and `finishSaving()` waits for the last save. `entry(matching:catalog:)` requires every frame to match by path, size and modification date.
+`AIAssessmentNavigation.openFromBurstList(_:)` and `openFromBurstViewer(_:)` open the same entry and differ only in where **Back** returns. `openCatalog(_:)` loads a catalog's saved comments, `clearSessionEntries(for:)` deletes them before a new run, and `finishSaving()` waits for the last save. `entry(matching:catalog:)` requires every frame to match by path, size and modification date.
 
-For result actions, `ReviewDecisionActions.act(on:_:)` resolves a saved file and checks its fingerprint before executing the closure. Since 3.5.3 `liveFile(for:)` resolves through `CatalogWorkspace.file(atStandardizedURL:)` and `hasDuplicateFilename(_:)` through `CatalogWorkspace.hasDuplicateFileName(_:)`, so neither scans the catalog. Tagging sets two stars. A rating of three or more disables the tag toggle. `burstGroupID(for:)` returns a group only for unambiguous membership, which controls whether **Mark Reviewed** is available. [ReviewDecisionActions](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ReviewDecisionActions.swift)
+For result actions, `ReviewDecisionActions.act(on:_:)` resolves a saved file and checks its fingerprint before executing the closure. `liveFile(for:)` resolves through `CatalogWorkspace.file(atStandardizedURL:)` and `hasDuplicateFilename(_:)` through `CatalogWorkspace.hasDuplicateFileName(_:)`, so neither scans the catalog. Tagging sets two stars. A rating of three or more disables the tag toggle. `burstGroupID(for:)` returns a group only for unambiguous membership, which controls whether **Mark Reviewed** is available. [ReviewDecisionActions](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ReviewDecisionActions.swift)
 
 ### 8. Review run API
 
-Source: [CombinedReviewFeature.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift), [ReviewRunContract.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/ReviewRunContract.swift), and execution/backend files in the same directory.
+Source: [CombinedReviewFeature.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift), [ReviewRunContract.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/CombinedReview/Execution/ReviewRunContract.swift), and execution/backend files in the same directory.
 
 | Function | Request | Response and effects |
 |---|---|---|
@@ -290,13 +322,13 @@ Helper functions: manifest construction, work IDs, evidence grounding, geometry,
 
 ### 9. Model installation and settings
 
-Source: [RawCullAIModelDownloadsModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/ModelManagement/RawCullAIModelDownloadsModel.swift), [RawCullAIModelDownloadService.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/ModelManagement/RawCullAIModelDownloadService.swift), [SettingsViewModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/SettingsViewModel.swift).
+Source: [RawCullAIModelDownloadsModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/ModelManagement/RawCullAIModelDownloadsModel.swift), [RawCullAIModelDownloadService.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/ModelManagement/RawCullAIModelDownloadService.swift), [SettingsViewModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/SettingsViewModel.swift).
 
 | Function | Input | Response and effects |
 |---|---|---|
 | `refresh() async` | None, on downloads model | Refreshes installation states and applies managed locations to the configured consumer. |
 | `acceptModelLicence(for:) async` | `RawCullAIModelDownloadID` | Records acceptance through coordinator; errors become failed download state. |
-| `startModelDownload(_:)` | Model ID | Starts only when the current state admits download and no conflicting task/removal exists. Returns before download completes. Since build 487 the files are checked against pinned hashes before the model counts as installed. |
+| `startModelDownload(_:)` | Model ID | Starts only when the current state admits download and no conflicting task/removal exists. Returns before download completes. The files are checked against pinned hashes before the model counts as installed. |
 | `cancelModelDownload(_:)` | Model ID | Requests download cancellation. |
 | `removeManagedModel(_:) async` | Model ID | Removes an idle managed model and refreshes capability state. |
 | `SettingsViewModel.ensureLoaded() async` | None | Ensures settings loading has been attempted. |
@@ -316,7 +348,7 @@ Helper functions: catalogue descriptors, capability validation, licence provenan
 
 ### 10. RAW copy and process completion
 
-Source: [ExecuteCopyFiles.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift).
+Source: [ExecuteCopyFiles.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift).
 
 `ExecuteCopyFiles.startCopyFiles() -> Result<Void, CopyStartupFailure>` resolves configuration and selected files, obtains source/destination access, writes an operation-specific include list and launches streaming rsync. Its instance carries `config`, `dryrun`, `rating`, `copyKeepers` and a weak catalog controller. A successful return means the process started; it does not mean copying completed.
 
@@ -340,7 +372,7 @@ When following an async function, track three things: the state captured before 
 
 `handleSortOrderChange()` is a compact example. It captures the sort generation, catalog identity, selected source, sort order and text. After sorting, it verifies that those inputs still describe the current request.
 
-**Source excerpt — publication guard in [CatalogController+Loading.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/CatalogController+Loading.swift):**
+**Source excerpt — publication guard in [CatalogController+Loading.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CatalogController+Loading.swift):**
 
 ```swift
 let sorted = await self.catalog.sortFiles(self.catalog.files, order, text)
@@ -361,12 +393,12 @@ After following the implementation, open the corresponding tests. Their arranged
 
 | Question | Test reference | What to look for |
 |---|---|---|
-| Can an old sort overwrite a new one? | [CatalogConcurrencyTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/CatalogConcurrencyTests.swift) | Gates deliberately release an older sort before the newer one; the older result must not publish or clear current progress. |
-| Does analysis use selection or focus? | [AIAnalysisSelectionTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/AIAnalysisSelectionTests.swift) | Explicit selection is resolved in visible catalog order; focus is a fallback, and browsing tagged images preserves the captured batch. |
-| Are the runtime services shared? | [RawCullIntelligenceRuntimeTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/RawCullIntelligenceRuntimeTests.swift) | Follow assembly and configuration expectations alongside the runtime’s identity assertions. |
-| What happens when saving during quit fails? | [QuitRecoveryTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/QuitRecoveryTests.swift) | Read the injected flush, recovery and termination callbacks alongside `AppDelegate.beginTermination`. |
-| What counts as a valid review run? | [ReviewRunContractTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ReviewRunContractTests.swift) | Compare snapshot and work-contract validation with `ReviewRunContract.swift`. |
-| Why did copying fail before starting? | [ExecuteCopyFilesStartupTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ExecuteCopyFilesStartupTests.swift) | Compare setup failures with the typed startup result instead of assuming a subprocess ran. |
+| Can an old sort overwrite a new one? | [CatalogConcurrencyTests.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/CatalogConcurrencyTests.swift) | Gates deliberately release an older sort before the newer one; the older result must not publish or clear current progress. |
+| Does analysis use selection or focus? | [AIAnalysisSelectionTests.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/AIAnalysisSelectionTests.swift) | Explicit selection is resolved in visible catalog order; focus is a fallback, and browsing tagged images preserves the captured batch. |
+| Are the runtime services shared? | [RawCullIntelligenceRuntimeTests.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/RawCullIntelligenceRuntimeTests.swift) | Follow assembly and configuration expectations alongside the runtime’s identity assertions. |
+| What happens when saving during quit fails? | [QuitRecoveryTests.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/QuitRecoveryTests.swift) | Read the injected flush, recovery and termination callbacks alongside `AppDelegate.beginTermination`. |
+| What counts as a valid review run? | [ReviewRunContractTests.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ReviewRunContractTests.swift) | Compare snapshot and work-contract validation with `ReviewRunContract.swift`. |
+| Why did copying fail before starting? | [ExecuteCopyFilesStartupTests.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ExecuteCopyFilesStartupTests.swift) | Compare setup failures with the typed startup result instead of assuming a subprocess ran. |
 
 For example, this excerpt from the first selection test starts with three visible files and selects the third and first. The resolver returns the first and third because it walks the visible array, rather than iterating the unordered ID set.
 
@@ -382,8 +414,7 @@ state.viewModel.selection.selectedFileIDs = [third.id, first.id]
 )
 ```
 
-For further test setup, read [TestIsolationHelpers.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/TestIsolationHelpers.swift) and [TEST_ARCHITECTURE.md](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/TEST_ARCHITECTURE.md). Injected loaders, writers, settings and temporary paths let tests exercise failures without depending on the user’s production catalogs or installed models.
-
+For further test setup, read [TestIsolationHelpers.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/TestIsolationHelpers.swift) and [TEST_ARCHITECTURE.md](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/TEST_ARCHITECTURE.md). Injected loaders, writers, settings and temporary paths let tests exercise failures without depending on the user’s production catalogs or installed models.
 
 ## Viewer and inspection interfaces
 
@@ -399,12 +430,11 @@ For further test setup, read [TestIsolationHelpers.swift](https://github.com/rsy
 | `ReviewSubjectMasks` | `mask(for:)` | Main subject mask by standardized URL. The index is rebuilt when `CombinedReviewFeature.resultsRevision` changes; the last result for a photo wins |
 | `ZoomSessionModel` | `isZoomedIn` | True while the scale is above fit; changes only when the scale crosses fit. `rawPreviewMaximumDimension` reads it instead of `viewport` |
 
-Read [ZoomSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/ZoomSessionModel.swift),
-[LoupeFocusPresentationModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/LoupeFocusPresentationModel.swift),
-[SubjectOutlinePresentationModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/SubjectOutlinePresentationModel.swift)
-and [WriteSavedFilesJSON.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/JSON/WriteSavedFilesJSON.swift),
-and for the 3.5.3 rows [CatalogWorkspace.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/CatalogWorkspace.swift) and [ReviewSubjectMasks.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift).
-`DisplayReadyImage`, added in build 477, was removed in build 478.
+Read [ZoomSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/ZoomSessionModel.swift),
+[LoupeFocusPresentationModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/LoupeFocusPresentationModel.swift),
+[SubjectOutlinePresentationModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/SubjectOutlinePresentationModel.swift)
+and [WriteSavedFilesJSON.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/JSON/WriteSavedFilesJSON.swift),
+[CatalogWorkspace.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CatalogWorkspace.swift) and [ReviewSubjectMasks.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift).
 The [viewer guide]({{< relref "/docs/basics/viewer-architecture.md" >}}) explains
 task ownership; the [RAW guide]({{< relref "/docs/analysis/raw-inspection.md" >}})
 defines the render and display-evidence contracts.
@@ -412,7 +442,7 @@ defines the render and display-evidence contracts.
 ## Dedicated review and semantic owners
 
 `BurstWorkflowController` exposes read-only result/state dictionaries from
-[BurstReviewSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/BurstReviewSessionModel.swift). Use commands:
+[BurstReviewSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/BurstReviewSessionModel.swift). Use commands:
 
 | Owner | Command | Contract |
 | --- | --- | --- |
@@ -421,18 +451,17 @@ defines the render and display-evidence contracts.
 | `BurstReviewSessionModel` | `applyManualWinnerOverride(groupID:winnerID:)` | Set explicit override state and update any existing ranking |
 | `BurstReviewSessionModel` | `setReviewState(_:groupID:scopedGroups:)` | Update ordinary or synthetic singleton workflow state |
 | `BurstReviewSessionModel` | `reset()` | Clear data while retaining session identity |
-| `SharpnessScoringModel` | `rankBursts(groups:…)`, `sortedBySharpness(_:burstGroupLookup:)` | Rank each burst against its own best score; order frames by score within each burst (3.5.2 replaced `loadMissingAFPointScores(for:)`) |
+| `SharpnessScoringModel` | `rankBursts(groups:…)`, `sortedBySharpness(_:burstGroupLookup:)` | Rank each burst against its own best score; order frames by score within each burst |
 | `RawCullSemanticSearchModel` | `hydrateSemanticArtifacts(_:) async -> Int` | Load compatible evidence with generation/provider guards |
 | `RawCullSemanticSearchModel` | `rankSemantically(query:files:) async` | Query cached evidence and publish guarded results |
 | `RawCullSemanticSearchModel` | `acceptArtifacts(_:sources:preservingExisting:catalogFileCount:)` | Replace indexing evidence or preserve existing legacy-import entries |
 
-[RawCullSemanticSearchModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchModel.swift)
-is retained by `SimilarityScoringModel` as `semanticSearchModel`; callers use it directly, since build 481 removed the forwarding API. Burst grouping state is likewise reached through `similarityModel.burstGrouping` ([SimilarityBurstGroupingModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Similarity/SimilarityBurstGroupingModel.swift)).
+[RawCullSemanticSearchModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchModel.swift)
+is retained by `SimilarityScoringModel` as `semanticSearchModel`; callers use it directly. Burst grouping state is likewise reached through `similarityModel.burstGrouping` ([SimilarityBurstGroupingModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/Similarity/SimilarityBurstGroupingModel.swift)).
 App admission and selection remain in the semantic feature. Combined Review's
-orchestration/work/comparison extensions still share one feature/run owner;
-`ReviewRunError` now has its own file.
+orchestration/work/comparison extensions still share one feature/run owner.
 
-## Catalog performance contracts — October 25
+## Progress and zoom navigation
 
 `CatalogProgressCoalescer<Value>` is a main-actor helper with `update`, `finish`
 and `cancel` operations. Each load owns independent metadata and thumbnail
@@ -450,13 +479,13 @@ app helpers, not package API additions.
 See [Performance Measurement]({{< relref "/docs/speed/performance.md" >}}) for benchmark
 and signpost semantics, historical comparison restrictions and incomplete UI validation.
 
-## October 31 integration
+## Zoom preview loading
 
-`handleOverlay` now accepts `maximumDimension`, `preservingImage`, injectable `renderRAW`/`loadAnalysis`, and `onFinished`. `loadOverlayRAWPreview(url:maximumDimension:inspectionExposureEV:renderer:diskCache:)` returns `RAWPreviewRenderer.Preview` with `image` and `nativeSize`. `ZoomSessionModel.beginPreviewLoad(preservingImage:)` returns an optional operation UUID; `finishPreviewLoad(_:)` accepts only the active ID. `rawPreviewMaximumDimension` selects fit/native. `RAWPreviewRenderer` exposes `render`, `cachedPreview`, `releaseSource` and `clearCache`; renderer calls cross its actor boundary. These are internal interfaces, not package API.
+`handleOverlay` accepts `maximumDimension`, `preservingImage`, injectable `renderRAW`/`loadAnalysis`, and `onFinished`. `loadOverlayRAWPreview(url:maximumDimension:inspectionExposureEV:renderer:diskCache:)` returns `RAWPreviewRenderer.Preview` with `image` and `nativeSize`. `ZoomSessionModel.beginPreviewLoad(preservingImage:)` returns an optional operation UUID; `finishPreviewLoad(_:)` accepts only the active ID. `rawPreviewMaximumDimension` selects fit/native. `RAWPreviewRenderer` exposes `render`, `cachedPreview`, `releaseSource` and `clearCache`; renderer calls cross its actor boundary. These are internal interfaces, not package API.
 
-## RAW preview result metadata — November 2–3
+### What the RAW preview reports
 
-`RAWPreviewRenderer.Preview` also exposes `var isReducedResolution: Bool = false`.
+`RAWPreviewRenderer.Preview` exposes `var isReducedResolution: Bool = false`.
 The direct renderer sets it to `scale < 1`; native/JPEG results keep the default.
 Callers injecting `renderRAW` should set it explicitly for reduced fixture images.
 
@@ -470,7 +499,7 @@ to nil. These remain application-internal presentation data.
 ## Close Up host adapters
 
 These app-internal adapters are defined in
-[BurstCloseUpsView.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ComparisonGridView/BurstCloseUpsView.swift).
+[BurstCloseUpsView.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/ComparisonGridView/BurstCloseUpsView.swift).
 The three `PhotoEvidence*` imports expose package modules; they are not app facade
 methods. See [package/import concepts]({{< relref "/docs/reference/packages/package-modules.md" >}}).
 
@@ -498,3 +527,16 @@ joints into normalized top-left crop rectangles.
 `ReviewSourceRequest.embeddedPreviewMaximumDimension` lets this caller cap
 the embedded-preview decode. `compareBurstGroup(_:startingAt:)` optionally
 selects a valid member when opening a group.
+
+## Rules to keep
+
+1. **A `Void` function has not promised success.** Find the state that tells.
+2. **`nil` and an empty list are not errors, and not proof.** Read the flag beside them, such as `directoryReadFailed`.
+3. **Let one function decide what is allowed.** Buttons, menus and shortcuts ask it.
+4. **Copy the guard, not only the call.** After `await`, a new caller needs the same check of generation and catalog.
+5. **Keep nil and zero apart.** Not rated is not the same as *keep without stars*.
+
+## Try it
+
+`getRating(for:)` returns 0 for two different photos. Which two? Find a caller where the difference would matter, and see which function it uses instead.
+

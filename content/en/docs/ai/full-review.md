@@ -4,118 +4,185 @@ author = "Thomas Evensen"
 title = "Full Review Execution"
 linkTitle = "Full Review Execution"
 date = "2026-11-24"
-lastmod = "2026-12-17"
+lastmod = "2026-12-30"
 description = "A source-level trace from the Full preset through installed model URLs, prompts, local inference, and saved evidence."
 tags = ["ai", "review", "photoaikit", "qwen", "sam3", "clip"]
 categories = ["technical details"]
 mermaid = true
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Checked against 3.5.4 build 487 at 55f630d6: protected inputs, diagnostic budget and private captures. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: cancellation, required mask writes, fresh file identity, source-unavailable and undecodable-record fixes; the rest as reviewed at 2c0c483b."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
 
-# Trace a Full Review from SwiftUI to saved evidence
+**You will learn** what happens from the click on **Run Full Review** to a saved report, and how several models work together without inventing anything.
 
-Open the **Review** workspace, select **Full** as the review type, then click **Run Full Review**. This walkthrough follows RawCull 3.5.1 build 472 and its resolved PhotoAIKit 3.1.0 and Core AI Models 1.0.0 dependencies. The links point to the source revisions used for the trace. The run itself is unchanged since build 466. Builds 467 to 469 changed which preset is preselected, the run controls and the photo layers. Builds 470 to 472 only stopped saving the magnifier zoom. [Application lockfile](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved)
+**Read these files in order:** [CombinedReviewFeature.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift), [CombinedReviewExecution.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift), [CombinedReviewResponse.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/CombinedReview/CombinedReviewResponse.swift), [CombinedReviewLiveBackend.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/Composition/CombinedReviewLiveBackend.swift), [ReviewArtifactStore.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/CombinedReview/Storage/ReviewArtifactStore.swift).
 
-## 1. Follow the installed model URLs into PhotoAIKit
+## The idea: one question at a time
 
-Settings activates the models before Review runs. The model download service asks Background Assets for each installed bundle directory using `AssetPackManager.shared.url(for: FilePath(descriptor.assetPackModelPath))` and checks that the returned URL names an existing directory. The production catalog paths are `Models/Qwen/qwen3_vl_2b`, `Models/SAM3` and `Models/CLIP-DataComp`. These are asset-pack-relative paths. At a breakpoint, inspect the returned file URL to see the location on that Mac. The download coordinator collects installed locations into a snapshot, which `RawCullAISettingsModel` applies to `RawCullAIModelRuntime`. [Download catalog](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/ModelManagement/RawCullAIModelDownloadCatalog.swift) · [Download service](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/ModelManagement/RawCullAIModelDownloadService.swift#L284) · [Settings model](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/ModelManagement/RawCullAISettingsModel.swift)
+You could ask a model "Is this a good photo?" and get a nice paragraph. But you couldn't check it. A Full Review asks *small* questions, where each answer can be checked and leads to the next:
 
-| Model | RawCull handoff | PhotoAIKit receives and keeps |
-| --- | --- | --- |
-| Qwen | `applyManagedModelLocations` calls the Qwen actor’s `validate(url:)` with the installed directory. The actor standardizes it and calls `CoreAIQwenProvider.factory.capability(in: [standardizedURL])`, then `makeProvider(from:)`. | `CoreAIQwenProvider(modelBundleURL:)` validates the directory and reads `metadata.json`. It checks Qwen tokenizer/source identifiers, positive vocabulary and context sizes and, for a VLM, vision metadata plus the embedding and vision asset files. RawCull requires vision modality. The provider retains the bundle URL. On first inference, `makeVisionLanguageModel()` passes it to `CoreAIVisionLanguageModel(resourcesAt:)`. |
-| SAM 3 | The model runtime updates its SAM resource manager’s candidate URL. `load()` asks `CoreAISAM3Provider.factory` to resolve and construct a provider. | The provider records the identity of the validated bundle. On first inference, `loadModel()` opens the tokenizer and constructs `CoreAISegmentationEngine` using the resolved main asset. For a flat exporter tokenizer layout, the provider can stage metadata and tokenizer files in a temporary directory with a symlink to the model asset. |
-| CLIP | Separate resource managers validate DataComp and OpenAI candidates with `CoreAICLIPProvider.factory`. The model runtime keeps validated providers and their resolved locations. | The provider stores the resolved model URL, bundle identity and preprocessing configuration. Its lazy load opens the model functions and tokenizer using the bundle metadata and model descriptors. |
+```mermaid
+flowchart LR
+    A["Overview<br/>Qwen: what is here?"] --> B["Outline<br/>SAM 3: where is it?"]
+    B --> C["Measure<br/>detail inside it"]
+    B --> D["Crops<br/>Qwen: what do you see?"]
+    C --> E["Report<br/>Qwen: which observation counts?"]
+    D --> E
+```
 
-The PhotoAIKit factory boundary is `capability(in: [URL]) → ModelResource → makeProvider(from:) → concrete provider`. The package resolves metadata, required paths and asset identity from the candidate directories RawCull supplies. RawCull’s SAM and CLIP resource managers can reuse a capability/provider pair while their recursive filesystem snapshot still matches. Qwen validation instead cancels active generation, increments its generation counter and resets the loaded model. [Resource manager](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/ModelManagement/RawCullAIModelResourceManager.swift) · [Package resource contracts](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Sources/PhotoAIContracts/ModelResource.swift) · [Qwen provider](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Sources/CoreAIQwenBackend/CoreAIQwenProvider.swift) · [SAM provider](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Sources/CoreAISAM3Backend/CoreAISAM3Provider.swift) · [CLIP provider](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Sources/CoreAICLIPBackend/CoreAICLIPProvider.swift)
+We follow one photo, `DSC0419.ARW`, with the criteria *judge how clearly the bird stands out*.
 
-When Review requests a live backend, the factory in `RawCullIntelligenceRuntime` captures the shared Qwen actor and its available URL, the SAM 3 object-instance service and serialized SAM identity, and the CLIP provider and location. It prefers DataComp, with OpenAI CLIP as the fallback when DataComp is absent. The Review backend uses the captured Qwen and CLIP URLs to check bundle identity. Actual inference uses the configured actor or provider. SAM’s URL is already inside its provider. The current configuration refresh coordinates with Review through the shared lease before replacing model state. [Runtime factory](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/RawCullIntelligenceRuntime.swift#L78) · [Model runtime](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift) · [Live backend](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/CombinedReviewLiveBackend.swift)
+## 1. Before anything runs
 
-## 2. Follow the Review action to the saved run snapshot
+`CombinedReviewFeature.analyze` checks and freezes:
 
-1. The toolbar opens the Review workspace. `CombinedReviewWorkspaceView` passes either the grid selection (the default) or the tagged images from `CatalogController.aiAnalysisFiles(for:)` into `CombinedReviewView`. The thumbnail selection controls which photo is displayed. The input picker controls the files passed to the run. [Workspace input](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/AIAnalysis/CombinedReviewWorkspaceView.swift#L84)
-2. In `CombinedReviewRunBar`, a horizontal radio group binds to `feature.preset`. The feature starts at `.focusCheck`, so selecting **Full** writes `.full`. In `CombinedReviewRunActions`, the prominent button takes its title from the preset (`runTitle`). Its action projects the workspace files into `ReviewSelectedFile` values with catalog ID, photo URL, display name, normalized AF point and ISO, then calls `CombinedReviewFeature.analyze`. [SwiftUI controls](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/AIAnalysis/CombinedReviewView.swift#L147)
-3. The feature evaluates selection, criteria, source availability and model readiness. The criteria must be nonblank and at most 512 UTF-8 bytes after trimming. The Qwen presets require a Mac with at least 16 GB of unified memory. A new run requests the shared Review lease, constructs the backend and captures the chosen preset, depth, source and retention settings. The worker freezes one to eight files with fingerprints and retains security-scoped access through `ReviewCatalogSession`. A user region is captured for a single selected image. [Feature admission](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift#L209) · [File admission](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/ReviewRunAdmission.swift)
-4. `backend.models(for: .full)` checks Qwen’s 448 × 448 stretch input, 196 image tokens, 4096-token context and exact bundle tree hash. The tree hash combines sorted relative paths and SHA-256 digests of the visible regular files. CLIP admission recognizes two bundle hashes with 224- or 256-pixel geometry. The SAM snapshot records provider identity and the source-normalized mask contract. Full requires Qwen. Missing SAM or unrecognized CLIP can leave individual stages unavailable while the run continues. [Model admission](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/CombinedReviewLiveBackend.swift#L26) · [Preset contract](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/ReviewRunContract.swift)
-5. `ReviewRunSnapshot` freezes the file and model identities, trimmed criteria, depth, source preference, retention flags, stage versions, pipeline version and 768-token response limit. The feature validates it and saves the initial work manifest before calling `execute`. Follow `manifest.snapshot.id` through progress, result and storage breakpoints. [Snapshot and worker](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift#L229) · [Initial manifest](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/CombinedReviewFeature+Manifest.swift)
+1. One to eight photos? Is there a text, not longer than 512 bytes? Enough memory?
+2. Take the [lease]({{< relref "/docs/ai/airuntime.md" >}}#shared-inference-the-lease-and-the-generation-gate).
+3. Build the backend from the models installed *now*, and check Qwen's fingerprint.
+4. Write a **snapshot**: files with fingerprints, models, text, depth, versions.
+5. Save the first **manifest**, the list of work, and begin.
 
-## 3. Locate the Qwen prompt boundary
+The snapshot never changes. Everything later belongs to it by its ID. The manifest is saved *before* the first model is started, so that a crash leaves a trace.
 
-RawCull builds a separate instruction for each Qwen stage. `CombinedReviewLiveBackend.respond(instruction:image:tokens:)` copies the instruction string, `CGImage` and output limit into a RawCull `QwenVisionRequest`. Inside `QwenInferenceRuntime.respond(to:)`, the request waits on the generation gate and verifies that the model generation still matches. The first request uses the PhotoAIKit provider to construct the vision-language runtime. Later requests reuse the loaded runtime. The actor creates a fresh Foundation Models session per request and supplies the image first and the instruction second. [Live backend](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/CombinedReviewLiveBackend.swift#L77) · [Generation code](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift)
+## 2. Overview: what is here?
 
-```swift
-let session = LanguageModelSession(model: model)
-let response = try await session.respond(
-    options: GenerationOptions(maximumResponseTokens: request.maximumResponseTokens),
-) {
-    Attachment(request.image)
-    request.instruction
+The photo is loaded at up to 2,048 px, and Qwen gets it with a fixed instruction: answer in JSON with observations, what you are unsure of, and up to three objects.
+
+```json
+{
+  "observations": ["A small bird sits on a branch"],
+  "uncertainty": null,
+  "concepts": [{"query": "bird", "displayName": "Bird", "reason": "Main subject"}]
 }
 ```
 
-There are two boundaries to inspect. PhotoAIKit’s Qwen provider takes the model directory and constructs the Core AI model. The session takes the request text and pixels and invokes that model locally. Each request has its own prompt and attachment. Earlier stage data reaches later calls only where RawCull explicitly interpolates it into instructions or uses it to choose pixels. After generation, the actor checks cancellation and generation again, trims `response.content` and rejects an empty response. The stage parser then validates the text against that stage’s schema. [Provider constructor](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Sources/CoreAIQwenBackend/CoreAIQwenProvider.swift) · [Runtime request and response](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift)
+(Shortened. The parser also checks lengths and counts.)
 
-Before dispatch, `CombinedReviewResponse.admitted` checks `instruction.utf8.count + imageTokens + outputTokens + 256 <= contextTokens`. This conservatively charges one unit per UTF-8 byte and reserves framing space. With the accepted Qwen model and the normal 768-token response limit, the instruction allowance is 2,876 bytes. `validatedResponse` can append a bounded correction and retry a rejected response with the same image, subject to prompt admission and the repair budget. Inspect the original instruction, the validation issue and the repaired instruction separately. [Prompt admission](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/CombinedReviewResponse.swift#L367) · [Stage validation and repair](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewWorkExecution.swift#L49)
+Note that your text is *not* in this question. If you ask about a bird, a model easily sees one. First it must tell what is there.
 
-## 4. Step through a single photo
+## 3. Outline: where is it?
 
-`execute` sorts files by stable review ID, allocates crop slots round robin across the selection, and calls `prepare → plan → inspect → finish` for each photo. The source, overview, subject identity and report have stable work IDs. Dynamic work IDs describe the concept, subject or region being processed. [Execution](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift#L27)
+The word `bird` goes to SAM 3, which returns masks. RawCull then:
 
-### Prepare the source and ask Qwen for an overview
+- brings the mask to the photo's coordinates;
+- removes doubles, when two words found the same object;
+- chooses the most important subject;
+- looks for a head inside it;
+- plans crops, within the [depth]({{< relref "/docs/ai/aiinrawcull.md" >}}#depth).
 
-`prepare` opens the frozen photo URL with the chosen source preference and the appearance policy. Inspect `source.metadata`, `source.image` and `source.overview` to distinguish the rendered source from its overview raster, whose default maximum side is 2,048 pixels. The source loader records identity, fidelity and render settings. The Qwen attachment is the overview raster. The admitted model subsequently applies its 448 × 448 stretch preprocessing. [Source loader](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Imaging/ReviewImageSource.swift) · [Prepare](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift#L79)
+If no mask is found, the run continues without. The limitation is written down.
 
-`CombinedReviewResponse.overviewInstruction` asks for JSON with `observations`, `uncertainty` and up to three object `concepts`. Each concept has `query`, `displayName` and `reason`. The queries should be short singular object noun phrases. This initial discovery instruction is fixed. The user’s Review criteria are used later in CLIP relevance and in the synthesis and comparison goals. The overview parser’s validated concepts are what the next stage sees. [Overview instruction and parser](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/CombinedReviewResponse.swift#L60)
+## 4. Measure and inspect
 
-### Plan subjects and regions with SAM 3
+Three independent things happen for each subject:
 
-For each admitted overview concept, `plan` calls `backend.segment(image: source.image, file: file, concept: concept)`. The live backend constructs a `SegmentationConcept` and supplies an `AIImageSource` with the file ID, photo URL and display name to `ObjectSegmentationService`. The service reads source identity from the URL and bounds the supplied raster to 4,320 pixels on the long side. Review constructs this service with an eight-instance limit and an empty package store list. [Planning](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift#L133) · [Service construction](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift#L290) · [Package workflow](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Sources/PhotoAIWorkflows/ObjectSegmentationService.swift)
+| | Who | Result |
+| --- | --- | --- |
+| Detail inside the mask | RawCull, no model | A number |
+| How well it fits your text | CLIP | A number |
+| What the crop shows | Qwen | Text on composition, exposure, visibility, detail |
 
-In `CoreAISAM3Provider.infer`, the provider tokenizes the concept using the model’s tokenizer context length and calls `engine.segment(image:textQuery:parameters:)` with `.tokens([tokens])`. For example, a validated overview concept of `bird` becomes a tokenized SAM query. The provider decodes instance outputs and the service resizes masks back to the dimensions of the supplied source image. RawCull registers each mask against the appearance source, deduplicates overlapping candidates across concepts and assigns subject priority. With retained subjects, a separate `head` query can propose a generic child region subject to spatial checks. RawCull then plans bounded crops from retained subjects and the optional user region. Check omissions and the identity work item when a proposed region is missing. [SAM inference](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Sources/CoreAISAM3Backend/CoreAISAM3Provider.swift#L111) · [Registration and planning](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift#L133)
+Here your text is used for the first time, by CLIP.
 
-### Measure focus, score relevance and inspect crops
+With the crop follows an ID, such as `region-1`, and Qwen must repeat it in the answer. If it names another, the answer is refused: it might be about something else. Qwen may also answer `null`, and that is recorded as *no answer*.
 
-- **Focus measurement.** `inspect` may load the technical render of the photo. Where sources are compatible, it maps the registered subject mask to the measurement raster and calls `SubjectMaskFocusScorer` for subject-local detail evidence. Inspect the recorded source, foreground bounds, mask contract and measurement availability. This work has no generative instruction. [Measurement execution](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift#L292) · [Focus scorer](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/SubjectMasks/SubjectMaskFocusScorer.swift)
-- **CLIP relevance.** The backend calls `provider.embedding(for: image)` and `provider.embedding(for: snapshot.criteria)` for the overview and eligible crops. The provider preprocesses the image for its configured encoder and runs the image function. It tokenizes the criteria to the text input shape, builds the token batch and any required attention mask, and runs the text function. RawCull checks vector shape and finiteness, computes cosine relevance from the two embeddings, and records the visual embedding and encoder geometry. Inspect the criteria literally as typed, after admission trimming. CLIP returns vectors and relevance rather than prose. [CLIP call site](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/CombinedReviewLiveBackend.swift#L90) · [CLIP provider](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Sources/CoreAICLIPBackend/CoreAICLIPProvider.swift#L79)
-- **Qwen crop observation.** The attachment is the registered crop. RawCull interpolates the generic target, exact region ID and purpose into the instruction. It requests JSON containing that region ID, four criterion strings or nulls (`composition`, `exposure`, `visibility`, `detail`), `uncertainty` and `targetIdentified`. The parser validates the ID and target support and can preserve valid criteria while recording abstentions for others. A crop’s detail text must describe resolved texture of the intended target. The run records its provenance and any limitation separately from focus measurements. [Crop prompt and result](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift#L379)
+## 5. The report: choose, don't write
 
-The depth setting caps crops per photo and across the selection. Standard allows 3 and 16, Deep 8 and 32, and Exhaustive 16 and 64. A slot permits a crop attempt when qualified input exists. The manifest budget also tracks SAM, CLIP, overview, reconciliation, reporting, comparison and repair attempts. [Depth contract](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/ReviewRunContract.swift) · [Attempt accounting](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/ReviewBudget.swift)
+This is the cleverest part. The final question gives Qwen your text as the goal, and a numbered list of the observations so far:
 
-### Reconcile and assemble the per-image report
+```text
+o1  whole photo   A small bird sits on a branch
+o2  crop, bird    exposure: lit from the left | detail: fine feathers are visible
+```
 
-With both measurements and available crop observations, `finish` may request reconciliation. The final `synthesize` call attaches the overview and builds a new instruction from the user’s goal, source information and admitted observation rows. It excludes reconciliation prose from the synthesis inputs. Each row has a short alias such as `o1`, scope information and supported text. RawCull prioritizes rows and omits optional rows that exceed the context allowance. It computes the eligible row IDs for each criterion before asking Qwen to select one ID or null per criterion. Qwen tended to copy a whole allowed-ID list such as `"o2,o3"` into every key, and a retry that did not name that mistake repeated it. Since build 481 the shared `reportSelectionRules`, used by the report and its selection repair, state the single-ID rule twice, with an example. [Selection rules](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift) [Synthesis implementation](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift#L416) · [Evidence grounding](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Evidence/ReviewSynthesisGrounding.swift)
+The rows also say what each may be used for. An observation of the whole photo can support *composition* and *visibility*, but not exposure or detail: a bird that is 40 pixels wide on the overview tells nothing about feathers.
 
-The report parser resolves aliases to the original evidence IDs and copies the selected criterion text. Measurements remain available as numeric evidence in the UI. Missing categories and uninspected regions become limitations. If report synthesis fails validation, RawCull saves an evidence-only summary and an incomplete report with no accepted generated claims. Since build 481 that report carries the same per-criterion coverage limitations (`coverageLimitations`) as a synthesized one, so each unsupported criterion is still named. This lets the developer distinguish a report-generation failure from the loss of earlier observations. [Report fallback and row selection](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift#L451) · [Response validation](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/CombinedReviewResponse.swift)
+Qwen is asked to **choose one row for each criterion**, not to write:
 
-## 5. Follow the multi-photo branch and saved results
+```json
+{"composition": null, "exposure": "o2", "visibility": "o1", "detail": "o2"}
+```
 
-For more than one photo, `compare` runs after per-image work. It assembles a 2,048 × 2,048 labeled overview board and an instruction referencing evidence from the reviewed photos. The Qwen request attaches that single board. The comparison validates its references and can abstain while leaving per-image reports available. A comparable tie can schedule optional pair boards. Both images must have one candidate subject with the same concept, and their qualified whole-subject crops must match in source policy and fidelity and be within the scale tolerance. Deep allows up to two such pairs and Exhaustive up to four. Comparison calls validate their responses directly through the comparison parser. [Comparison execution](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewComparisonExecution.swift) · [Board renderer](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewExecution.swift#L615)
+RawCull then copies the text of the chosen rows. So the report can't contain a sentence that nobody observed. `ReviewSynthesisGrounding` checks that each row exists, and is allowed for that criterion.
 
-`perform` is the breakpoint for stage transitions, budget consumption, artifact reuse and failure diagnostics. The manifest tracks stage state, dependencies, compatibility and artifact keys. The store writes per-run JSON under `runs/` and stage artifacts under `stages/` under `RawCull/AnalysisArtifacts/CombinedReview` in the app’s user Application Support directory. Exact input retention can save the request rasters as PNGs under `inputs/` for inspection. Compact retention can still keep masks needed for later processing. Cancel preserves completed work, and marks only the run that stopped: a run that fails before its own manifest is saved leaves the previous finished run as it was. Subject masks that later stages read back must be written; a failed write fails the stage so it is redone, and resume rejects an available subject whose mask is missing. Since build 487 the inputs of the active run are protected from eviction, and a retried response replaces the bytes of the earlier one in the diagnostic budget. Resume checks saved compatibility, file and model identities and artifact validity before reusing work. File identity is read fresh each time, with URL resource-value caches cleared, so a photo edited during a run is detected. A failed source stage reports the source as unavailable rather than incompatible. A stored record that cannot be decoded is replaced on the next write, while a newer schema or another kind of record is still protected. An unreadable saved run is skipped with a log warning, so an older run may then appear as the latest. The Review Record window reads the same feature state and links findings to retained inputs and diagnostics. [Work execution](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/CombinedReviewWorkExecution.swift) · [Artifact store](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Storage/ReviewArtifactStore.swift) · [Record window](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/AIAnalysis/CombinedReviewRecordWindow.swift)
+The missing one becomes a line under *Coverage & limits*. If the answer can't be used at all, the report is marked incomplete, and the observations are shown as they are.
 
-## 6. Inspect an actual request in Xcode
+## 6. Several photos
 
-Start with one photo, Standard depth and **Retain exact inputs** if you want to compare the UI’s evidence with the request raster after execution. Use a second run with multiple photos to reach the comparison branch.
+With two or more photos, a labelled board of up to 2,048 × 2,048 px is made from the overviews, and Qwen compares them, again by referring to existing evidence. If two are close, *Deep* and *Exhaustive* can compare pairs of crops, but only crops of the same kind of subject, from the same source and at nearly the same scale.
 
-| Stop here | Inspect |
+If the comparison fails, the reports for each photo remain.
+
+## Talking to a model that makes mistakes
+
+### Is there room for the question?
+
+Qwen can hold 4,096 *tokens*, counting the photo, question and answer. How many tokens is a text? To be safe, RawCull counts one per byte:
+
+```text
+question + 196 (photo) + 768 (answer) + 256 (spare) ≤ 4,096
+question ≤ 2,876 bytes
+```
+
+It is always more than the real number, so the question surely fits. If there are too many observations, the least important are left out.
+
+### Is the answer usable?
+
+`validatedResponse` checks the answer against the rules of that step. If it fails, RawCull asks *once more* and says what was wrong.
+
+**Example.** Qwen liked to answer with the whole list, `"detail": "o2,o3"`. Asked again with "invalid answer", it made the same mistake. Now the instruction says *one* number, twice, with an example. A repair must name the error.
+
+There is also a limit to how many repairs a run may use. Without it, a confused model could go on for ever.
+
+## 7. Save each step
+
+`perform` is the function every step goes through. It checks for cancellation, counts the budget, looks for a saved result, runs the step, and saves:
+
+| Folder in `CombinedReview/` | Contains |
 | --- | --- |
-| `RawCullManagedBackgroundAssetsModelDownloadService.modelURL(for:)`, resource manager `load()`, or `QwenInferenceRuntime.validate(url:)` | Installed URL, resolved bundle URL, package capability, constructed provider and model metadata. |
-| `CombinedReviewFeature.analyze` and `CombinedReviewLiveBackend.models(for:)` | Selected preset, frozen file URLs and fingerprints, `qwen`/`sam`/`clip` entries, and bundle hash or capability mismatch. |
-| `CombinedReviewFeature.validatedResponse` and `QwenInferenceRuntime.generate` | Exact instruction, attachment dimensions, response token limit, trimmed raw response and validation or repair outcome. The methods in the execution file extend `CombinedReviewFeature`. |
-| `ObjectSegmentationService.segment` and `CoreAISAM3Provider.infer` | Concept, image and output sizes, tokenizer output, instance limit, scores and masks. |
-| `CoreAICLIPProvider.embedding(for:)` and `CombinedReviewLiveBackend.clip` | Criteria tokens, preprocessing configuration, embedding dimensions and cosine result. |
-| `CombinedReviewFeature.synthesize` and `ReviewArtifactStore.saveManifest` | Included evidence rows, allowed IDs, stored evidence references, limitations and terminal stage states. |
+| `runs/` | The manifest: which steps, their state, what they depend on |
+| `stages/` | The result of each step |
+| `inputs/` | Masks, and the exact pictures if you chose to keep them |
 
-For a concrete trace, set Review criteria to “judge how clearly the bird stands out.” If the overview returns a valid `bird` concept, follow it into SAM’s query tokenizer and inspect the returned instance. Follow the resulting subject and region IDs into the crop’s Qwen instruction. At the CLIP breakpoint the original criteria sentence goes into the text encoder. At synthesis, the same sentence is the goal and Qwen chooses among the admitted observation aliases. In the Review Record, trace the selected report claim back through its stored observation ID to the crop input.
+It is under *Application Support*, not *Caches*: a review took minutes to make, and macOS must not clean it away.
 
-The existing `CombinedReviewFeatureTests` use an injected backend to drive Full, comparison, preset admission and saved-run behavior without installed model packs. For app orchestration debugging, start with `ReviewFakeBackend.respond` and the test “full preset keeps every stage and saved runs without a preset load as full.” The live breakpoints above cover package inference. [Review feature tests](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/CombinedReviewFeatureTests.swift)
+**Resume** goes through the steps again. A step with a valid saved result is skipped. Valid means: the same file, model, versions and dependencies. If a mask is gone, its step is done again.
 
-The app also has opt-in Qwen capture via the `RAWCULL_AI_CAPTURE_DIR` environment variable. Point it to a private directory with no group or other permission bits. Since build 487 each file is created readable by the user only, instead of being restricted after writing. For each captured response it writes a PNG of the request raster and JSON with bounded instruction and response text, dimensions, response-token limit and input capabilities. The PNG is taken before backend preprocessing. Compare it with the retained Review input when debugging crop geometry, and inspect the backend separately for encoder tensors. The capture contains photo pixels and request text. [Diagnostic capture](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift)
+## Look for yourself
 
-For the surrounding lifecycle, see [AI Runtime]({{< relref "/docs/ai/airuntime.md" >}}). For the record UI and retention controls, see [AI Models in RawCull]({{< relref "/docs/ai/aiinrawcull.md" >}}). For the provider contracts, see [PhotoAIKit Architecture]({{< relref "/docs/reference/packages/photoaikit.md" >}}).
+Set breakpoints here, and run one photo in *Standard* depth with **Retain exact inputs** on:
+
+| Function | Look at |
+| --- | --- |
+| `CombinedReviewFeature.analyze` | The chosen preset and files |
+| `CombinedReviewLiveBackend.models(for:)` | Which models are used |
+| `CoreAISAM3Provider.infer` | The word and the masks |
+| `CombinedReviewFeature.validatedResponse` | Question, answer, and why one was refused |
+| `CombinedReviewFeature.synthesize` | The numbered list |
+| `ReviewArtifactStore.saveManifest` | The state of each step |
+
+Then open the **Review Record** and go backwards: from a sentence in the report, to the observation, to the crop.
+
+Without models installed you can use `CombinedReviewFeatureTests`. There `ReviewFakeBackend` answers as you decide, also with errors.
+
+For Qwen alone, the environment variable `RAWCULL_AI_CAPTURE_DIR` saves each picture and answer in a folder. It must be readable by you only, since it contains your photos.
+
+## Rules to keep
+
+- Ask what is there before you ask about what you hope for.
+- Let the model choose among evidence; don't let it write new.
+- Check each answer. Repair with a precise message, and with a limit.
+- An error in one step must not destroy the steps before.
+- Freeze the inputs, and compare them before you reuse a result.
+
+## Try it
+
+Give `ReviewFakeBackend` a report that refers to `o9`, which doesn't exist. Follow the answer through `validatedResponse`. What does the user see in the end?
+
+**Tests:** [CombinedReviewFeatureTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/CombinedReviewFeatureTests.swift), [CombinedReviewSelectionRepairTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/CombinedReviewSelectionRepairTests.swift), [ReviewMaskRegistrationTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ReviewMaskRegistrationTests.swift), [ReviewPersistenceTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ReviewPersistenceTests.swift).
 
 ---
 

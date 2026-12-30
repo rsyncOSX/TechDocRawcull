@@ -3,49 +3,63 @@ aliases = ["/docs/apidocs/rawcullapidoc/"]
 author = "Thomas Evensen"
 title = "RawCull Developer Guide"
 date = "2026-10-15"
-lastmod = "2026-12-19"
+lastmod = "2026-12-30"
 weight = 20
 tags = ["API"]
 categories = ["technical details"]
 mermaid = true
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: smoke count. Before that: Checked against 3.5.4 build 491 at 074359db: startup excerpt, onboarding and smoke count. Before that: Checked against 3.5.4 build 487 at 55f630d6: recovery, errors, troubleshooting and the smoke count. Before that: Checked against 3.5.4 build 486 at fff584d1: startup and the smoke count. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: smoke count. Before that: Checked against 3.5.4 build 484 at 562f4350: smoke manifest count. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks, one-click ratings and the smoke count. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Checked against 3.5.4 build 481: smoke count 385, opt-in model, release and performance tests in RawCull-test, a release tag per build and the upload build number."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
-
 
 # RawCull developer documentation
 
-Written against RawCull 3.5.1 build 472 ([6f2fc03e](https://github.com/rsyncOSX/RawCull/commit/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7)) and rechecked against 3.5.3 build 478 on 10 December 2026. [Source revision](https://github.com/rsyncOSX/RawCull/commit/108c4fa5d851c39b1f123cb9ed4e4058b860aec3). Source links keep the revision they were checked at; the files they point to describe the same behavior at build 478 unless the text says otherwise.
+**You will learn** how one photo travels from launch to export, and where to look when a step fails.
 
-Read this guide in order for a tour from application launch to exported photographs. The walkthrough establishes the ownership and data-flow model; the API reference then explains individual operations, inputs, results and failure behavior. Source links identify the application revision used for each excerpt so the described implementation remains reproducible. Code marked **source excerpt** is copied from the implementation; **usage example** means an illustrative call inside the app module, with existing application objects and selected files. Neither kind is intended to be pasted into an unrelated standalone Swift program.
+**Read these files in order:** [RawCullApp.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Main/RawCullApp.swift), [RawCullIntelligenceRuntime.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/Composition/RawCullIntelligenceRuntime.swift), [CatalogController+Loading.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CatalogController+Loading.swift), [ScanFiles.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/ScanFiles.swift), [RequestThumbnail.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/RequestThumbnail.swift), [CullingModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CullingModel.swift), [ExecuteCopyFiles.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift).
 
-RawCull has no HTTP server or REST endpoints in the application workflows documented here. “API” means the internal Swift application interface. Requests are arguments and configuration; responses are return values or observable state. Errors use Swift error types, result cases, optional values, and presentation state—not HTTP status codes. These interfaces are generally internal to the app target, not a versioned public SDK.
+This guide describes RawCull 3.5.6 build 499. It is the whole book in one long chapter: each step is short here and has its own chapter elsewhere. Read it first for the overview, or last to see that the parts fit together.
 
-## Navigation and reading priorities
+Code marked **source excerpt** is copied from RawCull. Code marked **usage example** shows a call inside the app and is not a program of its own.
 
-Start with [A photograph’s journey through RawCull](#a-photographs-journey-through-rawcull), then continue through setup, architecture and the separate internal API reference.
+RawCull has no web server. *API* means the Swift functions inside the app. Input is arguments, output is return values and observable state, and errors are Swift types.
 
-1. [Developer setup and quick start](#developer-setup-and-quick-start) — immediate development needs.
-2. [Architecture and ownership](#architecture-and-ownership) — understand boundaries before making changes.
-3. [Main function API reference](#main-function-api-reference) — implement and debug workflows.
-4. [Errors and recovery](#errors-and-recovery) — interpret failures accurately.
-5. [Stakeholder onboarding](#stakeholder-onboarding) — review photographs without development knowledge.
-6. [Comments and docstrings](#comments-and-docstrings) — document contracts consistently.
-7. [Troubleshooting](#troubleshooting) — resolve common development and operational issues.
-8. [Contributing](#contributing) — preserve correctness and reviewability.
-9. [Changelog template](#changelog-template) — record updates.
-10. [Maintenance and automation](#maintenance-and-automation) — keep this guide useful over time.
+## Where to start
+
+| You want to | Go to |
+| --- | --- |
+| Follow a photo through the app | [The journey](#a-photographs-journey-through-rawcull) |
+| Build and test | [Developer setup](#developer-setup-and-quick-start) |
+| Know who owns what | [Architecture and ownership](#architecture-and-ownership) |
+| Understand an error | [Errors and recovery](#errors-and-recovery) |
+| Fix a problem | [Troubleshooting](#troubleshooting) |
+| Use the app without developing it | [Using RawCull](#using-rawcull) |
+| Send a change | [Contributing](#contributing) |
 
 ## A photograph's journey through RawCull
 
-Imagine opening a folder containing a short sequence of owl photographs. You want to inspect the images, find the sharpest frame, record a decision and export a keeper. That apparently simple interaction crosses several boundaries: permission to read the folder, metadata scanning, image decoding, state publication, saved decisions, optional model inference and output writing. RawCull coordinates those boundaries rather than treating the folder as a single array of images.
+You open *Saturday Shoot*. It holds five photos, DSC0417 to DSC0421, and the middle three are a burst of a kingfisher. You want to find the sharpest frame, give it three stars and copy it.
+
+That sounds like one task. It is a chain of nine, and each link has its own owner:
+
+| Step | Question | Owner |
+| --- | --- | --- |
+| 1 | Which objects live as long as the app? | `RawCullApplicationState` |
+| 2 | May we leave the old folder? | `CatalogLifecycleCoordinator` |
+| 3 | What is in the folder? | `ScanFiles` |
+| 4 | Which photos do you mean? | `CatalogWorkspace` |
+| 5 | What do they look like? | `RequestThumbnail` |
+| 6 | What did you decide? | `CullingModel` |
+| 7 | Which photos should be measured? | `CatalogController` |
+| 8 | What does the AI say about them? | `CombinedReviewFeature` |
+| 9 | Where should they go? | `ExecuteCopyFiles` |
 
 ### 1. Launch creates the objects that will survive navigation
 
-Begin in [RawCullApp.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Main/RawCullApp.swift). Its initializer asks `RawCullApplicationState.live()` for the application assembly and retains two roots: `RawCullViewModel` and `RawCullIntelligenceRuntime`.
+Begin in [RawCullApp.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Main/RawCullApp.swift). Its initializer asks `RawCullApplicationState.live()` for the application assembly and retains two roots: `RawCullViewModel` and `RawCullIntelligenceRuntime`.
 
 **Source excerpt — application initialization:**
 
@@ -71,13 +85,13 @@ _burstBatchAssessment = State(initialValue: BurstBatchAssessment(
 
 The workspace root assembles the catalog, selection and workflow owners. The runtime retains the AI feature instances, model runtime, settings model and downloads model. Opening a sheet or changing the focused photograph should use those same instances. Otherwise, a settings screen could configure one inference service while a review screen uses another.
 
-Follow `RawCullApplicationState.make(...)` in [RawCullIntelligenceRuntime.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/RawCullIntelligenceRuntime.swift). It constructs a shared similarity model, passes it to similarity and semantic-search features, creates the view model, and binds the application context and settings consumer. Identity assertions at the assembly boundary check that these objects share the intended dependencies. This is the best entry point for understanding dependency wiring.
+Follow `RawCullApplicationState.make(...)` in [RawCullIntelligenceRuntime.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/Composition/RawCullIntelligenceRuntime.swift). It constructs a shared similarity model, passes it to similarity and semantic-search features, creates the view model, and binds the application context and settings consumer. Identity assertions at the assembly boundary check that these objects share the intended dependencies. This is the best entry point for understanding dependency wiring.
 
 The main window then passes feature instances to `RawCullMainView` and injects workspace models and controllers through `workspaceEnvironment(_:)`. Its startup tasks load culling data, apply stored scoring settings and refresh AI settings. Construction establishes ownership; those tasks initialize persisted and capability state.
 
 ### 2. Opening a folder is a guarded transition
 
-In [CatalogController+Loading.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/CatalogController+Loading.swift), `startCatalogLoad(for:)` first recognizes an already active source with valid access. Otherwise, it requests a transition from [CatalogLifecycleCoordinator.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/CatalogLifecycleCoordinator.swift).
+In [CatalogController+Loading.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CatalogController+Loading.swift), `startCatalogLoad(for:)` first recognizes an already active source with valid access. Otherwise, it requests a transition from [CatalogLifecycleCoordinator.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CatalogLifecycleCoordinator.swift).
 
 The coordinator flushes pending decisions before allowing the replacement. After that suspension, it checks cancellation, transition generation and whether the requested source is still selected. A successful flush for folder B must not open B if the user has already selected folder C. A failed flush restores the previous source selection.
 
@@ -99,9 +113,9 @@ This explains why UI code should call the catalog controller instead of merely r
 
 ### 3. Scanning builds file descriptions before loading every preview
 
-Open [ScanFiles.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/ScanFiles.swift). `scanFiles(url:onProgress:)` lists the immediate folder, skips hidden entries and admits formats recognized by `RawFormatRegistry`. It uses a task group with a bounded number of pending metadata reads. Before scheduling beyond that bound, it waits for a result. This limits simultaneous file access rather than starting a decode task for every photograph at once.
+Open [ScanFiles.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/ScanFiles.swift). `scanFiles(url:onProgress:)` lists the immediate folder, skips hidden entries and admits formats recognized by `RawFormatRegistry`. It uses a task group with a bounded number of pending metadata reads. Before scheduling beyond that bound, it waits for a result. This limits simultaneous file access rather than starting a decode task for every photograph at once.
 
-Each admitted file becomes a `FileItem` containing its URL, name, size, modification date, optional capture time, EXIF metadata and normalized autofocus point. The point is already rotated to the upright image, so every later screen and analysis step can use it as it is. [RawCullFileItem.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Main/RawCullFileItem.swift) aliases `FileItem` and `ARWSourceCatalog` to RawCullCore domain types: the application uses package models through familiar local names.
+Each admitted file becomes a `FileItem` containing its URL, name, size, modification date, optional capture time, EXIF metadata and normalized autofocus point. The point is already rotated to the upright image, so every later screen and analysis step can use it as it is. [RawCullFileItem.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Main/RawCullFileItem.swift) aliases `FileItem` and `ARWSourceCatalog` to RawCullCore domain types: the application uses package models through familiar local names.
 
 Metadata and native focus information are read together. If no native focus locations were collected, the scanner attempts the catalog’s `focuspoints.json` fallback. This fallback is chosen for the collected scan, rather than filling each individual missing native point independently. Progress counts discovered supported files; it is not a count of successfully rendered previews. If the directory itself cannot be read, the scan returns an empty list and sets `directoryReadFailed`, which the controller turns into a folder-access message instead of “no photos”.
 
@@ -137,9 +151,9 @@ Read the following names as different questions, not interchangeable collections
 | `selectedFileID` | Which photograph currently has focus? |
 | `selectedFileIDs` | Which photographs form the explicit grid selection? |
 
-For example, a folder may contain 200 files, filename filtering may admit 80, and a star filter may display 12. Semantic search can establish a further active selection used by downstream workflows. A count of selected thumbnails, a count of visible files and a count of files in the folder can all be correct while differing.
+For example, a folder has 200 files. You type `DSC04` in the filter, and 80 remain. You show only three stars, and 12 remain. Semantic search can establish a further active selection used by downstream workflows. A count of selected thumbnails, a count of visible files and a count of files in the folder can all be correct while differing.
 
-`applyFilters(to:)` first applies nonsemantic rules. When semantic results exist, it keeps and orders admitted files by semantic result order. An empty semantic index yields an empty visible result. Without semantic search, image-to-image similarity ordering applies, with the anchor first. Since 3.5.2 the grid has no sharpness ordering: only burst views order frames by sharpness (see [Focus Mask and Sharpness]({{< relref "/docs/analysis/focusmask.md" >}})).
+`applyFilters(to:)` first applies nonsemantic rules. When semantic results exist, it keeps and orders admitted files by semantic result order. An empty semantic index yields an empty visible result. Without semantic search, image-to-image similarity ordering applies, with the anchor first. The grid has no sharpness ordering, because a focus ratio may only be compared within a burst. Only burst views order frames by sharpness (see [Focus Mask and Sharpness]({{< relref "/docs/analysis/focusmask.md" >}})).
 
 **Usage example — inspect the scope before choosing an operation:**
 
@@ -155,7 +169,7 @@ These are observations of current state. Do not reconstruct a workflow’s input
 
 ### 5. A thumbnail request follows the cache and shares duplicate work
 
-[RequestThumbnail.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/RequestThumbnail.swift) is an actor that coordinates preview requests. It resolves a `ThumbnailCacheKey` from source identity, purpose and requested pixel size. With a usable key, concurrent callers for the same thumbnail join one in-flight request.
+[RequestThumbnail.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/RequestThumbnail.swift) is an actor that coordinates preview requests. It resolves a `ThumbnailCacheKey` from source identity, purpose and requested pixel size. With a usable key, concurrent callers for the same thumbnail join one in-flight request.
 
 The resolution order is memory cache, disk cache, then the RAW loading interface. A disk hit is promoted to memory. A decoded image is added to memory and encoded to JPEG data for a background disk save. Display can proceed before that disk save finishes. If a trustworthy cache key cannot be produced, the actor still attempts to load the image, but avoids keyed cache reuse.
 
@@ -180,9 +194,9 @@ A nil return means no image is available to that caller, including cancellation 
 
 ### 6. Rating changes state immediately and persists it separately
 
-Follow the public action in [CullingController+Ratings.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/CullingController+Ratings.swift), then the store in [CullingModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/CullingModel.swift). The view model keeps the UI’s derived state consistent; the store updates the record identified by catalog and filename and schedules persistence.
+Follow the public action in [CullingController+Ratings.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CullingController+Ratings.swift), then the store in [CullingModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CullingModel.swift). The view model keeps the UI’s derived state consistent; the store updates the record identified by catalog and filename and schedules persistence.
 
-The store must reach `ready` before mutations are admitted. A missing store initializes an empty collection. An unreadable or damaged store produces a failed load and blocks automatic mutation, preserving the original data for recovery. Since build 487 the alert offers **Restore Backup** when a readable backup exists.
+The store must reach `ready` before mutations are admitted. A missing store initializes an empty collection. An unreadable or damaged store produces a failed load and blocks automatic mutation, preserving the original data for recovery. The alert offers **Restore Backup** when a readable backup exists.
 
 Repeated updates debounce saving with a default delay of 350 milliseconds. Each scheduled save captures a snapshot and revision. If another edit occurs while an earlier save is suspended, that earlier save must not mark the newer state clean.
 
@@ -211,7 +225,7 @@ Normally the UI lets debouncing handle repeated ratings. A catalog transition or
 
 ### 7. Analysis input is resolved before inference starts
 
-[CatalogController+AIAnalysis.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/CatalogController+AIAnalysis.swift) centralizes selection rules. Grid input uses explicit selected IDs or falls back to the focused photograph, intersected with visible files. Tagged input resolves saved ratings of at least 2 in the active scope. `preserveAIAnalysisGridSelection()` captures the fallback selection before browsing tagged photographs changes focus.
+[CatalogController+AIAnalysis.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/CatalogController+AIAnalysis.swift) centralizes selection rules. Grid input uses explicit selected IDs or falls back to the focused photograph, intersected with visible files. Tagged input resolves saved ratings of at least 2 in the active scope. `preserveAIAnalysisGridSelection()` captures the fallback selection before browsing tagged photographs changes focus.
 
 Sharpness scoring measures image detail, burst analysis groups and ranks related frames, and semantic search ranks compatible CLIP artifacts against text. Review evaluates the selected photos with the chosen preset. Results affect ratings only when the photographer acts.
 
@@ -219,7 +233,7 @@ The shared runtime also coordinates settings changes. `apply(configuration:)` re
 
 ### 8. Combined Review freezes a reproducible run
 
-Read [CombinedReviewFeature.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift) alongside [ReviewRunContract.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/Execution/ReviewRunContract.swift). The feature coordinates execution and presentation; the contract defines snapshots, typed IDs, compatibility and work stages. The feature starts on the **Focus check** preset. The run button names the chosen preset, and only that button starts a run.
+Read [CombinedReviewFeature.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/CombinedReview/CombinedReviewFeature.swift) alongside [ReviewRunContract.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/CombinedReview/Execution/ReviewRunContract.swift). The feature coordinates execution and presentation; the contract defines snapshots, typed IDs, compatibility and work stages. The feature starts on the **Focus check** preset. The run button names the chosen preset, and only that button starts a run.
 
 `analyze(_:)` prepares admission, acquires a shared lease and captures the preset, criteria, depth, source preference and retention settings. The worker then freezes source descriptions, retains catalog access, reads model identities, validates a run snapshot, saves its initial manifest and executes the work. The async method awaits that worker; returning still requires inspecting result and failure state because failures are captured internally.
 
@@ -239,11 +253,22 @@ Resume revalidates source fingerprints, model identities and pipeline versions b
 
 ### 9. Export creates output; copying has its own process lifecycle
 
-JPEG export uses [ExtractAndSaveJPGs.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/ExtractAndSaveJPGs.swift) and returns a batch result with successes and per-file failures. Embedded export uses the camera preview; developed export renders the RAW. These can look different because they use different image sources. Cancellation can leave successful outputs already written.
+JPEG export uses [ExtractAndSaveJPGs.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/ExtractAndSaveJPGs.swift) and returns a batch result with successes and per-file failures. Embedded export uses the camera preview; developed export renders the RAW. These can look different because they use different image sources. Cancellation can leave successful outputs already written.
 
-RAW copying starts through [ExecuteCopyFiles.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift). It prepares access, selection and a unique include list before launching rsync. Startup success means the subprocess launched. Final completion and dry-run status determine what can be reported as copied. This is a different completion contract from awaiting a JPEG export result.
+RAW copying starts through [ExecuteCopyFiles.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift). It prepares access, selection and a unique include list before launching rsync. Startup success means the subprocess launched. Final completion and dry-run status determine what can be reported as copied. This is a different completion contract from awaiting a JPEG export result.
 
-At this point the complete chain is visible: the assembly owns services, the lifecycle admits a folder, scanning creates domain records, projections determine scope, workers load imagery, decisions persist independently, analysis produces evidence, and explicit output workflows write or copy files. The reference below gives the individual calls for each part of that chain.
+### The same journey for one frame
+
+| Step | What happens to `DSC0419` |
+| --- | --- |
+| 3 | Becomes a `FileItem` with size, date, ISO, aperture and an upright focus point |
+| 4 | Is in `files`, `catalogDisplayCandidates` and `filteredFiles`. You click it: it is `selectedFileID` |
+| 5 | Its thumbnail is not in memory and not on disk, so it is decoded, shown, and saved to disk afterwards |
+| 7 | Is scored with its burst: focus ratio 0.60, against 0.55 and 0.52 |
+| 6 | You press **B**. The rating 3 is in memory at once, and on disk about 350 ms later |
+| 9 | Is on the include list. rsync starts, which is not yet success. When rsync has finished, it is copied |
+
+Notice that step 6 comes after 7 in time. The numbers follow the code, not your evening. Each link works alone, and that is why you can rate without scoring and copy without AI.
 
 ## Developer setup and quick start
 
@@ -280,24 +305,34 @@ Launch from Xcode, open a folder containing supported RAW photographs, inspect a
 | PhotoEvidenceKit | Manual close-up contracts, crop rendering and embeddable comparison UI |
 | RsyncArguments and RsyncProcessStreaming | Copy arguments and process execution |
 | ParseRsyncOutput | Interpretation of rsync output |
-| XMPSidecarKit | Star rating and reject exchange through XMP sidecar files (since 3.5.2) |
+| XMPSidecarKit | Star rating and reject exchange through XMP sidecar files |
 | DecodeEncodeGeneric | Codable persistence support |
 
-Read exact direct and transitive pins in [Package.resolved](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved). Model bundles are separate assets with separate licences; consult [ModelAssets](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/ModelAssets/README.md) and its notices. Avoid copying a static version list into additional documents.
+Read exact direct and transitive pins in [Package.resolved](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved). Model bundles are separate assets with separate licences; consult [ModelAssets](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/ModelAssets/README.md) and its notices. Avoid copying a static version list into additional documents.
 
 ### Tests and release checks
 
 | Command | What it verifies |
 | --- | --- |
-| `make test-smoke` | Enumerates the smoke manifest before running the selected critical paths. It expects 427 unique test identifiers in build 492 (424 in build 491, 419 in builds 487 to 490, 413 in build 486, 392 in builds 484 and 485, 386 in build 483, 385 in build 481, 382 in build 478, 384 in build 472). |
+| `make test-smoke` | Enumerates the smoke manifest before running the selected critical paths. It expects 429 test identifiers in build 499. A parameterized test counts once. |
 | `make test-full` | Copies the app version and build number into the README (`make sync-readme-version`), then runs the RawCull plan serially with Thread Sanitizer. It can therefore leave `README.md` modified. |
 | `make sync-readme-version` | Runs `Scripts/SyncReadmeVersion.sh`. With `--check` the script changes nothing and fails when the README is out of date. |
 | `make test-performance` | Verifies the performance selection and runs that plan. |
 | `make analyze` | Builds for testing in isolated DerivedData and runs the SwiftLint analyzer against the clean compiler log, including unused declarations and imports. |
 
-Since build 481 the opt-in tests that need real photos or installed models live in the separate [RawCull-test](https://github.com/rsyncOSX/RawCull-test/tree/66b104c7a911989742f242f6573d5d9890c5b659) repository: `make combinedreviewtest`, `make combinedinputstest`, `make combinedselectiontest`, `make releasesharpnesstest`, `make releaseafcomparison`, `make catalog-performance`, `make qwentest` and the eye-state calibration (`make eyestatetest`, `make eyestatecheck`). RawCull-test copies the RawCull sources those tests need and pins the same packages; `make check-drift` there reports copies that differ from RawCull. RawCull keeps the `RawCull`, `Smoke` and `Performance` test plans.
+The tests that need real photos or installed models live in the separate [RawCull-test](https://github.com/rsyncOSX/RawCull-test) repository: `make combinedreviewtest`, `make combinedinputstest`, `make combinedselectiontest`, `make releasesharpnesstest`, `make releaseafcomparison`, `make catalog-performance`, `make qwentest` and the eye-state calibration (`make eyestatetest`, `make eyestatecheck`). RawCull-test copies the RawCull sources those tests need and pins the same packages; `make check-drift` there reports copies that differ from RawCull. RawCull keeps the `RawCull`, `Smoke` and `Performance` test plans.
 
-For a release candidate, tag the clean commit `v<marketing version>-<build number>`, for example `v3.5.4-483`, and run `make release-check`. Since build 481 there is one tag per build, because several builds can share a marketing version. It runs preflight (including tag-on-HEAD and model provenance), the AI import boundary, MCP helper and Release store tests, then smoke tests. Confirm app and downloader build numbers match. Upload with `make upload-app-store`, which since build 481 uses the project's build number so App Store Connect shows the same build as the tag (`BUILD_NUMBER=N` overrides it; `make upload-internal` keeps Xcode-managed numbers). Install the processed build through TestFlight, verify its model downloads and workflows, then submit that tested build in App Store Connect. Upload and submission are separate steps. Releases go through the App Store only, because the model asset downloads rule out a DMG release. The Makefile still has a Developer ID DMG path (`make build`), but since 3.5.1 the release metadata tests no longer check a DMG name in the README. [Make targets](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/Makefile) · [Release checklist](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/README.md)
+For a release candidate:
+
+1. Tag the clean commit with version and build, for example `v3.5.6-499`. Several builds can share a version, so each build has its own tag. See [Git workflow]({{< relref "/docs/reference/pushpull.md" >}}).
+2. Run `make release-check`. It runs four things: preflight (clean tree, version, tag on this commit, origin of the models), the AI import boundary, the MCP helper tests, and the smoke tests.
+3. Upload with `make upload-app-store`. It uses the project's build number, so App Store Connect shows the same build as the tag. `make upload-internal` lets Xcode choose the number.
+4. Install that build from TestFlight and test downloads and the main workflow.
+5. Submit that same build. Uploading and submitting are two steps.
+
+RawCull is released through the App Store, because the model downloads depend on it. The Makefile also has a Developer ID path that makes a DMG (`make build`).
+
+[Make targets](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/Makefile) · [Release checklist](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/README.md)
 
 ## Architecture and ownership
 
@@ -396,7 +431,7 @@ These are source-level identifiers, not numeric API status codes. Preserve the a
 | `ReviewRunError` | `incompatible`, `corrupt`, `unsupportedVersion(Int)` | Preserve evidence and diagnose compatibility; rerun under current settings where appropriate. |
 | `ReviewRunError` | `storageLimit`, `invalidEvidence` | Review retention/storage or evidence validation; do not synthesize unsupported conclusions. |
 | Model download service | `serviceNotConfigured`, `backgroundAssetsUnavailable(String)`, `releaseBlocked(String)`, `assetPackNotFound(String)`, `downloadedModelNotFound(String)` | Check distribution configuration, asset availability and validation. |
-| Model download service | `downloadedModelMismatch(String)` (build 487) | The files differ from the pinned hashes and were removed. Download again, or update RawCull. |
+| Model download service | `downloadedModelMismatch(String)` | The files differ from the pinned hashes and were removed. Download again, or update RawCull. |
 | Model download service | `licenceAcceptanceRequired(String)`, `missingVerifiedLicenceText(String)` | Complete the actual licence/provenance flow; do not bypass it. |
 | Culling JSON read | `.missing(URL)`, `.loaded([SavedFiles])`, `.failed(SavedFilesReadFailure)` | Missing store is different from damaged/unreadable data. Failed data must not be silently replaced. |
 | Settings / culling writes | Bool return plus persistence state | Retry after fixing storage/access; retain unsaved in-memory decisions. |
@@ -406,7 +441,7 @@ Optional image returns and empty nonthrowing scan results do not carry a detaile
 
 Maintenance: add new cases when error enums change; keep wording aligned with recovery behavior and tests.
 
-## Stakeholder onboarding
+## Using RawCull
 
 RawCull helps you choose photographs to keep. A catalog is a folder of photographs. A preview is a JPEG representation used for fast viewing. A burst group contains related frames that may be useful to compare.
 
@@ -419,11 +454,11 @@ RawCull helps you choose photographs to keep. A catalog is a folder of photograp
 7. **Export keepers.** Export JPEGs or copy RAWs to a chosen folder. **Copy Keepers** takes photos marked with `P` or rated 2 stars or more. Use copy dry run to inspect the planned operation. Check final completion and any per-file errors, then verify destination files.
 8. **Close safely.** If saving fails during quit, retry after restoring access or cancel quitting to keep changes in memory. Quit Without Saving explicitly discards unsaved decisions.
 
-Example: for a sequence of owl photographs, open the folder, inspect the eye detail in comparison, rate the strongest frame, and export its embedded JPEG for a quick share. A developed RAW export can differ from the camera's embedded preview.
+Example: open *Saturday Shoot*, choose **Bursts**, open the kingfisher burst, compare the eye in Close Ups, press **B** to rate the best frame, and export its embedded JPEG for a quick share. A developed RAW export can differ from the camera's embedded preview.
 
 In Review, select a finding to highlight its region and inspect the associated crop. Choose **Region details** for geometry and provenance. Open **Coverage & limits** or **Technical record** in the separate Review Record window. [Review presets and subject masks]({{< relref "/docs/ai/aiinrawcull.md" >}})
 
-Maintenance: revisit onboarding when visible labels, input scope rules, export modes or recovery dialogs change. Avoid documenting shortcuts without checking the current command and keyboard-routing code.
+Maintenance: revisit this section when visible labels, input scope rules, export modes or recovery dialogs change. Avoid documenting shortcuts without checking the current command and keyboard-routing code.
 
 ## Comments and docstrings
 
@@ -481,7 +516,7 @@ Maintenance: change comments in the same review as their function contract. DocC
 | Old catalog appears after switching | Persistence flush failure or stale task handling | Resolve save failure first. In development, inspect lifecycle generation guards and current source identity. |
 | Thumbnail or preview is missing | Source access, changed file metadata, decoder result, cache identity | Reopen source; retry decoding with an isolated fixture. Do not disable source-fingerprint checks to force reuse. |
 | Focus points are absent | Camera metadata availability and parser support | Confirm metadata for that camera/file; allow browsing without the overlay. |
-| Ratings appear lost or do not persist | Load failure, unsaved state, storage permissions and available space | Retry persistence. If the store is damaged, use **Restore Backup** when it is offered (build 487); the latest changes may be missing. Preserve a damaged store before the explicit archive/reset recovery action. Do not delete `savedfiles.json` as a first step. |
+| Ratings appear lost or do not persist | Load failure, unsaved state, storage permissions and available space | Retry persistence. If the store is damaged, use **Restore Backup** when it is offered; the latest changes may be missing. Preserve a damaged store before the explicit archive/reset recovery action. Do not delete `savedfiles.json` as a first step. |
 | Quit is blocked | Pending decisions failed to save | Retry after restoring access/freeing space or cancel quitting. Use discard only when losing pending changes is acceptable. |
 | Sharpness used fewer files than expected | Selection, star filter and semantic scope | Inspect `sharpnessScoringTargetFiles` and its displayed target description; clear scope if appropriate. |
 | Semantic search finds nothing | CLIP availability, compatible indexed count, rating/name admission | Index with a compatible CLIP backend, then search again. A search does not automatically decode missing source images. |
@@ -490,10 +525,10 @@ Maintenance: change comments in the same review as their function contract. DocC
 | Combined Review cannot resume | Source changed, model identity changed, contract/version mismatch | Preserve saved evidence; start a new run with current inputs and settings when compatibility cannot be restored. |
 | Combined Review shows observations only | Synthesis failed or evidence was insufficient | Read retained observations and coverage limits; do not relabel them as a completed recommendation. |
 | JPEG export partially fails | Per-file decode/write messages and destination access | Retain successful output, fix the named cause and retry affected files. |
-| Copy failed, but the details table is empty or short | The table drops the last 11 output records, including failure diagnostics | Read the summary and the copy outcome. See [open source findings]({{< relref "/docs/reference/update.md" >}}#open-source-findings). |
-| Reviewed or deferred marks are gone | In build 482 and earlier, **Delete Cache**, a reindex or a very long catalog path could remove them. Later, the burst may have different members | Later versions save marks with the ratings. A mark belongs to one exact set of frames, so a burst that gained or lost a frame is open again. |
+| Copy failed, but the details table is short | The table lists files. Messages from rsync are in their own **Errors** box above it | Read the box and the copy outcome. Files that were already copied stay. |
+| Reviewed or saved-for-later marks are gone | The burst has other members now | A mark belongs to one exact set of frames. A burst that gained or lost a frame is open again. |
 | The suggested frame changed | A soft-frame check finished for that burst, or its saved result went away | Expected: a checked burst is ranked with the check. Ratings and chosen winners do not change. |
-| Copy stops because ratings could not be written to sidecars | The named `.xmp` files and folder permissions (build 487) | Fix the cause and copy again, or choose **Copy Anyway**. |
+| Copy stops because ratings could not be written to sidecars | The named `.xmp` files and folder permissions | Fix the cause and copy again, or choose **Copy Anyway**. |
 | RAW copy does not start | Typed `CopyStartupFailure` | Check active scope, rsync configuration, source/destination access and writable include-list storage. |
 | Dry run completes but destination is empty | `CopyOperation.dryRun` | Run an actual copy after reviewing the preview. A dry run is not an export. |
 | Test manifest verification fails | Changed suite names/selectors or counts | Update the source, response file and expected enumeration inventory together when the change is intentional. |
@@ -502,6 +537,13 @@ Maintenance: change comments in the same review as their function contract. DocC
 For a reproducible issue, record the app/build version, macOS/Xcode version, workflow, source format, active filters, selected model/backend and exact error. Prefer synthetic or permission-cleared sample files when sharing a reproduction. Logs and retained diagnostics may include filenames or source paths.
 
 Maintenance: add an entry when a recurring issue gains a verified recovery path, and remove obsolete workarounds after fixes.
+
+### Metal cache
+
+The README describes `MDB_MAP_FULL` messages from
+macOS Metal's per-user shader archive database. If they recur, the guide
+shows how to identify and clear RawCull's Metal cache while the app and
+tests are stopped. [RawCull troubleshooting](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/README.md)
 
 ## Contributing
 
@@ -579,7 +621,7 @@ Maintenance: review Unreleased during every release and verify the version again
 
 ## Maintenance and automation
 
-The API reference and recovery rules are the immediate priority. Setup, architecture and isolated tests support sustained development. Onboarding and changelog entries should evolve with visible features and releases.
+The API reference and recovery rules are the immediate priority. Setup, architecture and isolated tests support sustained development. The user section and changelog entries should evolve with visible features and releases.
 
 | Documentation area | Review trigger | Suggested automation |
 |---|---|---|
@@ -587,7 +629,7 @@ The API reference and recovery rules are the immediate priority. Setup, architec
 | Setup and dependencies | SDK, scheme, target or package update | Compare documented requirements with project settings; link the lockfile instead of duplicating pins. |
 | Architecture diagrams | Ownership, service wiring or lifecycle change | Render Mermaid in documentation CI and check referenced source paths. |
 | Source docstrings | Main entry-point change | Adopt DocC for documented symbols and publish generated output after validating target support. |
-| Onboarding | UI label, selection or export behavior change | Add a release-review checklist with a short real workflow walkthrough. |
+| Using RawCull | UI label, selection or export behavior change | Add a release-review checklist with a short real workflow walkthrough. |
 | Troubleshooting | Repeated incident or recovery change | Link issue reports to regression tests and update the verified recovery entry. |
 | Contribution/testing guide | Test selector or isolation rules change | Reuse existing manifest enumeration checks and AI import-boundary verification. |
 | Changelog | Release preparation | Generate a draft from reviewed changes, then edit for behavior and compatibility rather than raw commit titles. |
@@ -596,106 +638,14 @@ Additional suggested documentation checks, beyond the source-review selector des
 
 A maintainer should review this document whenever a main workflow changes and during release preparation. Record the review date only after checking implementation and commands. Generated documentation can detect drift, but it cannot establish cancellation semantics, privacy claims, failure recovery or the meaning of a photographic recommendation without implementation review.
 
-## Current viewer, format and Settings architecture
+## Rules to keep
 
-The October viewer refactor removes the old `GridThumbnailViewModel` environment
-object and composes focused loupe, zoom, burst, comparison and AI sections.
-Sessions retain source/viewport state; presentation models and coordinators own
-async results and keyboard lifetimes. Read
-[Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}) for the full trace.
+1. **Call the controller, not the array.** Replacing `files` skips saving, cancelling and folder access.
+2. **After every `await`, ask if the answer is still wanted.**
+3. **Started is not finished.** This holds for rsync, for a download and for a Review.
+4. **Nothing to show and could not look are two different answers.** An empty folder is not a folder without permission.
 
-RawParserKit 1.3.2 adds generic RAW admission through macOS decoding. Display
-support, camera AF metadata, RAW 9 availability and embedded-byte export remain
-separate capabilities. Temporary exposure inspection has its own serialized
-renderer, display histogram and clipping overlay; it writes no editing sidecar.
-See [RAW Formats and Exposure Inspection]({{< relref "/docs/analysis/raw-inspection.md" >}}).
+## Try it
 
-Single Images opens one synthetic workspace while persisting real singleton
-group states. Saved Files cleanup now lives in Settings, and Delete Cache also
-removes stored Combined Review evidence and, since build 491, AI comments. Follow
-[Burst Groups]({{< relref "/docs/bursts/grouping.md" >}}) and
-[File Read and Write]({{< relref "/docs/basics/filereadandwrite.md" >}}) before changing
-these user-visible behaviors.
+Choose one symptom from the troubleshooting table and find the line of code that can cause it. Start at the owner in the first table of this page. If you end up in a view, you have probably passed the right place.
 
-## Build 426 ownership and validation
-
-Review decisions live in `BurstReviewSessionModel`; semantic evidence and
-queries live in `RawCullSemanticSearchModel`, retained by the similarity model.
-Existing interfaces forward to them. Use the
-[internal API]({{< relref "/docs/reference/apidocs/rawcull-internal-api.md" >}}) commands instead of
-assigning result/state dictionaries.
-
-Preload releases each file's grid gate before awaiting saving, and retains its
-worker slot and catalog grant through completion. See
-[Performance Measurement]({{< relref "/docs/speed/performance.md" >}}) for the
-cache-preserved recordings and the unproven backlog-performance benefit.
-
-The smoke manifest expects 427 unique identifiers at build 492 (424 at build 491, 419 at build 487, 413 at build 486, 392 at builds 484 and 485, 386 at build 483, 385 at build 481, 382 at build 478); parameterized invocations
-are separate from identifier counts. `make releaseafcomparison`, in RawCull-test since build 481, is an additional
-opt-in real-photo export/comparison workflow, not a production scoring change.
-
-## Catalog progress and navigation updates — October 25
-
-`handleSourceChange(url:)` owns separate metadata and thumbnail progress coalescers.
-They publish intermediate observable values at a 100 ms cadence and initial/terminal
-values immediately. Cancelling or replacing a catalog cancels pending ticks and
-rejects obsolete callbacks. The pipeline still accounts for every file; thumbnail
-readiness and awaited disk saves do not wait for presentation ticks. `ProgressCount`
-animates only the ring for 100 ms and respects Reduce Motion.
-
-Zoom navigation reuses a revision-keyed projection rather than rebuilding ordered
-files and lookup maps on every selection. Sharpness control descriptions use a
-membership count without sorting the target execution list. See
-[Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}) and
-[Performance Measurement]({{< relref "/docs/speed/performance.md" >}}) for the cache inputs
-and evidence limits. The October 24–25 investigation retained no further encoder,
-grid, parser or picker optimizations in Phases 3–6.
-
-## October 31 integration
-
-Build 428 introduces `RAWPreviewRenderer`, `RAWPreviewCache` and `RAWPreviewSizing` for bounded ZoomView fit pixels, native geometry and exposure inspection. `ZoomPreviewHandler.loadOverlayRAWPreview` preserves native JPEG/disk-cache policy. See [RAW inspection]({{< relref "/docs/analysis/raw-inspection.md" >}}) and [performance]({{< relref "/docs/speed/performance.md" >}}).
-
-## November 2–3 preview presentation
-
-ZoomView now distinguishes reduced previews from full-detail RAW results using
-renderer-provided metadata and shows preparation progress plus the latest request
-duration. See [viewer ownership]({{< relref "/docs/basics/viewer-architecture.md" >}}) and
-[the internal API]({{< relref "/docs/reference/apidocs/rawcull-internal-api.md" >}}) for publication and
-cleanup. The expanded
-[scripts guide](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/Scripts/README.md)
-documents benchmark, analysis and repository-check commands, including
-`make test-scripts` for fixture-based Python checks.
-
-## 3.4.0: manual Close-ups and review maintenance
-
-The shared burst/Single Images workspace embeds PhotoEvidenceKit's three library
-modules. The host supplies catalog access, file/render identity, preview/RAW
-loading, orientation-corrected AF targets and UserDefaults region storage. The
-package owns manual-region interaction, retained references, crop geometry and
-bounded display artifacts. The panel shares source choice with the main stage,
-while its comparison membership and rendering lifetime remain separate.
-
-Manual regions and pinning do not set ratings, override winners, recompute scores
-or automatically submit Combined Review. The existing Delete Cache and Delete
-Saved Files commands do not explicitly clear manual-region preference keys.
-Read [Burst Groups]({{< relref "/docs/bursts/grouping.md" >}}),
-[Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}), and
-[internal adapter contracts]({{< relref "/docs/reference/apidocs/rawcull-internal-api.md" >}}).
-
-The [review record]({{< relref "/docs/reference/update.md" >}}) now documents a machine-readable
-baseline and read-only source-change selector. Use it before another documentation
-pass; unmatched changes require triage rather than an automatic no-review decision.
-
-## 3.4.5 development branch inspection
-
-The manual panel has a separate automatic inspection strip for human faces
-and animal landmarks. The host owns preview admission, cancellation and
-human face cache compatibility. See [Close Up]({{< relref "/docs/bursts/closeups.md" >}})
-and the [internal API]({{< relref "/docs/reference/apidocs/rawcull-internal-api.md" >}}).
-
-## Metal cache console messages
-
-The source troubleshooting guide describes `MDB_MAP_FULL` messages from
-macOS Metal's per-user shader archive database. If they recur, the guide
-shows how to identify and clear RawCull's Metal cache while the app and
-tests are stopped. [RawCull troubleshooting](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/README.md)

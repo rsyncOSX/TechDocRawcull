@@ -2,73 +2,81 @@
 title = "Semantic Search"
 weight = 30
 description = "Find photos by describing them, using cached CLIP embeddings."
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
 
-**You will learn** how a text such as "bird in flight" becomes an ordered list of photos, and how that
-list becomes the working set for the rest of the app. It needs the CLIP model.
+**You will learn** how a text such as "bird in flight" becomes an ordered list of photos, and how that list becomes the set the rest of the app works on.
 
-**Read these files in order:**
-[RawCullSemanticSearchFeature.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchFeature.swift),
-[RawCullSemanticSearchModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchModel.swift),
-[RawCullSemanticSearchService.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchService.swift).
+**Read these files in order:** [RawCullSemanticSearchFeature.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchFeature.swift), [RawCullSemanticSearchModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchModel.swift), [RawCullSemanticSearchService.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchService.swift).
+
+You need the CLIP model. [How CLIP works in RawCull]({{< relref "/docs/ai/aiinrawcull.md" >}}#how-clip-works-in-rawcull) explains how a text and a photo can be compared at all.
 
 ```mermaid
 flowchart LR
-    Q["Query text"] --> A["Admitted files<br/>filename and rating filters"]
-    A --> C["Files with a cached<br/>CLIP artifact"]
-    C --> T["Embed the text once"]
-    T --> R["Cosine score and rank"]
-    R --> S["Top 20 become the<br/>active selection"]
+    Q["Your text"] --> E["Numbers for the text"]
+    P["Saved numbers for each photo"] --> C["Compare"]
+    E --> C --> S["Sort"] --> T["The best 20"]
 ```
 
-## Search never decodes photos
+## A search opens no photos
 
-Image embeddings are made by indexing, which also serves burst grouping. A search only embeds the
-query and compares it with artifacts that already exist. With no compatible artifact the state is
-`emptyIndex`.
+The numbers for the photos are made when they are indexed, together with the burst groups. A search only makes *one* new list, for your text, and compares it with those saved. That is why it takes a moment, also with thousands of photos.
+
+If nothing is indexed, the state is `emptyIndex`, and you are told so. The search doesn't start indexing by itself: that takes minutes, and you only asked a question.
 
 ## One search, step by step
 
-1. `search(for:)` does nothing while a Review holds the shared AI lease. A blank query clears.
-2. `actionGeneration` is advanced, so an older search cannot publish.
-3. `semanticSearchAdmissionSnapshot()` gives the sorted files that pass the filename and rating filters.
-4. `rankSemantically(query:files:)` pairs them with cached artifacts. Catalog order is kept to break ties.
-5. `RawCullCLIPSemanticSearchService.rank` rejects artifacts from another backend, scores the rest and
-   reports files that failed without stopping.
-6. The model publishes `results` with counts of ranked, excluded and failed files.
-7. `applySemanticSearchSelection()` narrows the catalog to the results.
+You type *kingfisher on a branch*.
 
-The states are `idle`, `searching`, `results`, `emptyIndex` and `failed`.
+1. `search(for:)` stops at once if another AI job has the [lease]({{< relref "/docs/ai/airuntime.md" >}}#shared-inference-the-lease-and-the-generation-gate).
+2. The generation goes up by one. An older search can no longer show its result.
+3. The photos that pass the filename and rating filters are listed.
+4. Photos without numbers, or with numbers from another model, are counted and left out.
+5. The text gets its numbers, and each photo a score.
+6. The list is sorted, and the best 20 become the selection.
+
+| Photo | Score | Place |
+| --- | ---: | ---: |
+| `DSC0419` | 0.31 | 1 |
+| `DSC0418` | 0.30 | 2 |
+| `DSC0421` | 0.19 | 3 |
+
+With equal scores the order in the folder decides. The same search always gives the same list.
+
+If one photo's numbers are damaged, that photo is reported. The others are still ranked.
 
 ## Scores are relative
 
-A CLIP cosine score is not a confidence value. It orders the results of one query. Do not compare
-scores between queries or show them as percentages.
+0.31 does not mean "31 % kingfisher". It only means *closer than 0.30 in this search*. There is always a best match, also when you search for *elephant* in a folder of birds. That is why RawCull shows an order and not a verdict.
 
-## The results become the working set
+## The result becomes the working set
 
-The first 20 matches are selected. **Show all**, plus and minus change the count without ranking again,
-and invalidate a burst analysis that was made for the old selection.
+While a search is active, `activeCatalogFiles` returns only the selected matches. Burst groups, JPG export and copying therefore work on the *result*.
 
-While results exist, `activeCatalogFiles` returns only the selected photos. Burst analysis, JPG export
-and the copy lists therefore work on the search result. `clear()` restores the ordinary catalog.
+**Example.** You search for *kingfisher*, keep 20 matches, and find burst groups. Only those 20 are grouped. If you change to 40, the groups no longer fit, and are dropped.
 
-## Coarse subject labels
+**Show Bursts** takes you from the result to its bursts. Clear the search to get the whole folder back.
 
-`classifySubjects(in:)` reuses the same artifacts to score a fixed list of prompts and gives each photo
-the best label.
+## A name for each photo
+
+The same numbers have one more use. `classifySubjects(in:)` compares each photo with a fixed list of texts, and gives it the name that fits best.
 
 ## Rules to keep
 
-- Never start indexing or decoding from a search.
+- A search must never decode a photo or start indexing.
 - Check the generation after each `await`.
-- Ask `activeCatalogFiles`, not `catalog.files`, when a command should follow the search.
+- Ask for `activeCatalogFiles`, not `catalog.files`, when a command should follow the search.
+- Don't show a score as a percentage, or compare it between searches.
 
-Related: [How CLIP works in RawCull]({{< relref "/docs/ai/aiinrawcull.md" >}}#how-clip-works-in-rawcull).
+## Try it
+
+Start a search and at once another. Which line stops the first from showing its result?
+
+**Tests:** [RawCullSemanticSearchTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/RawCullSemanticSearchTests.swift), [RawCullSemanticSearchUITests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/RawCullSemanticSearchUITests.swift).
 
 ---
 

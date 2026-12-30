@@ -5,21 +5,24 @@ author = "Thomas Evensen"
 title = "RawCull Roadmap"
 linkTitle = "Roadmap"
 date = "2026-09-01"
-lastmod = "2026-12-23"
+lastmod = "2026-12-30"
 description = "What is not yet done in RawCull: the next features and every open task."
 tags = ["roadmap", "features", "tasks"]
 categories = ["technical details"]
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Cleaned up to open work only. Finished work, decisions, measurements and the competitor comparison were removed; they are in git history up to efa45b5. The soft-frame check was removed on 23 December as tested and done. The open items were not checked against the source again."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Checked against the source at 3.5.6 build 499: open bugs, build tools, names and links. Tasks that need photos or a signed build were not run. Earlier reviews are in the review record."
 +++
 
 # RawCull Roadmap
 
-Only work that is not yet done. Finished work is in the release notes, and earlier versions of
-this page are in git history.
+**You will learn** what is not done yet, and how to tell when a task is finished.
+
+Finished work is in [What is new]({{< relref "/docs/reference/whats-new.md" >}}). Earlier versions of this page are in git history.
+
+**How to read a task.** The ranked features have a *done when* that can be checked. "Better bird detection" can never be finished. "The photographer agrees with the label nearly every time it shows" can be tried on Saturday. When you add a task, write that column first.
 
 ## What to build next
 
@@ -102,7 +105,7 @@ burst, and the file-changed-after-scoring rule needs a scoring revision per file
 
 Engineering work that is not finished. The feature work above is not repeated here.
 The original documents are in git history at
-[`e32a93fa`](https://github.com/rsyncOSX/RawCull/tree/d899e03620a101804e97788cdf5141a64b5f1d4d/Docs).
+[`e32a93fa`](https://github.com/rsyncOSX/RawCull/tree/e32a93faee7f9e4f3f7de52ef0068e905b85c862/Docs).
 
 **Suggested order**
 
@@ -119,6 +122,7 @@ Open findings from the documentation reviews are in the
 
 These have unit tests but have not been tried in the app:
 
+- **Builds 496 to 499:** the four places in the toolbar and ⌘1–⌘4, **Checks** and **Display** in the burst header, the floating Close-ups panel, and Escape in a comparison you picked by hand. See [What is new]({{< relref "/docs/reference/whats-new.md" >}}).
 - **Copying with missing files:** they are named, the others are copied, and the run counts as failed. The details view shows rsync errors in their own section.
 - **Previews and comparison:** no small grid thumbnail where the preview is asked for, and no late focus result replacing a newer group.
 - **Burst shortcuts:** **L** saves for later, **B** rates the top frame, **2** rates two stars everywhere, **K** is Keep Top Two in the burst list.
@@ -137,7 +141,7 @@ Neither modifies original photographs.
 
 **Gap left by RC-02.** After **Delete Saved Files**, a burst snapshot that still exists can restore its copy of the review marks.
 
-**Not covered by that review** (it was a partial pass): actor reentrancy in `ScanAndCreateThumbnails`, `SharedMemoryCache` and `DiskCacheManager`, the 16 `Task.detached` uses, MCP job lifecycle and grant scope, and the large SwiftUI views. Also unverified: frame-time measurements, a VoiceOver walkthrough, and entitlement and network audits of a packaged release.
+**Not covered by that review** (it was a partial pass): actor reentrancy in `ScanAndCreateThumbnails`, `SharedMemoryCache` and `DiskCacheManager`, the 17 `Task.detached` uses, MCP job lifecycle and grant scope, and the large SwiftUI views. Also unverified: frame-time measurements, a VoiceOver walkthrough, and entitlement and network audits of a packaged release.
 
 **Refactoring candidates from the same review:** split decision persistence out of `BurstWorkflowController` first; then index supersession, waiters and completion out of `SimilarityScoringModel`. See [Code Complexity]({{< relref "/docs/reference/code-complexity.md" >}}).
 
@@ -184,7 +188,7 @@ Possible new model families (each a new model with its own export and qualificat
 
 ### Build, CI and code quality
 
-The 2026-11-21 review scored RawCull about 6.9 / 10, held down by build/CI (4.0), process and history (4.5) and missing coverage. These steps should bring it to about 8. Checked at build 487: there is no CI workflow, `lint` target, lint baseline, changelog or Vision regression test.
+The 2026-11-21 review scored RawCull about 6.9 / 10, held down by build/CI (4.0), process and history (4.5) and missing coverage. These steps should bring it to about 8. Checked at build 499: there is still no CI workflow, `lint` target, lint baseline, changelog or Vision regression test.
 
 | Step | Task | Size | Done when |
 |---|---|---|---|
@@ -279,3 +283,4 @@ sports, portraits and groups, landscapes and low light, across supported cameras
   `EvaluatePeopleRanking.py --group` in RawCull-test.
 - **Review and handoff:** check that observations are visually correct, and that ratings and
   unrelated metadata survive a round trip through each editor.
+

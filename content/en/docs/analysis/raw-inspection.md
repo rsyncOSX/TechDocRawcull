@@ -4,227 +4,116 @@ weight = 10
 author = "Thomas Evensen"
 title = "RAW Formats and Exposure Inspection"
 date = "2026-10-22"
-lastmod = "2026-11-25"
+lastmod = "2026-12-30"
 description = "Distinguish extension admission, macOS decoding, embedded export, RAW development and display-referred exposure inspection."
 mermaid = true
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the comparison-view changes add eye state only; content as reviewed at build 478."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
 
-# RAW Formats and Exposure Inspection
+**You will learn** what "opening a RAW file" can mean, which picture RawCull uses where, and how the exposure tool works without changing anything.
 
-RawCull 3.5.1 resolves RawParserKit **1.3.3** at `26df4abc2178d5c07d08f3883d84d0648f5141d3`.
-The registry has a generic macOS-backed format route alongside the dedicated Sony,
-Nikon and DNG parsers. The app also has a temporary zoom exposure-inspection
-mode. These capabilities have separate contracts: discovering a file is not
-proof of camera-specific decoding, AF metadata, embedded-byte export or RAW 9.
+**Read these files in order:** [RawFormatRegistry.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/RawFormatRegistry.swift), [GenericRawFormat.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/GenericRawFormat.swift), [ZoomPreviewHandler.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/Handlers/ZoomPreviewHandler.swift), [RAWPreviewRenderer.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/Handlers/RAWPreviewRenderer.swift), [ZoomSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/ZoomSessionModel.swift).
 
-## Extension admission and camera support
+## A RAW file contains several pictures
 
-[RawFormatRegistry.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/RawFormatRegistry.swift) registers
-`SonyRawFormat`, `NikonRawFormat`, `DNGRawFormat`, then `GenericRawFormat`.
-`format(for:)` lowercases the extension; `allExtensions` is their union. App
-discovery and scan admission consume that registry.
+`DSC0419.ARW` is a container, a bit like a folder:
 
-| Route | Extensions | Implementation boundary |
+| Part | What it is | Time to show |
 | --- | --- | --- |
-| Dedicated Sony | `arw` | MakerNote/embedded ranges plus ImageIO and development helpers |
-| Dedicated Nikon | `nef` | Nikon MakerNote/embedded ranges plus ImageIO |
-| Dedicated DNG | `dng` | TIFF/SubIFD parsing plus ImageIO |
-| Generic | `cr2 cr3 crw raf orf rw2 pef ptx srw x3f iiq 3fr fff dcr kdc mrw erf mef mos nrw rwl bay sr2 srf` | System ImageIO/Core Image decoding; no dedicated vendor binary fallback |
+| Small thumbnail | A tiny JPEG for the camera's own display | Very short |
+| Embedded preview | A large JPEG with the camera's colours and sharpening | Short |
+| Sensor data | One brightness value per pixel, no colours yet | Long: it must be *developed* |
+| Metadata | Time, exposure, lens, focus point | Very short |
 
-The exact generic list is defined in
-[GenericRawFormat.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/GenericRawFormat.swift).
-The extension set admits a file for an attempt. Actual camera support depends
-on the installed macOS decoder and the file. A recognized extension can still
-fail to decode; do not describe the list as a tested camera matrix.
+Most of the time RawCull shows the embedded JPEG. It is quick, and it looks as the camera intended. Developing is for when you want to see what the sensor really recorded.
 
-`GenericRawFormat.focusLocation` returns nil. `RawImageLoader.metadata` can
-still obtain an AF point from standard EXIF SubjectArea. It does not invent
-vendor MakerNote evidence. Generic size thresholds are 25/10 megapixels and
-compression labels cover the small standardized TIFF subset; unknown codes
-remain explicitly unknown.
+## From extension to decoder
 
-## Follow a generic thumbnail and preview
+`RawFormatRegistry` finds the right handler from the file's extension:
 
-[GenericRawThumbnailExtractor.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/GenericRawThumbnailExtractor.swift)
-uses `CancellableImageIOWork` at user-initiated QoS. It asks ImageIO for a
-bounded, transformed thumbnail, then redraws it to 8-bit sRGB RGBA with the
-requested interpolation quality. Source creation, generation and context
-failures stay typed thumbnail errors. There is no manual search through an
-unknown vendor container when ImageIO fails.
+| Handler | Extensions | Knows |
+| --- | --- | --- |
+| `SonyRawFormat` | `arw` | Sony's private tags and previews |
+| `NikonRawFormat` | `nef` | Nikon's private tags and previews |
+| `DNGRawFormat` | `dng` | Adobe's open format |
+| `GenericRawFormat` | `cr2`, `cr3`, `raf`, `orf`, `rw2` and about 20 more | Only what macOS can tell |
 
-[GenericEmbeddedPreviewExtractor.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/GenericEmbeddedPreviewExtractor.swift)
-has a default two-operation limiter and a utility-QoS blocking bridge. It scans
-ImageIO subimages, accepts JFIF or TIFF compression 6/7 as JPEG candidates and
-chooses the greatest reported width. The target cap is 4320 px normally or
-8640 px for `fullSize`. Wider candidates use native downsampling. The extractor
-leaves preview orientation unapplied so the facade can apply source orientation
-once. Missing candidates return nil; cancellation checkpoints and cache cleanup
-surround the synchronous ImageIO work.
+**An extension is an invitation, not a guarantee.** RawCull lists a `.cr3`, and then asks macOS to decode it. A camera newer than your macOS version can fail. The list says what RawCull will *try*.
 
-The generic heuristic has no vendor-specific TIFF classifier. Keep dedicated
-DNG parsing rules distinct from this ImageIO-only candidate search. Package
-fixtures in [GenericEmbeddedPreviewExtractorTests.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Tests/RawParserKitTests/GenericEmbeddedPreviewExtractorTests.swift)
-protect the implemented behavior, not every real camera container.
+The generic handler has no focus point of its own. RawCull can still find one if the camera wrote the standard EXIF field for it. See [the next page]({{< relref "/docs/analysis/sonymakernoteparser.md" >}}).
 
-## Display, inspection and export are different paths
+## Which picture is used where?
 
-| Operation | Current input and behavior |
+| Where | Picture |
 | --- | --- |
-| Browsing thumbnail | Registry and `RawImageLoader` facade; may decode a generic RAW |
-| Embedded display preview | `FullSizePreviewLoader` can use a sidecar, display cache or package preview |
-| Embedded JPEG export | `EmbeddedJPGExportLoader` reads ARW/NEF/DNG byte ranges; other extensions return nil |
-| Normal developed-RAW display | `ZoomPreviewHandler` uses the helper named `SonyRawFormat.createFullSizeJPEG`, requests RAW 9 and caches `.developedRAW` |
-| Exposure inspection | Separate serialized `CIRAWFilter` renderer with temporary EV/tone settings; no export/cache write |
+| Grid | Thumbnail |
+| Zoom, comparison and burst, **JPG** | A JPG file beside the RAW, or the embedded preview |
+| The same views, **RAW** | Developed by macOS |
+| Sharpness scoring | A reduced preview, or RAW if you choose it |
+| Soft-frame check | The full-size embedded preview |
+| JPG export | The camera's JPEG data |
 
-The helper name is a concrete call boundary, not a guarantee that every
-registry extension supports full development. The system filter determines
-whether an attempted input can be developed. In particular, generic browsing
-support does not extend the export loader's explicit three-format switch.
-See [EmbeddedJPGExportLoader.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/EmbeddedJPGExportLoader.swift) and
-[ZoomPreviewHandler.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Handlers/ZoomPreviewHandler.swift).
+Export reads the JPEG bytes directly and supports only ARW, NEF and DNG. That RawCull can *show* a file does not mean it can export its JPG.
 
-## Enter and leave exposure inspection
+## Developing in just the right size
 
-[ZoomSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/ZoomSessionModel.swift) snapshots source
-selection, current/committed EV and clipping visibility before selecting
-`.developedRAW` and enabling inspection. Ending inspection restores that
-snapshot. A selected-file reset ends inspection and resets EV to zero.
-No editing sidecar is written by this mode.
+A Sony photo of 9984 × 6656 pixels takes several seconds to develop. A window 1500 points wide on a Retina display shows 3000 pixels, so most of the work is wasted.
 
-[RAWExposureInspectionControls.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ZoomViews/RAWExposureInspectionControls.swift) keeps a
-local slider draft from −5 to +5 EV in 0.1 steps. Dragging updates the small
-control view; release updates committed EV and triggers rendering. Reset
-commits zero. Closing inspection or pressing Escape restores the earlier
-session state; Escape during inspection does not close the entire zoom overlay.
-Navigation is blocked by session policy, and the keyboard controller suppresses
-recognized navigation/rating/source actions. These adjustments are temporary inspection state and are not saved edits.
+`RAWPreviewSizing` finds the size from the window, rounded *up* to a step of 256:
 
-## Rendering and resource ownership
+```swift
+let pixels = ceil(max(viewport.width, viewport.height) * displayScale / 256) * 256
+```
 
-The `RAWPreviewRenderer` actor in [RAWPreviewRenderer.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Handlers/RAWPreviewRenderer.swift)
-serializes fit and inspection renders and lazily constructs its `CIContext` on its own
-executor. `ZoomPreviewHandler.loadOverlayRAWPreview` owns the display-source policy. The operation retains catalog access through completion and checks
-cancellation before and after expensive phases. Its synchronous Core Image
-portion cannot be interrupted in the middle of a native render.
+**Example.** 1500 × 1000 points at 2× is 3000 pixels, rounded up to 3072. The scale is 3072 / 9984 = 0.31, so RawCull develops about a tenth of the pixels.
 
-The current sequence is:
+Why steps? If you resize the window slightly, the same step is used, and the finished picture can be found in the cache.
 
-1. Create or reuse the source `CIRAWFilter`; prefer RAW 9 when available and retain the system fallback. Inspection uses native resolution. Recreate the filter on entering/leaving inspection so settings cannot leak into normal viewing.
-2. Apply requested exposure; set `boostShadowAmount = 2`.
-3. On macOS 26 or later, enable highlight recovery when the filter supports it.
-4. Apply `CIHighlightShadowAdjust` with highlight amount 0.25 and shadow amount 0.
-5. Render through a half-float working context to an 8-bit sRGB display image.
+When you zoom in, that is not enough. RawCull then develops in full size, and keeps showing the smaller picture until the new one is ready. The label tells you which one you see: *RAW Preview* or *RAW Full detail*. The time beside it is how long you waited for the picture, including reading it from a cache.
 
-These adjustments change the inspected render. The result bypasses the normal
-developed-JPEG cache and export pipeline. Serialization bounds simultaneous
-inspection work; it does not make a full-resolution render inexpensive or
-establish a free-memory admission budget.
+`RAWPreviewRenderer` is an actor, so only one RAW is developed at a time. It asks macOS for version 9 of its RAW engine if the camera is supported, or else uses the standard one. [Performance]({{< relref "/docs/speed/performance.md" >}}#case-study-1-a-raw-preview-in-the-right-size) has the measurements.
 
-## Histogram and clipping have different predicates
+## Exposure inspection
 
-Both products sample the completed display render, after its EV and tone
-adjustments. They cannot establish sensor saturation or recoverable RAW detail.
+A bird against a bright sky is nearly black. Is there detail in the feathers? The exposure tool answers without starting an editor.
 
-| Product | Sample cap | Near-white rule | Near-black rule |
-| --- | --- | --- | --- |
-| [Raster warning overlay](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Handlers/RAWPreviewClippingOverlay.swift) | Longest side 2048 px | All RGB channels ≥254 | All RGB channels ≤1 |
-| [RGB histogram and percentages](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/Histogram/RAWExposureHistogramView.swift) | Longest side 512 px | Any RGB channel ≥254 | Any RGB channel ≤1 |
+1. `ZoomSessionModel` remembers how things are: JPG or RAW, exposure, warnings.
+2. It switches to RAW, since a JPEG has already thrown the dark tones away.
+3. You drag the slider between −5 and +5 EV. While you drag only the number changes. The picture is developed when you let go.
+4. Close it or press **Escape**, and everything is as before.
 
-The overlay draws near-white pixels red and near-black pixels blue with alpha
-180. The histogram has 256 bins per channel, normalized against the largest
-bin across channels. Its fractions count a pixel once when any channel meets
-the threshold. A saturated red pixel can contribute to the near-white
-percentage without a white-clipping overlay pixel. That difference follows
-the current code; the two displays must not be described as identical tests.
+Nothing is saved. No sidecar is written, and export is not affected. While the tool is open, keys for rating and next photo are blocked. You might otherwise rate a photo by how it looks at +3 EV.
 
-Both calculations run through explicit concurrent functions and check
-cancellation. Their view tasks key off image object identity; the clipping
-task also includes whether the warning is enabled for a developed source.
+The renderer adds a little help for judging: lifted shadows, restored highlights where macOS supports it, and slightly reduced highlights. So this is an *inspection picture*, not how the photo will look in your editor.
 
-## Read and verify the boundaries
+## What do the warnings tell?
 
-Start with registry tests, then generic preview tests in RawParserKit. In
-RawCull, read [RawImageLoadingIntegrationTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/RawImageLoadingIntegrationTests.swift) for
-display/export separation, [ZoomSessionModelTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ZoomSessionModelTests.swift)
-for snapshot/restore, and [ZoomKeyboardControllerTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ZoomKeyboardControllerTests.swift)
-for suppressed inspection actions. Those tests do not qualify camera coverage,
-exposure recovery accuracy or the current histogram predicates on real files.
-Record OS/decoder, camera, render source and actual pixels when validating
-those photographic behaviors.
+| Tool | Marks a pixel as too bright when | Too dark when |
+| --- | --- | --- |
+| Overlay in the photo | **All** three channels are 254 or more | All three are 1 or less |
+| Histogram's percentage | **Any** channel is 254 or more | Any is 1 or less |
 
-## ZoomView fit previews — 31 October 2026
+**Example.** A deep red flower has the values (255, 30, 20). Red is full. The histogram counts it, because detail in the red channel may be lost. The overlay doesn't mark it, since it isn't white. Both are right; they answer different questions.
 
-Normal developed-RAW fit viewing first checks completed preview pixels, then an
-existing persistent developed JPEG. On a miss, `RAWPreviewRenderer` scales the
-RAW filter to the longest viewport edge in backing pixels, rounded up to a
-256-pixel bucket, and eagerly completes an 8-bit sRGB `CGImage`. It does not
-upscale. Native dimensions are captured before scaling and kept separately for
-the dimensions label, actual-pixel framing and focus positioning.
+Both look at the picture *on screen*, after developing. They can't prove that the sensor itself was overexposed. Move the slider down, and see if detail appears.
 
-Zoom above fit or an actual-pixels launch requests native resolution through
-the established developed-JPEG loader and disk cache. Returning to fit requests
-the bounded size again. Loupe and burst keep their existing full-size policy.
-Exposure inspection always requests native pixels and bypasses the persistent
-JPEG cache. Its filter can be reused between EV changes; entering/leaving
-inspection recreates it.
+## Rules to keep
 
-Window resizing coalesces while a RAW load is active, then follows the latest
-size. Operation IDs reject stale load-state completion, and cancellation blocks
-obsolete image/analysis publication. Resolution upgrades keep the current image
-visible. Display publication precedes the awaited analysis thumbnail; the two
-images still have distinct roles.
+- Say which picture you mean: thumbnail, embedded, developed or inspection.
+- Don't measure on one picture and draw the conclusion about another.
+- An inspection picture must never reach the export or the disk cache.
+- Ask the size of the *window* before you develop.
+- A new extension in the list is no proof that the camera works.
 
-See [viewer ownership]({{< relref "/docs/basics/viewer-architecture.md" >}}),
-[preview memory]({{< relref "/docs/speed/cache.md" >}}), and
-[measured results]({{< relref "/docs/speed/performance.md" >}}).
+## Try it
 
-## RAW status and request timing — November 2–3
+Open a photo in zoom, choose RAW and read the label. Zoom in, wait for *RAW Full detail*, then zoom out again. Is the time shorter now? Find the two cache keys in `RAWPreviewCache.Key` that explain it.
 
-Zoom chrome shows “Preparing RAW preview…” for a bounded request and “Preparing
-full-detail RAW…” for a native request, with a small progress indicator. After
-completion it shows “RAW Preview” or “RAW Full detail” and the latest successful
-request duration in seconds, rounded to one decimal place.
-
-The completed label follows `RAWPreviewRenderer.Preview.isReducedResolution`,
-which is set from the renderer's actual `scale < 1` decision. It is independent
-of the native-dimensions label and the current zoom selection. A bounded request
-can reuse a native developed JPEG and therefore display “RAW Full detail”.
-During a preserved-image upgrade, the previous image and its decode metadata
-remain until replacement pixels publish; the preparing label describes the
-pending request.
-
-Timing wraps the awaited RAW preview loader, including cache retrieval. It is
-not isolated decoder CPU time or time to the first painted frame. Thumbnail and
-embedded-JPEG display have no completed RAW status. See
-[viewer ownership]({{< relref "/docs/basics/viewer-architecture.md" >}}) for state and cleanup.
-
-## Close-ups source selection in build 434
-
-The shared burst/Single Images workspace now offers a JPG/RAW source picker while
-Close-ups is visible. It updates the source state used by both the main stage and
-the panel. RAW 9 wording is used only when all relevant selected/current/reference
-URLs support it; otherwise the label is RAW, and individual crops describe their
-actual decoder/source. Availability of a registered extension alone does not
-prove RAW 9 support.
-
-The close-up renderer requests full-size preview pixels or a developed RAW JPEG
-through the host loaders. These are separate from ZoomView's bounded fit-render
-policy and temporary EV/clipping inspection. Cards distinguish sidecar JPG,
-embedded preview and developed full-size JPEG; they are not sensor-domain RAW
-measurements or a persistent editing/export adjustment. See
-[Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}).
-
-## Missing JPG preview in build 436
-
-The burst stage offers **Try RAW** when its embedded JPG path has no
-preview. Choosing it switches the shared source preference to developed RAW.
-The manual cards follow that preference. The automatic detection strip still
-uses the embedded preview.
+**Tests:** [RAWPreviewRendererTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/RAWPreviewRendererTests.swift), [ZoomSessionModelTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ZoomSessionModelTests.swift), [ZoomKeyboardControllerTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ZoomKeyboardControllerTests.swift), [RawImageLoadingIntegrationTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/RawImageLoadingIntegrationTests.swift). They use artificial files, so they say nothing about a particular camera.
 
 ---
 

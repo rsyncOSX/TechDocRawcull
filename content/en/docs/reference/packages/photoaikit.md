@@ -4,40 +4,32 @@ author = "Thomas Evensen"
 title = "How PhotoAIKit Is Constructed"
 linkTitle = "PhotoAIKit Architecture"
 date = "2026-08-21"
-lastmod = "2026-12-19"
+lastmod = "2026-12-30"
 description = "A detailed guide to PhotoAIKit's contracts, CLIP image and text inference, semantic comparison, SAM 3 and EfficientSAM, workflows, storage, concurrency, and model identity."
 tags = ["ai", "swift-package", "clip", "semantic-search", "sam3", "architecture"]
 categories = ["technical details"]
 mermaid = true
 weight = 10
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: the head concept. Before that: Checked against 3.5.4 build 491 at 074359db: the soft-frame check uses the outline finder. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: ObjectSegmentationService for outline scoring. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: host semantic-state ownership without the forwarding API; the rest as reviewed at 2c0c483b."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
 
 # How PhotoAIKit Is Constructed
 
-> **Revision audited:** PhotoAIKit `3.1.0` at
-> `26647c62d9933968d92bd00b162290cdd7c78fee`, the version RawCull 3.5.1 resolves.
-> Compared with 1.0.0 (`4b85056e`), the only source change is the Vision serializer in
-> `VisionFeaturePrintBackend`. Application policy is described in
-> [AI Models in RawCull]({{< relref "/docs/ai/aiinrawcull.md" >}}) and [AI Runtime]({{< relref "/docs/ai/airuntime.md" >}}).
+**You will learn** how CLIP, SAM 3, Qwen and Apple Vision are wrapped so that an app can use them without knowing tensors, and how a stored result is protected against reuse by the wrong model.
 
-PhotoAIKit is a reusable Swift package extracted from application code. Its most
-important achievement is not merely that CLIP, SAM 3, and EfficientSAM run. It
-is that reusable AI behavior has been separated from RawCull's UI, RAW-file
-handling, paths, sandbox rules, and culling policy.
+**Read these files in order:** [Package.swift](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Package.swift), [AIImageSource.swift](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Sources/PhotoAIContracts/AIImageSource.swift), [SimilarityArtifact.swift](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Sources/PhotoAIContracts/SimilarityArtifact.swift), [ModelBundleResolver.swift](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Sources/PhotoAIContracts/ModelBundleResolver.swift), [CoreAICLIPProvider.swift](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Sources/CoreAICLIPBackend/CoreAICLIPProvider.swift), [SimilarityArtifactIndexer.swift](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Sources/PhotoAIWorkflows/SimilarityArtifactIndexer.swift). Then the app side: [RawCullAIModelRuntime.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift).
 
-This document explains the construction from the bottom up and gives the reason
-for each boundary.
+This page describes version `3.1.0`, commit `26647c62d9933968d92bd00b162290cdd7c78fee`, which RawCull 3.5.6 build 499 uses.
 
-## How RawCull 3.5.1 uses it
+PhotoAIKit is a Swift package taken out of RawCull. That the models run is not the interesting part. The interesting part is that they run without knowing about RawCull's views, RAW files, folders, sandbox or culling rules.
 
-The Vision feature-print backend accepts a `VisionWorkSerializing` instance and defaults to `SerialVisionWorkQueue.shared` in standalone clients. RawCull supplies an adapter to PhotoAnalysisKit’s Vision gate. This lets feature prints and measurement requests share a queue without adding a dependency between the packages. Review obtains SAM 3 instance segmentation and optional CLIP relevance through its live backend. [VisionWorkSerializing](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Sources/VisionFeaturePrintBackend/VisionWorkSerializing.swift) · [CombinedReviewLiveBackend](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/CombinedReviewLiveBackend.swift)
+**The problem.** Two lists of 512 numbers can always be compared. The result is a number, and it looks fine, also when the lists come from two different models and the number means nothing. Most of this package exists to make that mistake impossible.
 
-For Full Review, `CoreAIQwenProvider` validates the host-supplied bundle URL and creates the local vision-language model. RawCull builds the instructions, then supplies the text and image attachment through `LanguageModelSession`. The [Full Review execution chapter]({{< relref "/docs/ai/full-review.md" >}}) traces that handoff and the SAM 3 and CLIP request paths against the resolved package.
+How RawCull uses the models is described in [AI Models in RawCull]({{< relref "/docs/ai/aiinrawcull.md" >}}) and [AI Runtime]({{< relref "/docs/ai/airuntime.md" >}}).
 
 ## 1. Begin With The Package Boundary
 
@@ -222,6 +214,20 @@ compares every backend/configuration field but excludes the source fingerprint.
 Two different photos must have different source fingerprints, yet their
 artifacts can still be compared when they were produced by the same backend
 definition.
+
+### Worked example: may these two results be compared?
+
+RawCull has a stored artifact for `DSC0418`. It now needs the distance to `DSC0419`.
+
+| Stored for 0418 | New for 0419 | Answer |
+| --- | --- | --- |
+| CLIP A, 512 numbers | CLIP A, 512 numbers | **Yes.** The source fingerprints differ, as they should: they are two photos |
+| CLIP A, 512 numbers | CLIP B, 512 numbers | **No.** Same length, other model fingerprint |
+| CLIP A, resized by stretching | CLIP A, resized and cropped | **No.** Other preprocessing version |
+| Vision feature print | CLIP A | **No.** Other backend and representation |
+| CLIP A for an older version of the file | CLIP A | The distance *can* be computed, but the artifact is outdated. The source fingerprint shows it, and RawCull makes a new one |
+
+The first four rows are answered by `isCompatibleForDistance(with:)`. The last is answered by comparing the source fingerprint with the file. They are two questions, and both must be asked.
 
 ### 3.6 Treat Model Identity As Data
 
@@ -511,7 +517,7 @@ stable features owned by `RawCullIntelligenceRuntime`:
 | `TextEmbeddingProviding` and `ImageTextSimilarityComparing`                                      | `RawCullCLIPSemanticSearchService` and `RawCullSemanticSearchFeature`                    | query admission, progress, catalog/rating filters, deterministic ties, result count, selection/navigation binding, and ephemeral query lifetime                                    |
 | `VisionWorkSerializing` | `RawCullVisionWorkSerializer` | forwarding to PhotoAnalysisKit's process-wide gate |
 | `ObjectInstanceSegmenting` and `ObjectSegmentationService` | `RawCullAIModelRuntime.combinedSegmentationService()` and `CombinedReviewLiveBackend` | eight-instance limit, empty store list, mask registration, deduplication, subject priority and saved evidence |
-| `ObjectSegmentationService` for the soft-frame check | `RawCullAIModelRuntime.subjectOutlineFinder()` | outline of the bird or animal in a checked burst, and its head: concepts "bird" then "animal", and "head" (build 492), score at least 0.5, four instances, 2,048 px, no stores |
+| `ObjectSegmentationService` for the soft-frame check | `RawCullAIModelRuntime.subjectOutlineFinder()` | outline of the bird or animal in a checked burst, and its head: concepts "bird" then "animal", and "head", score at least 0.5, four instances, 2,048 px, no stores |
 | `CoreAIQwenProvider` | `QwenInferenceRuntime` | lazy model lifetime, generation gate, prompts, schemas, retries and diagnostics |
 | `SubjectSegmenting`, `SegmentationService`, `SubjectMaskRepository` and mask stores | `RawCullAIModelRuntime` | kept ready by the runtime; no feature reads them at this revision |
 
@@ -591,6 +597,40 @@ Use the existing layering as a checklist:
 If a proposed type needs SwiftUI, `FileItem`, a RawCull path, or a burst rating,
 it probably belongs in RawCull's adapter layer instead.
 
+## 13. Two Checks Before Publishing
+
+A result can be wrong in two independent ways.
+
+| Mistake | Caught by |
+| --- | --- |
+| It is a good result for a question nobody asks any more | The host's request generation |
+| It is a current answer made with an incompatible model or source | The descriptor and the source fingerprint |
+
+Cancellation does not replace either. Native model work can finish after a cancel, and an outdated artifact can be read by a perfectly current task.
+
+| Change | What the host must do |
+| --- | --- |
+| Another model file | Resolve the identity again and drop artifacts that no longer match |
+| CLIP to Vision, or back | Find or make artifacts for that backend and use its own comparison |
+| Other pixels or preprocessing | Change the source or configuration identity |
+| Another query or selection | Do not publish the previous request's result |
+
+A backend can also be right while the host refuses its answer. Qwen may write valid JSON that breaks one of RawCull's rules. RawCull owns prompts, limits, retries and response rules, so it rejects the answer. See [Full Review Execution]({{< relref "/docs/ai/full-review.md" >}}).
+
+A box from SAM 3 is not a mask. RawCull's `ReviewMaskRegistration` places the decoded mask on the source image before anything is measured or drawn.
+
+## Rules to keep
+
+1. **No RawCull type in the package.** If you need `FileItem`, SwiftUI, a folder or a rating, you are in the wrong layer.
+2. **The host supplies every URL.** The package never searches for a model.
+3. **An invalid model is not a missing model.** Stop at a damaged installation. Do not hide it behind the next candidate.
+4. **Comparison belongs to the backend that made the payload.**
+5. **Limit the number of tasks, not only the number of results.** A decoded image costs far more than its embedding.
+
+## Try it
+
+Read `isCompatibleForDistance(with:)` and list the fields it compares. Remove `preprocessingVersion` from the list in your head: which row of the worked example gives a wrong *yes*, and how would you notice it in the app?
+
 ## Source Map
 
 | Topic                                     | PhotoAIKit source                                                                                                                                                                                                  |
@@ -612,74 +652,7 @@ it probably belongs in RawCull's adapter layer instead.
 | Codecs and stores                         | `Sources/PhotoAIStorage/`                                                                                                                                                                                          |
 | Package boundary audit                    | `Documentation/ExtractionMap.md`                                                                                                                                                                                   |
 | Public behavior tests                     | `Tests/PhotoAIKitTests/`                                                                                                                                                                                           |
-| RawCull semantic-search policy            | [RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchService.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchService.swift), [RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchFeature.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchFeature.swift), [RawCull/Intelligence/Similarity/SimilarityScoringModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Similarity/SimilarityScoringModel.swift) |
+| RawCull semantic-search policy            | [RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchService.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchService.swift), [RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchFeature.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/SemanticSearch/RawCullSemanticSearchFeature.swift), [RawCull/Intelligence/Similarity/SimilarityScoringModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/Similarity/SimilarityScoringModel.swift) |
 
-Next, follow these abstractions into the host application in
-[How RawCull Enables and Uses CLIP]({{< relref "/docs/ai/aiinrawcull.md" >}}#how-clip-works-in-rawcull).
+Next, follow these ideas into the app in [How CLIP works in RawCull]({{< relref "/docs/ai/aiinrawcull.md" >}}#how-clip-works-in-rawcull).
 
-## Boundaries worth remembering
-
-A package backend can be correct while the host rejects its output. RawCull owns
-session creation, request caps, criteria, retries and response schemas for Qwen, and
-a generated response that does not fit the stricter host contract is refused.
-
-The CLIP provider's descriptor includes model, representation, preprocessing,
-normalization and configuration versions. In the inspected implementation,
-center-crop bicubic preprocessing includes a Pillow-compatible implementation
-version in the effective descriptor. Two embeddings with the same vector length
-but different preprocessing identities are not automatically compatible.
-
-Reusable geometry and mask contracts can carry source-normalized registration,
-foreground and scorer semantics. The host must preserve those identities when
-cropping, measuring, displaying and persisting evidence. A SAM producer box alone
-is not a substitute for decoding foreground against the declared source raster.
-RawCull's `ReviewMaskRegistration` performs that application-owned registration.
-
-Study the layers in order: package values/protocols, backend actors, package
-workflows/stores, application feature, SwiftUI presentation. Do not place Qwen
-photo prompt policy into CLIP or segmentation contracts merely because all
-three use a `CGImage`. Their outputs and acceptance conditions differ.
-
-## Host semantic-state ownership
-
-RawCull's `RawCullSemanticSearchModel` owns
-cached evidence, capability, hydration and query presentation, retained by
-`SimilarityScoringModel` as `semanticSearchModel`, which callers use directly
-(the forwarding API was removed in build 481). The package still owns encoding and
-comparison of compatible embeddings; this host extraction does not alter its
-models, artifact compatibility or ranking algorithms.
-
-## Identity across workflows
-
-Treat an AI artifact's identity as more than its file URL. Backend, model asset
-fingerprint, preprocessing/configuration and representation dimensions establish
-whether two artifacts can be compared. Source identity determines whether an
-artifact still belongs to the current photo. Equal vector length alone is not
-proof that representations share an embedding space.
-
-| Change | Host integration consequence |
-| --- | --- |
-| Replace a model asset | Resolve its identity again and invalidate artifacts that no longer match |
-| Switch CLIP/Vision backend | Rebuild or retrieve compatible artifacts and use that backend's comparator |
-| Change source pixels or preprocessing | Revise the corresponding source/configuration identity |
-| Change the active query or selection | Suppress publication from the previous host request generation |
-| Open a manual close-up | Render inspection pixels through the host; do not treat the crop as an AI result |
-
-Cancellation and artifact validation solve different problems: a cancelled task
-can finish native work late, while an incompatible persisted artifact can arrive
-from a perfectly current task. Keep both request-generation checks and descriptor
-validation at publication boundaries.
-
-### Relationship To PhotoEvidenceKit
-
-[PhotoEvidenceKit]({{< relref "/docs/reference/packages/photoevidencekit.md" >}}) provides manual inspection,
-including pinned references and independently positioned regions. It neither
-runs PhotoAIKit providers nor converts segmentation masks into selected subjects.
-If a host later offers an AI-assisted region action, the host must explicitly
-translate coordinates, identify the source revision and distinguish that action
-from a photographer's existing manual region.
-
-Model-download errors, incompatible artifacts, and unavailable inference should
-remain observable in the AI workflow. They do not prevent a host from offering
-manual close-ups when a renderable image is available. Conversely, a close-up
-render failure says nothing about whether an existing embedding is valid.

@@ -4,40 +4,32 @@ author = "Thomas Evensen"
 title = "How XMPSidecarKit Is Constructed"
 linkTitle = "XMPSidecarKit Architecture"
 date = "2026-12-04"
-lastmod = "2026-12-17"
+lastmod = "2026-12-30"
 description = "A detailed guide to XMPSidecarKit's rating values, sidecar naming and format policy, namespace-aware reading, minimal text patching, change detection, atomic apply, exchange state and RawCull integration."
 tags = ["xmp", "ratings", "sidecar", "swift-package", "architecture"]
 categories = ["technical details"]
 mermaid = true
 weight = 60
-reviewed_commit = "11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3"
-reviewed_version = "1.0.0"
-reviewed_on = "2026-12-13"
-review_scope = "Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Checked against 3.5.4 build 487 at 55f630d6: Copy Anyway after a failed sidecar write. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: XMPSidecarKit 1.0.0 sources and tests read in full. The integration section describes RawCull at 2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6, the first commit that pins the package, and the banner fix at ee94765614770da0bac0ffa571bef1837f3a5d57. Integration links delta-verified against RawCull 3.5.4 build 481 (2c0c483b): no linked file changed since build 478."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against XMPSidecarKit 1.0.0 and its use in RawCull 3.5.6 build 499, and rewritten as a learning chapter. Earlier reviews are in the review record."
+reviewed_build = 499
 +++
 
 # How XMPSidecarKit Is Constructed
 
-> **Revision audited:** XMPSidecarKit `1.0.0` at
-> `11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3`. RawCull pins it exactly from the
-> 3.5.2 branch on; it was qualified end to end first by the local RawCullXMP test
-> app. Section 9 describes how RawCull uses it.
+**You will learn** how two programs can share a small text file without destroying each other's work.
 
-[XMPSidecarKit on GitHub](https://github.com/rsyncOSX/XMPSidecarKit) exchanges
-star ratings and reject state between a macOS photo app and editors such as
-Lightroom Classic, Capture One, DxO PhotoLab and darktable through XMP sidecar
-files beside the RAW originals. Decisions made in RawCull reach the editor, and
-ratings changed in the editor can come back, without either side overwriting
-the other silently.
+**Read these files in order:** [XMPRating.swift](https://github.com/rsyncOSX/XMPSidecarKit/blob/11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3/Sources/XMPSidecarKit/XMPRating.swift), [XMPSidecarReader.swift](https://github.com/rsyncOSX/XMPSidecarKit/blob/11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3/Sources/XMPSidecarKit/XMPSidecarReader.swift), [XMPSidecarPatcher.swift](https://github.com/rsyncOSX/XMPSidecarKit/blob/11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3/Sources/XMPSidecarKit/XMPSidecarPatcher.swift), [XMPExchangePlanner.swift](https://github.com/rsyncOSX/XMPSidecarKit/blob/11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3/Sources/XMPSidecarKit/XMPExchangePlanner.swift), [XMPExchangeEngine.swift](https://github.com/rsyncOSX/XMPSidecarKit/blob/11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3/Sources/XMPSidecarKit/XMPExchangeEngine.swift). Then the app side: [XMPExchangeAdapter.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/XMP/XMPExchangeAdapter.swift) and [XMPExchangeController.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/XMP/XMPExchangeController.swift).
 
-The package requires Swift tools 6.2, Swift 6 language mode, and macOS 26 or
-newer. It has no external package dependencies; it uses ImageIO, Foundation's
-`XMLParser` and CryptoKit from the SDK.
+This page describes version `1.0.0`, commit `11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3`, which RawCull 3.5.6 build 499 uses.
 
-Repository references: [README](https://github.com/rsyncOSX/XMPSidecarKit/blob/11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3/README.md),
-[CHANGELOG](https://github.com/rsyncOSX/XMPSidecarKit/blob/11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3/CHANGELOG.md),
-[package manifest](https://github.com/rsyncOSX/XMPSidecarKit/blob/11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3/Package.swift),
-and [MIT license](https://github.com/rsyncOSX/XMPSidecarKit/blob/11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3/LICENSE).
+[XMPSidecarKit](https://github.com/rsyncOSX/XMPSidecarKit) exchanges stars and rejects between a photo app and editors such as Lightroom Classic, Capture One, DxO PhotoLab and darktable. The values are in a small `.xmp` file beside each RAW file.
+
+**The problem.** You rate `DSC0419` three stars in RawCull and export. In Lightroom you develop the photo and change the rating to four. Later you export from RawCull again. A simple program would write three and perhaps lose the develop settings. This package must notice that *the editor* changed the rating, change only a few characters when it does write, and never guess who is right.
+
+It needs Swift tools 6.2, Swift 6 language mode and macOS 26 or newer. It has no other package dependencies and uses ImageIO, `XMLParser` and CryptoKit. See the [README](https://github.com/rsyncOSX/XMPSidecarKit/blob/11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3/README.md), [changelog](https://github.com/rsyncOSX/XMPSidecarKit/blob/11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3/CHANGELOG.md), [manifest](https://github.com/rsyncOSX/XMPSidecarKit/blob/11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3/Package.swift) and [license](https://github.com/rsyncOSX/XMPSidecarKit/blob/11c3cb0d0ffb1e855def9fe8e5bdb541f5fd7eb3/LICENSE).
 
 ## 1. Products And Dependency Direction
 
@@ -266,6 +258,21 @@ export is `skipped(.noAppDecision)`: no decision is not a decision to clear.
 record shows the sides last agreed on a rating, and the photographer has since
 cleared it, so the sidecar gets `0`.
 
+### Worked example: who changed it?
+
+The record after the last exchange says `DSC0419` = 3. `DSC0420` was never exchanged.
+
+| Photo | RawCull now | Sidecar now | Record | Export does | Import does |
+| --- | --- | --- | --- | --- | --- |
+| 0419 | 3 | 3, but new develop settings | 3 | `unchanged`: only the digest differs | `unchanged` |
+| 0419 | 5 | 3 | 3 | `updateSidecar` to 5 | `skipped(.appNewer)` |
+| 0419 | 3 | 4 | 3 | `skipped(.sidecarNewer)` | `importRating(4)` |
+| 0419 | 5 | 4 | 3 | `conflict`: you choose | `conflict` |
+| 0419 | none | 3 | 3 | `clearSidecarRating`: writes 0 | `skipped(.appNewer)` |
+| 0420 | none | 4 | none | `skipped(.noAppDecision)` | `importRating(4)` |
+
+Compare the last two rows. RawCull has no rating in either. In one you *removed* a rating, in the other you never decided. Only the record can tell them apart, and that is why it exists.
+
 ### Notices
 
 Notices inform without changing the action. `microsoftPhotoRatingPresent` is
@@ -379,12 +386,7 @@ two sides are compared directly.
 
 ## 9. RawCull Integration
 
-RawCull pins XMPSidecarKit **1.0.0** exactly and links both products
-(`XMPSidecarKit`, `XMPSidecarUI`) into the app target, starting with the
-3.5.2 branch at [`2c8db3b`](https://github.com/rsyncOSX/RawCull/commit/2c8db3b0dd9f6705bd75740baac4fb5d895ecfa6).
-The workflow was qualified first in **RawCullXMP**, a local, unsandboxed test
-app that reduces RawCull's rating workflow to a grid and a loupe; RawCull adopts
-its adapter and sheets nearly unchanged. The one real difference is the sandbox.
+RawCull pins XMPSidecarKit **1.0.0** exactly and links both products (`XMPSidecarKit`, `XMPSidecarUI`) into the app target. The workflow was tried first in **RawCullXMP**, a small local test app without a sandbox. The adapter and the sheets came to RawCull nearly unchanged. The real difference is the sandbox.
 
 ### Rating mapping
 
@@ -405,14 +407,14 @@ The keeper rule lives in the host, so another host can map differently.
 | Change | Where |
 | --- | --- |
 | Exact version pin, both products on the app target | `RawCull.xcodeproj`, `Package.resolved` |
-| Rating mapping, `XMPExchangeItem`s, import states, copy-blocking entries | [Model/XMP/XMPExchangeAdapter.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/XMP/XMPExchangeAdapter.swift) |
-| Engine, state file, catalog access, storing imports, import check, copy preflight | [Model/XMP/XMPExchangeController.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/XMP/XMPExchangeController.swift) |
-| Preview, conflict choice, progress, result sheet and the import banner | [Views/XMP/XMPExchangeSheet.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/XMP/XMPExchangeSheet.swift) |
-| Banner placement above the main content, the two sheets | [Main/RawCullMainView.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Main/RawCullMainView.swift) |
-| **Export Ratings to XMP…** (⇧⌘E) and **Import Ratings from XMP…** (⇧⌘I) | File menu, [MenuCommands.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/Tools/MenuCommands.swift) |
+| Rating mapping, `XMPExchangeItem`s, import states, copy-blocking entries | [Model/XMP/XMPExchangeAdapter.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/XMP/XMPExchangeAdapter.swift) |
+| Engine, state file, catalog access, storing imports, import check, copy preflight | [Model/XMP/XMPExchangeController.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/XMP/XMPExchangeController.swift) |
+| Preview, conflict choice, progress, result sheet and the import banner | [Views/XMP/XMPExchangeSheet.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/XMP/XMPExchangeSheet.swift) |
+| Banner placement above the main content, the two sheets | [Main/RawCullMainView.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Main/RawCullMainView.swift) |
+| **Export Ratings to XMP…** (⇧⌘E) and **Import Ratings from XMP…** (⇧⌘I) | File menu, [MenuCommands.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/Tools/MenuCommands.swift) |
 | Import check once a catalog's ratings are loaded | `CatalogController.onCatalogRatingsReady`, set in `RawCullViewModel` |
-| Copy sidecars, write ratings before copying | [CopyFilesView.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/CopyFiles/CopyFilesView.swift), [ExecuteCopyFiles.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift) |
-| Mapping tests and an export/import round trip | [RawCullTests/XMPExchangeAdapterTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/XMPExchangeAdapterTests.swift) |
+| Copy sidecars, write ratings before copying | [CopyFilesView.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/CopyFiles/CopyFilesView.swift), [ExecuteCopyFiles.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ParametersRsync/ExecuteCopyFiles.swift) |
+| Mapping tests and an export/import round trip | [RawCullTests/XMPExchangeAdapterTests.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/XMPExchangeAdapterTests.swift) |
 
 `XMPExchangeController` is created by `RawCullViewModel` and injected into the
 environment with the other workspace slices. The engine uses
@@ -479,10 +481,8 @@ changes made in RawCull.
 
 The banner is the first row of `RawCullMainView`'s body: a `VStack` holds the
 banner and a divider above the main content, so the sidebar, the grid and the
-photo start below it, and it has an opaque bar background. The first version
-put it in a top `safeAreaInset` on the split view, which drew it over the sidebar
-and the photo; [`ee94765`](https://github.com/rsyncOSX/RawCull/commit/ee94765614770da0bac0ffa571bef1837f3a5d57)
-moved it. **Not Now** hides it until the next check, and it is not shown while
+photo start below it, and it has an opaque bar background. An overlay would cover
+the sidebar and the photo. **Not Now** hides it until the next check, and it is not shown while
 an AI assessment fills the window.
 
 A new check cancels the previous one, and the banner is shown only while its
@@ -502,9 +502,9 @@ default and remembered (`copyXMPSidecars`, `writeXMPSidecarsBeforeCopy`):
   offers **Open Export Ratings to XMP…**, which opens Export once the Copy
   sheet has closed. A dry run never writes sidecars.
 
-  Since build 487 a sidecar that cannot be read or written also stops the copy. The sheet
+  A sidecar that cannot be read or written also stops the copy. The sheet
   names up to five files and the first error, and **Copy Anyway** copies the photos with the
-  sidecars as they are. The other sidecars were already written ([2a9ab979](https://github.com/rsyncOSX/RawCull/commit/2a9ab979cf20ce4138cebbbc094853a0c6a7fc65)).
+  sidecars as they are. The other sidecars were already written.
 
 ### What stays the same
 
@@ -567,6 +567,19 @@ The toolkit is not a dependency: it is C++, needs process-wide initialization,
 reports errors as C++ exceptions Swift cannot catch, and would still leave every
 exchange-specific part to be written.
 
+## Rules to keep
+
+1. **Patch, do not rewrite.** The other bytes in the file are someone else's work.
+2. **Compare content, not dates.** A copy, a restore or a sync changes the date and nothing else.
+3. **No decision is not a decision to clear.**
+4. **Write a new file, then swap.** A reader must see the old file or the new one, never half of one.
+5. **Record an import only after the host has saved it.** A crash in between then repeats the import, and loses nothing.
+6. **A damaged file is not an empty file.** Reading a cut-off sidecar as *unrated* would delete a rating.
+
+## Try it
+
+Make a folder with copies of two RAW files. Rate one and choose **File › Export Ratings to XMP…**. Open the `.xmp` in a text editor, change the rating, and export again. Predict the row of the table before you look at the sheet.
+
 ## Source Map
 
 Paths below belong to the XMPSidecarKit repository at the reviewed revision:
@@ -594,3 +607,4 @@ Continue with [RawCullCore]({{< relref "/docs/reference/packages/rawcullcore.md"
 recommendations are kept apart, and
 [PhotoEvidenceKit]({{< relref "/docs/reference/packages/photoevidencekit.md" >}}) for manual inspection
 before a rating is set.
+

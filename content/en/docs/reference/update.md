@@ -2,16 +2,51 @@
 aliases: ["/docs/update/"]
 weight: 90
 title: Documentation Review Record
-description: The 3.5.5 build 495 review and reorganization, the 3.5.4 build 492 review, the 3.5.4 build 491 review, the 3.5.4 build 487 review, the 3.5.4 build 486 review, the 3.5.4 build 485 review, the 3.5.4 build 484 review, the 3.5.4 build 483 review, the 3.5.4 build 482 review, the 3.5.4 build 481 retag review and baseline, the build 481 review, the 3.5.3 build 480 follow-up, the 3.5.3 build 478 full-site review, the 3.5.3 and 3.5.2 incremental reviews, the build 472 source review, per-page dispositions, and how to run the next review.
-lastmod: 2026-12-19
-reviewed_commit: "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version: "3.5.5"
-reviewed_build: 495
-reviewed_on: "2026-12-23"
-review_scope: "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: recorded the build 492 review and moved the baseline. Before that: Checked against 3.5.4 build 491 at 074359db: recorded the build 491 review and moved the baseline. Before that: Checked against 3.5.4 build 487 at 55f630d6: recorded the build 487 review and moved the baseline. Before that: Checked against 3.5.4 build 486 at fff584d1: recorded the build 486 review and moved the baseline. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: recorded the build 485 review and moved the baseline. Before that: Checked against 3.5.4 build 484 at 562f4350: recorded the build 484 review and moved the baseline. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; recorded the build 483 review and moved the baseline. Before that: Recorded the build 482 review and moved the baseline to 02d117d4; the earlier records below are kept."
+description: What each review of these pages compared, corrected and did not check, the known defects in the source, and how to run the next review.
+lastmod: 2026-12-30
+reviewed_commit: "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version: "3.5.6"
+reviewed_build: 499
+reviewed_on: "2026-12-30"
+review_scope: "Records the 3.5.6 build 499 review and rewrite. The open findings were rechecked in the source at build 499. Older entries are kept as they were written."
 ---
 
 # Documentation Review Record
+
+**You will learn** what these pages were checked against, what was *not* checked, and which defects in RawCull are known.
+
+A page about code is only true for one commit. This record says which one. The newest review is at the top. Older entries describe the pages as they were then, and use the page names of that time.
+
+## 3.5.6 build 499 review and rewrite
+
+On **30 December 2026** all pages were read in full against **RawCull 3.5.6 build 499**, commit [de69823f](https://github.com/rsyncOSX/RawCull/commit/de69823f0732a976e574f6198c9cd54f6dad11fb), on `main` and tagged `v3.5.6-499`. The previous baseline was 3.5.5 build 495, [d899e036](https://github.com/rsyncOSX/RawCull/commit/d899e03620a101804e97788cdf5141a64b5f1d4d).
+
+**Rewritten as a learning book.** The seven parts and all addresses are unchanged. The chapters now have one form: what you will learn, which files to read, the problem, how the code solves it, an example with numbers, rules to keep, and something to try. Many examples follow the same five photos, `DSC0417` to `DSC0421`. The times and scores in them are invented unless the text says *measured*. Version history was moved out of the chapters to [What is new]({{< relref "/docs/reference/whats-new.md" >}}).
+
+**New in the source since build 495**
+
+| Change | Pages |
+| --- | --- |
+| Four places in the toolbar, the View menu and ⌘1 to ⌘4, and menu commands for scoring and grouping ([6dba227d](https://github.com/rsyncOSX/RawCull/commit/6dba227dc9f385ee2dda3fc1837c336885df5641), [31efd1c5](https://github.com/rsyncOSX/RawCull/commit/31efd1c529a5494f929a24ff3e4af214c9c0d842), [5ddd4ed2](https://github.com/rsyncOSX/RawCull/commit/5ddd4ed2cabcd91fda58a1d170c9f1c21950c972)) | [Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}), [Internal API]({{< relref "/docs/reference/apidocs/rawcull-internal-api.md" >}}#workspace-places-and-commands) |
+| Checks and Display menus, and highlighting one kind of soft-frame mark ([3ef17274](https://github.com/rsyncOSX/RawCull/commit/3ef17274cd836c41703e6390f3f7821394c5a390), [df0f9786](https://github.com/rsyncOSX/RawCull/commit/df0f9786e09a966152fcdff4966005a6497bdb6e)) | [Burst checks]({{< relref "/docs/bursts/checks.md" >}}) |
+| The floating Close-ups panel with the photo first ([005c3335](https://github.com/rsyncOSX/RawCull/commit/005c33350e6aad197791c78aea2951320f621f40), [b6364cb4](https://github.com/rsyncOSX/RawCull/commit/b6364cb44415a611cbe8c8688bca7fff8e66b27e)) | [Close Ups]({{< relref "/docs/bursts/closeups.md" >}}), [Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}) |
+| Escape in comparisons, and the grid selection that is cleared ([fdf26ddb](https://github.com/rsyncOSX/RawCull/commit/fdf26ddb3d3694b7e2057419a9671ed3c9ab4d54)) | [Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}) |
+| *Save for Later* and *AI Comments* as names ([31efd1c5](https://github.com/rsyncOSX/RawCull/commit/31efd1c529a5494f929a24ff3e4af214c9c0d842)) | [Reviewing bursts]({{< relref "/docs/bursts/review.md" >}}), [AI Assessment]({{< relref "/docs/ai/aiassessment.md" >}}) |
+| PhotoEvidenceKit 1.1.7 and five indirect packages | [Packages]({{< relref "/docs/reference/packages/_index.md" >}}) |
+
+**Mistakes found in the old text**
+
+| Page | Was | Is |
+| --- | --- | --- |
+| [PhotoAnalysisKit]({{< relref "/docs/reference/packages/photoanalysiskit.md" >}}) | Result schema 2, algorithm 7, and a penalty for few edge pixels | Schema 3, algorithm 8, and no such penalty |
+| [RawParserKit]({{< relref "/docs/reference/packages/rawparserkit.md" >}}) | 23 generic file extensions | 24 |
+| [Packages]({{< relref "/docs/reference/packages/_index.md" >}}) | XMPSidecarKit not yet used by RawCull | Used, with both its products |
+| [Internal API]({{< relref "/docs/reference/apidocs/rawcull-internal-api.md" >}}) | `SelectionModel.select(_:)` updates the multi-selection | It only sets the current photo |
+| [Developer guide]({{< relref "/docs/reference/apidocs/rawcullapidoc.md" >}}) | The rsync details table drops its last 11 records | Fixed in build 495; see RC-05 below |
+
+**What was not checked.** Hugo was not run, so the look of the pages, the diagrams and the redirects are not tested. Nothing was tried in the running app, no app tests were run, and the recipes for building models were not repeated. Statements about behaviour come from reading the source. Measured numbers are quoted from earlier measurements and were not repeated.
+
+**How it was checked.** Links to source files were compared with the files in the pinned commits, type and function names were searched for in the source, and internal links and headings were checked with a script. The baseline in `data/documentation-review.json` is now build 499.
 
 ## 3.5.5 build 495 review and reorganization
 
@@ -425,7 +460,7 @@ On **10 December 2026** the review compared **RawCull 3.5.3 build 478**, commit 
 | Compact toolbar width read before the `Sendable` geometry closure, a compile fix with no behavior change | `BurstCullingWorkspaceView.swift` |
 | Version and build | `README.md`, `project.pbxproj`: 3.5.3, build 478 |
 
-**Finding that affects readers.** The site described zoom and loupe drawing a prepared copy of each image off the main thread. Build 478 draws the loaded image again, so the decode or color conversion is back on the main thread. Viewer Architecture, Performance, the Internal API and the 3.5.3 table on the home page now say so, and keep the build 477 attempt as history. [Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}#zoom-and-loupe-draw-the-loaded-image)
+**Finding that affects readers.** The site described zoom and loupe drawing a prepared copy of each image off the main thread. Build 478 draws the loaded image again, so the decode or color conversion is back on the main thread. Viewer Architecture, Performance, the Internal API and the 3.5.3 table on the home page now say so, and keep the build 477 attempt as history. [Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}#follow-a-slow-image)
 
 The review read the full source diff from 62f18549 to 108c4fa5 and searched the site for every removed name (`DisplayReadyImage`, `displayCGImage`, `displayEmbeddedJPGImage`, `displayDevelopedRAWImage`). No other page named them. The zoom gesture change (9ec5bb80) and the indexed lookups are not affected by the revert. Tests were not run for this review, and the site was not built.
 
@@ -456,7 +491,7 @@ On **9 December 2026** the review compared **RawCull 3.5.3 build 477**, commit [
 
 - **The `G` shortcut is gone.** The burst guide described `G` as the way to the next group. It also deferred an unrated burst without asking. [Burst Groups]({{< relref "/docs/bursts/review.md" >}}#browse-open-bursts-and-the-burst-map)
 - **The picks bar.** The guide said the bar above the filmstrip appears only when the best-frame methods disagree. With the burst map on, it is always shown. [Burst Groups]({{< relref "/docs/bursts/checks.md" >}}#three-opinions-on-the-best-frame)
-- **Display copies.** Zoom and loupe drew a prepared copy of each image while pixel readers kept the original. Build 478 reverted this; see the follow-up above. [Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}#zoom-and-loupe-draw-the-loaded-image)
+- **Display copies.** Zoom and loupe drew a prepared copy of each image while pixel readers kept the original. Build 478 reverted this; see the follow-up above. [Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}#follow-a-slow-image)
 - **Stale baseline.** Features and Competition named build 473 as untagged with `v3.5.1` as the last release. It now names `v3.5.2`. [Features and Competition]({{< relref "/docs/reference/newfeatures.md" >}})
 
 ### Open source findings in 3.5.3
@@ -465,7 +500,7 @@ None of the findings below was fixed in 3.5.3. RC-06 is narrower: the burst map'
 
 ### Validation and limits
 
-The review read the source diff from `v3.5.2` to `v3.5.3` and checked every Swift name this review added against build 477. New source links pin to 62f18549; existing links keep their earlier pins. The application tests touched by the changes passed when the changes were made (zoom, loupe, Review, decision, burst map and batch assessment suites). The full test plan was not run. The site was built with Hugo. No performance figure was measured in RawCull; see [Performance]({{< relref "/docs/speed/performance.md" >}}#what-353-changes-and-does-not-measure). The 3.5.2 changes are recorded in the next section.
+The review read the source diff from `v3.5.2` to `v3.5.3` and checked every Swift name this review added against build 477. New source links pin to 62f18549; existing links keep their earlier pins. The application tests touched by the changes passed when the changes were made (zoom, loupe, Review, decision, burst map and batch assessment suites). The full test plan was not run. The site was built with Hugo. No performance figure was measured in RawCull; see [Performance]({{< relref "/docs/speed/performance.md" >}}#what-has-not-been-measured). The 3.5.2 changes are recorded in the next section.
 
 | Page | 3.5.3 outcome |
 | --- | --- |
@@ -495,7 +530,7 @@ Also on **9 December 2026**, the review compared **RawCull 3.5.2 build 474**, co
 ### Findings that affect readers
 
 - **Sharpness key.** The scoring pages described ranking by `finalScore` with a catalog-wide badge denominator, a grid sharpness sort and an AF-center backfill. 3.5.2 ranks by the focus ratio within each burst and removed the rest. [Detailed Sharpness Scoring]({{< relref "/docs/analysis/detailsharpnessscoring.md" >}}#10-the-focus-ratio-rawculls-ranking-key), [Focus Mask and Sharpness]({{< relref "/docs/analysis/focusmask.md" >}})
-- **Algorithm 8.** The scoring reference described PhotoAnalysisKit 1.4.1. 1.4.2 adds the focus ratio and the AF robust score, makes measured noise opt-in and removes the density factor. [Detailed Sharpness Scoring]({{< relref "/docs/analysis/detailsharpnessscoring.md" >}}#what-changed-since-algorithm-7)
+- **Algorithm 8.** The scoring reference described PhotoAnalysisKit 1.4.1. 1.4.2 adds the focus ratio and the AF robust score, makes measured noise opt-in and removes the density factor. [Detailed Sharpness Scoring]({{< relref "/docs/analysis/detailsharpnessscoring.md" >}}#what-changed-since-algorithm-4)
 - **Pins.** The package page listed 24 pins. There are 25. [Packages]({{< relref "/docs/reference/packages/_index.md" >}})
 - **File access.** The file and security tables did not list XMP sidecars or the exchange state. [File Read and Write]({{< relref "/docs/basics/filereadandwrite.md" >}}), [Security]({{< relref "/docs/basics/security.md" >}})
 - **Removed APIs.** `loadMissingAFPointScores(for:)`, `handleSharpnessSortingChange(isEnabled:)` and `afPointScores` were still named in the burst guide and the internal API. [Internal API]({{< relref "/docs/reference/apidocs/rawcull-internal-api.md" >}})
@@ -551,21 +586,23 @@ The site has 39 technical pages and four site pages. The new page is [Code Compl
 
 ## Open source findings
 
-These are limits in the application source. They were recorded at commit 6f2fc03e, build 472, and rechecked at 3.5.3 build 478, where all remained open; RC-02, RC-03 and RC-07 have been fixed since, see below; the other four RC findings were checked again at build 487 and are still open; RC-06 is narrower, see the 3.5.3 section above. They are listed so that the guides do not describe intended behavior as actual behavior. RC numbers refer to the app's own [3.4.9 engineering review](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/Docs/review349.md). Every item was checked by reading the source. DOC-01 was also reproduced by a failing test before it was fixed; the others were not reproduced at run time.
+These are limits in the application source. They were first recorded at commit 6f2fc03e, build 472. The table shows what is still open at 3.5.6 build 499; the fixed ones are below it. They are listed so that the guides do not describe intended behavior as actual behavior. RC numbers refer to the app's own [3.4.9 engineering review](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/Docs/review349.md). Every item was checked by reading the source. DOC-01 was also reproduced by a failing test before it was fixed; the others were not reproduced at run time.
 
 | ID | What happens | Where | The rule it breaks |
 | --- | --- | --- | --- |
-| RC-04 | A late focus result can restore the previous group's images. | [ComparisonSessionModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/ComparisonSessionModel.swift) | Publish only the fields the work produced |
-| RC-05 | The rsync details table drops its last 11 records, including failure diagnostics. | [DetailsView](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/OutputViews/DetailsView.swift) | Filter by meaning, not by count |
-| RC-06 | The burst workspace builds a catalog-wide lookup several times per update. The cost is unmeasured. Still open in 3.5.3. | [BurstCullingWorkspaceView](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift) | Derive once, then reuse |
-| RC-01 | A thumbnail request for size 0 could be answered by a cached 200 px image. No caller passes 0. | [ThumbnailLoader](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Actors/ThumbnailLoader.swift) | Resolve defaults before choosing a path |
+| RC-04 | Partly fixed in [0e146fc9](https://github.com/rsyncOSX/RawCull/commit/0e146fc9d28239828a2f401bcb6d5c53fc10eea5): a late focus result can no longer restore the previous group. It still replaces whole image states, where only the focus fields are new. | [ComparisonSessionModel](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/ComparisonSessionModel.swift) | Publish only the fields the work produced |
+| RC-06 | The burst workspace builds a catalog-wide lookup several times per update. The cost is unmeasured. | [BurstCullingWorkspaceView](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift) | Derive once, then reuse |
 | DOC-02 | `FocusMaskAnalysisResolutionPolicy.calibrationScaled` is tested but no view calls it. A mask drawn from an image of another size uses a threshold calibrated near 1616 px. | [FocusMaskTypes](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/FocusandSharpness/FocusMaskTypes.swift) | A threshold is valid only at the scale where it was measured |
 | DOC-03 | The subject-mask stores, repository and segmentation service are rebuilt with the SAM provider, and no feature reads them. `upsertBurstWinnerOverride` has no app caller. | [RawCullAIModelRuntime](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift), [CullingModel](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Model/ViewModels/CullingModel.swift) | Remove or reconnect what a retired feature left behind |
 | DOC-04 | Several labels still say “Deep Review” or “Combined Review”, for example in AI settings and the subject-outline help. | [AISettingsTab](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/Settings/AISettingsTab.swift), [SubjectOutlineControlsView](https://github.com/rsyncOSX/RawCull/blob/6f2fc03ed7dcb0faf693a96a55e1ae31af39b7b7/RawCull/Views/FocusPeek/SubjectOutlineControlsView.swift) | Rename visible text together with the feature |
 
 ### Fixed after the main review
 
-**RC-03.** Reloading one comparison pane advanced a revision for the whole session, so a running bulk load was discarded for the other panes too. The rule it broke: match the unit of invalidation to the unit of publication. Commit [72b0126a](https://github.com/rsyncOSX/RawCull/commit/72b0126a2b76a394a8808a60875601852ad993df) keeps the bulk result for every file that was not reloaded. See [Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}#comparison-publication-has-a-known-gap).
+**RC-01.** A thumbnail request for size 0, which means *the size in Settings*, could be answered with a 200 px grid image. The rule it broke: resolve defaults before you choose a path. Commit [0e146fc9](https://github.com/rsyncOSX/RawCull/commit/0e146fc9d28239828a2f401bcb6d5c53fc10eea5) resolves the size first.
+
+**RC-05.** The details table always dropped the last 11 lines from rsync, to hide the summary. When rsync failed there was no summary, so the error messages were dropped instead. The rule it broke: filter by meaning, not by count. Commit [fd641af5](https://github.com/rsyncOSX/RawCull/commit/fd641af5fe28fdf3b2c2b091900b33f654b1ad10) looks for the line that starts the summary, and shows messages in a box of their own.
+
+**RC-03.** Reloading one comparison pane advanced a revision for the whole session, so a running bulk load was discarded for the other panes too. The rule it broke: match the unit of invalidation to the unit of publication. Commit [72b0126a](https://github.com/rsyncOSX/RawCull/commit/72b0126a2b76a394a8808a60875601852ad993df) keeps the bulk result for every file that was not reloaded. See [Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}#when-everything-is-on-the-main-actor-and-still-wrong).
 
 **RC-07.** The similarity comparator ordered the anchor before itself. The rule it broke: a sort predicate must be a strict weak ordering. Fixed in [7099ba1a](https://github.com/rsyncOSX/RawCull/commit/7099ba1a5bc2b50fdc8a1b87125555221fbf911e).
 
@@ -656,8 +693,8 @@ silently requalified by an empty app diff.
 For a manual comparison:
 
 ```sh
-git -C /path/to/RawCull log --oneline 074359db7dd3c30e26c347389a19f332a860d15e..HEAD
-git -C /path/to/RawCull diff --stat 074359db7dd3c30e26c347389a19f332a860d15e..HEAD
+git -C /path/to/RawCull log --oneline de69823f0732a976e574f6198c9cd54f6dad11fb..HEAD
+git -C /path/to/RawCull diff --stat de69823f0732a976e574f6198c9cd54f6dad11fb..HEAD
 ```
 
 After reviewing the candidate pages, record the new actual commit, project

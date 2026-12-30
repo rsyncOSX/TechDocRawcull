@@ -4,33 +4,30 @@ author = "Thomas Evensen"
 title = "How RawCullCore Is Constructed"
 linkTitle = "RawCullCore Architecture"
 date = "2026-08-21"
-lastmod = "2026-12-10"
+lastmod = "2026-12-30"
 description = "A detailed guide to RawCullCore's package-safe models, capture-time and EV-aware burst grouping, ranking evidence, confidence rules, histograms, concurrency, and tests."
 tags = ["culling", "burst", "ranking", "metadata", "swift-package", "architecture"]
 categories = ["technical details"]
 mermaid = true
 weight = 30
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the 1.1.5 pin is unchanged."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
 
 # How RawCullCore Is Constructed
 
-> **Revision audited:** RawCullCore `1.1.5` at
-> `ea8ac2fc6611949af2b55ec433456bfe502cf886`, the version RawCull 3.5.1 resolves.
-> Its sources and tests are identical to 1.1.2.
+**You will learn** how RawCull splits a day's photos into bursts and suggests a frame, using functions that never open a photo.
 
-RawCullCore is the small domain layer at the center of RawCull. It does not
-decode or analyze photos. Instead, it receives file metadata and measurements
-already produced elsewhere, groups sequential files into bursts, and ranks the
-candidates using deterministic culling rules.
+**Read these files in order:** [BurstAnalysisModels.swift](https://github.com/rsyncOSX/RawCullCore/blob/ea8ac2fc6611949af2b55ec433456bfe502cf886/Sources/RawCullCore/BurstAnalysisModels.swift), [BurstGroupingEngine.swift](https://github.com/rsyncOSX/RawCullCore/blob/ea8ac2fc6611949af2b55ec433456bfe502cf886/Sources/RawCullCore/BurstGroupingEngine.swift), [BurstRankingEngine.swift](https://github.com/rsyncOSX/RawCullCore/blob/ea8ac2fc6611949af2b55ec433456bfe502cf886/Sources/RawCullCore/BurstRankingEngine.swift). Then the caller: [BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift).
 
-Its main architectural value is that a recommendation can be tested without
-opening a RAW file, running Vision, creating a Metal context, loading
-application settings, or constructing a view model.
+This page describes version `1.1.5`, commit `ea8ac2fc6611949af2b55ec433456bfe502cf886`, which RawCull 3.5.6 build 499 uses.
+
+RawCullCore is the small package with the culling rules. It does not decode or analyze photos. It receives facts that others have measured, groups files into bursts, and ranks the frames.
+
+**The problem.** *Why did RawCull suggest `DSC0419`?* must have an answer you can test. If the rule needed a RAW file, a GPU or a view, a test would be slow and could fail for the wrong reason. Here a test creates three values and calls one function.
 
 ## 1. Begin With The Package Boundary
 
@@ -111,7 +108,7 @@ It contains both strings and numbers because they serve different purposes:
 RawCull or an adapter constructs this value from RawParserKit's
 `RawImageMetadata`. RawCullCore does not know where the values came from.
 
-At the app boundary, [RawCull/Main/RawCullFileItem.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Main/RawCullFileItem.swift) deliberately preserves
+At the app boundary, [RawCull/Main/RawCullFileItem.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Main/RawCullFileItem.swift) deliberately preserves
 familiar app names:
 
 ```swift
@@ -314,10 +311,10 @@ ranking sharpness = 0.65 × normalized sharpness
 ```
 
 Normalized sharpness is the score divided by the `maxScore` the caller passes.
-The package does not decide what that maximum is. Up to 3.5.1 RawCull passed the
-catalog's best score. Since 3.5.2 `SharpnessScoringModel.rankBursts` calls
-`rankGroup` once per burst with that burst's own best focus ratio, so both terms
-are relative to the burst and no sharpness value compares across bursts. See
+The package does not decide what that maximum is. RawCull's
+`SharpnessScoringModel.rankBursts` calls `rankGroup` once per burst with that burst's
+own best focus ratio, so both terms are relative to the burst and no sharpness value
+compares across bursts. See
 [Burst Groups]({{< relref "/docs/bursts/grouping.md" >}}#ranking-formula).
 
 The final candidate score is:
@@ -354,6 +351,18 @@ lower risk and 1/60 second or slower as elevated risk.
 Each candidate also carries reasons and cautions such as measured sharpness,
 available AF evidence, classified subject, missing sharpness, changed metadata,
 fast or slow shutter behavior, and high ISO.
+
+### Worked example: the kingfisher burst
+
+Three frames score 0.45, 0.60 and 0.30. The caller passes `maxScore` 0.60. AF point, subject, aperture, ISO and shutter are equal, so the last three parts add 0.311 to each frame.
+
+| Frame | Normalized | Within burst | Ranking sharpness | Overall |
+| --- | ---: | ---: | ---: | ---: |
+| 0418 | 0.75 | 0.50 | 0.65 × 0.75 + 0.35 × 0.50 = 0.663 | 0.722 |
+| **0419** | 1.00 | 1.00 | 1.000 | **0.931** |
+| 0420 | 0.50 | 0.00 | 0.325 | 0.513 |
+
+`DSC0419` leads by 0.21. If the three scores had been 0.600, 0.595 and 0.590, their normalized spread would be 0.017, below 0.03. The *within burst* term is then dropped, so tiny differences are not stretched into a clear winner.
 
 ### 7.3 Assign Confidence Separately
 
@@ -467,6 +476,28 @@ Use these constraints when adding a rule:
    package.
 9. Leave user actions and presentation state in RawCull.
 
+## 12. What Stays In RawCull
+
+Three kinds of state look alike on screen and live very different lives.
+
+| State | Owner | Effect |
+| --- | --- | --- |
+| Groups and ranking | RawCullCore values, made from host input | Explain boundaries, scores and confidence. Can be made again |
+| The photographer's decisions | `BurstReviewSessionModel` and the saved ratings | Explicit choices. Must survive a new ranking |
+| Close-up region, reference and zoom | [PhotoEvidenceKit]({{< relref "/docs/reference/packages/photoevidencekit.md" >}}) | Help the eye. Never set a winner or a rating |
+
+**Group IDs are not identities.** They are numbers from zero in one run. RawCull therefore saves a review mark with a signature of the burst's members, and `BurstReviewStateMapping` finds the current group for it. A mark stored under group 7 could otherwise land on another burst after a new grouping.
+
+**Missing is not zero.** A missing distance makes a boundary. A missing capture time allows a wider gap but blocks high confidence. Passing `0` for either would turn *I don't know* into *identical*.
+
+**Two histograms.** The one in this package is a single luminance curve. The exposure inspection in the app uses three colour channels from the rendered preview. See [RAW Formats and Exposure Inspection]({{< relref "/docs/analysis/raw-inspection.md" >}}).
+
+When sharpness, source or the similarity backend changes, make the input again, rank again, and publish only if the request is still current. The photographer's decisions are kept beside the result, not inside it.
+
+## Try it
+
+In a copy of the package's tests, take the worked example and change the time gap between two frames from 0.1 to 3 seconds. The burst splits, and the confidence of what is left changes. Say which rule did each, before you run it.
+
 ## Source Map
 
 | Topic                                            | RawCullCore source                                                                                     |
@@ -481,66 +512,7 @@ Use these constraints when adding a rule:
 | Ranking and confidence                           | [Sources/RawCullCore/BurstRankingEngine.swift](https://github.com/rsyncOSX/RawCullCore/blob/ea8ac2fc6611949af2b55ec433456bfe502cf886/Sources/RawCullCore/BurstRankingEngine.swift)                                                         |
 | Histogram                                        | [Sources/RawCullCore/HistogramCalculator.swift](https://github.com/rsyncOSX/RawCullCore/blob/ea8ac2fc6611949af2b55ec433456bfe502cf886/Sources/RawCullCore/HistogramCalculator.swift)                                                        |
 | Behavior tests                                   | `Tests/RawCullCoreTests/`                                                                              |
-| RawCull metadata adapter and burst orchestration | [RawCull/Model/RawImageLoading.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/RawImageLoading.swift), [RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift) |
+| RawCull metadata adapter and burst orchestration | [RawCull/Model/RawImageLoading.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/RawImageLoading.swift), [RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/BurstWorkflowController+Grouping.swift) |
 
-Return to the package overview in [RawCull Packages]({{< relref "/docs/reference/packages/_index.md" >}}), or
-continue with the file-decoding layer in
-[How RawParserKit Is Constructed]({{< relref "/docs/reference/packages/rawparserkit.md" >}}).
+Continue with the file-decoding layer in [How RawParserKit Is Constructed]({{< relref "/docs/reference/packages/rawparserkit.md" >}}), or return to [RawCull Packages]({{< relref "/docs/reference/packages/_index.md" >}}).
 
-## The exposure histogram is an app-level display product
-
-RawCull's temporary exposure-inspection histogram uses three RGB channels and
-near-black/near-white fractions from the completed sRGB preview. It does not
-replace or call this package's single normalized luminance histogram. Keep the
-two algorithms and their interpretation separate when changing display code.
-See [RAW Formats and Exposure Inspection]({{< relref "/docs/analysis/raw-inspection.md" >}}).
-
-## Live review ownership remains in the application
-
-RawCull stores live decisions in `BurstReviewSessionModel` and maps snapshots
-through `BurstReviewStateMapping`. The app restores membership signatures onto
-current group IDs and coordinates persistence. This extraction does not change
-RawCullCore's pure grouping and ranking models.
-
-## Recommendations and close-ups
-
-[PhotoEvidenceKit]({{< relref "/docs/reference/packages/photoevidencekit.md" >}}) adds a manual inspection
-surface beside grouping and ranking. It introduces no compile-time dependency into
-RawCullCore.
-
-### Three Kinds Of State Have Different Lifetimes
-
-| State | Owner | Effect |
-| --- | --- | --- |
-| Grouping/ranking evidence | RawCullCore values produced from host inputs | Explains boundaries, candidate scores and recommendation confidence |
-| Photographer review decisions | RawCull host review/persistence layer | Records explicit choices independently of recomputation |
-| Close-up region/reference/viewport | PhotoEvidenceKit session plus injected region store | Supports visual comparison without setting a winner or rating |
-
-Pinning a close-up reference does not select a recommended winner. Moving a manual
-region does not alter the analysis score. Selecting several comparison frames
-does not regroup the burst. RawCull's `BurstCloseUpSelection` keeps comparison
-membership separate from the active review frame, including command-toggle and
-shift-range interactions.
-
-### Preserve Missing Evidence And Time Provenance
-
-Grouping consumes files in shot order and adjacent-pair similarity evidence.
-A missing comparison is a reason for a boundary, not a zero-distance match.
-Capture-time fallback is recorded in boundary evidence and influences the allowed
-time gap. Keep the distinction between capture metadata and file modification
-time when constructing the input values.
-
-Ranking also records cautions for missing sharpness or AF evidence. Reliable
-capture times participate in the high-confidence gate, alongside score separation
-and metadata conditions. A candidate appearing first in a ranked result does not
-by itself establish that a one-click action is safe. Preserve the package's
-confidence and eligibility fields when adapting results for the UI.
-
-### Recompute Without Overwriting Review Intent
-
-When upstream source identity, sharpness configuration or similarity backend
-changes, regenerate the affected input evidence before ranking again. Publish the
-new recommendation only for the current host request and preserve separately
-owned photographer decisions. Refresh a pinned close-up's source revision through
-`updateReference` so manual inspection can stay current without modifying the
-ranking input or host selection.

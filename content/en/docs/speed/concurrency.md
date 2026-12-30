@@ -4,507 +4,235 @@ weight = 10
 author = "Thomas Evensen"
 title = "Concurrency"
 date = "2026-08-21"
-lastmod = "2026-12-19"
+lastmod = "2026-12-30"
 tags = ["concurrency", "actors", "swift"]
 categories = ["technical details"]
 mermaid = true
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Checked against 3.5.4 build 491 at 074359db: owners of the soft-frame check and AI comments. Before that: Checked against 3.5.4 build 487 at 55f630d6: the fixed comparison reload. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Checked against 3.5.4 build 484 at 562f4350: the outline pass of SharpnessScoringModel. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks added to the CullingModel row. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: ownership table split for SimilarityBurstGroupingModel and the removed forwarding API; the rest as reviewed at 2c0c483b."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
 
-# Concurrency
+**You will learn** which concurrency tool RawCull uses for which job, how it limits parallel work, and how it stops late results from reaching the screen.
 
-This page describes the current RawCull runtime in the **RawCull** repository.
-The app uses Swift 6 with default main-actor isolation: presentation state
-begins on `@MainActor`, shared mutable background state lives in actors, and
-CPU, decode, or file work leaves inherited UI isolation explicitly.
+[Swift and SwiftUI patterns]({{< relref "/docs/start/swift-patterns.md" >}}) introduces the building blocks. This chapter puts them together.
 
-A Swift task is not a thread. `await` is a suspension point, not an automatic
-hop to a background thread. RawCull reasons about actor, executor, queue, and
-task ownership; it never uses worker-thread identity as an application
-invariant.
+## Three ideas to start with
 
-## Composition And Presentation Boundaries
+**A task is not a thread.** A task is a piece of work. It can start on one thread, pause at an `await`, and continue on another. Never ask "which thread is this?" Ask "which actor protects this data?"
 
-`RawCullApp` retains the two roots returned by `RawCullApplicationState.live()`:
-one `RawCullViewModel` and one `RawCullIntelligenceRuntime`. The application
-state assembles one integration, one shared similarity model, focused similarity
-and semantic-search features, the Review feature,
-settings/model-management models, and the main view model. Settings publishes a
-complete revisioned configuration to the runtime rather than invoking
-independent callbacks on the view model.
+**`await` does not mean "in the background".** It means "I may pause here". Calling an `async` function from the main actor runs wherever *that function* says it runs.
 
-`RawCullMainView` is the presentation boundary. It binds the main-actor view
-model to SwiftUI scenes, sheets, alerts, commands, and child views. It does not
-own catalog decoding, thumbnail admission, analysis, or persistence work.
+**No data race does not mean correct.** Swift 6 stops two pieces of code from changing a value at the same moment. It can't know that a result belongs to yesterday's folder.
 
-`RawCullViewModel` assembles main-actor state and controllers. `CatalogController`
-coordinates loads and publication using `CatalogWorkspace` and
-`CatalogLifecycleCoordinator`. `FileOperationsModel` owns export and cache
-warming. `BurstWorkflowController` owns application burst actions and uses
-`BurstAnalysisCoordinator` for the worker task, generation, progress, cache
-preparation and save. Background actors own mutable storage and provider state.
+RawCull uses Swift 6 with main-actor isolation as the default. Code must *say so* when it wants to leave the main actor. For an app with much UI state, that is the safer starting point.
 
-```mermaid
-flowchart LR
-    APP["RawCullApp<br/>stable @State roots"] --> STATE["RawCullApplicationState<br/>object-graph assembly"]
-    STATE --> VM["@MainActor RawCullViewModel<br/>workspace composition"]
-    STATE --> RT["@MainActor RawCullIntelligenceRuntime<br/>AI lifetime and configuration"]
-    RT --> AIS["RawCullAISettingsModel"]
-    RT --> FEATURES["Focused similarity, semantic, and Review surfaces"]
-    VM --> VIEW["RawCullMainView and SwiftUI presentation"]
-    VM --> WORKFLOW["BurstWorkflowController"]
-    WORKFLOW --> BURST["BurstAnalysisCoordinator"]
-    FEATURES --> ACTORS["Background actors and package services"]
-    BURST --> ACTORS
-    ACTORS --> VALUES["Sendable results"]
-    VALUES --> FEATURES
-    VALUES --> BURST
-```
-
-## Four Runtime Paths And Their Hops
+## Who does what
 
 ```mermaid
 flowchart TB
-    subgraph CATALOG["Catalog load"]
-        C1["SwiftUI selection<br/>MainActor"] --> C2["flushPersistence<br/>CullingModel"]
-        C2 --> C3["start catalog security scope<br/>CatalogLifecycleCoordinator"]
-        C3 --> C4["CatalogLifecycleCoordinator.loadTask + retained grant"]
-        C4 -->|"await actor"| C5["ScanFiles actor"]
-        C5 -->|"bounded task group"| C6["metadata and focus-point reads"]
-        C6 --> C7["MainActor publication<br/>only if catalog is still active"]
+    subgraph Main["Main actor: what the user sees"]
+        V["SwiftUI views"] --> C["Controllers"]
+        C --> M["Observable models"]
     end
-
-    subgraph THUMBS["Visible thumbnail demand"]
-        T1["SwiftUI task"] -->|"await actor"| T2["ThumbnailLoader"]
-        T2 -->|"grid miss only"| T3["ThumbnailPreloadGate"]
-        T2 --> T4["six-slot admission"]
-        T4 --> T5["RequestThumbnail exact-key single flight"]
-        T5 --> T6["RAM / disk / RawParserKit decode"]
-        T6 --> T7["CGImage result; caller rechecks cancellation"]
+    subgraph Actors["Actors: shared state in the background"]
+        T["ThumbnailLoader"]
+        S["ScanFiles"]
+        D["DiskCacheManager"]
+        A["AI stores and models"]
     end
-
-    subgraph BURST["Burst indexing"]
-        B1["BurstWorkflowController builds immutable request"] --> B2["BurstAnalysisCoordinator generation + task"]
-        B2 --> B3["cache prepare / bounded scoring and indexing"]
-        B3 --> B4["provider and artifact-store actors"]
-        B4 --> B5["grouping and ranking"]
-        B5 --> B6["callback publishes only if generation + catalog match"]
-        B6 --> B7["repository-backed cache commit"]
+    subgraph Free["@concurrent functions and child tasks: pure work"]
+        W["Sorting, ranking, decoding"]
     end
-
-    subgraph TERM["Application termination"]
-        A1["AppDelegate.applicationShouldTerminate<br/>MainActor"] --> A2["terminateLater"]
-        A2 --> A3["terminationTask"]
-        A3 --> A4["await CullingModel.flushPersistence"]
-        A4 -->|"success"| A5["release session catalog grant"]
-        A4 -->|"failure"| A6["Retry / Cancel Quit / explicit discard"]
-        A5 --> A7["reply true"]
-    end
-
-    C7 ~~~ T1
-    T7 ~~~ B1
-    B7 ~~~ A1
+    C -->|"values"| Actors
+    Actors -->|"values"| C
+    Actors --> Free
 ```
 
-The invisible ordering links (`~~~`) make Mermaid place the four runtime paths
-below one another. They describe layout only; they are not runtime hops.
+Only *values* cross the lines: `URL`, `Data`, structs of numbers. A mutable object that crossed would have two owners.
 
-The catalog path is latest-wins. `startCatalogLoad` first flushes pending
-culling data, then checks cancellation and the selected source before starting
-the new load. `cancelCatalogLoad` cancels catalog, preload, hydration, and
-cache-warming tasks; asks batch actors to cancel their inner tasks; resets
-dependent analysis; and stops the active catalog scope. Publication repeatedly
-checks `isActiveCatalogLoad(url)` and task cancellation.
+### Main-actor owners
 
-The termination path deliberately delays AppKit termination. `AppDelegate`
-stores one termination task, flushes persistence, and releases the catalog
-security scope only after a successful save. A failed flush presents Retry, Cancel Quit, or Quit Without Saving. Retry
-continues in the same termination task; Cancel Quit replies false and retains
-state/access; explicit discard releases session access and replies true.
-`isTerminationPending` suppresses the ordinary persistence alert while quitting.
+| Owner | Keeps in order |
+| --- | --- |
+| `CatalogLifecycleCoordinator` | Folder changes and folder access |
+| `CullingModel` | Ratings and the delayed save |
+| `SharpnessScoringModel` | The current scoring request and its result |
+| `SimilarityScoringModel`, `SimilarityBurstGroupingModel`, `RawCullSemanticSearchModel` | Indexing, grouping and search, each with its own generation |
+| `BurstAnalysisCoordinator` | One burst analysis at a time |
+| `SoftFrameCheck`, `CombinedReviewFeature` | Long AI runs |
+| `RawCullIntelligenceRuntime` | Which AI models are in use |
 
-## Concurrency Mechanisms
+### Actors
 
-### Main-Actor Isolation
+| Actor | Protects |
+| --- | --- |
+| `ThumbnailLoader` | Six slots and the queue behind them |
+| `ThumbnailPreloadGate` | Which files the preload has finished |
+| `RequestThumbnail` | One decode for each cache key |
+| `ScanFiles`, `ScanAndCreateThumbnails`, `ExtractAndSaveJPGs` | One batch: progress, cancellation and result |
+| `DiskCacheManager`, `BurstAnalysisCache`, `WriteSavedFilesJSON` | Files that must not be written by two at once |
 
-Use the main actor for observable UI state and workflow coordination, not for
-expensive work.
+**An actor does not make work parallel.** It does the opposite: one at a time. Parallel work comes from task groups. The actor only collects the results.
 
-| Owner                                                       | State and lifetime owned                                                                                                     |
-| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `RawCullViewModel`                                          | Assembles catalog, selection, ratings, navigation and workflow owners |
-| `CullingModel`                                              | In-memory culling records and burst review marks, debounced save task, persistence revision and errors                                              |
-| `SharpnessScoringModel`                                     | Scoring request/generation, options, progress, scores and breakdowns                                                         |
-| `SoftFrameCheck` | SAM 3 run over one burst or many (one photo at a time), phase, measured results per photo; every change calls `resultsDidChange`, which ranks the bursts again |
-| `AIAssessmentNavigation` | AI comments of the open catalog, MCP entries, and the order of saves and loads |
-| `SimilarityScoringModel` | Image artifacts and indexing/ranking generations; owns the burst grouping and semantic search models |
-| `SimilarityBurstGroupingModel` | Burst groups, lookup, boundary evidence, sensitivity and mode, grouping task and generation, adjacent-distance cache |
-| `RawCullSemanticSearchModel` | Semantic service, evidence, hydration/query tasks and generations, progress and result selection |
-| `BurstReviewSessionModel` | Review results, explicit states, queue filter, comparison group, undo entry and review revision |
-| `RawCullSimilarityFeature` / `RawCullSemanticSearchFeature` | Focused operation surfaces, application bindings, and projections over the one shared scoring model                          |
-| `BurstAnalysisCoordinator`                                  | Burst worker task, generation, progress, cache preparation, missing compute, grouping, ranking, and cache save               |
-| `CombinedReviewFeature` | Run admission and cancellation, manifest, saved history and presentation of evidence |
-| `RawCullIntelligenceRuntime`                                | Stable AI feature lifetimes and last accepted configuration revision/identity                                                |
-| `RawCullAISettingsModel`                                    | Capability-refresh generation, preferences, and complete configuration publication                                           |
+## How much at once?
 
-A task created in one of these main-actor contexts inherits that isolation. That is
-useful for its stateful prefix and final publication. Heavy work must then be
-reached through an actor, a package async API, or an explicit `@concurrent`
-boundary.
+| Work | Limit | Reason |
+| --- | --- | --- |
+| Metadata scan | `min(8, cores)` | Mostly waiting for the disk |
+| Thumbnail preload | `min(4, cores / 2)` | Must leave room for what you are looking at |
+| Visible thumbnails | 6 | Fast reaction without a wave of decodes |
+| JPG export | `2 × cores` | You asked for it and wait for it |
+| Sharpness: Fast, Balanced, High Precision | 6, 4, 3 | Better quality uses larger images |
+| Sharpness from developed RAW | 2 | Each uses very much memory |
+| Apple Vision requests | 1 | See below |
 
-### Actor Serialization
+**Example.** A 10-core Mac opens a folder of 2,000 files. The scan reads 8 files at a time. Then the preload uses 4 workers. You scroll quickly and 60 cells appear; 6 load and 54 wait in line. When you scroll on, the waiting cells cancel and leave the line without having done any work.
 
-Actors protect shared asynchronous state.
+The common tool is a sliding window: start *n* tasks, and start one more each time one finishes. [The patterns page]({{< relref "/docs/start/swift-patterns.md" >}}#bounded-task-groups) shows the code. Structured child tasks have two advantages. When the parent is cancelled the children are too, and the group can't return before all have stopped.
 
-| Actor                                                           | Serialized invariant                                               |
-| --------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `ThumbnailPreloadGate`                                          | Active preload catalogs and parked grid-demand waiters             |
-| `ThumbnailLoader`                                               | Six decode slots and FIFO continuations                            |
-| `RequestThumbnail`                                              | Setup single flight and one producer per exact `ThumbnailCacheKey` |
-| `ScanFiles`, `ScanAndCreateThumbnails`, `ExtractAndSaveJPGs`    | Batch task, progress, cancellation, and result accumulation        |
-| `DiskCacheManager`, `BurstAnalysisCache`, `WriteSavedFilesJSON` | File-backed cache or persistence transactions                      |
-| PhotoAIKit provider/store actors                                | Model runtime, artifact, index, and mask-store state               |
+## Sharing one job between many
 
-Actor serialization does not make independent work parallel. Where file work can
-overlap, owners use a bounded task group and keep only a sliding window of
-children active.
-
-### Synchronous Cache Storage and Accounting
-
-`SharedMemoryCache` remains an actor for configuration, monitoring, and pressure
-handling. Its `nonisolated let` preview and grid properties expose independent
-`TrackedThumbnailCache` wrappers, so thumbnail access does not require an actor
-hop.
-
-Each wrapper owns its private `NSCache`, metadata, stored cost, and eviction
-delegate. One `NSRecursiveLock` serializes reads, mutations, limit changes, and
-callback accounting. Registering metadata before insertion handles immediate
-eviction; an entry UUID makes callbacks for replaced values harmless. The lock
-is recursive because `NSCache` can call its delegate during an operation that
-already holds it. No locked operation suspends with `await`.
-
-The wrapper's `@unchecked Sendable` conformance relies on this private,
-lock-protected state and the immutability contract of cached thumbnails. It does
-not make `NSImage` mutation safe. Separate accounting reads are not a combined
-snapshot during concurrent writes. See
-[Synchronizing Cache Storage and Accounting]({{< relref "/docs/speed/cache-accounting.md" >}})
-for the source walkthrough and delegate teardown rule.
-
-### Bounded Structured Parallelism
-
-| Operation                              |                                                          Bound |
-| -------------------------------------- | -------------------------------------------------------------: |
-| Visible thumbnail loading              |                                   6 slots in `ThumbnailLoader` |
-| Metadata scan | `metadataScanLimit`: CPU count clamped to 1...8 |
-| Thumbnail preload | `thumbnailPreloadLimit`: half CPU count clamped to 1...4 |
-| Explicit extraction batches | `batchExtractionLimit`: twice CPU count, minimum 1 |
-| Sharpness scoring                      | Fast 6, Balanced 4, High Precision 3; RAW demosaic capped at 2 |
-| PhotoAnalysisKit batch and calibration |              Caller supplied; RawCull passes the scoring bound |
-| PhotoAIKit indexing                    |                        `maximumConcurrentTasks` sliding window |
-
-Structured child tasks inherit cancellation and finish before the task-group
-scope returns. Completion order can drive progress, but final arrays are
-restored to request order where order is part of the API. Cancellation calls
-`cancelAll()` and partial results are not committed as a successful run.
-
-### Explicit Concurrent Work
-
-A task closure marked `@concurrent`, or an `@concurrent` function, explicitly
-leaves inherited actor isolation. That does not make `Task { ... }` structured:
-its owner must still retain/await it and arrange cancellation. Task-group
-children, by contrast, remain scoped to their group. Examples
-include RawCull's RAW demosaic helper, sorting and ranking helpers, diagnostics,
-and PhotoAnalysisKit's Core Image/Vision worker. The audited PhotoAnalysisKit
-1.3.1 implementation uses an explicit concurrent child and a cancellation
-handler; it does not use a detached task for the focus engine.
-
-### Detached And Queue-Backed Work
-
-`Task.detached` is reserved for operations that deliberately must not inherit
-actor isolation, including selected cache/file operations and conversion of
-blocking image representations. Cancellation does not automatically propagate from the caller. When completion
-or access lifetime matters, the caller must explicitly await/control the task
-and arrange cancellation. Preload now does so; interactive thumbnail requests
-still launch a separate asynchronous cache save.
-
-Where cancellation must follow the caller, use `detachedCancellable` instead. The
-name is historical. It does not create a detached task. It opens a one-child task
-group and runs an `@concurrent` closure in it, so the work leaves the caller's
-actor and still inherits cancellation, priority and structured lifetime:
+`RequestThumbnail` starts one decode per key, even when three views ask. The interesting part is giving up:
 
 ```swift
-nonisolated func detachedCancellable<Success: Sendable>(
-    priority: TaskPriority? = nil,
-    _ operation: @escaping @Sendable @concurrent () async -> Success,
-) async -> Success {
-    await withTaskGroup(of: Success.self) { group in
-        group.addTask(priority: priority, operation: operation)
-        return await group.next()!   // exactly one child was added
-    }
+continuation.resume(returning: nil)
+if request.waiters.isEmpty {
+    inFlightRequests.removeValue(forKey: cacheKey)
+    request.task.cancel()
+} else {
+    inFlightRequests[cacheKey] = request
 }
 ```
 
-Compare the two forms. With `Task.detached { … }.value`, a cancelled caller keeps
-waiting and the decode keeps running for a photo nobody wants. With the group, a
-child of an already cancelled task starts cancelled, so there is no window in
-which work begins before it learns that. Disk-cache decode, full-size cache
-decode, sidecar loading and preview sharpening use it. Cache *writes* stay
-detached on purpose: a write that has started should finish.
+The one who cancels gets `nil` at once. The work itself stops only when nobody is left.
 
-Blocking ImageIO work is stronger than ordinary CPU work. RawParserKit bridges
-it to a GCD queue with a checked continuation and lock-backed cancellation state
-so it does not occupy Swift's cooperative executor. Framework pipe and PTY
-callbacks similarly arrive outside main-actor isolation and explicitly return
-through a main-actor task.
+Then there is a trap:
 
-## Thumbnail Contention Invariants
+| Time | Event |
+| --- | --- |
+| 1 | View A asks for photo X. Decode **1** starts. |
+| 2 | A cancels. Nobody waits, so the entry is removed and decode 1 is asked to stop. |
+| 3 | View B asks for X. Decode **2** starts under the *same key*. |
+| 4 | Decode 1, which could not stop in time, reports that it has finished. |
 
-Thumbnail concurrency has three separate layers:
+If step 4 looked only at the key, it would remove B's entry and answer B with the result of a cancelled job. Each entry therefore has a `generation`, and `finishRequest` ignores a report from another generation.
 
-1. `ThumbnailPreloadGate` blocks only grid misses whose parent directory is the
-   catalog currently being preloaded. Other catalogs, preview requests, AI
-   workflows, semantic search, and Review bypass the gate.
-2. `ThumbnailLoader` admits at most six active loads. A released slot is
-   transferred directly to the next waiter; cancellation removes and resumes a
-   queued continuation exactly once.
-3. `RequestThumbnail` coalesces only an exact `ThumbnailCacheKey`. Each waiter
-   owns its continuation. Cancelling one waiter preserves the shared producer;
-   cancelling the final waiter removes the table entry and cancels the producer.
+## Continuations: exactly one answer
 
-`ThumbnailCacheKey` is replacement-safe and representation-aware. It includes
-the standardized path, source file size, modification-date bit pattern, purpose
-(grid or preview), requested pixel size, orientation policy, and thumbnail
-schema. If source metadata cannot be resolved, reusable coalescing and caching
-are skipped: a path alone cannot identify bytes replaced in place.
+A continuation is a paused caller waiting to be resumed. Resume it twice and the app crashes. Never resume it, and the caller hangs forever. Whoever *stores* the continuation is responsible for both rules, on all paths:
 
-Every in-flight request also has a generation UUID. A producer may finish after
-its final waiter was cancelled and a new request for the same key began; the
-generation check prevents that old completion from removing or resuming the new
-request's waiters.
+| Owner | Normal answer | When the caller cancels |
+| --- | --- | --- |
+| `ThumbnailLoader` | A slot is handed over | Removed from the queue, answered "cancelled" |
+| `ThumbnailPreloadGate` | The file is done | Removed, answered `false` |
+| `RequestThumbnail` | The decode has finished | Removed, answered `nil` |
+| `VisionRequestGate` | The body has run | Skipped if it hasn't started |
 
-## Latest-Wins And Stale-Result Prevention
+Removing the continuation from the collection *before* resuming it is what guarantees "exactly one": the second path no longer finds it. Never keep a lock during an `await`, and never resume a caller while you hold one.
 
-Cancellation is cooperative and is not enough by itself. A callback or framework
-operation may complete after cancellation, so owners pair task cancellation with
-identity checks.
+## Only the latest result counts
 
-| Workflow                                   | Commit guard                                                |
-| ------------------------------------------ | ----------------------------------------------------------- |
-| Catalog load                               | Active catalog URL, selected source, and cancellation       |
-| Catalog sort/search                        | Requested text, sort order, file IDs, and cancellation      |
-| Sharpness scoring                          | `ScoringRequest`, scoring-generation UUID, and cancellation |
-| Similarity hydrate/index/rank/search/group | Per-workflow generation plus catalog/query snapshots        |
-| Burst analysis                             | Burst generation plus catalog URL                           |
-| Review | Shared lease, frozen source and model snapshots, cancellation and compatibility checks |
-| Model replacement                          | Settings refresh generation, configuration revision and identity |
-| Review photo layers                        | Optional key per layer, compared again after the await      |
-| Thumbnail single flight                    | Exact cache key plus producer-generation UUID               |
+Each slow job has a way to ask "am I still the current one?" before it publishes:
 
-Progress callbacks use the same guard as final publication. An older run must
-not update a newer run's progress, clear its task property, or publish a stale
-result.
+| Work | What must still match |
+| --- | --- |
+| Folder load | The active folder |
+| Sorting and search | `sortGeneration` |
+| Sharpness scoring | The request and a `UUID` |
+| Burst analysis | The burst generation and the folder |
+| Thumbnail in a cell | The `UUID` of the load |
+| Close-up | Generation, crop, and the file's revision |
+| AI models | The configuration's revision |
 
-## Continuation Ownership And Cleanup
+Progress reports need the same check. Otherwise a cancelled job can move the new job's progress bar backwards.
 
-| Owner                       | Normal resume                     | Cancellation cleanup                                           |
-| --------------------------- | --------------------------------- | -------------------------------------------------------------- |
-| `ThumbnailPreloadGate`      | File finishes in all blocking sessions, or sessions end | Remove waiter, record cancellation, resume false               |
-| `ThumbnailLoader`           | A real slot is transferred        | Remove queued waiter and resume cancelled                      |
-| `RequestThumbnail`          | Exact-key producer finishes       | Remove waiter and resume nil; cancel producer when none remain |
-| RawParserKit decode limiter | A decode permit becomes free      | Remove cancelled admission waiter and resume cancellation      |
-| RawParserKit ImageIO bridge | GCD operation completes           | Lock-backed state guarantees exactly one completion            |
+At every `await`, ask two questions:
 
-The collection owner is responsible for exactly one continuation resume. Never
-hold a lock across `await`, invoke arbitrary client code while holding a lock,
-or use a continuation without a cancellation path.
+1. What could have changed while I was paused?
+2. Does my check cover *exactly* that?
 
-The AI lease is one more continuation owner. `CombinedReviewLease.invalidateAndWait()`
-parks a model refresh until the current AI run has released the lease. `release`
-resumes every parked waiter, and cancellation removes and resumes one waiter with
-`CancellationError`. A run that refreshes the models for itself must not park there,
-because it would wait for a lease it holds. A task-local owner marks that case. See
-[AI runtime]({{< relref "/docs/ai/airuntime.md" >}}#shared-inference-the-lease-and-the-generation-gate).
+[The comparison view]({{< relref "/docs/basics/viewer-architecture.md" >}}#when-everything-is-on-the-main-actor-and-still-wrong) is the best example of a check that was too broad.
 
-### When serialization is not enough
+## Leaving the main actor
 
-Main-actor and actor isolation prevent data races. They do not prevent a *stale
-publication*. `ComparisonSessionModel` is the example to study: all of its methods
-run on the main actor, and a late focus result can still replace the images of a newer
-group after an `await`. Build 487 fixed a second case, a reload that discarded a bulk load. The [viewer guide]({{< relref "/docs/basics/viewer-architecture.md" >}}#comparison-publication-has-a-known-gap)
-walks through both cases. Ask two questions at every `await`: what could have
-changed while I was suspended, and does my guard cover exactly that?
+| Tool | Cancelled with its caller? | Use it for |
+| --- | --- | --- |
+| Child task in a group | Yes | Most parallel work |
+| `@concurrent` function | Yes, it is the same task | Sorting, ranking, one heavy calculation |
+| `detachedCancellable` | Yes | A decode that a view waits for |
+| `Task.detached` | **No** | A write that should finish once started |
 
-## Security-Scope And Persistence Lifetimes
+The name `detachedCancellable` is historical. It is a task group with one child:
 
-| Operation           | Owner                            | Start                                                               | Stop / failure cleanup                                                                                                         |
-| ------------------- | -------------------------------- | ------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| Active catalog      | `CatalogLifecycleCoordinator` / retained grants | Before `CatalogLifecycleCoordinator.loadTask`, after the previous catalog is flushed     | Session release on cancellation, empty/failed load, replacement or termination; actual stop after final worker grant release                                        |
-| Selected JPG export | `FileOperationsModel`    | Before constructing `ExtractAndSaveJPGs`                            | Main-actor completion path after success, failure, or cancellation                                                             |
-| Rsync copy          | `ExecuteCopyFiles`               | Active catalog URL for source; `destBookmark` for destination       | One idempotent `cleanup()` on startup failure, completion, close, or deinit; it also removes the operation's include-list file |
-| App termination     | `AppDelegate` and `CullingModel` | No new scope; uses the active catalog scope                         | Flush first; release scope only on successful flush                                                                            |
+```swift
+await withTaskGroup(of: Success.self) { group in
+    group.addTask(priority: priority, operation: operation)
+    return await group.next()!
+}
+```
 
-Every successful security-scope start has one owner that records the URL and one
-idempotent cleanup path.
+Why so much trouble? With `Task.detached { ... }.value` a cancelled caller *keeps waiting*, and the decode continues for a photo that nobody wants. A child of a cancelled task starts already cancelled. The forced unwrap is safe because exactly one child was added.
 
-## Source-To-Test Map
+Cache *writes* stay detached on purpose. Half a write is worth nothing, so one that has started should finish.
 
-| Runtime rule                                                                                                 | Protecting tests                                                             |
-| ------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| Exact-key thumbnail coalescing and independent waiter cancellation                                      | [RawCullTests/ThumbnailProviderTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ThumbnailProviderTests.swift)                                  |
-| Preload-gate drain and cancellation races                                                                | [RawCullTests/ThumbnailPreloadGateTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ThumbnailPreloadGateTests.swift) |
-| Six-slot limit, FIFO transfer, queued cancellation, and cancel-all                                           | [RawCullTests/ThumbnailLoaderConcurrencyTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ThumbnailLoaderConcurrencyTests.swift)                         |
-| Replacement-safe source/representation identity                                                              | [RawCullTests/ThumbnailCacheIdentityTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ThumbnailCacheIdentityTests.swift)                             |
-| Synchronized cache replacement, clear/insert races, and eviction accounting in isolated owners | [RawCullTests/CacheAccountingConcurrencyTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/CacheAccountingConcurrencyTests.swift) |
-| Scoring request coalescing and generation-safe completion                                                    | [RawCullTests/SharpnessScoringTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/SharpnessScoringTests.swift)                                   |
-| Persistence debounce, failed-save dirty state, retry, atomic backup/write, and legacy decode                 | [RawCullTests/CullingModelTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/CullingModelTests.swift)                                       |
-| Catalog scope idempotence, replacement, failed start, cancellation, and empty catalog                        | [RawCullTests/RawCullVerifyViewModelSecurityScopeTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/RawCullVerifyViewModelSecurityScopeTests.swift)                |
-| Export selection and denied destination scope                                                                | [RawCullTests/ExtractJPGsSelectionTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ExtractJPGsSelectionTests.swift)                               |
-| Rsync source/destination cleanup and operation-local include files                                           | [RawCullTests/ExecuteCopyFilesStartupTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ExecuteCopyFilesStartupTests.swift)                            |
-| Package batch ordering, bounds, progress, and cancellation                                                   | [PhotoAnalysisKit/Tests/PhotoAnalysisKitTests/PhotoAnalysisBatchTests.swift](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/88c7fa67348607063d47d588b922b056195dc542/Tests/PhotoAnalysisKitTests/PhotoAnalysisBatchTests.swift) |
+## An actor that must take one at a time
 
-## Review Checklist
+Many are surprised by this: an actor method that contains `await` can be *entered again* while it is paused. This is called reentrancy. `BurstCloseUpRenderer` decodes full-size images and wants only one at a time, so being an actor is not enough. It builds a chain:
 
-1. Which actor or task owns the mutable state and lifetime?
-2. Does the synchronous prefix require that actor?
-3. Is independent work bounded and structured?
-4. Is the work CPU-bound, blocking, or callback-based, and which executor or
-   queue boundary is appropriate?
-5. What Sendable value crosses the boundary?
-6. How is every continuation resumed on success and cancellation?
-7. Which generation, catalog, query, key, or request identity prevents a stale
-   commit?
-8. Who stops each successfully started security scope?
-9. What test makes the invariant executable?
+```swift
+let previous = tail
+let task = Task {
+    _ = await previous?.result
+    try Task.checkCancellation()
+    return try await Self.makeRender(request)
+}
+tail = task
+```
 
-“`await` moves this to a background thread” is not a valid concurrency model.
-Name the actual actor, task, executor, queue, cancellation owner, and commit
-guard.
+Each new job waits for the one before it. `.result` is used and not `.value`, because a failed predecessor must not stop the next. After the wait it checks cancellation, since the card may be gone.
 
-## Catalog grants outlive selection when workers still need them
+## One Vision request at a time
 
-`CatalogLifecycleCoordinator` owns transition and load tasks plus the session's
-`RawCullCatalogGrant`. `RawCullCatalogAccess` registers grants weakly and returns
-strong references covering requested URLs, choosing the longest matching root
-by path components. Decoder adapters and batches retain those references until
-their asynchronous operation exits, using `withExtendedLifetime` in cleanup.
+Apple's Vision framework blocks its thread, and needs *another* free thread to finish. Swift's pool has about one thread per core. If all of them are blocked in Vision, none is left to help, and the app stops forever.
 
-Cancelling a catalog releases the session reference; the actual security-scope
-stop occurs in the grant's isolated deinitializer after the final worker also
-releases it. Cancellation cannot instantly interrupt synchronous image rendering.
-A generation/catalog guard still prevents those workers from publishing stale
-results. See [RawCullTests/CatalogLifecycleCoordinatorTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/CatalogLifecycleCoordinatorTests.swift) and
-[RawCullTests/CatalogConcurrencyTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/CatalogConcurrencyTests.swift).
+`VisionRequestGate` in PhotoAnalysisKit solves it in two ways:
 
-## Viewer task and event ownership
+- waiting callers are *suspended* and hold no thread;
+- the Vision call runs on the gate's own serial queue, outside Swift's pool.
 
-The October 22 refactor makes the presentation boundary explicit:
-`LoupeFocusPresentationModel` owns its focus task/generation,
-`SubjectOutlinePresentationModel` rejects obsolete outline results, and
-`ZoomOverlayAnalysisCoordinator` checks selected file, source and analysis-image
-identity around awaited computation. SwiftUI task IDs remain on their screen
-owners; extracting a rendering section must not start a duplicate worker.
+All Vision work goes through `VisionRequestGate.shared`: subject detection, faces and similarity. RawCull passes the same gate to PhotoAIKit through `RawCullVisionWorkSerializer`. Two gates would bring the problem back.
 
-`BurstWorkspaceImageCoordinator` retains only a three-frame source-keyed
-working set.
-`ReviewKeyMonitor` owns registration/removal only; screen scope and keyboard
-controllers decide whether an event is accepted and what it does.
+A cancelled caller in the queue is skipped. One that has started runs to the end. Never call the gate from inside its own work: it would wait for itself.
 
-Read [Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}) for
-the complete lifecycle and tests. The private RAW exposure renderer is a separate
-actor with synchronous native render work; its serialization does not make
-rendering preemptible. See
-[RAW Formats and Exposure Inspection]({{< relref "/docs/analysis/raw-inspection.md" >}}).
+## Rules to keep
 
-## Bounded preload saves and separate observable owners
+1. Know which actor owns each value.
+2. Give every fan-out a limit.
+3. Prefer child tasks. When you can't use them, somebody must hold and cancel the task.
+4. Check that a result is still wanted, with a check exactly as wide as what it publishes.
+5. Answer each continuation exactly once, also when cancelled.
+6. Send values across, not mutable objects.
+7. Hold folder access until the work has *stopped*, not until it was cancelled.
 
-[ScanAndCreateThumbnails.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/ScanAndCreateThumbnails.swift) keeps saving inside each
-bounded worker: process and encode, release the file's grid gate, await
-`DiskCacheManager.save`, then release the slot. A cancellation check after
-`group.next()` prevents new admission when a cancelled producer gets a slot.
-Already-started writes are awaited and the retained catalog grant covers the
-drain. Interactive saves are unchanged; each preload group has its own bound.
+"`await` moves it to the background" is not an explanation. Name the actor, the limit, who cancels, and the check.
 
-Review results/states use explicit session commands. The session's
-`contentRevision` is part of `CullingGridProjectionKey`. Semantic configuration
-replacement advances hydration generation and rejects stale publication.
-Similarity's grid revision combines image and semantic changes. These owners
-remain observable main-actor models, not new background actors.
+## Try it
 
-Read [ThumbnailPreloadSaveOwnershipTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ThumbnailPreloadSaveOwnershipTests.swift),
-[CullingGridCoordinatorTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/CullingGridCoordinatorTests.swift) and
-[RawCullSemanticSearchTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/RawCullSemanticSearchTests.swift) for the contracts.
+Read `finishRequest` in [RequestThumbnail.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/RequestThumbnail.swift) and remove the generation check in your head. Write down the four steps that would give view B the wrong answer. Then find the test that would fail.
 
-## Catalog progress lifetime — October 2026
+**Tests**
 
-[CatalogProgressCoalescer](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Handlers/CatalogProgressCoalescer.swift)
-is main-actor presentation state. Each catalog load creates independent metadata
-and thumbnail instances. A cancellable 100 ms scheduling task weakly references
-the coalescer; scheduled identifiers and an accepting flag reject obsolete ticks.
-Initial and terminal publication bypass the cadence. Catalog cancellation cancels
-both coalescers, and callbacks check current catalog or instance identity.
-Internal accounting and thumbnail availability do not wait for a UI tick.
-
-Catalog instrumentation pairs `CatalogOpen`, `CatalogMetadataScan` and
-`CatalogThumbnailPreload` intervals. Optional source-load stage diagnostics are
-opt-in measurement support; ordinary loading continues through the production
-adapter. No parser concurrency or save-lifetime rewrite was retained in Phases
-3–6. The [current findings]({{< relref "/docs/speed/performance.md" >}}) establish reduced
-sampled main-thread progress work, not that every expensive path avoids the main
-thread or that interaction is hitch-free.
-
-## October 31 integration
-
-`RAWPreviewRenderer` serializes synchronous Core Image work on its actor. Cancellation checks surround native calls; they cannot preempt them. Zoom load operation IDs guard completion state, while cancelled tasks cannot publish obsolete pixels or analysis. RawParserKit 1.3.3 separately places thumbnail decoding in an `@concurrent` helper under the existing six-slot limiter.
-
-## RAW status publication — November 2–3
-
-The handler publishes decode status and request duration on the main actor with
-the completed display pixels, before waiting for the analysis thumbnail. A
-preserved-image replacement keeps the previous result metadata until publication.
-Session loading state independently drives the preparing indicator; the completed
-quality label follows renderer metadata. Cancellation and existing load IDs keep
-the same publication/completion responsibilities. See
-[viewer ownership]({{< relref "/docs/basics/viewer-architecture.md" >}}).
-
-## Close-up rendering and publication
-
-[BurstCloseUpRenderer](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ComparisonGridView/BurstCloseUpsView.swift)
-is an actor with an explicit tail-task chain. Actor isolation alone would allow
-reentrancy across awaits; waiting for the preceding task prevents overlapping
-native decodes within this renderer instance. A cancellation handler cancels the
-queued task, which checks cancellation after waiting and around decoding.
-Synchronous native calls still cannot be preempted arbitrarily.
-
-Its `@concurrent` worker retains catalog access, validates file and render-source
-revisions before and after image loading, and returns bounded raster artifacts.
-The PhotoEvidenceKit card model separately checks cancellation, request generation,
-render descriptor, dimensions and transform before publication. These protect
-different boundaries: a valid current descriptor does not replace a host file
-revision check, and cancellation does not replace result-generation checks.
-
-The main burst stage retains its separate cache and loading coordinator. This
-renderer serializes its own work; it is not a global cap shared by all image
-pipelines. See [cache ownership]({{< relref "/docs/speed/cache.md" >}}) and
-[security-scope lifetime]({{< relref "/docs/basics/security.md" >}}).
-
-## Automatic detection scheduling
-
-Each compared URL scopes one detection task. The view delays starting work
-briefly, removes the detection strip during similarity indexing and cancels
-obsolete loads when the current URL changes. The loader retains catalog access
-and checks cancellation and source revision before saving or returning results.
-Manual card metadata loads off the main actor and is published after a
-cancellation check.
-
-## Vision request scheduling
-
-PhotoAnalysisKit schedules saliency, classification, face and animal detection, and feature-print requests on `VisionRequestGate.shared`. RawCull injects `RawCullVisionWorkSerializer` into PhotoAIKit’s Vision similarity backend, so feature prints from similarity indexing use the same queue. The indexer can keep up to four decodes in flight while Vision executes one request body at a time. This leaves the cooperative thread pool available to other tasks.
-
-A waiting caller suspends. Cancelling before its turn skips the body. Once a request has started, it finishes on the serial queue and returns its result or error. Construct the non-Sendable Vision request and handler inside that body and return Sendable data. Sharpness still bounds concurrent images by quality and source, allowing six Fast, four Balanced or three High Precision preview jobs and at most two RAW demosaics. [VisionRequestGate](https://github.com/rsyncOSX/PhotoAnalysisKit/blob/88c7fa67348607063d47d588b922b056195dc542/Sources/PhotoAnalysisKit/VisionRequestGate.swift) · [VisionWorkSerializing](https://github.com/rsyncOSX/PhotoAIKit/blob/26647c62d9933968d92bd00b162290cdd7c78fee/Sources/VisionFeaturePrintBackend/VisionWorkSerializing.swift) · [RawCullVisionSimilarityService](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Similarity/RawCullVisionSimilarityService.swift) · [SharpnessScoringModel](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/FocusandSharpness/SharpnessScoringModel.swift)
+| Test file | What it protects |
+| --- | --- |
+| [ThumbnailProviderTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ThumbnailProviderTests.swift) | Shared decodes, cancelling one of several |
+| [ThumbnailLoaderConcurrencyTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ThumbnailLoaderConcurrencyTests.swift) | Six slots and the queue |
+| [DetachedCancellableTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/DetachedCancellableTests.swift) | Work that follows its caller |
+| [SharpnessScoringTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/SharpnessScoringTests.swift) | An old scoring run can't finish a new one |
+| [RawCullVisionWorkSerializerTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/RawCullVisionWorkSerializerTests.swift) | One Vision request at a time |
+| [CatalogConcurrencyTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/CatalogConcurrencyTests.swift) | Changing folders during work |
 
 ---
 

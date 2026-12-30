@@ -4,379 +4,167 @@ weight = 20
 author = "Thomas Evensen"
 title = "Memory Cache"
 date = "2026-05-19"
-lastmod = "2026-12-19"
+lastmod = "2026-12-30"
 tags = ["memory", "cache", "evictions", "thumbnails"]
 categories = ["technical details"]
 mermaid = true
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: the soft-frame record and its version. Before that: Checked against 3.5.4 build 491 at 074359db: what Delete Cache removes, and standard rankings in the snapshot. Before that: Checked against 3.5.4 build 487 at 55f630d6: pruning of unused disk cache entries. Before that: Checked against 3.5.4 build 486 at fff584d1: the soft-frame cache. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Checked against 3.5.4 build 483 at ea6a14db: review marks. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors and cache-named cleanup; the rest as reviewed at 2c0c483b."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
 
-# Cache System
+**You will learn** which results RawCull keeps, how it knows that a kept result is out of date, and how caches are limited and cleaned.
 
-RawCull uses several caches because RAW decoding is expensive and because
-different UI surfaces need different representations and lifetimes. The normal
-thumbnail path is layered RAM -> disk -> RAW extraction. The zoom path has its
-own disk cache for larger embedded JPEGs. Similarity has reusable per-file
-artifacts plus a separate catalog-wide burst snapshot. These layers must not
-share keys merely because they originate from the same RAW file.
+**Read these files in order:** [ThumbnailCacheKey.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/Cache/ThumbnailCacheKey.swift), [SharedMemoryCache.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/SharedMemoryCache.swift), [DiskCacheManager.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/DiskCacheManager.swift), [FullSizeJPGDiskCache.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/FullSizeJPGDiskCache.swift), [BurstAnalysisCache.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Intelligence/Persistence/BurstAnalysisCache.swift).
 
-## Source Map
+## A cache is a promise
 
-| Cache                         | Main files                                                                                                              | Stores                                                                             |
-| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Thumbnail identity            | [Model/Cache/ThumbnailCacheKey.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Cache/ThumbnailCacheKey.swift)                                                                                   | Source fingerprint plus representation purpose, size, orientation, and schema      |
-| Preview memory cache          | [Actors/SharedMemoryCache.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/SharedMemoryCache.swift), [Model/Cache/CachedThumbnail.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Cache/CachedThumbnail.swift)                                                   | Larger `NSImage` thumbnails admitted by UI demand                                  |
-| Grid memory cache             | [Actors/SharedMemoryCache.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/SharedMemoryCache.swift)                                                                                        | Small 200 px thumbnails populated by preload                                       |
-| Thumbnail disk cache          | [Actors/DiskCacheManager.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/DiskCacheManager.swift)                                                                                         | Representation-aware JPEG thumbnail files under the app cache directory            |
-| Full-size JPEG disk cache     | [Actors/FullSizeJPGDiskCache.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/FullSizeJPGDiskCache.swift), [Model/Handlers/ZoomPreviewHandler.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Handlers/ZoomPreviewHandler.swift)                                          | Larger embedded JPEG previews for zoom                                             |
-| Per-file similarity artifacts | [Intelligence/Persistence/PerFileAnalysisArtifactStore.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Persistence/PerFileAnalysisArtifactStore.swift)                                                                             | Individually validated Vision/CLIP `SimilarityArtifact` records                    |
-| Burst analysis cache          | [Intelligence/Persistence/BurstAnalysisCache.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Persistence/BurstAnalysisCache.swift)                                                                                       | Derived catalog snapshots of artifacts, scores, groups, rankings, and review state |
-| Cache accounting              | [Model/Cache/TrackedThumbnailCache.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Cache/TrackedThumbnailCache.swift), [Actors/SharedMemoryCache.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/SharedMemoryCache.swift)                                                  | Lock-backed preview/grid item counts and byte costs kept correct across eviction   |
+Whoever reads from a cache trusts two things: the answer is the one I asked for, and it is still true. A cache that breaks the second promise is worse than none, because the error is invisible. For each cache in this chapter ask:
 
-## Thumbnail Lookup
+1. **Key:** what decides whether a stored result fits?
+2. **Limit:** what stops it from growing?
+3. **Loss:** what does it cost to lose it?
+
+## The layers
 
 ```mermaid
 flowchart TD
-    A["Request a purpose and pixel size"] --> Key["Resolve ThumbnailCacheKey"]
-    Key --> B{"Matching memory representation?"}
-    B -->|"hit"| C["Return NSImage"]
-    B -->|"miss"| D{"Matching disk representation?"}
-    D -->|"hit"| E["Decode JPEG and refill memory"]
-    D -->|"miss"| F["RawParserKit extractThumbnail"]
-    F --> G["Create NSImage"]
-    G --> H["Store preview memory for UI demand"]
-    G --> I["Store grid memory copy for preload"]
-    G --> J["Save disk JPEG"]
+    A["A view asks for a thumbnail"] --> B{"In memory?"}
+    B -->|yes| Z["Show it"]
+    B -->|no| C{"On disk?"}
+    C -->|yes, a small JPEG| D["Decode, keep in memory"] --> Z
+    C -->|no| E["Read the RAW file"]
+    E --> F["Keep in memory, save on disk"] --> Z
 ```
 
-The same lookup order is used by preload and on-demand requests, but admission
-differs. `ScanAndCreateThumbnails` warms disk and the 200 px grid cache after a
-catalog opens. `ThumbnailLoader` and `RequestThumbnail` resolve UI demand; only
-`RequestThumbnail` admits disk or source results into preview RAM.
-`ThumbnailPreloadGate` prevents a grid miss from duplicating cold work already
-being performed by preload for the active catalog.
+| Cache | Holds | Key | Limit | Losing it costs |
+| --- | --- | --- | --- | --- |
+| Grid, memory | 200 px images | `ThumbnailCacheKey` | Bytes | Milliseconds |
+| Preview, memory | Preview-size images | `ThumbnailCacheKey` | Bytes | Milliseconds |
+| Thumbnails, disk | JPEG, quality 0.7 | `ThumbnailCacheKey` | 30 days | One decode per photo |
+| Full-size, disk | Camera JPG or developed RAW | Source and variant | 30 days | A slower first zoom |
+| RAW previews, memory | Finished RAW renders for zoom | Source, size, exposure | 256 MiB | Another render |
+| Similarity artifacts | Embeddings per photo | Source, model, pipeline | None | Indexing again: minutes |
+| Burst analysis | Groups and ranking per folder | Everything it depends on | None | Analysis again: minutes |
+| Faces, eye states, soft frames | Measurements per photo | Source, method, model | 30 days | Another check |
 
-## Cache Identity
+Some smaller sets are kept only while a screen is open, like [the three frames of a burst]({{< relref "/docs/basics/viewer-architecture.md" >}}#keep-three-frames-ready).
 
-`ThumbnailCacheKey` is the single identity used by memory lookup, disk lookup,
-and exact-key request coalescing. It contains:
+## The key: same file, same request?
 
-- a standardized source URL;
-- source byte size and modification date;
-- representation purpose (`grid` or `preview`);
-- requested pixel size;
-- orientation policy;
-- thumbnail schema version.
+[Thumbnails]({{< relref "/docs/basics/thumbnail.md" >}}#what-makes-a-cached-picture-valid) shows `ThumbnailCacheKey` in detail. It answers two questions at once: *are these the same bytes?* (path, size, date) and *is this the picture I asked for?* (purpose, pixels, orientation, version).
 
-This answers two separate questions: “Are these still the same source bytes?”
-and “Is this the representation the caller requested?” A path-only key fails the
-first question when a file is replaced in place. A key without purpose or size
-fails the second by allowing a small grid image to satisfy a preview request.
+**Example.** Without *purpose* and *size* in the key, a 200 px grid image could be stored as `DSC0419` and later answer a request for 1616 px. You would see a blurry photo and might reject it.
 
-If source metadata cannot be resolved, the key initializer returns `nil`. The
-image may still be decoded for the caller, but RawCull avoids persistent or
-coalesced reuse rather than assigning unsafe identity.
-`ThumbnailCacheIdentityTests` covers file replacement, requested-size
-separation, purpose separation, orientation policy, and schema participation.
+If the size or date can't be read, the initializer returns `nil`. RawCull still decodes and shows the image, but stores nothing.
 
-## `CachedThumbnail`
+## Memory: cost in bytes, not in count
 
-`CachedThumbnail` wraps an immutable `NSImage`, its cache cost, and the
-standardized source URL associated with the representation.
-
-The cost is calculated from image representations:
+A thousand grid images take about 100 MB, a thousand previews several gigabytes. Counting items says nothing, so each entry has a cost:
 
 ```text
-cost = sum(rep.pixelsWide * rep.pixelsHigh * 4) * 1.1
+cost = width × height × 4 bytes × 1.1
 ```
 
-The `4` is `SharedMemoryCache.costPerPixel`, fixed for RGBA. The `1.1`
-multiplier gives a small overhead buffer for the wrapper and image metadata.
+**Example.** A 1616 × 1077 preview costs 1616 × 1077 × 4 × 1.1 ≈ 7.7 million bytes. A limit of 2,048 MB holds about 280 of them. A 200 × 133 grid image costs 0.12 MB, and 768 MB holds about 6,500 by cost.
 
-`CachedThumbnail` is `@unchecked Sendable`. The project invariant is: construct
-the `NSImage` fully before caching it, then treat it as immutable.
+`NSCache` decides *which* entries go when the limit is reached. Apple does not document the order, so no code and no test may assume that the oldest goes first.
 
-The class intentionally does not conform to `NSDiscardableContent`. Earlier
-versions did, but diagnostics showed `NSCache` discarded entries too
-aggressively and destroyed the RAM hit rate. Eviction is now controlled by
-explicit cache limits and memory-pressure handling.
+`CachedThumbnail` is marked `@unchecked Sendable`. The compiler can't check `NSImage`, so the project makes a promise in its place: build the image completely, store it, and never change it afterwards.
 
-## `SharedMemoryCache`
+`SharedMemoryCache` is an actor, but its two caches are `nonisolated let`. A cell can then look up an image without `await`, and avoid a flash of empty content. That is safe because each `TrackedThumbnailCache` has its own lock. [The next chapter]({{< relref "/docs/speed/cache-accounting.md" >}}) is about that lock.
 
-`SharedMemoryCache` is an actor singleton:
+### Adaptive limits
 
-```swift
-actor SharedMemoryCache {
-    nonisolated static let shared = SharedMemoryCache()
-}
-```
+The limits depend on the Mac:
 
-It is still an actor because it owns configuration, pressure monitoring,
-disk-cache references, and statistics. Its two `TrackedThumbnailCache` wrappers are exposed as `nonisolated let`
-properties because the app needs synchronous lookup APIs. Each wrapper protects
-its private `NSCache` and count/cost metadata with one recursive lock.
+| Physical memory | Preview | Grid | Highest preview | Highest grid |
+| --- | ---: | ---: | ---: | ---: |
+| Under 32 GB | 2,048 MB | 768 MB | 4,096 MB | 1,024 MB |
+| 32 GB to 64 GB | 4,096 MB | 1,024 MB | 8,000 MB | 2,000 MB |
+| 64 GB or more | 8,000 MB | 2,000 MB | 8,000 MB | 2,000 MB |
 
-That gives RawCull both:
+Free memory adds to that. RawCull keeps 3 GB for others, takes half of the rest, and splits it 65/35 between preview and grid. Values are rounded up to steps of 256 MB, and never exceed the table or your own maximum in Settings.
 
-- actor isolation for mutable app-owned state,
-- fast synchronous cache reads for hot thumbnail paths.
-
-Both memory caches are keyed by the complete `ThumbnailCacheKey`. The preview
-and grid APIs remain separate even though they use the same identity type,
-making admission policy visible at the call site.
-
-## Adaptive Limits
-
-`CacheRecommendationPolicy` chooses cache caps from physical memory, current
-used memory, user maximums, and memory pressure.
-
-Baseline limits:
-
-| Machine memory  | Preview baseline | Grid baseline |
-| --------------- | ---------------: | ------------: |
-| 64 GB or more   |          8000 MB |       2000 MB |
-| 32 GB or more   |          4096 MB |       1024 MB |
-| Less than 32 GB |          2048 MB |        768 MB |
-
-At normal pressure, RawCull calculates available headroom:
+**Worked example.** A Mac with 16 GB (16,384 MB), 9,000 MB used:
 
 ```text
-freeMB = physicalMB - usedMB
-expandableMB = max(0, freeMB - 3072)
-extraBudgetMB = expandableMB * 0.5
-previewMB = baselinePreview + extraBudgetMB * 0.65
-gridMB = baselineGrid + extraBudgetMB * 0.35
+free        = 16384 - 9000          = 7384
+expandable  = 7384 - 3072           = 4312
+extra       = 4312 × 0.5            = 2156
+preview     = 2048 + 2156 × 0.65    = 3449  → rounded up 3584
+grid        =  768 + 2156 × 0.35    = 1522  → rounded up 1536 → capped 1024
 ```
 
-Values are rounded up to 256 MB steps and capped by both the machine tier and
-user settings.
+The result is 3,584 MB for previews and 1,024 MB for the grid. These are limits, not reservations: nothing is used until images are loaded.
 
-At warning or critical pressure, the policy falls back toward 60 percent of the
-baseline, again respecting user limits and minimum settings.
+## Disk caches
 
-## Eviction Accounting
+Thumbnails are stored as JPEG files named by an MD5 hash of the complete key. MD5 is no longer safe for security, but here it only makes a short, unique filename.
 
-Each `TrackedThumbnailCache` owns its eviction delegate and serializes storage
-mutations with count/cost accounting. Metadata is registered before insertion,
-and a unique entry ID prevents a callback for a replaced value from subtracting
-the new value's cost. Metadata retains no thumbnail references, so it does not
-keep evicted image memory alive. Clears and limit changes use the same lock.
+- **Writes are atomic**, so a reader never sees half a file.
+- **A damaged file is a miss.** It is deleted, and the image is made again.
+- **Files not used for 30 days are removed**, in the background, once per launch. Reading a file makes it "used" again. Its date is written at most once a day, because writing on each read would make reading slow.
+- **Cleaning deletes only the cache's own files**: 32 hexadecimal characters and `.jpg`. If the folder ever pointed to the wrong place, your files would be safe.
 
-See [Synchronizing Cache Storage and Accounting]({{< relref "/docs/speed/cache-accounting.md" >}})
-for the replacement sequence, recursive-lock rationale, delegate lifetime, and
-concurrency regression tests. `NSCache` does not expose current cost or item
-count; the wrapper supplies those values. The current tree does not maintain a
-separate eviction-history or hit-rate diagnostics store.
+Full-size images have their own cache. If they shared one with thumbnails, a few zoomed photos could push out hundreds of small ones.
 
-## Memory Pressure
+### RAW previews for zoom
 
-`SharedMemoryCache` owns a `DispatchSourceMemoryPressure`.
+`RAWPreviewRenderer` keeps finished renders in memory, up to 256 MiB, least recently used first out. The exposure is part of the key: a photo at +1 EV is not the same picture. An image too large for the cache is shown, but not kept. Closing the zoom view releases the RAW file and the render engine, and keeps the finished pictures for a quick return.
 
-| Kernel event | RawCull response                                                                          |
-| ------------ | ----------------------------------------------------------------------------------------- |
-| `.normal`    | Restore cache configuration from settings/adaptive policy                                 |
-| `.warning`   | Reduce preview and grid cache cost limits to 60 percent of their current limits, never below 50 MiB (preview) or 16 MiB (grid) |
-| `.critical`  | Clear both memory caches, reset accounting, set preview limit to 50 MiB and grid limit to 16 MiB until recovery |
+## Analysis results: many reasons to be outdated
 
-The current pressure level is stored behind an `OSAllocatedUnfairLock` and
-exposed as a synchronous `nonisolated` property. This lets `MemoryViewModel`
-read pressure state without an actor hop.
+A thumbnail depends on one file. A burst analysis depends on almost everything. `BurstAnalysisCache` accepts a stored result only if *all* of these are the same: the folder, the number of files, the size and date of each, the thumbnail size, the scoring method, the grouping settings, the similarity model, and the versions of the format and algorithm.
 
-## Disk Caches
+**Example.** You move the grouping slider, close the folder and open it next week. The groups were made with another setting than the default, but the setting is stored with them. It matches, so they return. If you add one photo to the folder, the number of files differs, and the analysis runs again.
 
-`DiskCacheManager` stores generated quality-0.7 thumbnail JPEGs in a
-schema-specific directory. Its filename is an MD5 hash of the complete cache
-identifier. MD5 is a fixed-width filesystem key here, not a security primitive.
-A corrupt JPEG is removed and treated as a cache miss, and writes are atomic.
-Cleanup, both of expired entries and of the legacy flat directory, deletes only
-files named the way the cache names them (32 lowercase hex characters and
-`.jpg`), so it never removes other files from a directory the cache points at.
-`FullSizeJPGDiskCache` uses the same name check when it prunes.
+It would still be a waste to calculate the *embeddings* again, since only one photo is new. That is why there are two levels:
 
-Since build 487 both caches are pruned in the background, once per launch, when
-`SharedMemoryCache` is set up. Entries not used for 30 days are removed. Reading an entry
-restarts its age through `DiskCacheManager.markUsed`, which writes the file date at most once a
-day ([82e45033](https://github.com/rsyncOSX/RawCull/commit/82e45033c48cbb8a393f0042263f5f6e08ee2e3c)). Before, only **Delete Cache** called `pruneCache`, so the caches grew until then.
+| Level | Reused when |
+| --- | --- |
+| `PerFileAnalysisArtifactStore` | *This file* and the model are the same |
+| `BurstAnalysisCache` | The *whole* folder and all settings are the same |
 
-Callers encode to Sendable `Data` before crossing the actor/task boundary.
+With one new photo among 2,000, one embedding is computed, and then groups are made from all 2,000.
 
-`FullSizeJPGDiskCache` stores larger embedded previews for the zoom overlay. It
-is deliberately separate from the normal thumbnail cache because zoom images are
-larger and should not compete with grid scrolling for memory.
+### Two safe failures
 
-## Similarity And Burst Analysis Caches
+- **Damaged data must be a miss, not a crash.** Before any lookup table is built, `hasUniqueRestoreKeys` checks for duplicate IDs and paths. Swift's `Dictionary(uniqueKeysWithValues:)` stops the app if there are duplicates.
+- **"I don't know" must not equal "I don't know".** If a digest of the artifacts can't be made, the code returns a *unique* text. With a fixed text like `"error"`, two failures would look equal, and a wrong result would be accepted.
 
-Similarity persistence has two levels under Application Support:
+### Soft frames, faces and eyes
 
-| Level                   | Owner                          | Reuse unit                                    |
-| ----------------------- | ------------------------------ | --------------------------------------------- |
-| Per-file artifact store | `PerFileAnalysisArtifactStore` | One source fingerprint and backend descriptor |
-| Burst analysis snapshot | `BurstAnalysisCache`           | One compatible catalog analysis context       |
+These hold one small record per photo. The signature contains the file's size and date, the version of the method, and the model. When the method improves, its version is raised, and old records are ignored.
 
-The per-file store lets RawCull reuse valid `SimilarityArtifact` values when a
-catalog-wide snapshot is stale or incomplete. Records include their own schema,
-source identity, backend/model descriptor, and pipeline signature. Invalid
-records are ignored or removed individually.
+The burst analysis stores only the *standard* ranking. The ranking of a burst you have checked for soft frames is built again from the soft-frame records when the folder opens. See [Burst checks]({{< relref "/docs/bursts/checks.md" >}}#ranking-a-checked-burst).
 
-`BurstAnalysisCache` is not an image cache. Its current schema is 9. It stores:
+## Deleting caches
 
-- typed Vision or CLIP similarity artifacts,
-- sharpness scores and saliency info,
-- burst groups and boundary evidence,
-- ranking results from the standard scores (never from the soft-frame check),
-- a copy of the review marks (the saved ones are in `savedfiles.json`),
-- a digest of the descriptor-and-payload artifact set.
+**Delete Cache** in Settings removes more than files that can quickly be made again. [The file reference]({{< relref "/docs/basics/filereadandwrite.md" >}}#two-delete-buttons-in-settings) lists what goes and what stays. It first stops the open folder's analysis with `cancelAndResetBurstAnalysis()`. Otherwise the running analysis would write its result back a moment later.
 
-A snapshot is accepted only when the catalog, file count, every file's
-size/modification date, thumbnail size, sharpness descriptor, grouping
-configuration, backend and artifact descriptors, artifact schema, pipeline
-version, artifact digest, cache schema, and grouping algorithm version still
-match. File UUIDs are remapped by path after a new scan. A legacy schema may
-supply migration candidates, but it is not accepted as a current snapshot.
+Close-up regions are view preferences and are not deleted.
 
-Two details make the identity checks trustworthy. `hasUniqueRestoreKeys` rejects a
-snapshot with duplicate IDs, paths or members before any lookup table is built,
-so a damaged file is a cache miss and not a crash. And when the artifact digest
-cannot be encoded, the code returns a *unique* string instead of a constant. A
-constant fallback would make every unencodable set share one digest, and a stale
-snapshot could then be accepted for another catalog.
+## What the limits do not cover
 
-## What To Check When Changing This Area
+The two memory limits cover thumbnails. They do not limit the app's total memory. Full-size images on screen, a RAW decode in progress and AI models come in addition. Decoding a 50-megapixel photo needs 200 MB for a moment, whatever the limits say.
 
-- Keep `CachedThumbnail` immutable after insertion.
-- Use `ThumbnailCacheKey` consistently for RAM, disk, and in-flight coalescing;
-  never fall back to path-only reuse.
-- Keep grid and preview purposes separate and bump the thumbnail schema when
-  representation semantics change.
-- Route memory-cache mutations through `TrackedThumbnailCache` so storage and
-  accounting stay synchronized.
-- Use Instruments or temporary signposts to distinguish eviction churn from
-  decoding or I/O regressions; the production tree does not export hit-rate logs.
-- Do not feed zoom-preview images into the normal thumbnail RAM cache unless you
-  intentionally want them competing with grid thumbnails.
-- Keep per-file AI artifact persistence separate from the catalog-wide derived
-  snapshot.
-- When changing scoring, similarity, or burst algorithms, update descriptors,
-  signatures, digests, and schema/algorithm versions so stale analysis data is
-  rejected.
+## Rules to keep
 
-## Settings deletion includes durable review evidence
+- Put everything a result depends on into its key.
+- Raise the version when the meaning of stored data changes.
+- No key, no caching.
+- Keep only finished images that are never changed.
+- Change memory caches only through `TrackedThumbnailCache`.
+- Add a new cache to the size shown in Settings and to **Delete Cache**.
 
-[CacheSettingsTab.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/Settings/CacheSettingsTab.swift) now presents a combined
-cache total: preview/grid RAM, thumbnail/full-size disk data, similarity artifacts,
-burst snapshots, the small per-photo caches, subject masks, AI comments and saved
-Combined Reviews. Its Delete Cache action first calls
-`CombinedReviewFeature.clearAllReviews()`, then clears shared caches, subject masks,
-soft-frame results and the last AI run, releases the open catalog's burst analysis
-(`cancelAndResetBurstAnalysis()`) before deleting the burst snapshots, so nothing writes
-them back, and finally clears the per-file artifacts, the AI comments and
-[PhotoAnalysisCaches](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Persistence/PhotoAnalysisCaches.swift) (soft frames, faces and eye states). Since build 491
-([bd03c7ea](https://github.com/rsyncOSX/RawCull/commit/bd03c7eab6796d86287c72204c5127fdf6700ba3)) the button is disabled while an analysis runs, not only while the
-Combined lease is held. Sharpness scores stay, because they belong to Saved Files.
+## Try it
 
-Saved Combined reports, masks, retained inputs and history are user-visible
-evidence, even though this action groups them under cache cleanup. They are
-deleted by the confirmed action. Do not describe every Settings cache entry as
-losslessly regenerable: rerunning inference need not reproduce the same report.
-Reviewed and deferred marks are kept: they are saved with the ratings in
-`savedfiles.json`, and marks that exist only in a burst snapshot are moved there
-before the snapshots are cleared. See
-[Burst Groups]({{< relref "/docs/bursts/review.md" >}}#review-marks).
-Original photos, settings and downloaded model packs are outside this purge.
+RawCull gets a setting *Show thumbnails in black and white*. What goes wrong if you only change the drawing code before the image is cached? Which part of the key would you add?
 
-Saved Files has its own confirmed deletion action and size accounting. Read
-[File Read and Write]({{< relref "/docs/basics/filereadandwrite.md" >}}) before changing
-either path. The burst workspace's three-frame session cache is a separate
-working set described in [Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}).
-
-## Preload write lifetime and whole-process memory
-
-Preload releases a file's grid gate before awaiting its disk save, and retains
-the worker slot until saving returns. The per-group concurrency limit covers
-pending saves and encoded JPEGs. The background atomic writer and interactive
-thumbnail-save behavior are unchanged. A started write may finish during cancellation.
-
-Thumbnail-cache limits are not a whole-process memory cap. Loupe, zoom,
-comparison, full-size sources and framework scratch allocations have separate
-lifetimes. See [Performance Measurement]({{< relref "/docs/speed/performance.md" >}})
-for the October 25 reference, unresolved resource signals and the historical
-October 23 workload. These workloads are not interchangeable memory comparisons.
-
-## Completed ZoomView RAW previews
-
-`RAWPreviewRenderer.shared` owns a separate 256 MiB byte-bounded LRU of completed
-pixels. Cost is `bytesPerRow × height`; this is not a total-process memory cap.
-Keys include standardized source URL, size, modification date, requested dimension
-and optional inspection EV. Fit/native and normal/inspection variants are distinct;
-obsolete revisions and prior inspection exposures at the same size are replaced.
-Oversized images can be returned without being retained.
-
-Closing ZoomView releases the source filter and Core Image context while retaining
-bounded completed previews. Warning/critical memory pressure and `clearCaches()`
-clear both previews and source/context. Normal native previews retain the existing
-persistent developed-JPEG policy. These caches are independent of thumbnail budgets,
-export output and burst's three-frame working set.
-
-## Close-up artifacts and source identity
-
-Close-ups adds a separate inspection working set. Its renderer retains no decoded
-source cache of its own, although the host preview/developed loaders can reuse
-their existing caches. PhotoEvidenceKit redraws crop and overview into owned,
-bounded raster buffers, and card disappearance releases those artifacts. A crop
-must not accidentally retain the whole source through a shared image backing.
-
-This does not extend the burst stage's three-frame cache budget to every card.
-Source decoding can allocate full-size transient images; serialization applies
-within the close-up renderer, not across every image consumer. Thumbnail budgets
-and the RAWPreviewRenderer LRU are not a cap on the complete panel/process.
-
-Frame identity includes the RAW file revision; render identity separately includes
-preview sidecar or development settings. A sidecar change rerenders pixels while
-preserving a valid RAW-bound manual region. The UserDefaults region store is a
-preference store and is not included in the existing Settings cache byte total or
-explicit purge paths. See [file storage]({{< relref "/docs/basics/filereadandwrite.md" >}}).
-
-## Disposable human face evidence
-
-`FaceEvidenceCache` writes JSON atomically under the app cache directory,
-using a hash of the standardized file URL. The signature checks the source
-revision, preview configuration, algorithm version, Vision revision and OS.
-The saved preview dimensions must also match. Cache hits reuse human face
-geometry and detail, while RawCull renders new crop pixels from the decoded
-preview. Animal landmarks are evaluated separately and remain transient.
-Manual region records are stored separately.
-
-Records older than 30 days are pruned at most once a day, when evidence is loaded.
-Since build 491 this cache counts in the Settings total and Delete Cache clears it.
-It is disposable: deleting it only costs a new detection pass.
-
-## Disposable soft-frame results
-
-Since build 486 [SoftFrameCache](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/SoftFrameCheck/SoftFrameCache.swift) keeps one JSON record per
-checked photo in `Caches/RawCull/SoftFrames`: the score, where it was measured, the
-outline's box and, since build 492 ([549a07e2](https://github.com/rsyncOSX/RawCull/commit/549a07e248d9d2cae9ee3bba8f62a5e77e47944d)), the head score and whether a subject was
-found. The signature holds the file's size and date, the method version and the SAM 3
-pack. The method version covers both measurements, so records from earlier builds are ignored and the photos
-are measured again at the next check. Records older than 30 days are pruned when a check starts. Since build 491 it counts in the
-Settings total and Delete Cache clears it. The burst snapshot holds only standard rankings; the rankings
-of checked bursts are made again from these records when a catalog is opened, so losing a record puts
-its burst back on the standard ranking. See
-[Burst Groups]({{< relref "/docs/bursts/checks.md" >}}#check-a-burst-for-soft-frames).
-
-## Unreadable similarity artifacts
-
-An artifact read error preserves the stored record. Forced re-indexing can
-replace it when a new artifact is generated successfully. See
-[PerFileAnalysisArtifactStore.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Persistence/PerFileAnalysisArtifactStore.swift)
-and the tests for `PerFileAnalysisArtifactStore` before changing read or refresh behavior.
-
-## Review masks after upgrading
-
-The runtime attempts to remove the obsolete Objects mask directory during initialization. Current Review outlines resolve a retained input key from a displayed result and recheck the source fingerprint before loading the image. Clearing retained inputs can remove the outline while leaving its measurements and report readable. [RawCullAIModelRuntime](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/Composition/RawCullAIModelRuntime.swift) · [ReviewSubjectMasks](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Intelligence/CombinedReview/ReviewSubjectMasks.swift)
+**Tests:** [ThumbnailCacheIdentityTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ThumbnailCacheIdentityTests.swift), [DiskCacheAndScanAdmissionTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/DiskCacheAndScanAdmissionTests.swift), [CacheKeyEncodingFailureTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/CacheKeyEncodingFailureTests.swift), [PerFileAnalysisArtifactStoreTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/PerFileAnalysisArtifactStoreTests.swift) and [RAWPreviewRendererTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/RAWPreviewRendererTests.swift).
 
 ---
 

@@ -4,148 +4,116 @@ weight = 20
 author = "Thomas Evensen"
 title = "Sony, Nikon, and DNG Metadata Parsers"
 date = "2026-08-21"
-lastmod = "2026-11-25"
+lastmod = "2026-12-30"
 tags = ["focus points", "sony", "nikon", "dng", "arw", "nef", "parser"]
 categories = ["technical details"]
 mermaid = true
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: RawParserKit 1.3.3 is still pinned."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
 
-# Sony, Nikon, and DNG Metadata Parsers
+**You will learn** how RawCull finds the camera's focus point in a RAW file, why it has to be rotated, and how a parser reads a file it can't trust.
 
-RawParserKit `1.3.3`, revision
-`26df4abc2178d5c07d08f3883d84d0648f5141d3`, provides one neutral result
-shape for Sony ARW, Nikon NEF, and Adobe DNG autofocus metadata. RawCull enters
-through `RawImageLoader.metadata(for:)` or `RawFormatRegistry`; diagnostics and
-package tests may call a format parser directly.
+**Read these files in order:** [RawFormat.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/RawFormat.swift), [SonyMakerNoteParser.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/SonyMakerNoteParser.swift), [RawImageLoading.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/RawImageLoading.swift), [AFPointOrientation.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/AFPointOrientation.swift).
 
-## Current Source Map
+## Where is it hidden?
 
-| Area | RawParserKit file |
-|---|---|
-| Neutral format contract and registration | [Sources/RawParserKit/RawFormat.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/RawFormat.swift), [RawFormatRegistry.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/RawFormatRegistry.swift) |
-| Normalized focus value and metadata snapshot | [Sources/RawParserKit/BrowserFocusPoint.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/BrowserFocusPoint.swift), [BrowserExifInfo.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/BrowserExifInfo.swift) |
-| Facade and EXIF fallback | [Sources/RawParserKit/RawImageLoader.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/RawImageLoader.swift) |
-| Sony | [SonyMakerNoteParser.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/SonyMakerNoteParser.swift), [SonyRawFormat.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/SonyRawFormat.swift), [SonyThumbnailExtractor.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/SonyThumbnailExtractor.swift), `SonyEmbeddedJPEGExtractor` |
-| Nikon | [NikonMakerNoteParser.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/NikonMakerNoteParser.swift), [NikonRawFormat.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/NikonRawFormat.swift), [NikonThumbnailExtractor.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/NikonThumbnailExtractor.swift), `NikonEmbeddedJPEGExtractor` |
-| DNG | [DNGMakerNoteParser.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/DNGMakerNoteParser.swift), [DNGRawFormat.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/DNGRawFormat.swift), [DNGThumbnailExtractor.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/DNGThumbnailExtractor.swift), [DNEmbeddedJPEGExtractor.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/DNEmbeddedJPEGExtractor.swift) |
-| RawCull consumer | [RawCull/Model/RawImageLoading.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/RawImageLoading.swift), [RawCull/Actors/ScanFiles.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/ScanFiles.swift) |
+Time and exposure are stored in open, standardized fields (EXIF). The focus point usually isn't. Each maker keeps it in a private area, the **MakerNote**, in its own format and without public documentation.
 
-`RawFormatRegistry.all` registers `SonyRawFormat` for `.arw`, `NikonRawFormat`
-for `.nef`, `DNGRawFormat` for `.dng`, and `GenericRawFormat` for the remaining
-extensions. Each conformer supplies focus-point
-parsing, thumbnail and embedded-preview extraction, compression labels, and RAW
-size thresholds.
+A RAW file from these cameras is built like TIFF: a table with numbered entries, where an entry can point to another table. For Sony the path is:
 
-## Shared Focus Contract
+```mermaid
+flowchart LR
+    A["File header"] --> B["IFD0: main table"]
+    B --> C["EXIF table"]
+    C --> D["Sony MakerNote"]
+    D --> E["Tag 0x2027: FocusLocation"]
+    E --> F["width height x y"]
+```
 
-All three parser paths return:
+| Format | What the parser looks for |
+| --- | --- |
+| Sony ARW | `FocusLocation`, tag `0x2027` |
+| Nikon NEF | `AFInfo2`, tag `0x00B7`, in a known layout |
+| Adobe DNG | The same information where the file carries it |
+| Others | Nothing private |
+
+## One simple answer
+
+However complicated the way there is, every parser returns the same four numbers:
 
 ```text
 imageWidth imageHeight focusX focusY
 ```
 
-`RawFocusPoint` validates four numbers, positive dimensions, and normalized
-coordinates in `0...1`. The RawCull adapter converts that value to `CGPoint` for
-`FileItem.afFocusNormalized` while retaining the four-number compatibility
-string for the focus overlay.
+**Example.** `"6000 4000 3000 2000"` gives (3000 / 6000, 2000 / 4000) = (0.5, 0.5): the middle. As fractions, the point fits an image of any size, from a 200 px thumbnail to the full photo.
 
-There is one coordinate rule to remember. Cameras record the AF point in **sensor**
-coordinates, as if the photo were always landscape. RawCull decodes every image
-**upright**. The adapter reads the EXIF orientation and applies
-`AFPointOrientation.oriented(_:orientation:)` to the point, and swaps width and
-height in the string for orientations 5–8. A portrait frame with orientation 6 and a
-sensor point of `(0.25, 0.40)` becomes `(0.60, 0.25)`:
+`RawFocusPoint` checks that there are four numbers, that width and height are above zero, and that the result is between 0 and 1. Anything else is *no point*. A missing point is normal and handled everywhere. A *wrong* point would make the scoring measure the background.
+
+## Turn it once
+
+The camera writes the point as if the photo were always landscape. RawCull shows portrait photos upright. If nobody rotates the point, it ends up in the wrong place.
+
+**Example.** You turn the camera to portrait (EXIF orientation 6). The camera writes (0.25, 0.40):
 
 ```swift
-case 6: CGPoint(x: 1 - y, y: x)   // (1 - 0.40, 0.25)
+case 6: CGPoint(x: 1 - y, y: x)
 ```
 
-The parser package stays out of this. It reports what the camera wrote. Rotating at
-one boundary, the adapter, means no view or analysis step has to remember to do it,
-and none can do it twice.
+The point in the upright photo is (1 − 0.40, 0.25) = (0.60, 0.25).
 
-```mermaid
-flowchart LR
-    Parser["ARW / NEF / DNG parser"] --> Format["RawFormat.focusLocation"]
-    Format --> Meta["RawImageLoader metadata + RawFocusPoint"]
-    Meta --> Adapter["RawParserKitImageLoader"]
-    Adapter --> Item["FileItem.afFocusNormalized"]
-    Adapter --> Overlay["FocusPointsModel and overlay"]
-    Item --> Analysis["focus evidence and ranking"]
-```
+This happens in exactly *one* place, in the adapter `RawParserKitImageLoader`, as the metadata is read. From there all code uses upright coordinates: overlay, scoring, close-ups, soft-frame check. If every view had to do it, one would forget, and another would do it twice.
 
-For example, `"6000 4000 3000 2000"` normalizes to `(0.5, 0.5)`. A Nikon
-AFInfo2 value such as `"8256 5504 2064 1376"` normalizes to `(0.25, 0.25)`.
-The examples describe the contract; package tests use synthetic TIFF/MakerNote
-structures rather than camera files.
+The parser package does *not* rotate. It reports what the camera wrote. That makes it easy to test against a known file.
 
-## Fallback Order
+## When there is no private tag
 
-`RawImageLoader.metadata(for:)` asks the registered format for a focus location
-first. If none is produced, it reads `kCGImagePropertyExifSubjectArea`, treats
-the first two numbers as pixel X/Y, and normalizes them against image width and
-height. Invalid dimensions or out-of-range values produce no point.
+RawCull tries, in this order:
 
-RawCull then has a catalog-wide compatibility fallback: `ScanFiles` reads
-`focuspoints.json` only when the entire native-point collection is empty. If
-even one file has a native MakerNote or EXIF point, JSON is not merged into the
-partly populated result. JSON supplies overlay compatibility data; it does not
-retroactively populate every `FileItem.afFocusNormalized`.
+1. The format's own tag.
+2. The standard EXIF field `SubjectArea`, where the first two numbers are x and y.
+3. A file `focuspoints.json` in the folder, but only if *no* file in the whole folder gave a point.
 
-## Format-Specific Parsing
+The third is for older setups, and is all or nothing. It gives points to draw in the overlay, but not `afFocusNormalized`, which the scoring uses. If just one photo has a point of its own, the JSON file is ignored.
 
-- Sony follows TIFF IFD0 to EXIF and the Sony MakerNote IFD, including
-  FocusLocation `0x2027`, and reports embedded JPEG candidates.
-- Nikon validates the Type-3 MakerNote and reads supported AFInfo2 `0x00B7`
-  layouts. Unsupported layouts return `nil`.
-- DNG walks TIFF IFD0 and SubIFDs. Standards-classified files use
-  `NewSubFileType` plus `Compression` to distinguish thumbnails/previews from
-  JPEG-compressed raw strips. Files without `NewSubFileType` retain a positional
-  fallback. DNG compression labels include uncompressed, JPEG, Deflate,
-  PackBits, Lossy DNG, and JPEG XL.
+### A point that isn't one
 
-The DNG container is camera-neutral, so its size classes use generic megapixel
-thresholds with overrides for known high-resolution, full-frame, and smaller
-sensor camera families.
+A Sony camera without focus lock records the exact middle of the frame. That looks like a real point. The soft-frame check recognizes it (within 0.003 of the middle) and treats it as missing. See [Subject outline]({{< relref "/docs/analysis/subject-outline.md" >}}).
 
-## Tests At The Pinned Revision
+## Reading a file you can't trust
 
-| Test | Contract |
-|---|---|
-| [SonyMakerNoteParserTests.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Tests/RawParserKitTests/SonyMakerNoteParserTests.swift) | Sony focus tags, offsets, malformed input, and embedded JPEG discovery |
-| [NikonMakerNoteParserTests.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Tests/RawParserKitTests/NikonMakerNoteParserTests.swift) | Nikon Type-3/AFInfo2 layouts, byte order, and embedded JPEG discovery |
-| [DNGMakerNoteParserTests.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Tests/RawParserKitTests/DNGMakerNoteParserTests.swift) | DNG TIFF/SubIFD focus and preview discovery, including malformed data |
-| [DNGRawFormatTests.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Tests/RawParserKitTests/DNGRawFormatTests.swift) | DNG compression labels, size classes, and format behavior |
-| [RawFormatRegistryTests.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Tests/RawParserKitTests/RawFormatRegistryTests.swift) | Case-insensitive ARW/NEF/DNG dispatch and unregistered formats |
+The file may be damaged, half copied or made by an unknown camera. A table entry that says "the data is at position 4,000,000,000" must not crash the app. Good parser code follows these rules:
 
-## Checklist For Another RAW Format
+- **Check before each read** that position plus length is within the file.
+- **Respect the byte order.** The header says whether the smallest byte comes first. `0x2027` read the wrong way is `0x2720`, another tag.
+- **Limit the number of steps.** A table that points to itself would loop forever.
+- **Read little first.** The parser reads the start of the file, and the rest only if needed.
+- **Unknown means `nil`**, never a guess. A new version of Nikon's `AFInfo2` can have the numbers in other places.
 
-1. Add a stateless `RawFormat` conformer with extensions, display name,
-   extraction, focus location, compression labels, and size thresholds.
-2. Register it in `RawFormatRegistry.all`; keep app code on the registry and
-   `RawImageLoader` facade.
-3. Normalize autofocus output to `"width height x y"` and prove bounds,
-   endianness, truncation, missing tags, and unsupported versions are safe.
-4. Add synthetic parser, registry, metadata-fallback, preview, orientation,
-   cancellation, and diagnostics tests.
-5. Verify the RawCull adapter maps the result into the same visual coordinate
-   system and preserves the catalog-wide JSON fallback rule.
+The parsers have no state. They are plain functions from bytes to an answer, and any task can call them.
 
-## Generic RAW metadata does not add a vendor parser
+## The same tables, other uses
 
-The registry also includes
-[GenericRawFormat.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/GenericRawFormat.swift).
-Its `focusLocation` returns nil; standard EXIF SubjectArea may still supply a
-normalized point through the facade. The three dedicated binary parser paths
-above remain separate. Before writing another vendor parser, decide whether
-ImageIO-only support is enough or whether AF locations, container offsets and
-body-specific metadata require a dedicated conformer. See
-[RAW Formats and Exposure Inspection]({{< relref "/docs/analysis/raw-inspection.md" >}}).
+Finding the embedded JPEGs uses the same way through the file. In DNG, a table entry says whether an image is a preview or the photo itself. That matters, because the sensor data can *also* be compressed as JPEG. Without that check, the "largest JPEG" could be raw sensor data.
+
+The parsers also give the readable name of the compression and the size class (L, M, S), which depends on the camera.
+
+## Adding a format
+
+1. Decide first if you need it. The generic handler already gives thumbnails and previews when macOS knows the camera. A dedicated one is worth it for the focus point or the maker's own previews.
+2. Write a type that follows `RawFormat`, and register it in `RawFormatRegistry`.
+3. Return the four numbers. Don't rotate.
+4. Test with bytes that you build yourself: correct, cut off, wrong byte order, unknown version, missing tag.
+5. Check in the app that the marker is in the right place, also in a *portrait* photo.
+
+## Try it
+
+A photo has orientation 8. The camera wrote (0.25, 0.40). Where is the point in the upright photo? (Look up `case 8`: the answer is (0.40, 0.75).)
+
+**Tests:** [SonyMakerNoteParserTests](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Tests/RawParserKitTests/SonyMakerNoteParserTests.swift), [NikonMakerNoteParserTests](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Tests/RawParserKitTests/NikonMakerNoteParserTests.swift), [DNGMakerNoteParserTests](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Tests/RawParserKitTests/DNGMakerNoteParserTests.swift) and [AFPointOrientationTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/AFPointOrientationTests.swift).
 
 ---
 

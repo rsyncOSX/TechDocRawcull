@@ -2,24 +2,30 @@
 title: RawCull Tech Documentation
 linkTitle: Documentation
 menu: { main: { weight: 20 } }
-lastmod: 2026-12-23
+lastmod: 2026-12-30
 
-reviewed_commit: "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version: "3.5.5"
-reviewed_build: 495
-reviewed_on: "2026-12-23"
-review_scope: "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: baseline, build 492 and what is new. Before that: Checked against 3.5.4 build 491 at 074359db: baseline, build 491 and what is new. Before that: Checked against 3.5.4 build 487 at 55f630d6: baseline, build 487 and what is new. Before that: Checked against 3.5.4 build 486 at fff584d1: baseline, build 486 and what is new. Before that: Checked against 3.5.4 build 485 at 61b8a2b9: baseline, build 485 and what is new. Before that: Checked against 3.5.4 build 484 at 562f4350: outline sharpness added to What is new and the baseline moved. Before that: Checked against 3.5.4 build 483 at ea6a14db: burst labels; the three changes listed under What is new. Before that: Checked against 3.5.4 build 482 at 02d117d4: group People Ranking added to What is new and the baseline moved to build 482; build 481 as reviewed at aae5c498; the rest as reviewed at 2c0c483b."
+reviewed_commit: "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version: "3.5.6"
+reviewed_build: 499
+reviewed_on: "2026-12-30"
+review_scope: "Read in full against the source at 3.5.6 build 499 and rewritten as the opening of the book. Earlier reviews are in the review record."
 ---
 
 ## RawCull Developer Notes
 
-These pages explain RawCull from a developer's point of view. They are intended
-for readers who already understand Swift and SwiftUI and now need to learn where
-behavior lives, how data moves through the app, and which rules must survive a
-change.
+**You will learn** how a real macOS app is built: where the code is, how a photo moves through it, and which rules must survive a change.
 
-**Read them like a book.** The parts go from the basics to the advanced features,
-and each chapter ends where the next one begins.
+You should know some Swift and SwiftUI. You do not need to know RawCull, RAW files or AI models. Those are explained where they are needed.
+
+**Read it like a book.** The parts go from the basics to the advanced features. Most chapters have the same form:
+
+1. **You will learn**: one sentence, so you can skip what you know.
+2. **Read these files in order**: open them beside the page.
+3. **The problem**: what goes wrong with the simple solution.
+4. **How RawCull does it**, with an example.
+5. **Rules to keep**, and something to **try**.
+
+**The same five photos follow you.** *Saturday Shoot* is a folder with `DSC0417` to `DSC0421`. The middle three are a burst of a kingfisher, and `DSC0419` is the best. When a chapter needs an example, it is usually one of these. Their numbers are invented to make the calculation easy to follow, unless the text says *measured*.
 
 | Part | Contents |
 | --- | --- |
@@ -36,7 +42,7 @@ commits. Package paths belong to the separately versioned Swift packages that
 `RawCull.xcodeproj` references; this documentation repository does not contain
 source snapshots.
 
-The pages were last updated for **RawCull 3.5.5 build 495**. See
+The pages were last updated for **RawCull 3.5.6 build 499**. See
 [What is new]({{< relref "/docs/reference/whats-new.md" >}}) and the
 [review record]({{< relref "/docs/reference/update.md" >}}), which says what was checked and lists
 known defects. Those defects are useful exercises: each names the code, the
@@ -46,9 +52,9 @@ mistake and the rule that would have prevented it.
 
 | Area                       | Primary source                                                            | Responsibility                                                                                                                |
 | -------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| App composition            | [RawCull/Main/RawCullApp.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Main/RawCullApp.swift)                                           | Uses `RawCullApplicationState.live()` to assemble stable models/features, inject environment state, and define windows and commands |
-| Main presentation          | [RawCull/Main/RawCullMainView.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Main/RawCullMainView.swift)                                      | Switches between loupe, grid, similarity, rated, comparison, and Review modes and owns top-level sheets and overlays                  |
-| App orchestration          | [RawCull/Model/ViewModels/RawCullViewModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/RawCullViewModel.swift) | Assembles catalog, culling, burst, presentation and AI owners for environment injection                         |
+| App composition            | [RawCull/Main/RawCullApp.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Main/RawCullApp.swift)                                           | Uses `RawCullApplicationState.live()` to assemble stable models/features, inject environment state, and define windows and commands |
+| Main presentation          | [RawCull/Main/RawCullMainView.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Main/RawCullMainView.swift)                                      | Shows one of the four places, Photos, Bursts, Rated and AI Review, or a comparison, and owns top-level sheets and overlays                  |
+| App orchestration          | [RawCull/Model/ViewModels/RawCullViewModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/RawCullViewModel.swift) | Assembles catalog, culling, burst, presentation and AI owners for environment injection                         |
 | Background ownership       | `RawCull/Actors/`                                                         | Serializes scans, thumbnail requests, caches, persistence, extraction, and contention gates                                   |
 | App services and adapters  | `RawCull/Model/`                                                          | Connects the UI model to RAW parsing, sharpness analysis, AI providers, persistence, diagnostics, and rsync                   |
 | Reusable domain logic      | `RawCullCore` package                                                     | Value models and pure algorithms such as burst grouping and ranking                                                           |
@@ -102,3 +108,18 @@ When investigating a behavior, read it in this direction:
 
 This approach is more reliable than starting with an individual utility type
 because it shows both ownership and the complete lifetime of the operation.
+
+### Example: what happens when you press B?
+
+You are looking at the kingfisher burst and press **B**.
+
+| Step | Question | Answer |
+| --- | --- | --- |
+| 1 | What is the trigger? | A key press in the burst workspace view |
+| 2 | Who handles it? | `BurstWorkflowController.keepBestInGroup(from:)` |
+| 3 | Who owns what changes? | `CullingModel` owns the rating. The controller owns undo and the review mark |
+| 4 | How does the screen know? | Both are observable, so the views that read them are drawn again |
+| 5 | What must stay true? | Read the burst tests: the other frames keep their ratings, and one undo restores everything |
+
+You have now read five files instead of 379. Start with [Start Here]({{< relref "/docs/start/_index.md" >}}).
+

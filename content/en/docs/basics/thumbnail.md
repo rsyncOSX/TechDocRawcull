@@ -4,481 +4,198 @@ weight = 30
 author = "Thomas Evensen"
 title = "Thumbnails and Scan Pipeline"
 date = "2026-07-15"
-lastmod = "2026-12-14"
+lastmod = "2026-12-30"
 tags = ["thumbnails", "scan", "ARW", "NEF", "extraction"]
 categories = ["technical details"]
 mermaid = true
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Delta-verified against 3.5.4 build 492 at 09d7be69 (head-based soft frames, Z in the zoom view): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 491 at 074359db (next step, Burst checks, ranking by the soft-frame check): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 487 at 55f630d6 (code review fixes): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 486 at fff584d1 (soft-frame check, AI assessment card): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Checked against 3.5.4 build 481 at aae5c498: pressure floors, hidden files skipped by discovery, preload supersession, focus points cleared per scan; the rest as reviewed at 2c0c483b."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
 
-# Thumbnails and Scan Pipeline
+**You will learn** how RawCull shows thousands of RAW photos quickly: which picture it decodes, where it keeps it, and how scrolling and background work share the machine.
 
-RawCull separates catalog scanning, thumbnail preloading, UI-driven thumbnail
-requests, and full-size preview extraction. They share RawParserKit and
-disk-cache infrastructure, but they have deliberately different memory-admission
-rules.
+**Read these files in order:** [ScanAndCreateThumbnails.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/ScanAndCreateThumbnails.swift), [ThumbnailLoader.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/ThumbnailLoader.swift), [ThumbnailPreloadGate.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/ThumbnailPreloadGate.swift), [RequestThumbnail.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Actors/RequestThumbnail.swift), [ThumbnailCacheKey.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/Cache/ThumbnailCacheKey.swift).
 
-The key current invariant is: **catalog preloading warms the 200 px grid cache
-and disk cache, but only UI demand may admit an image to the preview-size RAM
-cache**. This keeps scan order from displacing the images the user is actively
-viewing. Cache reuse is also replacement-safe: a file written over the same path
-is a different source when its size or modification date changes.
+## The problem in numbers
 
-## Source Map
+A 50-megapixel image in memory needs about 50,000,000 × 4 bytes = 200 MB. Ten of them fill 2 GB. A 200 × 133 pixel thumbnail needs about 0.1 MB, so two thousand of those fit in the same space as one full image.
 
-| Area                             | Main files                                                                                                                                                                                          |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Catalog lifecycle                | [CatalogController+Loading.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/CatalogController+Loading.swift), [RawCullMainView.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Main/RawCullMainView.swift)                                                                                                                                           |
-| App/package loading boundary     | [Model/RawImageLoading.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/RawImageLoading.swift), [RawParserKit/Sources/RawParserKit/RawImageLoader.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/RawImageLoader.swift)                                                                                                             |
-| File discovery and metadata scan | [Actors/DiscoverFiles.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/DiscoverFiles.swift), [Actors/ScanFiles.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/ScanFiles.swift)                                                                                                                                              |
-| Catalog thumbnail preload        | [Actors/ScanAndCreateThumbnails.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/ScanAndCreateThumbnails.swift), [Model/Handlers/CreateFileHandlers.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Handlers/CreateFileHandlers.swift)                                                                                                                   |
-| Preload/UI contention gate       | [Actors/ThumbnailPreloadGate.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/ThumbnailPreloadGate.swift)                                                                                                                                                                 |
-| UI-driven thumbnails             | [Actors/ThumbnailLoader.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/ThumbnailLoader.swift), [Actors/RequestThumbnail.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/RequestThumbnail.swift), [Views/ThumbnailComponents/ThumbnailImageView.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ThumbnailComponents/ThumbnailImageView.swift)                                                                               |
-| Thumbnail identity and caches    | [Model/Cache/ThumbnailCacheKey.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Cache/ThumbnailCacheKey.swift), [Actors/SharedMemoryCache.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/SharedMemoryCache.swift), [Actors/DiskCacheManager.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/DiskCacheManager.swift), [Model/Cache/CachedThumbnail.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Cache/CachedThumbnail.swift)                                                       |
-| Full-size preview loading        | [Model/FullSizePreviewLoader.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/FullSizePreviewLoader.swift), [Model/Handlers/ZoomPreviewHandler.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Handlers/ZoomPreviewHandler.swift), [Actors/FullSizeJPGDiskCache.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Actors/FullSizeJPGDiskCache.swift)                                                                                 |
-| Vendor dispatch                  | [RawParserKit/Sources/RawParserKit/RawFormat.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/RawFormat.swift), [RawFormatRegistry.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/RawFormatRegistry.swift), [SonyRawFormat.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/SonyRawFormat.swift), [NikonRawFormat.swift](https://github.com/rsyncOSX/RawParserKit/blob/26df4abc2178d5c07d08f3883d84d0648f5141d3/Sources/RawParserKit/NikonRawFormat.swift)                                                                       |
-| Behavior tests                   | [RawCullTests/ThumbnailLoaderConcurrencyTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ThumbnailLoaderConcurrencyTests.swift), [ThumbnailProviderTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ThumbnailProviderTests.swift), [DiskCacheAndScanAdmissionTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/DiskCacheAndScanAdmissionTests.swift), [ThumbnailCacheIdentityTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ThumbnailCacheIdentityTests.swift), [ThumbnailPreloadGateTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ThumbnailPreloadGateTests.swift) |
+RawCull therefore never keeps full images for browsing. It works with three sizes:
 
-## Catalog Load Flow
+| Size | Used for | Kept in |
+| --- | --- | --- |
+| 200 px | The grid | Memory |
+| Preview size from Settings | The large thumbnail view, analysis | Memory and disk |
+| Full size | Zoom, comparison, close-ups | Disk, and memory only while shown |
+
+It also avoids developing the RAW data. The camera has stored a finished JPG inside the file, and reading that is many times faster.
+
+## Two paths to the same picture
 
 ```mermaid
 flowchart TD
-    A["User selects catalog folder"] --> B["startCatalogLoad"]
-    B --> C["Acquire security-scoped access"]
-    C --> D["ScanFiles.scanFiles"]
-    D --> E["RawImageLoading.fileMetadata per file"]
-    E --> F["Sort and filter on MainActor"]
-    F --> G["Load ratings and valid saved scores"]
-    G --> H["ScanAndCreateThumbnails.preloadCatalog"]
-    H --> Gate["ThumbnailPreloadGate: active catalog"]
-    Gate --> I["200 px grid RAM cache"]
-    Gate --> J["JPEG thumbnail disk cache"]
-    F --> K["SwiftUI grid and detail views"]
-    K --> L["ThumbnailLoader / RequestThumbnail"]
-    L -. "grid miss waits during preload" .-> Gate
-    L --> M["Preview RAM cache"]
-    L --> J
+    subgraph Background
+      P["ScanAndCreateThumbnails<br/>walks the whole folder"]
+    end
+    subgraph Demand
+      G["Grid cell on screen"] --> L["ThumbnailLoader<br/>at most 6 at a time"]
+      L --> R["RequestThumbnail"]
+    end
+    P --> GC["Grid cache, 200 px"]
+    P --> DC["Disk cache, JPEG"]
+    G --> GC
+    R --> PC["Preview cache, memory"]
+    R --> DC
+    L -. "waits for a file the preload is about to read" .-> P
 ```
 
-## Catalog Load Ownership
+- The **preload** warms the caches for the entire folder.
+- **Demand** loads exactly what a visible view asks for.
 
-`CatalogController.startCatalogLoad(for:)` delegates the transition to
-`CatalogLifecycleCoordinator`. It flushes the previous culling store before
-replacing the catalog. A failed flush restores the previous selection. Once
-admitted, `beginCatalogLoad(for:)` cancels old work, resets catalog state, starts
-access, and asks the coordinator to own a background-priority `loadTask` running
-`handleSourceChange(url:)`. The task retains the catalog grant until it exits.
+**One rule separates them: the preload never puts an image in the preview cache.** Suppose it did. It walks from the first file to the last, so while you study photo 40, the preload would be adding photos 800, 801 and 802, and pushing 40 out. Only what you look at may enter that cache.
 
-`handleSourceChange(url:)` is main-actor orchestration. File I/O, metadata work,
-decoding, and cache I/O are awaited through actors or detached work. After every
-significant suspension, `isActiveCatalogLoad(_:)` and cancellation checks
-prevent an old catalog from publishing into the current UI.
+## The preload, one file at a time
 
-Changing catalogs also cancels thumbnail/full-preview work, clears burst
-analysis state, stops the old security scope, and releases the current scanning
-actors.
+For each file the preload tries three sources, from cheap to expensive:
 
-## File Discovery
+1. the preview cache in memory;
+2. the disk cache;
+3. the RAW file itself, through `RawImageLoading.thumbnailImage`.
 
-`DiscoverFiles` enumerates a directory off the main actor and filters extensions
-through `RawFormatRegistry.allExtensions`. Its `recursive` parameter controls
-whether subdirectories are traversed. Like `ScanFiles`, it skips hidden files,
-so AppleDouble companions such as `._DSC0001.ARW` are never queued.
+Whichever answers, a 200 px copy goes to the grid cache. When the RAW file had to be read, the image is also encoded as JPEG and saved to disk.
 
-The RawParserKit 1.3.3 registry contains:
+At most `min(4, cores / 2)` files are in progress. A worker keeps its place until its disk write has finished. That matters on a slow disk: if workers handed over the write and moved on, finished images would pile up in memory faster than the disk could take them.
 
-| Format    | Extension | Conformer        |
-| --------- | --------- | ---------------- |
-| Sony ARW  | `.arw`    | `SonyRawFormat`  |
-| Nikon NEF | `.nef`    | `NikonRawFormat` |
-| Adobe DNG | `.dng`    | `DNGRawFormat`   |
-| Other registered RAW formats | Canon, Fujifilm, Olympus, Panasonic and other extensions | `GenericRawFormat` |
+After a decode the cache key is computed again. If you saved over the file in the meantime, the key differs and the result is thrown away.
 
-`ScanFiles` performs its own non-recursive directory listing and asks
-`RawFormatRegistry.format(for:)` whether each item is supported. Discovery and
-scan therefore share registry policy rather than maintaining separate hard-coded
-extension lists.
+## The gate: don't do the same work twice
 
-## Metadata Scan
+Imagine the preload is at file 200 when you scroll to file 1,500. The grid cell finds nothing in the cache. If it started its own decode, the preload would soon do the same work again.
 
-`ScanFiles.scanFiles(url:onProgress:)` starts its own security-scoped access and
-uses a sliding task-group window rather than admitting the whole directory at
-once. `maximumConcurrentReads` defaults to
-`min(8, max(1, activeProcessorCount))` and is injectable for tests. Each child:
+`ThumbnailPreloadGate` settles this per file. The preload calls `begin(catalogURL:)`, then `finished(sourceURL:sessionID:)` for each file, and `end(_:)` at the end. A grid cell that misses asks the gate:
 
-1. reads URL resource values for name, byte size, content type, and modification
-   date;
-2. calls the injected `RawImageLoading.fileMetadata(for:)` abstraction;
-3. builds a `FileItem` with EXIF metadata and the normalized AF point;
-4. records the package focus-location string when available.
+| Situation | The cell |
+| --- | --- |
+| The file is in the folder being preloaded, and not yet done | Waits for *that file* |
+| The preload has finished that file | Continues, and finds it in the cache |
+| The preload tried the file and failed | Continues, and tries again itself |
+| The file is in another folder, or no preload is running | Continues at once |
 
-The production adapter, `RawParserKitImageLoader`, maps
-`RawParserKit.RawImageLoader.metadata(for:)` into the app's `ExifMetadata`. It
-also reads the EXIF orientation and converts the camera's AF point from sensor
-coordinates to the upright image with `AFPointOrientation`. Everything that later
-uses `FileItem.afFocusNormalized` can assume the same coordinate space as the
-decoded pixels.
-RawParserKit reads ImageIO EXIF/TIFF data, dispatches format-specific details
-through `RawFormatRegistry`, and resolves MakerNote or EXIF subject-area focus
-evidence. DNG preview discovery classifies TIFF IFDs with `NewSubFileType` and
-`Compression` before using its legacy positional fallback, so a JPEG-compressed
-raw strip is not mistaken for a rendered preview.
+Only grid cells use the gate. Zoom, AI indexing and search never wait here.
 
-Progress reports the first admitted file, every 32 admissions, and the final
-non-multiple of 32. This is discovery/admission progress, not a count of finished
-decodes. Cancellation returns an empty scan result. See
-[RawCullTests/ScanAdmissionTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ScanAdmissionTests.swift) for the bound and progress contract.
+## Six slots, handed over
 
-This is a single metadata pass per file. The app no longer runs separate EXIF
-and MakerNote extraction passes.
+`ThumbnailLoader` lets six demand loads run at once. A seventh waits in a queue. When a load ends, the slot goes *directly* to the first waiter:
 
-If **no** native focus-location strings are found for the catalog, `ScanFiles`
-falls back to `focuspoints.json`. This is catalog-wide fallback behavior; it
-does not merge JSON entries into a partly populated native result. Each scan
-starts without the previous catalog's focus points, and an unreadable
-`focuspoints.json` is logged and ignored.
+```swift
+if let next = pendingContinuations.first {
+    pendingContinuations.removeFirst()
+    next.continuation.resume(returning: .granted)
+    return
+}
+activeTasks = max(activeTasks - 1, 0)
+```
 
-`FileItem` is an app typealias for `RawCullCore.RawCullFileItem`, keeping scan
-output usable by the pure package engines and tests.
+The count is not lowered when somebody is waiting. If it were, a new caller could take the free slot before the waiter woke up. Then seven loads would run, and the waiter could wait forever while others passed it.
 
-## Thumbnail Preload
+A cell that scrolls away cancels its task, and its place in the queue is removed.
 
-After scan, sort, ratings, and valid saved scores are applied,
-`ScanAndCreateThumbnails.preloadCatalog(at:targetSize:)` walks the catalog again
-to warm browsing caches. A catalog URL already recorded in `processedURLs` is
-not preloaded again during the same app session. The actor registers the catalog
-with `ThumbnailPreloadGate` for exactly the lifetime of this preload and always
-ends the gate after the task returns or is cancelled. A new preload cancels the
-previous one and waits for it to drain before it touches the shared progress
-counters; a preload overtaken while it waits stops without starting work.
+## Which size is wanted?
 
-The outer task group admits at most:
+A caller can pass `0`, which means "the preview size from Settings". `resolvedTargetSize(_:)` turns it into a real number **before** the grid cache is checked. Otherwise `0 <= 200` would be true, and a small grid image would answer a request for a large one.
+
+## `RequestThumbnail`: many askers, one decode
+
+If the list and the inspector ask for the same photo at the same time, only one decode should run. Requests with the same `ThumbnailCacheKey` share one producer. Each caller waits separately, so one can give up without stopping the others. The producer is cancelled only when nobody is waiting any more.
+
+## What makes a cached picture valid?
+
+The simplest key is the path. It is also wrong: edit a file, save it under the same name, and the cache shows the old picture.
 
 ```text
-RawImageLoadingConcurrency.thumbnailPreloadLimit
-```
-
-The app-level limit bounds catalog work. RawParserKit adds its own thumbnail
-decode limiter and coalesces identical URL/size requests, preventing
-simultaneous RAW decodes from growing without bound at the package boundary.
-
-Before any lookup, preload resolves a preview `ThumbnailCacheKey` from current
-file metadata and derives its 200 px grid representation. For each file, preload
-then uses this path:
-
-```mermaid
-flowchart LR
-    A["RAW URL"] --> B{"Preview RAM hit?"}
-    B -->|"yes"| C["Reuse preview thumbnail"]
-    B -->|"no"| D{"Disk JPEG hit?"}
-    D -->|"yes"| E["Decode oriented JPEG"]
-    D -->|"no"| F["RawImageLoading.thumbnailImage"]
-    C --> G["Populate 200 px grid cache"]
-    E --> G
-    F --> G
-    F --> H["Encode JPEG data"]
-    H --> I["Background atomic disk save"]
-```
-
-All three branches populate the dedicated grid cache when needed. Disk and
-source branches **do not** insert into the preview-size RAM cache.
-`RequestThumbnail` is its only admitter, so preview RAM admission follows user
-demand instead of scan order. `NSCache` controls eviction; RawCull does not
-implement an explicit LRU ordering. After a cold decode, preload resolves the key
-again before caching; if the source changed while decoding, the result is
-discarded rather than being stored under stale identity.
-
-On a cache-miss extraction, `processSingleFile` encodes the actor-owned image
-and returns an optional `(data: Data, key: ThumbnailCacheKey)` payload. The
-worker calls `ThumbnailPreloadGate.finished` before awaiting its disk save,
-then returns its task-group slot only after saving completes. Pending saves
-and encoded payloads share the existing per-group worker bound:
-`min(4, max(1, activeProcessorCount / 2))`. This is not a global write limit.
-
-`DiskCacheManager.save` already awaits its detached atomic writer. Preload no
-longer wraps it in another detached task. The boundary carries `Data` and a
-cache key, not image references. Interactive `RequestThumbnail` retains its
-asynchronous save behavior. Cancellation is checked after waiting for a slot
-and before encoding/saving. Already-started atomic writes are awaited, not
-interrupted. The catalog grant remains retained until the group drains.
-Progress counters mark image processing, not a durable-write receipt. Slow
-storage can lengthen total preload time while pending write work stays bounded.
-
-## The Two Memory Caches
-
-`SharedMemoryCache` exposes two synchronous `TrackedThumbnailCache` wrappers.
-Each owns a private `NSCache` and serializes storage with count/cost accounting
-under one recursive lock:
-
-| Cache                             | Content                                         | Admission policy                                                |
-| --------------------------------- | ----------------------------------------------- | --------------------------------------------------------------- |
-| Preview cache (`memoryCache`)     | Preview-size images used for detail/list demand | Only `RequestThumbnail` inserts; lookup uses `NSCache` |
-| Grid cache (`gridThumbnailCache`) | Downscaled 200 px images                        | Preload populates it; grid requests can return immediately      |
-
-Each wrapper owns its eviction delegate, and entry UUIDs prevent a callback
-for a replaced thumbnail from subtracting its replacement's cost. Clears and
-limit changes use the same lock. See
-[Synchronizing Cache Storage and Accounting]({{< relref "/docs/speed/cache-accounting.md" >}})
-for the callback ordering and concurrency tests.
-
-Both caches are cost-limited. The preview item count limit is intentionally high
-so byte cost is the normal binding constraint. Under warning memory pressure
-both limits shrink to 60%, but never below 50 MiB (preview) and 16 MiB (grid);
-under critical pressure both caches are cleared and temporarily capped at those
-same floors.
-
-## UI-Driven Thumbnail Loading
-
-`ThumbnailImageView` has two routes:
-
-- `.grid` calls the shared `ThumbnailLoader` actor;
-- `.list` calls `RequestThumbnail` directly.
-
-For grid targets of 200 px or less, `ThumbnailLoader` first checks the grid
-cache without acquiring a concurrency slot. A miss joins its FIFO-like slot
-queue, which allows at most six active requests and removes cancelled waiters
-safely.
-
-There is one step before that queue: a grid miss for the catalog currently being
-preloaded waits on `ThumbnailPreloadGate`, then checks the grid cache again.
-The gate tracks completion per file and preload session: `finished(sourceURL:sessionID:)`
-releases that file after processing, including a failed read the interactive
-path can retry. For a newly encoded thumbnail this is before awaiting its disk
-save, not before JPEG encoding. Other unfinished files remain gated.
-`end(_:)` releases the session remainder; overlapping sessions must all stop
-blocking a file before it is eligible. This avoids waiting for an entire large
-catalog when the requested file is already ready.
-This prevents the visible grid from launching a duplicate cold decode while
-preload is already producing the same catalog. Only grid misses in that catalog
-wait; AI indexing, semantic search, Review, model downloads, non-grid
-requests, and other catalogs are independent of this gate. Cancellation removes
-and resumes the gate waiter safely.
-
-Before anything else, `resolvedTargetSize(_:)` decides what size to ask
-`RequestThumbnail` for. A positive size from the caller wins. Zero or less means
-"use the preview setting", which is read on the main actor for each request, so a
-Settings change applies without a relaunch.
-
-The size is resolved before the grid cache is checked. A request for `0` asks for
-the preview size, so a warm 200 px grid image must not answer it. Before build 495
-it could.
-
-`RequestThumbnail` resolves a request in this order:
-
-1. preview RAM cache;
-2. oriented JPEG disk cache;
-3. `RawImageLoading.thumbnailCGImage` source decode.
-
-A disk hit is promoted into preview RAM. A source decode is inserted into preview RAM, encoded to JPEG within the
-owning actor, then asynchronously saved to the thumbnail disk cache. The cache accounting records current entry count and cost. The current
-implementation has no separate eviction-history, hit-rate or “boomerang”
-diagnostics store; use targeted profiling to measure those behaviors.
-
-Requests with the same complete `ThumbnailCacheKey` share one producer in
-`RequestThumbnail`. Each caller has its own continuation. Cancelling one waiter
-does not cancel work needed by other waiters; the producer is cancelled only
-when its last waiter leaves.
-
-## Replacement-Safe Thumbnail Identity
-
-`ThumbnailCacheKey` is the identity shared by grid RAM, preview RAM, in-flight
-request coalescing, and the disk cache. It has two layers:
-
-```text
-ThumbnailSourceFingerprint
-  standardized file URL
-  file size
-  modification date
-
 ThumbnailCacheKey
-  source fingerprint
-  purpose: grid or preview
-  requested pixel size
-  orientation policy
-  schema version
+  source:       path + file size + modification date
+  purpose:      grid or preview
+  size:         requested pixels
+  orientation:  how the image is turned upright
+  schema:       version of the format
 ```
 
-The source fingerprint is optional. If filesystem size or modification date
-cannot be read, RawCull still decodes the image but does not reuse it through a
-potentially unsafe key. Purpose and requested size prevent a 200 px grid
-representation from satisfying a larger preview request. The schema version
-invalidates all older representation semantics without coupling thumbnail
-invalidation to PhotoAIKit artifacts.
+| You do this | Part that changes | Result |
+| --- | --- | --- |
+| Replace the file | Size or date | Decoded again |
+| Change the preview size in Settings | Size | Decoded again |
+| Update to a RawCull that turns images differently | Schema | All old entries are ignored |
 
-## Disk Thumbnail Cache
+If the size or date cannot be read, there is no key. The image is still shown, but not reused. A slow answer is better than a wrong one.
 
-`DiskCacheManager` stores quality-0.7 JPEGs under a directory named for
-`ThumbnailCacheKey.schemaVersion`. The filename is an MD5 hash of the complete,
-locale-independent `cacheIdentifier`: schema, source path bytes, size,
-modification-date bits, purpose, requested pixels, and orientation policy. MD5
-is used only as a compact filesystem name, not for security.
+## The last check, in the view
 
-Older root-level JPEG entries are removed when the current representation-aware
-cache is initialized. Loads use `OrientationNormalizedImageLoader`; a corrupt or
-partial JPEG is deleted and treated as a recoverable miss. Writes accept
-pre-encoded `Data` and are atomic, so `CGImage` does not cross an actor/task
-boundary.
+A grid cell can be reused for another photo while it loads. `ThumbnailPresentationModel` clears the picture when the URL changes, and gives each load a `UUID`. A late result is dropped unless its `UUID` is still the current one. So there are three separate protections: the *key* keeps wrong files out of the cache, *sharing* avoids double work, and the *generation* keeps an old picture out of a new cell.
 
-## Full-Size And Zoom Preview Paths
+## Full-size images
 
-Full-size inspection does not use the normal thumbnail disk cache.
+Zoom and comparison need all pixels, and have their own path and disk cache.
 
 ```mermaid
 flowchart TD
-    A["Zoom / comparison source"] --> B{"Source choice"}
+    A["Zoom or comparison"] --> B{"Which source?"}
     B -->|"Thumbnail"| C["RequestThumbnail"]
-    B -->|"Embedded JPEG"| D["FullSizePreviewLoader"]
-    B -->|"Developed RAW"| E["ZoomPreviewHandler"]
-    D --> F{"Sidecar JPEG exists?"}
-    F -->|"yes"| G["Load oriented sidecar"]
-    F -->|"no"| H{"Full-size disk cache hit?"}
-    H -->|"yes"| I["Load cached embedded preview"]
-    H -->|"no"| J["RawImageLoading.previewCGImage"]
-    J --> K["Save embeddedJPG variant"]
-    E --> L{"developedRAW cache hit?"}
-    L -->|"no"| M["SonyRawFormat.createFullSizeJPEG"]
+    B -->|"JPG"| D["FullSizePreviewLoader"]
+    B -->|"RAW"| E["ZoomPreviewHandler"]
+    D --> F{"DSC0419.jpg beside the RAW?"}
+    F -->|yes| G["Use it"]
+    F -->|no| H{"In the full-size disk cache?"}
+    H -->|yes| I["Use it"]
+    H -->|no| J["Extract the embedded JPG and cache it"]
+    E --> L["Developed RAW, cached as its own variant"]
 ```
 
-`FullSizePreviewLoader` prefers a same-basename `.jpg` sidecar, then the
-full-size disk cache, then RawParserKit extraction. RawParserKit itself
-coalesces duplicate preview requests and limits expensive full-size decode work
-to two concurrent operations.
+What is written to the full-size cache depends on the source:
 
-The normal developed-RAW route calls the Sony-named development helper and
-uses its own cache variant. The separate exposure-inspection renderer bypasses
-that cache. The actual decoder capability remains input- and OS-dependent. The full-size cache stores quality-0.85 JPEG data and has a versioned
-orientation-aware key. Keeping these larger images on disk prevents a few
-pixel-peeping previews from evicting many browsing thumbnails from RAM.
+- **Embedded JPG:** the camera's own bytes, when they have the same dimensions as the image shown. Copying them loses nothing. Only when no such bytes are found is the image encoded again, at quality 0.85.
+- **Developed RAW:** a JPEG at quality 1.0, stored under a separate variant name.
 
-## App Loading Abstraction
+[RAW formats and exposure inspection]({{< relref "/docs/analysis/raw-inspection.md" >}}) explains when RAW development uses a smaller preview.
 
-The app depends on the `RawImageLoading` protocol rather than calling vendor
-conformers directly:
+## Which files count as RAW?
 
-| Requirement                           | Use                                         |
-| ------------------------------------- | ------------------------------------------- |
-| `fileMetadata`       | Scan metadata and normalized focus evidence |
-| `thumbnailCGImage` / `thumbnailImage` | On-demand and preload thumbnail generation  |
-| `previewCGImage`                      | Embedded/sidecar full-size preview loading  |
-| `embeddedPreviewJPEGData`             | Original embedded JPEG bytes that match given pixel dimensions |
+`RawFormatRegistry` in [RawParserKit]({{< relref "/docs/reference/packages/rawparserkit.md" >}}) decides. Sony ARW, Nikon NEF and Adobe DNG have their own readers. Canon, Fujifilm, Olympus, Panasonic and others are read by `GenericRawFormat`, as well as macOS can. Being on the list means RawCull will try. It does not promise that your macOS version knows a brand-new camera.
 
-`RawParserKitImageLoader` is the production adapter. Tests can inject alternate
-loaders without performing real RAW decoding.
+The app never calls these readers directly. It uses the `RawImageLoading` protocol, whose live version is `RawParserKitImageLoader`. Tests give a fake loader that answers immediately, or never, and need no RAW files.
 
-Within RawParserKit, `RawFormat` provides vendor policy:
+That adapter also turns the camera's focus point upright, once. Cameras store it in sensor coordinates, so for a portrait photo it would otherwise be on the wrong side. Everything after the scan can use `FileItem.afFocusNormalized` as it is.
 
-| Requirement                           | Use                             |
-| ------------------------------------- | ------------------------------- |
-| `extensions`, `displayName`           | Dedicated and generic RAW registry lookup and diagnostics |
-| `extractThumbnail`                    | Vendor thumbnail fallback       |
-| `extractEmbeddedPreview`              | Largest usable embedded preview |
-| `focusLocation`                       | MakerNote AF location           |
-| `rawFileTypeString`                   | Compression labels              |
-| `sizeClassThresholds`, `rawSizeClass` | Body-specific S/M/L size labels |
+## Memory pressure
 
-`extractFullJPEG` remains only as a deprecated compatibility requirement; new
-code uses `extractEmbeddedPreview`.
+Both memory caches have a limit in bytes. When macOS warns about memory, the limits shrink to 60 %, but not below 50 MiB for previews and 16 MiB for the grid. When the situation is critical, both caches are emptied. See [Cache system]({{< relref "/docs/speed/cache.md" >}}).
 
-## What To Check When Changing This Area
+## Rules to keep
 
-- Preserve the rule that scan/preload does not admit disk or source results to
-  preview RAM.
-- Keep `ThumbnailPreloadGate` scoped only to grid misses for the actively
-  preloading catalog.
-- Build memory, disk, and coalescing identity from the same complete
-  `ThumbnailCacheKey`.
-- Do not fall back to path-only reuse when source metadata is unavailable.
-- Check both the grid-cache fast path and configured preview-size path when
-  changing thumbnail settings.
-- Keep `RawFormatRegistry.allExtensions` and `RawFormatRegistry.all` aligned
-  when adding a format.
-- Keep expensive decode limits and cancellation behavior covered by concurrency
-  tests.
-- Convert actor-owned images to `Data` before detached cache writes.
-- Version cache keys when orientation or encoded-image semantics change.
-- Run cache-identity, scan-admission, contention, cancellation, and
-  replacement-at-same-path tests together after changing this pipeline.
-- Inspect `isActiveCatalogLoad(_:)` guards if stale results appear after
-  switching folders.
+- The preload must not fill the preview cache.
+- Only grid misses in the folder being preloaded may wait at the gate.
+- Use the complete `ThumbnailCacheKey` for memory, disk and sharing. Never fall back to the path.
+- Raise the schema version when the meaning of a stored image changes.
+- Turn images into `Data` before they leave their actor.
+- Changing one limit does not change the others: the scan, the preload, demand loads and export each have their own.
 
-## Presentation identity after an asynchronous load
+## Try it
 
-`ThumbnailImageView` constructs a `ThumbnailRequest` from URL, target size,
-style, file size and modification date. `ThumbnailPresentationModel` owns the
-visible image and a generation UUID. A new URL clears the previous image;
-a late completion can publish only if its generation is still current and the
-task is not cancelled. This is a UI publication guard in addition to cache-key
-identity and producer coalescing. See [RawCullTests/ThumbnailPresentationModelTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ThumbnailPresentationModelTests.swift)
-and [RawCullTests/ThumbnailPreloadGateTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ThumbnailPreloadGateTests.swift).
+Follow a grid cell for a file the preload has not reached yet. Which function wakes it, and where does its picture then come from?
 
-The loading bounds are deliberately separate: metadata reads use at most eight
-workers, preload uses `min(4, max(1, activeProcessorCount / 2))`, and explicit
-batch extraction uses `max(1, activeProcessorCount * 2)`. Their shared policy is
-[Model/RawImageLoadingConcurrency.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/RawImageLoadingConcurrency.swift); changing one limit does not change all
-other workloads.
+**Tests**
 
-## Format admission and viewer ownership
-
-Registry admission now includes `GenericRawFormat`; it does not guarantee that
-the installed macOS decoder supports a particular camera. Generic formats have
-no vendor MakerNote or binary embedded-JPEG fallback. See
-[RAW Formats and Exposure Inspection]({{< relref "/docs/analysis/raw-inspection.md" >}}) for
-the exact extension list and why generic display support does not enable the
-ARW/NEF/DNG byte-export path.
-
-The pipeline ends at a presentation owner, not directly in a large view body.
-Loupe, zoom, burst and comparison compose focused sections, with task and
-keyboard lifetimes described in
-[Viewer Architecture]({{< relref "/docs/basics/viewer-architecture.md" >}}).
-
-## Verify ownership separately from throughput
-
-[ThumbnailPreloadSaveOwnershipTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ThumbnailPreloadSaveOwnershipTests.swift) stalls saves to
-check worker admission, gate release, completion ownership, cancellation,
-preview-RAM admission and disk-backed warm reload. These are fixture contracts.
-A cached catalog may produce no writes and cannot establish backpressure savings;
-see [Performance Measurement]({{< relref "/docs/speed/performance.md" >}}).
-
-## Catalog progress publication and measurement
-
-Since October 24, each catalog load owns separate main-actor
-[CatalogProgressCoalescer instances](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Handlers/CatalogProgressCoalescer.swift)
-for metadata counts and thumbnail completed/total/ETA state. Intermediate UI
-publication is coalesced at 100 ms; initial values, thumbnail total and terminal
-completion publish immediately. Metadata still reports admission counts, not
-completed decodes. The final thumbnail state comes from `progressCounts()` with
-ETA zero before progress is hidden. Cancellation cancels pending ticks, rejects
-queued callbacks and checks catalog/coalescer identity before publication.
-
-This changes presentation cadence, not per-file accounting, gate readiness,
-preview-RAM admission or save ownership. `ProgressCount` animates only its ring
-for 100 ms, disables that animation for Reduce Motion, and updates counts immediately.
-The grid bitmap helper is `GridThumbnailResizer` (200 px cap); the later grid
-investigation retained its production resize policy. See
-[Performance Measurement]({{< relref "/docs/speed/performance.md" >}}) for the October 25
-reference and the distinction between readiness and first painted frames.
-
-## Current decoder execution boundary
-
-RawParserKit 1.3.3 moves the thumbnail decode body to a private `@concurrent`
-helper inside its existing six-slot limiter. RawCull's preload worker bound
-remains separate; this dependency update does not increase it. Decode ordering,
-coalescing and cancellation checks are retained. See the
-[package delta]({{< relref "/docs/reference/packages/rawparserkit.md" >}}) for evidence and limits.
-
-## Close-ups does not change preload admission
-
-The November integration leaves scan/preload worker limits and thumbnail identity
-unchanged. Close-ups loads full-size preview/developed sources through its own
-host renderer, separately from the main stage's three-frame working set and the
-grid/preview thumbnail caches. A small displayed crop is not proof that only a
-small source bitmap was decoded. See
-[viewer ownership]({{< relref "/docs/basics/viewer-architecture.md" >}}) and
-[cache lifetimes]({{< relref "/docs/speed/cache.md" >}}).
+| Test file | What it protects |
+| --- | --- |
+| [ThumbnailLoaderConcurrencyTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ThumbnailLoaderConcurrencyTests.swift) | Six slots, handover and cancellation |
+| [ThumbnailPreloadGateTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ThumbnailPreloadGateTests.swift) | Waiting per file |
+| [ThumbnailPreloadSaveOwnershipTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ThumbnailPreloadSaveOwnershipTests.swift) | A worker waits for its disk write |
+| [ThumbnailCacheIdentityTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ThumbnailCacheIdentityTests.swift) | A replaced file is a new file |
+| [ThumbnailPresentationModelTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ThumbnailPresentationModelTests.swift) | No late picture in a reused cell |
+| [DiskCacheAndScanAdmissionTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/DiskCacheAndScanAdmissionTests.swift) | Damaged cache files, scan limits |
 
 ---
 

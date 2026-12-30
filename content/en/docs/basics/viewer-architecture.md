@@ -4,388 +4,223 @@ weight = 40
 author = "Thomas Evensen"
 title = "Viewer Architecture and Keyboard Ownership"
 date = "2026-10-22"
-lastmod = "2026-12-19"
+lastmod = "2026-12-30"
 description = "Trace loupe, zoom, burst, comparison and AI presentation through sessions, task owners, shared geometry and keyboard routing."
 mermaid = true
-reviewed_commit = "d899e03620a101804e97788cdf5141a64b5f1d4d"
-reviewed_version = "3.5.5"
-reviewed_build = 495
-reviewed_on = "2026-12-23"
-review_scope = "Checked against 3.5.5 build 495 at d899e036: build 495 changes, names, source links and package versions, and moved into the new structure; not re-read claim by claim. Before that: Checked against 3.5.4 build 492 at 09d7be69: the Z key in the zoom view. Before that: Checked against 3.5.4 build 491 at 074359db: filmstrip identity. Before that: Checked against 3.5.4 build 487 at 55f630d6: RC-03 fixed. Before that: Checked against 3.5.4 build 486 at fff584d1: the burst keys C and V. Before that: Delta-verified against 3.5.4 build 485 at 61b8a2b9 (re-ranking after Re-score): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 484 at 562f4350 (optional outline sharpness): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 483 at ea6a14db (scoring size, review marks, one-click burst actions, burst labels): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 482 at 02d117d4 (People Ranking for groups): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481 at aae5c498 (review fixes and the SimilarityScoringModel refactor): nothing this page describes changed. Before that: Delta-verified against 3.5.4 build 481: the face strip's eye badge loads in the strip's existing keyed task; sessions and key routing are unchanged."
+reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
+reviewed_version = "3.5.6"
+reviewed_build = 499
+reviewed_on = "2026-12-30"
+review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record."
 +++
 
-# Viewer Architecture and Keyboard Ownership
+**You will learn** the design that all photo screens share, how a slow image reaches the right screen, and how one key can mean different things in different places.
 
-The October 22 refactor separates screen composition, session state, transient
-analysis, and event routing. Read this guide after
-[Thumbnails and Scan Pipeline]({{< relref "/docs/basics/thumbnail.md" >}}). The original walkthrough used build 436. Owners, keyboard rules and the Review screen below were rechecked at build 469, and the Review and AI Assessment changes at build 472. The historical source-level design note is
-[ViewComposition.md](https://github.com/rsyncOSX/RawCull/blob/2ca891be5c013dc38fe3c931a829a04083b69c2a/Docs/ViewComposition.md).
+**Start with one screen:** [ZoomOverlayView.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/ZoomViews/ZoomOverlayView.swift), then [ZoomSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ViewModels/ZoomSessionModel.swift), [ZoomPreviewHandler.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/Handlers/ZoomPreviewHandler.swift) and [ZoomKeyboardController.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/ZoomViews/ZoomKeyboardController.swift).
 
-## Find the owner before changing a screen
+## One pattern, four roles
 
-| Screen entry | Persistent screen/session owner | Work and presentation helpers |
+A photo viewer does many things: it loads, zooms, draws overlays, reacts to keys and rates. In one large view, every change would redraw everything, and nothing could be tested alone. RawCull splits each viewer into four roles:
+
+| Role | Job | In the zoom view |
 | --- | --- | --- |
-| [LoupeMainImageView.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ThumbnailComponents/LoupeMainImageView.swift) | `LoupeSessionModel` owns selected source and loaded source images | `LoupeFocusPresentationModel`, `SubjectOutlinePresentationModel`, `LoupeKeyboardController` |
-| [ZoomOverlayView.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ZoomViews/ZoomOverlayView.swift) | `ZoomSessionModel` owns viewport, source, overlays and exposure inspection | `ZoomNavigationPresentation`, `ZoomOverlayAnalysisCoordinator`, `ZoomKeyboardController` |
-| [BurstCullingWorkspaceView.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift) | `BurstWorkspaceSessionModel` owns viewport and bounded frame cache | `BurstWorkspaceImageCoordinator`, `BurstKeyboardController` |
-| [ComparisonGridView.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ComparisonGridView/ComparisonGridView.swift) | `ComparisonSessionModel` owns image loading and display scope | `ComparisonPager`, `ComparisonPane`, `ComparisonKeyboardController` |
-| [CullingGridView.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/CullingGrid/CullingGridView.swift) | Existing projection and selection coordinator | `CullingQueueHeader`, `CullingBurstGroupCard`, `CullingGridThumbnail` |
-| [CombinedReviewView.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/AIAnalysis/CombinedReviewView.swift) | `CombinedReviewFeature` for run and results, local `CombinedReviewRoute` for the inspector page | `CombinedReviewPhotoLayout`, `CombinedReviewInspectorPane`, `ReviewMagnifier`, `CombinedReviewRecordWindow` |
-| [AIAssessmentWorkspace.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/AIAssessments/AIAssessmentWorkspace.swift) | `AIAssessmentNavigation` for entries and the return target | `AIAssessmentComparison`, `AIAssessmentFilmstrip`, `BurstFramePicksBar` |
-
-The main actor owns these observable models. A separate view type limits which
-properties a section reads: zoom controls observe their session viewport;
-changing unrelated loupe zoom must not invalidate those controls. This is an
-ownership and observation boundary, not just a file-size convention.
-
-Pan and pinch gestures write `ZoomSessionModel.viewport` on every frame, and
-Observation tracks that struct as one value. Since 3.5.3 only `ZoomImageCanvas`
-(the transform) and `ZoomOverlayControls` (the scale readout and zoom buttons)
-read it. `ZoomOverlayView` reads `rawPreviewMaximumDimension`, which now depends
-on `isZoomedIn`. A `didSet` on `viewport` updates that flag only when the scale
-crosses fit, so the overlay's body re-runs at that point and not on every
-gesture frame. [ZoomSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/ZoomSessionModel.swift) · [ReviewViewBoundaryTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ReviewViewBoundaryTests.swift)
+| **Screen** | Layout, and when tasks start and stop | `ZoomOverlayView` |
+| **Session** | What this screen currently shows: source, zoom, overlays | `ZoomSessionModel` |
+| **Coordinator** | Loads and analyzes images | `ZoomPreviewHandler`, `ZoomOverlayAnalysisCoordinator` |
+| **Keyboard controller** | Turns an accepted key into a change | `ZoomKeyboardController` |
 
 ```mermaid
 flowchart TD
-    Screen["Screen: lifecycle and task identity"] --> Session["Session: viewport, selected source, transient state"]
-    Screen --> Coordinator["Coordinator: decode and analysis orchestration"]
-    Coordinator --> Loader["App loader / package / cache"]
-    Loader --> Publish["Cancellation and identity checks"]
-    Publish --> Session
-    Session --> Sections["Focused rendering views"]
-    Event["Key event"] --> Scope["Window and native-control scope"]
-    Scope --> Controller["Screen keyboard controller"]
-    Controller --> Session
-    Controller --> Actions["SelectionModel and CullingController actions"]
+    Event["Key press"] --> Scope["ReviewKeyboardScope: is it ours?"]
+    Scope --> Keys["Keyboard controller: what does it mean?"]
+    Keys --> Session["Session: source, zoom, overlays"]
+    Keys --> Actions["CullingController: rate"]
+    Screen["Screen"] --> Coord["Coordinator: load and analyze"]
+    Coord --> Check["Still wanted?"]
+    Check --> Session
+    Session --> Parts["Small drawing views"]
 ```
 
-Rendering sections receive values, bindings and actions. They do not independently
-decode files or make culling decisions. For example, `ZoomImageCanvas` draws
-images and overlays while `ZoomOverlayChrome` and `ZoomOverlayControls` compose
-navigation, source and rating controls. Loupe has matching stage/content/controls
-and metadata sections; burst has a stage, header, filmstrip and evidence shelf.
+Drawing views get values and closures. They don't load files and don't make decisions.
 
-## Trace an asynchronous zoom request
+### The same roles in every viewer
 
-1. `ZoomOverlayView.reload()` cancels `zoomOverlay.extractionTask` and replaces
-   it with the task returned by [ZoomPreviewHandler.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Handlers/ZoomPreviewHandler.swift).
-2. The handler chooses thumbnail, embedded JPEG or developed RAW. It keeps a
-   dedicated thumbnail analysis image distinct from the display render.
-3. A `FocusMaskTaskID` combines analysis-image object identity, selected source
-   and file ID. SwiftUI replaces its task when those inputs change; it waits
-   300 ms before analysis. Focus-configuration edits use a separate stored task
-   with a 400 ms debounce.
-4. [ZoomOverlayAnalysisCoordinator.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Handlers/ZoomOverlayAnalysisCoordinator.swift) checks
-   cancellation, file ID, analysis-image identity and source both before and
-   after the awaited focus computation. Only the current request publishes the
-   mask, breakdown and saliency.
-5. Subject-outline loading uses the selected file, the retained Review mask key
-   and visibility in its task identity. Disappearance calls session cleanup, which cancels
-   session tasks, removes its monitor and releases overlays.
-
-An analysis image can intentionally differ from the displayed full-size image.
-`ZoomOverlayImagePolicy` prefers the dedicated analysis image. Selecting a
-developed render therefore does not by itself prove that every focus-mask
-pixel was measured from that full-resolution render. Follow the actual image
-passed to the analysis coordinator when diagnosing a surprising overlay.
-
-## Loupe results have their own lifetime
-
-[LoupeFocusPresentationModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/LoupeFocusPresentationModel.swift) owns a task
-and generation counter. `cancel()` increments the generation and cancels work;
-`reset()` also clears image/source identity. Publication requires the same
-generation and a noncancelled task. A completed URL/source pair can reuse its
-image, and a pending debounce can be cancelled before expensive work begins.
-
-On a source change within the same photograph, the loupe cancels old focus work
-but keeps the normalized mask visible until replacement work completes. On a
-new URL or changed configuration, it resets the presentation. Do not replace
-these different transitions with one unconditional clear.
-
-[SubjectOutlinePresentationModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/SubjectOutlinePresentationModel.swift) applies
-the same generation principle to outline publication. The shared
-[ImageReviewSubjectOutlineLoader.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Handlers/ImageReviewSubjectOutlineLoader.swift) loads a
-retained subject mask from Review and uses the original mask if outline rendering
-cannot produce a contour.
-
-## Burst decoding is a bounded working set
-
-[BurstWorkspaceImageCoordinator.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Handlers/BurstWorkspaceImageCoordinator.swift) derives the
-window from `BurstFrameCachePolicy`: selected index plus at most one neighbor on
-each side, for capacity three. It prunes other keys, decodes the selected frame
-first, then neighbors. [BurstFrameCacheKey.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ComparisonGridView/BurstFrameCacheKey.swift)
-combines file ID and image source; a thumbnail cannot satisfy a developed-RAW key.
-An edge selection can have only two cached frames.
-
-Thumbnail and embedded paths reuse comparison decoding. Developed RAW uses
-`ZoomPreviewHandler.loadDevelopedRAWPreview`; a selected-frame failure marks
-that source unavailable. Focus work runs only when a decoded selected image
-exists and lacks a mask. Configuration changes invalidate focus analysis without
-discarding all decoded images. This small session cache is separate from the
-global thumbnail caches described in [Cache System]({{< relref "/docs/speed/cache.md" >}}).
-
-## The Review photo adds layers, each with its own task
-
-`CombinedReviewPhotoCanvas` is a compact example of keyed tasks. One view loads
-four things, and each has an identity that describes exactly when it is stale:
-
-| Task identity | Loads | Cancelled or cleared when |
+| Screen | Session | Helpers |
 | --- | --- | --- |
-| overview reference | The retained overview raster | Another result is shown |
-| `magnifierKey` (URL, or nil when off) | The full-size embedded preview for the lens | The magnifier is turned off or the photo changes |
-| `maskKey` | The tinted subject mask | Another region or subject is highlighted |
-| `focusMaskKey` (nil when hidden) | A focus mask computed from the overview | The layer is hidden or the overview changes |
+| [LoupeMainImageView.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/ThumbnailComponents/LoupeMainImageView.swift) | `LoupeSessionModel` | `LoupeFocusPresentationModel`, `LoupeKeyboardController` |
+| [ZoomOverlayView.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/ZoomViews/ZoomOverlayView.swift) | `ZoomSessionModel` | `ZoomOverlayAnalysisCoordinator`, `ZoomKeyboardController` |
+| [BurstCullingWorkspaceView.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift) | `BurstWorkspaceSessionModel` | `BurstWorkspaceImageCoordinator`, `BurstKeyboardController` |
+| [ComparisonGridView.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/ComparisonGridView/ComparisonGridView.swift) | `ComparisonSessionModel` | `ComparisonPager`, `ComparisonKeyboardController` |
+| [CombinedReviewView.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/AIAnalysis/CombinedReviewView.swift) | `CombinedReviewFeature` | `CombinedReviewInspectorPane`, `ReviewMagnifier` |
+| [AIAssessmentWorkspace.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/AIAssessments/AIAssessmentWorkspace.swift) | `AIAssessmentNavigation` | `AIAssessmentComparison`, `AIAssessmentFilmstrip` |
 
-Every task checks `Task.isCancelled` after its await. The magnifier, mask and focus-mask
-tasks also compare their key again before they publish.
-Making the key optional is what keeps a hidden layer from doing any work. The lens
-itself is a `ViewModifier` with local hover state, so pointer movement redraws the
-lens overlay and nothing else. [CombinedReviewLayouts](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/AIAnalysis/CombinedReviewLayouts.swift) · [ReviewMagnifier](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/AIAnalysis/ReviewMagnifier.swift)
+Loading one photo's image into the loupe is therefore the same problem as loading it into the zoom view, solved the same way.
 
-## Comparison publication has a known gap
+## Redraw only what changed
 
-`ComparisonSessionModel` is worth studying because main-actor isolation does not
-help here. Every step is serialized, and the result can still be wrong. Two
-cases were known. Build 487 fixed the first and build 495 the second.
+A pinch gesture changes the zoom sixty or more times a second. If the whole overlay read the zoom value, the whole overlay would be rebuilt each time. The overlay only needs to know *whether* the photo is zoomed in:
 
-- **Reload against bulk load (fixed).** Reloading pane A used to make a running bulk
-  load fail its revision check and discard the images for panes B and C too. The model
-  now records the files reloaded during the bulk load (`reloadedDuringBulkLoad`). The
-  bulk result is published for every other file ([72b0126a](https://github.com/rsyncOSX/RawCull/commit/72b0126a2b76a394a8808a60875601852ad993df)).
-- **Focus against bulk load (fixed in build 495).** A bulk load did not advance
-  `imageMutationRevision`, so a late focus result could put the old group's images back.
-  `loadImages` now cancels the focus regeneration in progress and advances the revision
-  both when it starts and when it publishes.
+```swift
+var viewport = ComparisonViewportInteractionState() {
+    didSet {
+        let zoomed = viewport.scale > 1
+        if zoomed != isZoomedIn { isZoomedIn = zoomed }
+    }
+}
+private(set) var isZoomedIn = false
+```
 
-The lesson is that the unit of publication should match the unit of invalidation.
-One part is still open: focus regeneration publishes the whole `imageStates`
-dictionary, not only the fields it produced. See [open source findings]({{< relref "/docs/reference/update.md" >}}#open-source-findings).
-[ComparisonSessionModel](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/ComparisonSessionModel.swift)
+`isZoomedIn` changes once when the gesture passes "fit". The canvas reads `viewport` and moves every frame. The surrounding view reads `isZoomedIn` and is rebuilt once. The `if` is essential: assigning the same value would still notify observers.
 
-## Shared geometry keeps overlays registered
+**The general lesson:** when a view needs a fact about a value that changes often, store the fact.
 
-[ImageReviewGeometry.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ImageReviewGeometry.swift) returns one centered aspect-fit
-rectangle, or zero for nonfinite/nonpositive dimensions.
-Review records the source-space bounds and encoder geometry for each inspected crop. Selecting a finding in the inspector highlights its associated region on the photo. Region details expose the retained rectangle and its provenance. [CombinedReviewInspectorPane](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/AIAnalysis/CombinedReviewInspectorPane.swift)
+## Follow a slow image
 
-`ImageReviewRasterOverlay` shares raster drawing; `OverlayControlCapsule` shares
-control chrome. Neither chooses the analysis source or changes mask semantics.
-`ZoomViewportMath` handles fit, actual-pixel scale and focus-centered offsets;
-its offset clamp keeps the transformed image within the viewport bounds.
+You press `R` in the zoom view to see the developed RAW.
 
-## Keyboard registration and keyboard policy are separate
+1. The keyboard controller changes `sourceSelection`. The screen sees it and calls `reload()`.
+2. `reload()` cancels the previous load and stores the new task.
+3. `ZoomPreviewHandler` loads two images at once: the RAW render for the eye, and a thumbnail for focus analysis.
+4. The render is published as soon as it is ready. The user doesn't wait for the analysis.
+5. The focus mask is computed. Before *and* after, `ZoomOverlayAnalysisCoordinator` checks that the file, the analysis image and the source are still the same.
+6. When the view closes, the session cancels its tasks, removes its key monitor and drops its overlays.
 
-[ReviewKeyMonitor.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/Modifiers/ReviewKeyMonitor.swift) owns one AppKit local
-monitor token. Installing removes the previous monitor; removal is idempotent.
-The supplied handler returns `.handled` to consume the event and `.ignored` to
-let it continue. The helper does not decide which screen owns a key.
+When a sharper version of the *same* photo is on its way, the current image stays on screen. When it is *another* photo, the old image is cleared first. A photo under the wrong name is worse than an empty screen.
 
-[ReviewKeyboardScope.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/Modifiers/ReviewKeyboardScope.swift) accepts an event only
-when it belongs to the anchored key window, no attached sheet or modal window
-owns input, Command/Control/Option are absent, and a native text/control responder
-does not own the keys. The representable anchor updates its weak window and
-detaches on teardown. Screens additionally check their mode and overlay state.
+> The focus mask comes from the analysis image, not from what you see. If a mask looks surprising in RAW view, check which image was analyzed.
 
-Each keyboard controller translates an already admitted action into session
-changes or app commands. Loupe's local monitor handles only the subject-outline
-shortcut; its focused SwiftUI handler handles other viewer keys. Burst's local
-monitor accepts the focus and outline keys, plus `R` to return to the burst list.
-Since build 486 its focused handler also takes `C` to check the burst for
-[soft frames]({{< relref "/docs/bursts/checks.md" >}}#check-a-burst-for-soft-frames) and `V` for the next possibly
-soft one. Comparison shares `BurstReviewKeyAction` but ignores those two.
-The AI Assessment window's monitor takes `R` and `P`/`N`.
+## Keep three frames ready
 
-Since build 492 ([74e4349f](https://github.com/rsyncOSX/RawCull/commit/74e4349fd22d167db8676b31b09d738d0e65e257)) the zoom view takes `Z`, as Loupe and the grids do. It applies
-`ZoomOverlayLaunchContext.actualPixelsInspection`: the embedded JPG at actual pixels, centered on the AF point, with
-the marker on when there is a point. The context stays, so photos navigated to afterwards open the same way. If
-another source was on screen, its image is cleared first, so the pending zoom is applied to the JPG and not to the
-old image. The burst screen shares the key action and ignores it. Comparison routes events
-through its own controller. Avoid copying one screen's accepted-key list into every screen.
+In a burst the user steps back and forth all the time. `BurstWorkspaceImageCoordinator` keeps the current frame and one on each side:
 
-During RAW exposure inspection, `ZoomKeyboardController` consumes recognized
-navigation, rating, `Z` and source/overlay actions without performing them. Escape
-ends inspection; zoom in/out remain available. `ZoomSessionModel.navigate` also
-refuses movement during inspection. See
-[RAW Formats and Exposure Inspection]({{< relref "/docs/analysis/raw-inspection.md" >}}).
+| You are at | Kept | Order of loading |
+| --- | --- | --- |
+| Frame 5 of 12 | 4, 5, 6 | 5, then 4 and 6 |
+| Frame 1 | 1, 2 | 1, then 2 |
+| Step to 6 | 5, 6, 7 | Only 7 is new |
 
-## Tests to read with the implementation
+At 200 MB for each full image that is up to 600 MB, which is why the number is three and not ten. The cache key is the file *and* the source, so a small thumbnail can never answer for a developed RAW.
 
-| Contract | Executable reference |
+## When everything is on the main actor and still wrong
+
+`ComparisonSessionModel` shows three or more photos beside each other. Two operations can overlap: loading all panes, and reloading one.
+
+| Time | Event |
 | --- | --- |
-| Cancelled focus/outline completions cannot replace newer state | [OverlayPresentationModelTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/OverlayPresentationModelTests.swift) |
-| Section observation and narrow/desktop rendering | [ReviewViewBoundaryTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ReviewViewBoundaryTests.swift) |
-| Window, sheet and native-control routing | [ReviewKeyboardScopeTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ReviewKeyboardScopeTests.swift) |
-| Inspection key suppression and outline availability | [ZoomKeyboardControllerTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ZoomKeyboardControllerTests.swift) |
-| Inspection snapshot, restore and navigation | [ZoomSessionModelTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/ZoomSessionModelTests.swift) |
+| 1 | Load of A, B and C starts |
+| 2 | The user switches A to its thumbnail: reload of A starts |
+| 3 | A's reload finishes and is shown |
+| 4 | The load of A, B and C finishes, with an *old* A |
 
-These tests document intended behavior. This documentation review read the
-fixtures; it did not run the application tests or qualify visual performance.
+If step 4 publishes everything, A goes back to the old picture. If it publishes nothing, B and C stay empty. The answer is to remember what was reloaded, and publish the rest:
 
-## Review decisions are separate from the viewport
+```swift
+for id in reloadedDuringBulkLoad where states[id] != nil {
+    states[id] = imageStates[id]
+    flags[id] = useThumbnailSourceByFileID[id]
+}
+```
 
-`BurstWorkspaceSessionModel` still owns viewport state and its bounded image
-cache. The view model retains [BurstReviewSessionModel.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/ViewModels/BurstReviewSessionModel.swift)
-for decisions, explicit states, queue filter, comparison group and undo entry.
-Its identity survives reset while its data is cleared. Facade observation still
-works, but result/state writes use session commands.
+Everything here runs on the main actor, one piece at a time, and there is no data race. The *order* is still not guaranteed. The lesson: what you publish should have the same size as what can become outdated.
 
-`CullingGridProjectionKey.reviewRevision` tracks session `contentRevision` so
-changed results invalidate cached group presentation. The workspace also
-requests missing AF-center evidence without replacing blended scores or
-reranking the winner as a side effect.
+Focus masks need care too. They are computed for all panes from a copy of the images, so `loadImages` cancels that work and raises `imageMutationRevision` when it starts and again when it publishes.
 
-## Reused navigation and progress presentation
+## Tasks that match what they load
 
-Zoom navigation now reuses a projection containing ordered files, an ID-to-index
-map and catalog membership. Its key includes catalog, grid and navigation-context
-revisions, source URL, rating filter and analysis-order mode. Selection changes
-reuse the projection; relevant content/context changes invalidate it. Cache reads
-still read observable inputs, while memoization storage does not publish changes.
-Sharpness control labels use `sharpnessScoringTargetCount` to count membership
-without constructing and sorting the execution array; execution preserves target
-ordering.
+The Review photo shows an image with optional layers. Each layer has its own `.task(id:)`, and the ID says exactly when the layer is out of date:
 
-Catalog progress is published at a coalesced 100 ms cadence with immediate
-initial/terminal states. Only the progress ring animates, respecting Reduce Motion.
-These changes do not establish first-painted-frame smoothness; see
-[the October 25 findings]({{< relref "/docs/speed/performance.md" >}}).
+| Task ID | Loads | `nil` means |
+| --- | --- | --- |
+| Overview reference | The photo | |
+| `magnifierKey` | A full-size image for the lens | The magnifier is off |
+| `maskKey` | The tinted subject mask | Nothing is highlighted |
+| `focusMaskKey` | The focus mask | The layer is hidden |
 
-## Resolution changes retain native geometry
+An optional ID is a neat trick: a hidden layer has the ID `nil`, so it does no work, and showing it changes the ID and starts the task.
 
-Build 428 adds `ZoomSessionModel.beginPreviewLoad(preservingImage:)` and
-`finishPreviewLoad(_:)` operation identity. Fit size follows viewport backing pixels
-in 256-pixel buckets; resizing during a RAW load follows the latest size after
-completion. `rawPreviewMaximumDimension` becomes nil for native zoom or exposure
-inspection. The current image stays visible during upgrades.
+## Who gets the key?
 
-`ZoomOverlayModel.nativeSize` carries native geometry independently of bounded display
-pixels. `ZoomImageCanvas` uses it for actual-pixel framing, and chrome uses it for
-the dimensions label. `ZoomPreviewHandler` publishes display pixels before awaiting
-analysis. See [RAW source policy]({{< relref "/docs/analysis/raw-inspection.md" >}}).
+AppKit gives a local key monitor *every* key press in the app. If you type "p" in the search field, no photo may be rated. [ReviewKeyboardScope.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/Modifiers/ReviewKeyboardScope.swift) accepts a key only when all of this is true:
 
-## Zoom and loupe draw the loaded image
+- the event belongs to this window, and it is the active one;
+- no sheet or dialog is open;
+- Command, Control and Option are not pressed;
+- no text field, button or other native control has the focus.
 
-Core Animation copies a `CGImage` into a decoded bitmap in the display's color
-space before showing it. An embedded JPEG from `OrientationNormalizedImageLoader`
-is still compressed when it reaches the view: `loadDirectImage` decodes with
-`kCGImageSourceShouldCacheImmediately: false` and returns the image unchanged
-for orientation 1. A developed RAW render is sRGB RGBA8. So the decode or color
-conversion runs on the main thread while the frame is committed.
+After that the screen's own controller decides what the key means.
 
-`ZoomImageCanvas` draws `ZoomOverlayModel.cgImage`, the same image the clipping
-overlay, the exposure histogram and focus analysis read. `LoupeImageContent`
-draws `LoupeSessionModel.embeddedJPGImage` or `developedRAWImage`, the images
-focus mask generation and the metadata overlay read.
+### The same letter in different screens
 
-Build 477 tried to move that work off the main thread. `DisplayReadyImage`
-redrew each zoom and loupe image into a separate copy in the main screen's color
-space, kept only for drawing (`displayCGImage`, `displayEmbeddedJPGImage`,
-`displayDevelopedRAWImage`). Build 478 reverted it
-([75aea8f3](https://github.com/rsyncOSX/RawCull/commit/75aea8f3f0ebdcef09ab2a43337cb12e583fbb3a))
-because the prepared copies caused problems with JPG loading. If the idea comes
-back, the lesson from that attempt still holds: convert a drawing copy, not the
-original, because the clipping overlay and histogram read sRGB values.
+| Key | Grid and file list | Loupe | Zoom | Burst frames | Comparison |
+| --- | --- | --- | --- | --- | --- |
+| `X`, `0`, `1`–`5`, `T` | Rate | Rate, by the file list | Rate | Rate | Rate |
+| `P` | Pick | Pick, by the file list | Pick | **Previous frame** | Pick, or previous in a burst |
+| `N` | | | | Next frame | Next, in a burst |
+| `B` | Keep top frame, in the burst list | | | Keep top frame | Keep top frame |
+| `L` | | | | Save for later | |
+| `C` / `V` | | | | Check soft frames / next possibly soft | |
+| `Z` | Open zoom at 100 % | Open zoom at 100 % | 100 % at the focus point | | Open zoom at 100 % |
+| `J` / `R` | | JPG / RAW | JPG / RAW | `J`: JPG, `R`: back to the burst list | `J`: JPG or thumbnail |
+| `F`, `A` | | Focus mask, focus points | Same | Same | Same |
+| `S` | | Subject outline | Same | Same | |
+| `Esc` | Burst list only | | Close | Back to the burst list | Close, or back to the burst |
 
-[ZoomOverlayView.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ZoomViews/ZoomOverlayView.swift) · [ZoomPreviewHandler.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Model/Handlers/ZoomPreviewHandler.swift) · [LoupeImageContent.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ThumbnailComponents/LoupeImageContent.swift)
+In the burst screen `P` is resolved as "previous" before the rating keys are tried, so use `0` to pick there. This table is also a warning: don't copy one screen's key list into another.
 
-## Loupe metadata describes the displayed preview
+A held key repeats. For arrows that is useful. For `B` and `L` it would decide the next bursts too, because each decision opens the next one. The burst screen therefore swallows repeats of those two:
 
-`ZoomMetadataPanel` labels its histogram “Displayed Preview” and shows the selected
-source plus the available bitmap dimensions. “Original Dimensions” remains a
-separate EXIF value. Camera settings precede file attributes. The panel's Open
-Zoom View action explicitly opens the embedded JPEG source; Show in Finder remains
-a quick action. `LoupeMainImageView` supplies the actual selected-source image,
-avoiding a thumbnail fallback for an unavailable non-thumbnail source.
+```swift
+if press.phase == .repeat, ["b", "l"].contains(press.characters.lowercased()) {
+    return .handled
+}
+```
 
-## RAW decode status belongs to the displayed result
+### A temporary mode
 
-`RAWPreviewRenderer.Preview` carries `isReducedResolution` (default `false`) beside
-`image` and `nativeSize`. Direct rendering sets it from the chosen scale, so the
-chrome does not infer decode quality from zoom state or bitmap/native geometry.
-`ZoomPreviewHandler` measures the awaited `renderRAW` request with `ContinuousClock`
-and publishes `ZoomOverlayModel.rawIsReduced` and `rawRenderSeconds` alongside
-the display pixels on the main actor, before awaiting analysis.
+While you inspect RAW exposure in the zoom view, only `Esc` and the zoom keys work. Rating and navigation are swallowed, so you can't rate a photo by accident while adjusting it. `Esc` ends the inspection and restores the source and settings from before.
 
-`ZoomOverlayChrome` receives those values and the session's loading state.
-`rawPreviewMaximumDimension != nil` selects the preparing-preview wording; nil
-selects preparing-full-detail wording. Completion uses the displayed result's
-flag. Preserved-image reloads retain its metadata until replacement publication.
-Nonpreserved loads, thumbnail transitions and `closeZoomOverlay()` clear both
-optional values. An embedded-JPEG completion publishes nil RAW metadata.
+## Close-ups beside the photo
 
-The November 2 fixture in
-[RAWPreviewRendererTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/RAWPreviewRendererTests.swift)
-checks a reduced preview held during a gated native replacement, the completed
-native flag and clearing after a failed nonpreserved request. The test was
-inspected, not rerun in this documentation pass.
+In the burst screen, **Close-ups** opens a panel with matching crops from several frames. It has its own selection, its own model and its own renderer, apart from the main photo:
 
-## Close-ups: a second inspection working set
+- Clicking a frame in the filmstrip compares that one frame. Command-click adds or removes one, and Shift-click selects a range.
+- With no explicit selection the panel follows the frame on the stage.
+- Focus points shown on the stage and "use AF point" in the panel are kept equal. Each `onChange` first checks whether the values differ; without that check they would keep triggering each other.
+- When you go to another burst, a new `CloseUpModel` is made.
 
-[BurstCullingWorkspaceView.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ComparisonGridView/BurstCullingWorkspaceView.swift)
-owns `showCloseUps`, URL-based comparison membership, a `CloseUpModel` with an
-injected store, and a `BurstCloseUpRenderer`. These are separate from the main
-stage's `BurstWorkspaceSessionModel` and three-frame image cache. The panel is
-available in the shared workspace, including Single Images (group ID −1).
+The panel floats over the right margin, so opening it doesn't move the photo. The information card and the key guide do have to avoid it. [StageClearanceLayout.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Views/ComparisonGridView/StageClearanceLayout.swift) first centres them as if the panel weren't there. Only when they would touch it does it make them narrower, and moves them only if that isn't enough. See [Close-ups]({{< relref "/docs/bursts/closeups.md" >}}).
 
-Filmstrip clicks first update comparison membership, then set the active frame.
-The burst filmstrip has its own identity per burst and sort order (`FilmstripID`, [4c53bb2d](https://github.com/rsyncOSX/RawCull/commit/4c53bb2da38a081913563399084bf71480565d02)).
-Reused between bursts, the lazy stack could keep the scroll position of a long burst and draw no
-thumbnails for a short one. In a test program that copies the strip it happened in 6 of 90 changes,
-all from 20 frames to 2 or 3, and in none with the identity.
+The filmstrip has `.id(FilmstripID(groupID:sortBySharpness:))`. A lazy list that is reused can keep the scroll position from a burst of 20 frames and show nothing for a burst of 3. A new identity gives a new list.
 
-Command toggles membership; Shift selects a displayed-order range using the
-previous active frame as anchor; Command-Shift adds that range. Checkboxes change
-membership without activating a frame. If explicit membership is empty, the
-panel falls back to the active frame. A pinned reference can remain outside
-membership; it is not a manual winner.
+## Geometry: an overlay must sit on the photo
 
-The JPG/RAW picker shares `sourceSelection` with the main stage. Its support check
-includes comparison frames, the active frame and a retained reference. It says
-RAW 9 only if every relevant URL supports it; individual crop labels retain the
-actual source/decoder attribution. This does not force the main stage and every
-crop to share an identical decoded buffer or resolution.
+A photo is fitted into the window with empty bars on two sides. A focus point at 62 % of the photo is not at 62 % of the window. [ImageReviewGeometry.swift](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCull/Model/ImageReviewGeometry.swift) computes the photo's rectangle, and every overlay uses it.
 
-[BurstCloseUpsView.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCull/Views/ComparisonGridView/BurstCloseUpsView.swift)
-builds file/render identities, retains access during loading, updates pinned
-metadata independently of selection and passes through the upright AF points that
-the catalog scan produced.
-Group changes clear explicit membership and create a new close-up model. The
-main viewport resets while preserving its AF-overlay preference; the new model
-inherits that preference. Saved regions can restore when file revisions match.
+**Example.** A 6000 × 4000 photo in a 1200 × 1000 window is fitted to 1200 × 800, with 100 points above and below. A point at (0.62, 0.41) is drawn at x = 744 and y = 100 + 0.41 × 800 = 428. Using the window's height would give 410, and the marker would be 18 points off.
 
-`CloseUpModel.usesAFPoint` and `viewportState.showFocusPoints` are synchronized.
-This session preference reapplies available AF centers and removes displaced pan
-offsets; it differs from the one-time per-frame AF placement action. Neither
-behavior measures focus quality. The host's AF callback also selects that file
-and enables its AF overlay. Show image opens ZoomView using the group's navigation
-and selected source; a retained reference absent from the current workspace
-cannot activate a missing file.
+## Rules to keep
 
-Burst's focused SwiftUI arrow, Escape and character handlers now check
-`ReviewKeyboardScope.controlOwnsKeys` before acting, so native controls retain
-their keys. This supplements the existing window-scoped local-monitor rules.
-See [BurstCloseUpTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/BurstCloseUpTests.swift) and
-[BurstWorkspaceSessionModelTests.swift](https://github.com/rsyncOSX/RawCull/blob/d899e03620a101804e97788cdf5141a64b5f1d4d/RawCullTests/BurstWorkspaceSessionModelTests.swift) for inspected fixtures;
-no new execution result is claimed here.
+- Find the owner of a value before you change a screen.
+- Check file, source and generation after every `await`.
+- Test for a real difference before assigning in `didSet` or `onChange`.
+- Keep "is this key ours?" apart from "what does it mean?".
+- One screen's decoded images belong to that screen. Keep the number small.
 
-## Detected crop strip and stage navigation
+## Try it
 
-The strip shows one section per compared frame, each keyed by its URL, and pauses
-during similarity indexing. The host keeps detections separate from the manual model and renderer.
-Card **Show image** still opens the zoom overlay. Double-clicking a thumbnail
-on a burst group card now opens at that frame, and successful navigation clears
-single-frame comparison membership so the manual panel follows the active file.
+Add an imaginary key `G` to the burst screen that opens the zoom. Which three places need to know about it? (Hint: the character set, the action enum and the controller.)
 
-## Workspace state and interaction lifetimes
+**Tests**
 
-`WorkspaceNavigationModel` owns view mode and opens or closes the overlay.
-`ZoomOverlayModel` carries the launch context, request task, images and metadata.
-`LoupeViewportModel` survives mode changes. The loupe image session belongs to
-`LoupeMainImageView`. Keyboard handlers use the selected file, navigation and
-rating owners directly. `CatalogController` maintains the grid and zoom
-projections used for navigation, while `SelectionModel` stores focus and
-selection.
+| Test file | What it protects |
+| --- | --- |
+| [ComparisonSessionModelTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ComparisonSessionModelTests.swift) | Overlapping loads |
+| [OverlayPresentationModelTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/OverlayPresentationModelTests.swift) | A cancelled mask never replaces a newer one |
+| [ReviewKeyboardScopeTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ReviewKeyboardScopeTests.swift) | Windows, sheets and text fields |
+| [ZoomKeyboardControllerTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ZoomKeyboardControllerTests.swift) | Keys during exposure inspection |
+| [ZoomSessionModelTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ZoomSessionModelTests.swift) | Restoring settings after inspection |
+| [StageClearanceLayoutTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/StageClearanceLayoutTests.swift) | The information card and the key guide beside the floating panel |
+| [ReviewViewBoundaryTests](https://github.com/rsyncOSX/RawCull/blob/de69823f0732a976e574f6198c9cd54f6dad11fb/RawCullTests/ReviewViewBoundaryTests.swift) | What each view observes |
 
 ---
 
