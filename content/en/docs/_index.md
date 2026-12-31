@@ -35,6 +35,7 @@ You should know some Swift and SwiftUI. You do not need to know RawCull, RAW fil
 | [3. Image Analysis]({{< relref "/docs/analysis/_index.md" >}}) | RAW files, focus points, sharpness, subject outline |
 | [4. Bursts]({{< relref "/docs/bursts/_index.md" >}}) | grouping, ranking, reviewing, checks |
 | [5. AI and Automation]({{< relref "/docs/ai/_index.md" >}}) | models, search, eye state, Review, assessment, MCP |
+| [Test Results]({{< relref "/docs/tests/_index.md" >}}) | what tests on real photos have shown |
 | [6. Reference]({{< relref "/docs/reference/_index.md" >}}) | packages, API, settings, roadmap, review record |
 
 Source paths are relative to the named repository. Source links point to fixed

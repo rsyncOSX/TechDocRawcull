@@ -25,6 +25,7 @@ Each part builds on the one before it.
 | [3. Image Analysis]({{< relref "/docs/analysis/_index.md" >}}) | How does it read RAW files and measure focus? |
 | [4. Bursts]({{< relref "/docs/bursts/_index.md" >}}) | How does it group, rank and compare frames taken together? |
 | [5. AI and Automation]({{< relref "/docs/ai/_index.md" >}}) | How do local models, Review and MCP work? |
+| [Test Results]({{< relref "/docs/tests/_index.md" >}}) | What have tests on real photos and models shown, and what not? |
 | [6. Reference]({{< relref "/docs/reference/_index.md" >}}) | Packages, internal API, settings, roadmap and review history. Look things up here; don't read it in order. |
 
 ## How to read a chapter

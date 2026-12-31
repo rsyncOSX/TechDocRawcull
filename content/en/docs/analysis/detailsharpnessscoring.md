@@ -239,7 +239,7 @@ The head's limit was compared with 112 marked photos, 35 rejected as soft and 77
 | Rejected frames found | 18 of 35 | 31 of 35 |
 | Good frames wrongly marked | 1 of 77 | 0 of 77 |
 
-The limit was chosen on these *same* photos, mostly puffins, from two cameras. It has not been tested on another shoot, on animals facing away, or on people. Details: [results in RawCull-test](https://github.com/rsyncOSX/RawCull-test/blob/main/Docs/Results/2026-12-19-soft-frames-tagged.md).
+The limit was chosen on these *same* photos, mostly puffins, from two cameras. It has not been tested on another shoot, on animals facing away, or on people. Details: [results in RawCull-test](https://github.com/rsyncOSX/RawCull-test/blob/3b9f62b96c66cf23040dc1e9c1ac817378816588/Docs/Results/2026-12-19-soft-frames-tagged.md). Newer results: [Focus and bursts]({{< relref "/docs/tests/focus.md" >}}).
 
 A formula that is mathematically correct can still choose the wrong photo. The package's tests show that the formulas do what they say. Only photographs that somebody has judged can show whether that is useful.
 
