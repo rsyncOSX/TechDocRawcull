@@ -1,6 +1,6 @@
 +++
-title = "6. Reference"
-linkTitle = "6. Reference"
+title = "7. Reference"
+linkTitle = "7. Reference"
 weight = 70
 description = "Packages, API, settings, roadmap and review history."
 reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
