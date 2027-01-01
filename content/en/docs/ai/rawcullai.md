@@ -699,4 +699,4 @@ Tests with real models are in the repository [RawCull-test](https://github.com/r
 
 ---
 
-← Previous: [Model Context Protocol (MCP)]({{< relref "/docs/ai/mcp.md" >}})
+← Previous: [AI Assessment]({{< relref "/docs/ai/aiassessment.md" >}}) · Next: [Model Context Protocol (MCP)]({{< relref "/docs/mcp/overview.md" >}}) →

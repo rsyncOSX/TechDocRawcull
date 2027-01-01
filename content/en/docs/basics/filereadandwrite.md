@@ -141,7 +141,7 @@ If the file can't be read, RawCull starts with defaults, tells you, and copies t
 - A new run deletes only the open folder's comments.
 - An unreadable file counts as an empty list. Quitting waits for the last save.
 
-Assessments that come from MCP use a separate shared store. See [MCP]({{< relref "/docs/ai/mcp.md" >}}).
+Assessments that come from MCP use a separate shared store. See [Jobs and shared files]({{< relref "/docs/mcp/jobs.md" >}}).
 
 ## Rules to keep
 

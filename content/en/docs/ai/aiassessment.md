@@ -70,7 +70,7 @@ Only one runs at a time. While one works, the others say *Another AI task is run
 
 ## From an AI client
 
-[MCP]({{< relref "/docs/ai/mcp.md" >}}) explains the connection. In short:
+[MCP Server]({{< relref "/docs/mcp/_index.md" >}}) explains the connection. In short:
 
 ```mermaid
 sequenceDiagram
@@ -200,4 +200,4 @@ Calculate the time limit for a burst of 12 frames where 4 were measured yesterda
 
 ---
 
-← Previous: [Full Review Execution]({{< relref "/docs/ai/full-review.md" >}}) · Next: [Model Context Protocol (MCP)]({{< relref "/docs/ai/mcp.md" >}}) →
+← Previous: [Full Review Execution]({{< relref "/docs/ai/full-review.md" >}}) · Next: [RawCull AI models]({{< relref "/docs/ai/rawcullai.md" >}}) →

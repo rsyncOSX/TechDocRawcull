@@ -1,6 +1,6 @@
 +++
-title = "7. Reference"
-linkTitle = "7. Reference"
+title = "8. Reference"
+linkTitle = "8. Reference"
 weight = 70
 description = "Packages, API, settings, roadmap and review history."
 reviewed_commit = "de69823f0732a976e574f6198c9cd54f6dad11fb"
@@ -12,7 +12,7 @@ review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten
 
 **You will learn** where to look something up, once you have read the book.
 
-The five parts before this one explain how RawCull works. This part is for later, when you know *what* you are looking for.
+The parts before this one explain how RawCull works. This part is for later, when you know *what* you are looking for.
 
 | I want to know … | Read |
 | --- | --- |

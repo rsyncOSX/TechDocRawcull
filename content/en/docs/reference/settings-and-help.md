@@ -21,7 +21,7 @@ review_scope = "Read in full against the source at 3.5.6 build 499 and rewritten
 | Focus | Focus mask values | [Focus mask]({{< relref "/docs/analysis/focusmask.md" >}}) |
 | AI | Model choice and status, downloads, **Check eyes with Qwen**, readiness | [AI Runtime]({{< relref "/docs/ai/airuntime.md" >}}) |
 | Memory | Memory use and system pressure | [Memory pressure]({{< relref "/docs/speed/memorypressure.md" >}}) |
-| MCP | Catalog authorization, analysis and photo assessments, the last shared result | [MCP]({{< relref "/docs/ai/mcp.md" >}}) |
+| MCP | Catalog authorization, analysis and photo assessments, the last shared result | [Connect an AI client]({{< relref "/docs/mcp/connect.md" >}}) |
 
 The two delete actions look alike and are not.
 

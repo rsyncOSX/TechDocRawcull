@@ -325,7 +325,7 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "b3f537b5531ceb830a4e3745b94f1a8b3c3ea9a59d09a00053902828bb96e90d"
+      "sha256": "0c898c12151fdb6a7546c46f6d4e86af464024a6693277d9173646bf4e7a5257"
     },
     {
       "path": "content/en/docs/ai/aiassessment.md",
@@ -349,7 +349,7 @@
         "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisTools.swift"
       ],
       "watch_packages": [],
-      "sha256": "7681e88a4d567ce39161ae64fbd9dbae875364e07d9efae95f04d7fbbfc75a30"
+      "sha256": "ff5a7cd7cb889fd979655d484ecd4e223bc8b4169d5d8805d2a58d3b33031a0e"
     },
     {
       "path": "content/en/docs/ai/aiinrawcull.md",
@@ -553,7 +553,7 @@
       "sha256": "c060c98e55ad601f721537a889e377cce8c1849f51ae0d50bdf226eb2b5a6eff"
     },
     {
-      "path": "content/en/docs/ai/mcp.md",
+      "path": "content/en/docs/mcp/_index.md",
       "watch_paths": [
         "*.entitlements",
         "RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift",
@@ -581,8 +581,169 @@
       "watch_packages": [
         "swift-sdk"
       ],
-      "review_scope": "Read in full against the source at 3.5.6 build 499 and rewritten as a learning chapter. Earlier reviews are in the review record.",
-      "sha256": "4b4b1d7892ca3807a492cda9df3a848f01c95edc4baa8e2eb13a7491e764ee67"
+      "review_scope": "Written from the MCP helper and controller source at 3.5.6 build 499. The MCP source is unchanged in build 500.",
+      "sha256": "16870631122601b6983a3369c4d2043fb8422f87f095db1610a3597c3d2563aa"
+    },
+    {
+      "path": "content/en/docs/mcp/overview.md",
+      "watch_paths": [
+        "*.entitlements",
+        "RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift",
+        "RawCull/Main/MCP*",
+        "RawCull/Main/MCPAnalysisController+Analysis.swift",
+        "RawCull/Main/MCPAnalysisController+FollowUp.swift",
+        "RawCull/Main/MCPAnalysisController+Setup.swift",
+        "RawCull/Main/MCPAnalysisController.swift",
+        "RawCull/Main/RawCullApp.swift",
+        "RawCull/Model/ViewModels/BurstBatchAssessment.swift",
+        "RawCull/Views/Settings/MCP*",
+        "RawCull/Views/Settings/MCPSettingsTab.swift",
+        "RawCullTests/*MCP*",
+        "RawCullTests/MCPAnalysisControllerTests.swift",
+        "RawCullTests/MCPJobLifecycleTests.swift",
+        "RawCullTests/MCPSettingsTests.swift",
+        "Scripts/TestMCPRelease.sh",
+        "Tools/RawCullMCP/*",
+        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisJobStore.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisTools.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/CatalogGrantStore.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/RawCullMCPMain.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/ToolHandlers.swift"
+      ],
+      "watch_packages": [
+        "swift-sdk"
+      ],
+      "review_scope": "Moved from AI and Automation and checked again against the source at 3.5.6 build 499. Corrections are in the review record.",
+      "sha256": "782427063827637dd1aae52c0f8227c9c304b3134e6fa800a974b9a7d403217a"
+    },
+    {
+      "path": "content/en/docs/mcp/connect.md",
+      "watch_paths": [
+        "*.entitlements",
+        "RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift",
+        "RawCull/Main/MCP*",
+        "RawCull/Main/MCPAnalysisController+Analysis.swift",
+        "RawCull/Main/MCPAnalysisController+FollowUp.swift",
+        "RawCull/Main/MCPAnalysisController+Setup.swift",
+        "RawCull/Main/MCPAnalysisController.swift",
+        "RawCull/Main/RawCullApp.swift",
+        "RawCull/Model/ViewModels/BurstBatchAssessment.swift",
+        "RawCull/Model/ViewModels/CatalogController+Loading.swift",
+        "RawCull/Views/Settings/MCP*",
+        "RawCull/Views/Settings/MCPSettingsTab.swift",
+        "RawCullTests/*MCP*",
+        "RawCullTests/MCPAnalysisControllerTests.swift",
+        "RawCullTests/MCPJobLifecycleTests.swift",
+        "RawCullTests/MCPSettingsTests.swift",
+        "Scripts/TestMCPRelease.sh",
+        "Tools/RawCullMCP/*",
+        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisJobStore.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisTools.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/CatalogGrantStore.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/RawCullMCPMain.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/ToolHandlers.swift"
+      ],
+      "watch_packages": [
+        "swift-sdk"
+      ],
+      "review_scope": "Written from the MCP helper and controller source at 3.5.6 build 499. The MCP source is unchanged in build 500. Nothing was tried in a client for this page.",
+      "sha256": "7c44cbbb46969319ebdfa53ca28cd96541231c27dc28605edd4bcfdad42fb948"
+    },
+    {
+      "path": "content/en/docs/mcp/tools.md",
+      "watch_paths": [
+        "*.entitlements",
+        "RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift",
+        "RawCull/Main/MCP*",
+        "RawCull/Main/MCPAnalysisController+Analysis.swift",
+        "RawCull/Main/MCPAnalysisController+FollowUp.swift",
+        "RawCull/Main/MCPAnalysisController+Setup.swift",
+        "RawCull/Main/MCPAnalysisController.swift",
+        "RawCull/Main/RawCullApp.swift",
+        "RawCull/Model/ViewModels/BurstBatchAssessment.swift",
+        "RawCull/Views/Settings/MCP*",
+        "RawCull/Views/Settings/MCPSettingsTab.swift",
+        "RawCullTests/*MCP*",
+        "RawCullTests/MCPAnalysisControllerTests.swift",
+        "RawCullTests/MCPJobLifecycleTests.swift",
+        "RawCullTests/MCPSettingsTests.swift",
+        "Scripts/TestMCPRelease.sh",
+        "Tools/RawCullMCP/*",
+        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisJobStore.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisTools.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/CatalogGrantStore.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/RawCullMCPMain.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/ToolHandlers.swift"
+      ],
+      "watch_packages": [
+        "swift-sdk"
+      ],
+      "review_scope": "Written from the MCP helper and controller source at 3.5.6 build 499. The MCP source is unchanged in build 500.",
+      "sha256": "e49f1bbb3c5785dcfe0f45097c0395145e1b0fed595ddfa47b187034b9dad217"
+    },
+    {
+      "path": "content/en/docs/mcp/server.md",
+      "watch_paths": [
+        "*.entitlements",
+        "RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift",
+        "RawCull/Main/MCP*",
+        "RawCull/Main/MCPAnalysisController+Analysis.swift",
+        "RawCull/Main/MCPAnalysisController+FollowUp.swift",
+        "RawCull/Main/MCPAnalysisController+Setup.swift",
+        "RawCull/Main/MCPAnalysisController.swift",
+        "RawCull/Main/RawCullApp.swift",
+        "RawCull/Model/ViewModels/BurstBatchAssessment.swift",
+        "RawCull/Views/Settings/MCP*",
+        "RawCull/Views/Settings/MCPSettingsTab.swift",
+        "RawCullTests/*MCP*",
+        "RawCullTests/MCPAnalysisControllerTests.swift",
+        "RawCullTests/MCPJobLifecycleTests.swift",
+        "RawCullTests/MCPSettingsTests.swift",
+        "Scripts/TestMCPRelease.sh",
+        "Tools/RawCullMCP/*",
+        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisJobStore.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisTools.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/CatalogGrantStore.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/RawCullMCPMain.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/ToolHandlers.swift"
+      ],
+      "watch_packages": [
+        "swift-sdk"
+      ],
+      "review_scope": "Written from the MCP helper and controller source at 3.5.6 build 499. The MCP source is unchanged in build 500.",
+      "sha256": "290c03e44afd210c6345d303580efefe0194a3d4000874fd938dd6e96329b91b"
+    },
+    {
+      "path": "content/en/docs/mcp/jobs.md",
+      "watch_paths": [
+        "*.entitlements",
+        "RawCull/Intelligence/Qwen/QwenInferenceRuntime.swift",
+        "RawCull/Main/MCP*",
+        "RawCull/Main/MCPAnalysisController+Analysis.swift",
+        "RawCull/Main/MCPAnalysisController+FollowUp.swift",
+        "RawCull/Main/MCPAnalysisController+Setup.swift",
+        "RawCull/Main/MCPAnalysisController.swift",
+        "RawCull/Main/RawCullApp.swift",
+        "RawCull/Model/ViewModels/BurstBatchAssessment.swift",
+        "RawCull/Views/Settings/MCP*",
+        "RawCull/Views/Settings/MCPSettingsTab.swift",
+        "RawCullTests/*MCP*",
+        "RawCullTests/MCPAnalysisControllerTests.swift",
+        "RawCullTests/MCPJobLifecycleTests.swift",
+        "RawCullTests/MCPSettingsTests.swift",
+        "Scripts/TestMCPRelease.sh",
+        "Tools/RawCullMCP/*",
+        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisJobStore.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/AnalysisTools.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/CatalogGrantStore.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/RawCullMCPMain.swift",
+        "Tools/RawCullMCP/Sources/RawCullMCP/ToolHandlers.swift"
+      ],
+      "watch_packages": [
+        "swift-sdk"
+      ],
+      "review_scope": "Written from the MCP helper and controller source at 3.5.6 build 499. The MCP source is unchanged in build 500.",
+      "sha256": "66235163c226ee55adca8d89ce7414124582730e333c107102c1785ab950a1f3"
     },
     {
       "path": "content/en/docs/ai/rawcullai.md",
@@ -610,7 +771,7 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "241a96d886c81486ba5fc79c340067b193a4449820defba0a8154d5c58922f91"
+      "sha256": "548143d38d4d873291f002980f4001ca6d8892049af8a2422adedaf163e014f7"
     },
     {
       "path": "content/en/docs/ai/semantic-search.md",
@@ -874,7 +1035,7 @@
         "rawparserkit",
         "xmpsidecarkit"
       ],
-      "sha256": "73ab3b12496e86cc941868228be0bf05e2fd16833061c927266277af954bbf37"
+      "sha256": "3dad7b6472db2862907b3a4ce13c2eefe623f56c00f602b7c94af4e3d878bfc3"
     },
     {
       "path": "content/en/docs/basics/opening-a-catalog.md",
@@ -972,7 +1133,7 @@
         "rsyncprocessstreaming",
         "xmpsidecarkit"
       ],
-      "sha256": "c5a2f0cba1242a65bed3261fa51f501fd1c8251cb43cd7f2d808d12d5e305649"
+      "sha256": "4c13cfdc2a1d4f45213298cda580b94311204c843f204ed54a8b1d4eb68a4ba9"
     },
     {
       "path": "content/en/docs/basics/thumbnail.md",
@@ -1586,7 +1747,7 @@
         "xmpsidecarkit",
         "yyjson"
       ],
-      "sha256": "67a8cbe25761d38f3a73272006e9bd5020932b0d06785fe89f63023b154a6e2e"
+      "sha256": "e2e304f88dbc8b3162412c90dea486a3a137e603d214fb3be963f503b295008e"
     },
     {
       "path": "content/en/docs/reference/packages/_index.md",
@@ -1754,7 +1915,7 @@
         "RawCullTests/HelpTopicTests.swift"
       ],
       "watch_packages": [],
-      "sha256": "d114e7ed2761770eac86b2e2e802b607aa6e918038e9c1701bd3fe531d3a8054"
+      "sha256": "8bd8d6aa8b739c97651f0c95b8389de9da3195c3da1980054a4ed7d6697d2465"
     },
     {
       "path": "content/en/docs/reference/update.md",
@@ -1803,7 +1964,7 @@
         "xgrammar",
         "yyjson"
       ],
-      "sha256": "8da77829accc115b21457b42719729e65c10a7f9fd410ded315b80a6ed2f79a2"
+      "sha256": "5524e8ef838b58c46d5cfbe02ae6fed46e45e350364567b4b88388bebcabe109"
     },
     {
       "path": "content/en/docs/reference/whats-new.md",

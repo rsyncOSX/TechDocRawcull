@@ -146,7 +146,7 @@ An outside AI client talks to RawCull through a small helper program. When you a
 2. makes a **read-only** bookmark, and stores it in the app's own preferences with a fingerprint of the files;
 3. writes a shared grant that the helper can read. It holds names and metadata, never the bookmark.
 
-If step 3 fails, step 2 is undone, so the two records can't disagree. The helper itself never gets access to a photo. See [MCP]({{< relref "/docs/ai/mcp.md" >}}).
+If step 3 fails, step 2 is undone, so the two records can't disagree. The helper itself never gets access to a photo. See [MCP Server]({{< relref "/docs/mcp/_index.md" >}}).
 
 ## Quitting
 

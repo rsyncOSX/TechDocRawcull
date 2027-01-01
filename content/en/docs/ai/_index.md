@@ -35,8 +35,9 @@ Each has one job. RawCull combines them by letting one model's answer be the nex
 | [Eye state]({{< relref "/docs/ai/eye-state.md" >}}) | Are the eyes open? |
 | [Full Review, step by step]({{< relref "/docs/ai/full-review.md" >}}) | What happens from a click to a saved report? |
 | [AI Assessment]({{< relref "/docs/ai/aiassessment.md" >}}) | How are bursts assessed, in the app and from outside? |
-| [MCP]({{< relref "/docs/ai/mcp.md" >}}) | How can another program ask RawCull to work? |
 | [Building the model packs]({{< relref "/docs/ai/rawcullai.md" >}}) | How are the downloads made? |
+
+How another program can ask RawCull to work is a part of its own: [MCP Server]({{< relref "/docs/mcp/_index.md" >}}).
 
 ## Three rules for the whole part
 

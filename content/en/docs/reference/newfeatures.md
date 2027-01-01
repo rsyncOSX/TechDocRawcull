@@ -266,7 +266,7 @@ In one fresh chat on a signed TestFlight build, run the "Analyze a new catalog" 
 
 #### Prompt library
 
-The MCP prompts were last revised on 18 November 2026. Recheck them against the 3.5.x MCP tools and move the prompt library to the [MCP page]({{< relref "/docs/ai/mcp.md" >}}) or a page of its own.
+The MCP prompts were last revised on 18 November 2026. Recheck them against the 3.5.x MCP tools and move the prompt library to [Connect an AI client]({{< relref "/docs/mcp/connect.md" >}}) or a page of its own.
 
 ## Test against other applications
 

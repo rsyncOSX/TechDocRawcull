@@ -3,7 +3,7 @@ aliases: ["/docs/update/"]
 weight: 90
 title: Documentation Review Record
 description: What each review of these pages compared, corrected and did not check, the known defects in the source, and how to run the next review.
-lastmod: 2026-12-30
+lastmod: 2027-01-01
 reviewed_commit: "de69823f0732a976e574f6198c9cd54f6dad11fb"
 reviewed_version: "3.5.6"
 reviewed_build: 499
@@ -16,6 +16,29 @@ review_scope: "Records the 3.5.6 build 499 review and rewrite. The open findings
 **You will learn** what these pages were checked against, what was *not* checked, and which defects in RawCull are known.
 
 A page about code is only true for one commit. This record says which one. The newest review is at the top. Older entries describe the pages as they were then, and use the page names of that time.
+
+## MCP Server part
+
+On **1 January 2027** MCP became a part of its own, [6. MCP Server]({{< relref "/docs/mcp/_index.md" >}}). *Test Results* is now part 7 and *Reference* part 8. The baseline is still build 499. The MCP source is the same in build 500.
+
+**Moved.** The old page is now [How it works]({{< relref "/docs/mcp/overview.md" >}}). Its address, `/docs/ai/mcp/`, redirects there, and `/docs/mcp/` is the front page of the new part.
+
+**New pages.** [Connect an AI client]({{< relref "/docs/mcp/connect.md" >}}), [Tools]({{< relref "/docs/mcp/tools.md" >}}), [Inside the server]({{< relref "/docs/mcp/server.md" >}}) and [Jobs and shared files]({{< relref "/docs/mcp/jobs.md" >}}).
+
+**Mistakes found in the old page**
+
+| Was | Is |
+| --- | --- |
+| There is no server | There is a server, `rawcull-mcp`. What is missing is a port and a network |
+| **Approve This Job** holds for the analysis only | It also covers assessments of photos from that job |
+| RawCull always asks | Not if the folder has a saved permission that allows analysis |
+| The client never gets a path | It can get back the path it wrote itself |
+| A job is recovered or failed when the app quits | Cancelled when you quit. Failed, or interrupted for an assessment, when the app crashes |
+| Every large file is checked before it is read | Only the two kinds of assessment files |
+
+**How it was checked.** The helper and the controller were read in full. The helper was built, its 22 tests passed, and its `tools/list` answer was compared with the Tools page: 14 tools with the same arguments. Links were checked with a script.
+
+**What was not checked.** Hugo was not run for this review, and no AI client was connected.
 
 ## 3.5.6 build 499 review and rewrite
 
@@ -80,7 +103,7 @@ The head limit was chosen on the same 112 tagged photos that the result is repor
 | --- | --- |
 | [detailsharpnessscoring.md]({{< relref "/docs/analysis/detailsharpnessscoring.md" >}}) | New: the head measurement. Label order, saved fields and the tagged-photo result |
 | [burstgroup.md]({{< relref "/docs/bursts/grouping.md" >}}), [aiassessment.md]({{< relref "/docs/ai/aiassessment.md" >}}) | How a label is chosen, **No subject**, time per photo. Corrected: the suggested frame can be possibly soft |
-| [mcp.md]({{< relref "/docs/ai/mcp.md" >}}) | Labels from the head, time limit, what the result leaves out |
+| [mcp.md]({{< relref "/docs/mcp/overview.md" >}}) | Labels from the head, time limit, what the result leaves out |
 | [cache.md]({{< relref "/docs/speed/cache.md" >}}), [filereadandwrite.md]({{< relref "/docs/basics/filereadandwrite.md" >}}) | Fields and version of the soft-frame record |
 | [airuntime.md]({{< relref "/docs/ai/airuntime.md" >}}), [photoaikit.md]({{< relref "/docs/reference/packages/photoaikit.md" >}}) | The extra SAM 3 request for a head |
 | [focusmask.md]({{< relref "/docs/analysis/focusmask.md" >}}), [closeups.md]({{< relref "/docs/bursts/closeups.md" >}}) | Labels of a checked burst; the head score is not on the cards |
@@ -119,7 +142,7 @@ The full `RawCullTests` suite passed on the last source change (1,119 tests), as
 | [detailsharpnessscoring.md]({{< relref "/docs/analysis/detailsharpnessscoring.md" >}}), [focusmask.md]({{< relref "/docs/analysis/focusmask.md" >}}), [closeups.md]({{< relref "/docs/bursts/closeups.md" >}}) | The outline measurement belongs to the check, not to catalog scoring |
 | [cache.md]({{< relref "/docs/speed/cache.md" >}}), [filereadandwrite.md]({{< relref "/docs/basics/filereadandwrite.md" >}}), [security.md]({{< relref "/docs/basics/security.md" >}}) | AI comments, the next-step record, what Delete Cache removes |
 | [airuntime.md]({{< relref "/docs/ai/airuntime.md" >}}), [photoaikit.md]({{< relref "/docs/reference/packages/photoaikit.md" >}}), [concurrency.md]({{< relref "/docs/speed/concurrency.md" >}}), [AI overview]({{< relref "/docs/ai/_index.md" >}}), [aiinrawcull.md]({{< relref "/docs/ai/aiinrawcull.md" >}}) | Who uses SAM 3, new owners, labels |
-| [mcp.md]({{< relref "/docs/ai/mcp.md" >}}) | Soft frames in assessments, rankings that match the app |
+| [mcp.md]({{< relref "/docs/mcp/overview.md" >}}) | Soft frames in assessments, rankings that match the app |
 | [viewer-architecture.md]({{< relref "/docs/basics/viewer-architecture.md" >}}) | Filmstrip identity |
 | [internal API]({{< relref "/docs/reference/apidocs/rawcull-internal-api.md" >}}), [developer guide]({{< relref "/docs/reference/apidocs/rawcullapidoc.md" >}}) | New and removed calls, next step, Help, smoke count |
 | [newfeatures.md]({{< relref "/docs/reference/newfeatures.md" >}}) | Two decisions on the soft-frame check reversed; the guided cull is mostly built |
@@ -151,7 +174,7 @@ The full `RawCullTests` suite passed on the last fix commit (1,070 tests), as di
 | [burstgroup.md]({{< relref "/docs/bursts/grouping.md" >}}) | States kept when rating; chosen winner in Keep Top Two; removed a known limit that build 483 had fixed |
 | [viewer-architecture.md]({{< relref "/docs/basics/viewer-architecture.md" >}}), [concurrency.md]({{< relref "/docs/speed/concurrency.md" >}}) | RC-03 fixed; RC-04 still open |
 | [aiinrawcull.md]({{< relref "/docs/ai/aiinrawcull.md" >}}), [airuntime.md]({{< relref "/docs/ai/airuntime.md" >}}), [full-review.md]({{< relref "/docs/ai/full-review.md" >}}), [rawcullai.md]({{< relref "/docs/ai/rawcullai.md" >}}) | Model file check, Qwen lifetime and queue, Review inputs, packaging steps |
-| [closeups.md]({{< relref "/docs/bursts/closeups.md" >}}), [mcp.md]({{< relref "/docs/ai/mcp.md" >}}), [xmpsidecarkit.md]({{< relref "/docs/reference/packages/xmpsidecarkit.md" >}}) | Single eye; follow-up records; **Copy Anyway** |
+| [closeups.md]({{< relref "/docs/bursts/closeups.md" >}}), [mcp.md]({{< relref "/docs/mcp/overview.md" >}}), [xmpsidecarkit.md]({{< relref "/docs/reference/packages/xmpsidecarkit.md" >}}) | Single eye; follow-up records; **Copy Anyway** |
 | [internal API]({{< relref "/docs/reference/apidocs/rawcull-internal-api.md" >}}), [developer guide]({{< relref "/docs/reference/apidocs/rawcullapidoc.md" >}}) | New recovery entry point, errors, troubleshooting, smoke count |
 | [newfeatures.md]({{< relref "/docs/reference/newfeatures.md" >}}) | Fixes in build 487, RC findings, SAM 3 pack |
 | [code-complexity.md]({{< relref "/docs/reference/code-complexity.md" >}}) | `SimilarityScoringModel` sizes; the other measurements were not repeated |
@@ -427,7 +450,7 @@ The review read source diffs, not running code. The app tests were not run and t
 | [filereadandwrite.md]({{< relref "/docs/basics/filereadandwrite.md" >}}) | Rechecked against 3.5.3 build 478: XMP sidecars and exchange state (3.5.2), and the copy startup order with sidecar names. |
 | [focusmask.md]({{< relref "/docs/analysis/focusmask.md" >}}) | Delta-verified against 3.5.3 build 478: unchanged since build 477. |
 | [heavy.md]({{< relref "/docs/speed/heavy.md" >}}) | Rechecked against 3.5.3 build 478: added the XMP sidecar existence checks to rsync startup; the rest is unchanged. |
-| [mcp.md]({{< relref "/docs/ai/mcp.md" >}}) | Delta-verified against 3.5.3 build 478: the tool flow and helper are unchanged; Periphery removed two unused accessors and a follow-up helper that the page does not name. |
+| [mcp.md]({{< relref "/docs/mcp/overview.md" >}}) | Delta-verified against 3.5.3 build 478: the tool flow and helper are unchanged; Periphery removed two unused accessors and a follow-up helper that the page does not name. |
 | [memorypressure.md]({{< relref "/docs/speed/memorypressure.md" >}}) | Delta-verified against 3.5.3 build 478: pressure handling is unchanged. |
 | [newfeatures.md]({{< relref "/docs/reference/newfeatures.md" >}}) | Delta-verified against 3.5.3 build 478: the 3.5.3 burst browsing and map do not change a ranked gap; competitor evidence remains dated 5 November. |
 | [open-tasks.md]({{< relref "/docs/reference/newfeatures.md" >}}) | Rechecked every task against 3.5.3 build 478: the Periphery run is done, RC-06 is narrower, and everything else is still open. |
@@ -642,7 +665,7 @@ For 3.5.1 the review read the full source diff, checked that every linked path e
 | [filereadandwrite.md]({{< relref "/docs/basics/filereadandwrite.md" >}}) | Named both in-app burst assessment runs for 3.5.1. Storage rules are unchanged. |
 | [focusmask.md]({{< relref "/docs/analysis/focusmask.md" >}}) | Moved the resolving app version to 3.5.1; the pin is unchanged and the package sources were not reread. |
 | [heavy.md]({{< relref "/docs/speed/heavy.md" >}}) | Checked against the 3.5.1 delta; only source links and the review marker moved. |
-| [mcp.md]({{< relref "/docs/ai/mcp.md" >}}) | Checked tool flow against unchanged helper sources, moved the source map to build 472 and named both in-app burst runs. |
+| [mcp.md]({{< relref "/docs/mcp/overview.md" >}}) | Checked tool flow against unchanged helper sources, moved the source map to build 472 and named both in-app burst runs. |
 | [memorypressure.md]({{< relref "/docs/speed/memorypressure.md" >}}) | Checked against the 3.5.1 delta; only source links and the review marker moved. |
 | [newfeatures.md]({{< relref "/docs/reference/newfeatures.md" >}}) | Recorded the 3.5.1 delta and the release tags, and kept the ranked plan. Competitor evidence remains dated 5 November. |
 | [packages/_index.md]({{< relref "/docs/reference/packages/_index.md" >}}) | Confirmed all 24 pins are unchanged at build 472. |

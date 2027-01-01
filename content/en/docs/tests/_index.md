@@ -1,6 +1,6 @@
 +++
-title = "6.Test Results"
-linkTitle = "6.Test Results"
+title = "7. Test Results"
+linkTitle = "7. Test Results"
 weight = 65
 description = "What the tests of RawCull on real photos and installed AI models have shown, and what they have not."
 lastmod = "2026-12-31"

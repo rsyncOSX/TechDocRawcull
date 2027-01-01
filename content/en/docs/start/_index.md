@@ -24,9 +24,10 @@ Each part builds on the one before it.
 | [2. Speed and Memory]({{< relref "/docs/speed/_index.md" >}}) | How does it stay responsive with thousands of large files? |
 | [3. Image Analysis]({{< relref "/docs/analysis/_index.md" >}}) | How does it read RAW files and measure focus? |
 | [4. Bursts]({{< relref "/docs/bursts/_index.md" >}}) | How does it group, rank and compare frames taken together? |
-| [5. AI and Automation]({{< relref "/docs/ai/_index.md" >}}) | How do local models, Review and MCP work? |
-| [Test Results]({{< relref "/docs/tests/_index.md" >}}) | What have tests on real photos and models shown, and what not? |
-| [6. Reference]({{< relref "/docs/reference/_index.md" >}}) | Packages, internal API, settings, roadmap and review history. Look things up here; don't read it in order. |
+| [5. AI and Automation]({{< relref "/docs/ai/_index.md" >}}) | How do local models and Review work? |
+| [6. MCP Server]({{< relref "/docs/mcp/_index.md" >}}) | How can an AI client ask RawCull to work, and what may it see? |
+| [7. Test Results]({{< relref "/docs/tests/_index.md" >}}) | What have tests on real photos and models shown, and what not? |
+| [8. Reference]({{< relref "/docs/reference/_index.md" >}}) | Packages, internal API, settings, roadmap and review history. Look things up here; don't read it in order. |
 
 ## How to read a chapter
 
